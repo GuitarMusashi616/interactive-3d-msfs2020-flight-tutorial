@@ -1,0 +1,2915 @@
+{
+  "aircraft": "a320",
+  "title": "Airbus A320neo V2 (iniBuilds)",
+  "generatedAt": "2026-12-14T07:12:47.269Z",
+  "source": "Updates/Official/Steam/microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/model.Interior/A320NEO_INT_LOD00.gltf",
+  "exterior": {
+    "source": "Updates/Official/Steam/microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/model/A320NEO_EXT_LOD02.gltf",
+    "textures": [
+      {
+        "image": "A320_GEAR_2_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_GEAR_2_ALBD.PNG.DDS"
+      },
+      {
+        "image": "A320_GEAR_2_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_GEAR_2_COMP.PNG.DDS"
+      },
+      {
+        "image": "A320_GEAR_2_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_GEAR_2_NORM.PNG.DDS"
+      },
+      {
+        "image": "GSE_CHOCK_CONE_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "2048→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.gse/GSE_CHOCK_CONE_ALBD.PNG.DDS"
+      },
+      {
+        "image": "GSE_CHOCK_CONE_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "1024→1024",
+        "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.gse/GSE_CHOCK_CONE_comp.png.DDS"
+      },
+      {
+        "image": "GSE_CHOCK_CONE_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "2048→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.gse/GSE_CHOCK_CONE_NORM.PNG.DDS"
+      },
+      {
+        "image": "A320_GEAR_1_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_GEAR_1_ALBD.PNG.DDS"
+      },
+      {
+        "image": "A320_GEAR_1_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_GEAR_1_COMP.PNG.DDS"
+      },
+      {
+        "image": "A320_GEAR_1_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_GEAR_1_NORM.PNG.DDS"
+      },
+      {
+        "image": "A320_WING_1_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_WING_1_ALBD.PNG.DDS"
+      },
+      {
+        "image": "A320_WING_1_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_WING_1_COMP.PNG.DDS"
+      },
+      {
+        "image": "A320_WING_1_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_WING_1_NORM.PNG.DDS"
+      },
+      {
+        "image": "A320_DETAIL_SKIN_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "1024→1024",
+        "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_Detail_Skin_NORM.png.DDS"
+      },
+      {
+        "image": "A320_FUSE_1001_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_FUSE_1001_ALBD.PNG.DDS"
+      },
+      {
+        "image": "A320_FUSE_1001_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_FUSE_1001_COMP.PNG.DDS"
+      },
+      {
+        "image": "A320_FUSE_1001_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_FUSE_1001_NORM.PNG.DDS"
+      },
+      {
+        "image": "GSE_GPU_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.gse/GSE_GPU_ALBD.PNG.DDS"
+      },
+      {
+        "image": "GSE_GPU_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.gse/GSE_GPU_COMP.PNG.DDS"
+      },
+      {
+        "image": "GSE_GPU_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.gse/GSE_GPU_NORM.PNG.DDS"
+      },
+      {
+        "image": "A320_LIGHTS_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "2048→1024",
+        "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_Lights_ALBD.png.DDS"
+      },
+      {
+        "image": "A320_LIGHTS_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "2048→1024",
+        "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_Lights_comp.png.DDS"
+      },
+      {
+        "image": "A320_LIGHTS_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "2048→1024",
+        "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_Lights_norm.png.DDS"
+      },
+      {
+        "image": "A320_LIGHTS_EMIS.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "2048→1024",
+        "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_Lights_emis.png.DDS"
+      },
+      {
+        "image": "A320_FUSE_1002_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_FUSE_1002_ALBD.PNG.DDS"
+      },
+      {
+        "image": "A320_FUSE_1002_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_FUSE_1002_COMP.PNG.DDS"
+      },
+      {
+        "image": "A320_FUSE_1002_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_FUSE_1002_NORM.PNG.DDS"
+      },
+      {
+        "image": "A320_DECALS_RIBBONS_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "size": "1024→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_DECALS_RIBBONS_ALBD.PNG.DDS"
+      },
+      {
+        "image": "A320_DECALS_RIBBONS_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "1024→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_DECALS_RIBBONS_COMP.PNG.DDS"
+      },
+      {
+        "image": "A320_DECALS_RIBBONS_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "1024→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_DECALS_RIBBONS_NORM.PNG.DDS"
+      },
+      {
+        "image": "A320_DECAL_HARDWARE_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_DECAL_HARDWARE_ALBD.PNG.DDS"
+      },
+      {
+        "image": "A320_DECAL_HARDWARE_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_DECAL_HARDWARE_COMP.PNG.DDS"
+      },
+      {
+        "image": "A320_DECAL_HARDWARE_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_DECAL_HARDWARE_NORM.PNG.DDS"
+      },
+      {
+        "image": "A320_DECAL_HARDWARE_EMIS.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_DECAL_HARDWARE_EMIS.PNG.DDS"
+      },
+      {
+        "image": "A320_TAIL_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_TAIL_ALBD.PNG.DDS"
+      },
+      {
+        "image": "A320_TAIL_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_TAIL_COMP.PNG.DDS"
+      },
+      {
+        "image": "A320_TAIL_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_TAIL_NORM.PNG.DDS"
+      },
+      {
+        "image": "A320_WING_2_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "2048→1024",
+        "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_Wing_2_ALBD.png.DDS"
+      },
+      {
+        "image": "A320_WING_2_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "2048→1024",
+        "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_Wing_2_comp.png.DDS"
+      },
+      {
+        "image": "A320_WING_2_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "2048→1024",
+        "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_Wing_2_norm.png.DDS"
+      },
+      {
+        "image": "FROST_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "size": "2048→1024",
+        "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/Frost_albd.png.DDS"
+      },
+      {
+        "image": "FROST_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "2048→1024",
+        "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/Frost_comp.png.DDS"
+      },
+      {
+        "image": "FROST_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "2048→1024",
+        "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/Frost_norm.png.DDS"
+      },
+      {
+        "image": "FROST_DETAIL_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "1024→1024",
+        "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/FROST_DETAIL_NORM.PNG.DDS"
+      },
+      {
+        "image": "A320_FUSE_1003_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_FUSE_1003_ALBD.PNG.DDS"
+      },
+      {
+        "image": "A320_FUSE_1003_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_FUSE_1003_COMP.PNG.DDS"
+      },
+      {
+        "image": "A320_FUSE_1003_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_FUSE_1003_NORM.PNG.DDS"
+      },
+      {
+        "image": "A320_WINDSHIELD_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "size": "2048→1024",
+        "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_Windshield_ALBD.png.DDS"
+      },
+      {
+        "image": "A320_N1_FAST.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "size": "512→512",
+        "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_N1_Fast.png.DDS"
+      },
+      {
+        "image": "A320_ENG_LEFT_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_ENG_LEFT_ALBD.PNG.DDS"
+      },
+      {
+        "image": "A320_ENG_LEFT_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_ENG_LEFT_COMP.PNG.DDS"
+      },
+      {
+        "image": "A320_ENG_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_ENG_NORM.PNG.DDS"
+      },
+      {
+        "image": "A320_N1_SLOW.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "size": "512→512",
+        "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_N1_Slow.png.DDS"
+      },
+      {
+        "image": "A320_ENG_RIGHT_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_ENG_RIGHT_ALBD.PNG.DDS"
+      },
+      {
+        "image": "A320_ENG_RIGHT_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "4096→1024",
+        "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_ENG_RIGHT_COMP.PNG.DDS"
+      }
+    ]
+  },
+  "lod": "00",
+  "maxTextureSize": 1024,
+  "pilotCamera": {
+    "eye": [
+      0.5129469928,
+      1.0975971096000001,
+      12.2842408568
+    ],
+    "pitchDeg": -12.798895,
+    "headingDeg": -0.004485,
+    "cameraCfg": {
+      "eyepointFt": [
+        43.720741,
+        -1.723061,
+        4.355627
+      ],
+      "initialXyz": [
+        0.012242,
+        -0.229998,
+        -1.041841
+      ],
+      "initialPbh": [
+        -12.798895,
+        -0.004485,
+        0.413445
+      ]
+    }
+  },
+  "materialHints": {
+    "Seat_Patch": {
+      "decal": true
+    },
+    "A32N_INT_DECALS_STICKERS": {
+      "decal": true
+    },
+    "A32N_INT_DECALS_FcuMip": {
+      "decal": true
+    },
+    "A32N_INT_DECALS_Pedestal": {
+      "decal": true
+    },
+    "A32N_INT_DECALS_Pedestal_Blended": {
+      "decal": true
+    },
+    "A32N_INT_DECALS_Overhead": {
+      "decal": true
+    },
+    "A32N_INT_DECALS_CB": {
+      "decal": true
+    },
+    "Korry_Lights": {
+      "decal": true
+    },
+    "A32N_SCREENS_GLASS": {
+      "glass": true
+    },
+    "A32N_INT_FCUSCREW": {
+      "decal": true
+    },
+    "Environment_Occluder": {
+      "invisible": true
+    },
+    "Collision": {
+      "invisible": true
+    },
+    "A32N_INT_DECALS_ScrewBackground": {
+      "decal": true
+    },
+    "A32N_INT_DECALS_ScrewType2": {
+      "decal": true
+    },
+    "A32N_INT_DECALS_ScrewType3": {
+      "decal": true
+    },
+    "A32N_INT_DECALS_ScrewType4": {
+      "decal": true
+    },
+    "A32N_BLINDS_SIDE": {
+      "glass": true
+    },
+    "A32N_BLINDS_SIDE_REVERSED": {
+      "glass": true
+    },
+    "A32N_INT_DECALS_ScrewType10": {
+      "decal": true
+    },
+    "A32N_EFB_GLASS": {
+      "glass": true
+    },
+    "A32N_PED_GLASS_COVER": {
+      "glass": true
+    },
+    "A32N_INT_DECALS_ScrewType7": {
+      "decal": true
+    },
+    "A320_Cabin_Glass": {
+      "glass": true
+    },
+    "Cabin_Ribbons": {
+      "decal": true
+    },
+    "HFC": {
+      "decal": true
+    },
+    "Placards": {
+      "decal": true
+    },
+    "A32N_INT_BUTTONANN_2_LIGHTS": {
+      "decal": true
+    },
+    "RFC": {
+      "decal": true
+    },
+    "HNC": {
+      "decal": true
+    },
+    "Collision_Drone": {
+      "invisible": true
+    },
+    "Material #1473": {
+      "decal": true
+    },
+    "Cabin_Livery": {
+      "decal": true
+    },
+    "Cabin_Livery_Roughness": {
+      "decal": true
+    },
+    "REG_SCREEN": {
+      "decal": true
+    },
+    "A32N_INT_FCU_INSETS": {
+      "decal": true
+    },
+    "A32N_INT_DECALS_CB_BACK2": {
+      "decal": true
+    },
+    "A32N_INT_DECALS_CB_BACK1": {
+      "decal": true
+    },
+    "A32N_BLINDS_FRONT_Test": {
+      "glass": true
+    },
+    "A32N_BLINDS_FRONT_Test_Opaque": {
+      "glass": true
+    },
+    "Material #1497": {
+      "invisible": true
+    },
+    "A32N_INT_THROTTLE_KNOB_MARKS": {
+      "decal": true
+    },
+    "A32N_INT_THROTTLE_LINE_MARK": {
+      "decal": true
+    },
+    "R1/2C": {
+      "decal": true
+    },
+    "FROST": {
+      "decal": true
+    },
+    "RNC": {
+      "decal": true
+    }
+  },
+  "textures": [
+    {
+      "image": "A32N_COCKPIT_RUD_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_COCKPIT_RUD_ALBD.PNG.DDS"
+    },
+    {
+      "image": "A32N_COCKPIT_RUD_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_COCKPIT_RUD_comp.png.DDS"
+    },
+    {
+      "image": "A32N_COCKPIT_RUD_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_COCKPIT_RUD_norm.png.DDS"
+    },
+    {
+      "image": "WINDOW_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/window_NORM.png.DDS"
+    },
+    {
+      "image": "A32N_COCKPIT_SEATS_MISC_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_COCKPIT_SEATS_MISC_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_COCKPIT_SEATS_MISC_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_COCKPIT_SEATS_MISC_COMP.png.DDS"
+    },
+    {
+      "image": "A32N_COCKPIT_SEATS_MISC_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_COCKPIT_SEATS_MISC_NORM.png.DDS"
+    },
+    {
+      "image": "A32N_COCKPIT_SEATS_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_COCKPIT_SEATS_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_COCKPIT_SEATS_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_COCKPIT_SEATS_comp.png.DDS"
+    },
+    {
+      "image": "A32N_COCKPIT_SEATS_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_COCKPIT_SEATS_norm.png.DDS"
+    },
+    {
+      "image": "DETAILSEATPLASTIC_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/DetailSeatPlastic_NORM.png.DDS"
+    },
+    {
+      "image": "DETAILSEATPLASTIC_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/DetailSeatPlastic_COMP.png.DDS"
+    },
+    {
+      "image": "DETAILSEATLEATHER_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/DetailSeatLeather_ALBD.png.DDS"
+    },
+    {
+      "image": "DETAILSEATLEATHER_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/DetailSeatLeather_NORM.png.DDS"
+    },
+    {
+      "image": "DETAILSEATLEATHER_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/DetailSeatLeather_COMP.png.DDS"
+    },
+    {
+      "image": "SEATDETAIL_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/SeatDetail_ALBD.png.DDS"
+    },
+    {
+      "image": "SEATDETAIL_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/SeatDetail_NORM.png.DDS"
+    },
+    {
+      "image": "SEATDETAIL_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/SeatDetail_COMP.png.DDS"
+    },
+    {
+      "image": "GLASSSEAT_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/GlassSeat_ALBD.png.DDS"
+    },
+    {
+      "image": "GLASSSEAT_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/GlassSeat_comp.png.DDS"
+    },
+    {
+      "image": "GLASSSEAT_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/GlassSeat_norm.png.DDS"
+    },
+    {
+      "image": "PATCH_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/PAtch_ALBD.png.DDS"
+    },
+    {
+      "image": "PATCH_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "512→512",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/PAtch_comp.png.DDS"
+    },
+    {
+      "image": "PATCH_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/PAtch_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_STICKERS_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_Stickers_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_STICKERS_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_Stickers_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_STICKERS_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_Stickers_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_SPARES_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_Spares_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_SPARES_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_SPARES_COMP.PNG.DDS"
+    },
+    {
+      "image": "A32N_INT_SPARES_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_Spares_NORM.png.DDS"
+    },
+    {
+      "image": "A32N_INT_SPARES_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_Spares_EMIS.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DECALS_FCUMIP_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DECALS_FcuMip_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DECALS_FCUMIP_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DECALS_FcuMip_COMP.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DECALS_FCUMIP_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DECALS_FcuMip_NORM.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DECALS_FCUMIP_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DECALS_FcuMip_EMIS.png.DDS"
+    },
+    {
+      "image": "A32N_COCKPIT_GLASS3_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_COCKPIT_GLASS3_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_COCKPIT_GLASS3_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_COCKPIT_GLASS3_COMP.png.DDS"
+    },
+    {
+      "image": "A32N_COCKPIT_GLASS3_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_COCKPIT_GLASS3_NORM.png.DDS"
+    },
+    {
+      "image": "A32N_COCKPIT_GLASS3_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_COCKPIT_GLASS3_EMIS.png.DDS"
+    },
+    {
+      "image": "A32N_COCKPIT_SCREWS_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "4096→1024",
+      "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_COCKPIT_SCREWS_ALBD.PNG.DDS"
+    },
+    {
+      "image": "A32N_COCKPIT_SCREWS_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_COCKPIT_SCREWS_COMP.png.DDS"
+    },
+    {
+      "image": "A32N_COCKPIT_SCREWS_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_COCKPIT_SCREWS_NORM.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DECALS_PEDESTAL_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DECALS_Pedestal_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DECALS_PEDESTAL_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DECALS_Pedestal_COMP.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DECALS_PEDESTAL_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DECALS_Pedestal_NORM.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DECALS_PEDESTAL_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DECALS_Pedestal_EMIS.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DECALS_OVERHEAD_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DECALS_Overhead_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DECALS_OVERHEAD_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "512→512",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DECALS_Overhead_COMP.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DECALS_OVERHEAD_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DECALS_Overhead_NORM.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DECALS_OVERHEAD_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DECALS_Overhead_EMIS.png.DDS"
+    },
+    {
+      "image": "A32N_COCKPIT_MANIPS_1_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_COCKPIT_MANIPS_1_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_COCKPIT_MANIPS_1_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_COCKPIT_MANIPS_1_comp.png.DDS"
+    },
+    {
+      "image": "A32N_COCKPIT_MANIPS_1_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_COCKPIT_MANIPS_1_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DECALS_CB_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DECALS_CB_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DECALS_CB_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DECALS_CB_NORM.png.DDS"
+    },
+    {
+      "image": "A32N_INT_BUTTONANN_LIGHTS_ALBD .PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_BUTTONANN_LIGHTS_ALBD .png.DDS"
+    },
+    {
+      "image": "A32N_INT_BUTTONANN_LIGHTS_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_BUTTONANN_LIGHTS_COMP.png.DDS"
+    },
+    {
+      "image": "A32N_INT_BUTTONANN_LIGHTS_LIT.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_BUTTONANN_LIGHTS_LIT.png.DDS"
+    },
+    {
+      "image": "GLASS_DISPLAYS_GM_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/Glass_Displays_GM_COMP.png.DDS"
+    },
+    {
+      "image": "A32N_KORRY_MANIP_1_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_KORRY_MANIP_1_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_KORRY_MANIP_1_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_KORRY_MANIP_1_comp.png.DDS"
+    },
+    {
+      "image": "A32N_KORRY_MANIP_1_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_KORRY_MANIP_1_norm.png.DDS"
+    },
+    {
+      "image": "A32N_KORRY_MANIP_1_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_KORRY_MANIP_1_EMIS.png.DDS"
+    },
+    {
+      "image": "A32N_INT_PANELS_2_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_PANELS_2_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_PANELS_2_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_PANELS_2_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_PANELS_2_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_PANELS_2_norm.png.DDS"
+    },
+    {
+      "image": "FCUSCREW_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/FCUScrew_ALBD.png.DDS"
+    },
+    {
+      "image": "FCUSCREW_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "512→512",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/FCUScrew_COMP.png.DDS"
+    },
+    {
+      "image": "FCUSCREW_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/FCUScrew_NORM.png.DDS"
+    },
+    {
+      "image": "A32N_INT_CB_PANELS_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_CB_PANELS_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_CB_PANELS_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_CB_PANELS_COMP.PNG.DDS"
+    },
+    {
+      "image": "A32N_INT_CB_PANELS_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_CB_PANELS_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_CB_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_CB_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_CB_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_CB_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_CB_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_CB_NORM.PNG.DDS"
+    },
+    {
+      "image": "A32N_KORRY_MANIP_5_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_KORRY_MANIP_5_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_KORRY_MANIP_5_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_KORRY_MANIP_5_comp.png.DDS"
+    },
+    {
+      "image": "A32N_KORRY_MANIP_5_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_KORRY_MANIP_5_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_PED_L_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_PED_L_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_PED_L_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_PED_L_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_PED_L_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_PED_L_NORM.PNG.DDS"
+    },
+    {
+      "image": "A32N_KORRY_MANIP_6_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_KORRY_MANIP_6_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_KORRY_MANIP_6_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_KORRY_MANIP_6_comp.png.DDS"
+    },
+    {
+      "image": "A32N_KORRY_MANIP_6_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_KORRY_MANIP_6_norm.png.DDS"
+    },
+    {
+      "image": "A32N_KORRY_MANIP_6_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_KORRY_MANIP_6_EMIS.png.DDS"
+    },
+    {
+      "image": "A32N_INT_SPEAKERS_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_SPEAKERS_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_SPEAKERS_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_SPEAKERS_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_SPEAKERS_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_SPEAKERS_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_SPEAKERS_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_SPEAKERS_EMIS.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DETAIL_2_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DETAIL_2_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DETAIL_2_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DETAIL_2_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DETAIL_2_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DETAIL_2_norm.png.DDS"
+    },
+    {
+      "image": "WALL3_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/wall3_NORM.png.DDS"
+    },
+    {
+      "image": "WALL3_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/wall3_COMP.png.DDS"
+    },
+    {
+      "image": "A32N_INT_XPDR_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_XPDR_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_XPDR_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_XPDR_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_XPDR_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_XPDR_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_XPDR_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_XPDR_emis.png.DDS"
+    },
+    {
+      "image": "A32N_COCKPIT_MANIPS_2_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_COCKPIT_MANIPS_2_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_COCKPIT_MANIPS_2_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_COCKPIT_MANIPS_2_COMP.png.DDS"
+    },
+    {
+      "image": "A32N_COCKPIT_MANIPS_2_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_COCKPIT_MANIPS_2_NORM.png.DDS"
+    },
+    {
+      "image": "SCREWBACKGROUND_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/Screwbackground_ALBD.png.DDS"
+    },
+    {
+      "image": "SCREWBACKGROUND_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/Screwbackground_comp.png.DDS"
+    },
+    {
+      "image": "SCREWBACKGROUND_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/Screwbackground_norm.png.DDS"
+    },
+    {
+      "image": "SCREWTYPE2_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/ScrewType2_ALBD.png.DDS"
+    },
+    {
+      "image": "SCREWTYPE2_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/ScrewType2_comp.png.DDS"
+    },
+    {
+      "image": "SCREWTYPE2_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/ScrewType2_norm.png.DDS"
+    },
+    {
+      "image": "SCREWTYPE3_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/ScrewType3_ALBD.png.DDS"
+    },
+    {
+      "image": "SCREWTYPE3_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/ScrewType3_comp.png.DDS"
+    },
+    {
+      "image": "SCREWTYPE3_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/ScrewType3_norm.png.DDS"
+    },
+    {
+      "image": "SCREWTYPE4_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/ScrewType4_ALBD.png.DDS"
+    },
+    {
+      "image": "SCREWTYPE4_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/ScrewType4_comp.png.DDS"
+    },
+    {
+      "image": "SCREWTYPE4_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/ScrewType4_norm.png.DDS"
+    },
+    {
+      "image": "SCREWTYPE5_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/ScrewType5_ALBD.png.DDS"
+    },
+    {
+      "image": "SCREWTYPE5_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/ScrewType5_comp.png.DDS"
+    },
+    {
+      "image": "SCREWTYPE5_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/ScrewType5_norm.png.DDS"
+    },
+    {
+      "image": "DCDUSCREWS_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/DCDUSCrews_ALBD.png.DDS"
+    },
+    {
+      "image": "DCDUSCREWS_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/DCDUSCrews_comp.png.DDS"
+    },
+    {
+      "image": "DCDUSCREWS_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/DCDUSCrews_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_PANELFILLING_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/a32N_INT_PanelFilling_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_PANELFILLING_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/a32N_INT_PanelFilling_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_PANELFILLING_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/a32N_INT_PanelFilling_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_RMPLIGHTS_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_RMPlights_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_RMPLIGHTS_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_RMPlights_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_RMPLIGHTS_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_RMPlights_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_RMPLIGHTS_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_RMPLIGHTS_EMIS.PNG.DDS"
+    },
+    {
+      "image": "A32N_INT_LIGHT_COVER_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_LIGHT_COVER_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_LIGHT_COVER_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_LIGHT_COVER_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_LIGHT_COVER_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_LIGHT_COVER_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_LIGHT_COVER_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_LIGHT_COVER_EMIS.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DETAIL_3_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DETAIL_3_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DETAIL_3_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DETAIL_3_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DETAIL_3_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DETAIL_3_norm.png.DDS"
+    },
+    {
+      "image": "BLINDCOMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "256→256",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/BlindComp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DETAIL_1_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DETAIL_1_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DETAIL_1_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DETAIL_1_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DETAIL_1_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DETAIL_1_norm.png.DDS"
+    },
+    {
+      "image": "LEATHER_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/Leather_ALBD.png.DDS"
+    },
+    {
+      "image": "LEATHER_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/Leather_NORM.png.DDS"
+    },
+    {
+      "image": "LEATHER_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/Leather_COMP.png.DDS"
+    },
+    {
+      "image": "SCREWTYPE10_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/ScrewType10_ALBD.png.DDS"
+    },
+    {
+      "image": "SCREWTYPE10_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/ScrewType10_comp.png.DDS"
+    },
+    {
+      "image": "SCREWTYPE10_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/ScrewType10_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_WALLS_WIND_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_WALLS_WIND_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_WALLS_WIND_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_WALLS_WIND_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_WALLS_WIND_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_WALLS_WIND_norm.png.DDS"
+    },
+    {
+      "image": "WALL4_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/wall4_NORM.png.DDS"
+    },
+    {
+      "image": "EFB_PAD_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/EFB_Pad_ALBD.png.DDS"
+    },
+    {
+      "image": "EFB_PAD_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/EFB_Pad_comp.png.DDS"
+    },
+    {
+      "image": "EFB_PAD_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/EFB_Pad_norm.png.DDS"
+    },
+    {
+      "image": "EFB_PAD_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/EFB_Pad_emis.png.DDS"
+    },
+    {
+      "image": "A32N_INT_EFBGLASS_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_EFBGlass_COMP.png.DDS"
+    },
+    {
+      "image": "WINDSHIELD_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/Windshield_ALBD.png.DDS"
+    },
+    {
+      "image": "WINDSHIELD_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/Windshield_comp.png.DDS"
+    },
+    {
+      "image": "WINDSHIELDDETAIL.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/WindshieldDetail.png.DDS"
+    },
+    {
+      "image": "A32N_INT_COMMON_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "512→512",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_common_COMP.png.DDS"
+    },
+    {
+      "image": "A32N_INT_BLINDS_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "256→256",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_BLINDS_COMP.png.DDS"
+    },
+    {
+      "image": "A32N_INT_MIP_PANELS_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_MIP_PANELS_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_MIP_PANELS_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_MIP_PANELS_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_MIP_PANELS_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_MIP_PANELS_NORM.PNG.DDS"
+    },
+    {
+      "image": "MIPTESTING_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/MipTesting_ALBD.png.DDS"
+    },
+    {
+      "image": "MIPTESTING_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/MipTesting_NORM.png.DDS"
+    },
+    {
+      "image": "MIPDETAIL_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/MipDetail_COMP.png.DDS"
+    },
+    {
+      "image": "A320N_INT_HEADPHONES_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A320N_INT_Headphones_ALBD.png.DDS"
+    },
+    {
+      "image": "A320N_INT_HEADPHONES_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A320N_INT_Headphones_comp.png.DDS"
+    },
+    {
+      "image": "A320N_INT_HEADPHONES_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A320N_INT_Headphones_norm.png.DDS"
+    },
+    {
+      "image": "SCREWTYPE6_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/ScrewType6_ALBD.png.DDS"
+    },
+    {
+      "image": "SCREWTYPE6_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/ScrewType6_comp.png.DDS"
+    },
+    {
+      "image": "SCREWTYPE6_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/ScrewType6_norm.png.DDS"
+    },
+    {
+      "image": "A320_PLASTIC_SOFT_DM_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A320_Plastic_Soft_DM_NORM.png.DDS"
+    },
+    {
+      "image": "A320_PLASTIC_SOFT_DM_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A320_Plastic_Soft_DM_COMP.png.DDS"
+    },
+    {
+      "image": "A320_CABIN_RUBBER_FLOOR_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A320_Cabin_Rubber_Floor_ALBD.png.DDS"
+    },
+    {
+      "image": "A320_CABIN_RUBBER_FLOOR_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A320_Cabin_Rubber_Floor_comp.png.DDS"
+    },
+    {
+      "image": "A320_CABIN_RUBBER_FLOOR_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A320_Cabin_Rubber_Floor_norm.png.DDS"
+    },
+    {
+      "image": "A320_GALLEY_2_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A320_GALLEY_2_ALBD.PNG.DDS"
+    },
+    {
+      "image": "A320_GALLEY_2_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A320_GALLEY_2_COMP.PNG.DDS"
+    },
+    {
+      "image": "A320_GALLEY_2_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A320_GALLEY_2_NORM.PNG.DDS"
+    },
+    {
+      "image": "A320_DECAL_HARDWARE_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "4096→1024",
+      "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_DECAL_HARDWARE_ALBD.PNG.DDS"
+    },
+    {
+      "image": "A320_DECAL_HARDWARE_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_DECAL_HARDWARE_COMP.PNG.DDS"
+    },
+    {
+      "image": "A320_DECAL_HARDWARE_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_DECAL_HARDWARE_NORM.PNG.DDS"
+    },
+    {
+      "image": "A320_DECAL_HARDWARE_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.exterior/A320_DECAL_HARDWARE_EMIS.PNG.DDS"
+    },
+    {
+      "image": "A32N_INT_BUTTONANN_2_LIGHTS_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_BUTTONANN_2_LIGHTS_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_BUTTONANN_LIGHTS_COMP2.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_BUTTONANN_LIGHTS_COMP2.png.DDS"
+    },
+    {
+      "image": "A32N_INT_BUTTONANN_2_LIGHTS_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_BUTTONANN_2_LIGHTS_EMIS.PNG.DDS"
+    },
+    {
+      "image": "A320N_INT_TILLERBASE_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A320N_INT_TILLERBASE_ALBD.png.DDS"
+    },
+    {
+      "image": "A320N_INT_TILLERBASE_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A320N_INT_TILLERBASE_comp.png.DDS"
+    },
+    {
+      "image": "A320N_INT_TILLERBASE_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A320N_INT_TILLERBASE_norm.png.DDS"
+    },
+    {
+      "image": "SCREWTYPE8_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/ScrewType8_ALBD.png.DDS"
+    },
+    {
+      "image": "SCREWTYPE8_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/ScrewType8_comp.png.DDS"
+    },
+    {
+      "image": "SCREWTYPE8_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/ScrewType8_norm.png.DDS"
+    },
+    {
+      "image": "SCREWTYPE9_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/ScrewType9_ALBD.png.DDS"
+    },
+    {
+      "image": "SCREWTYPE9_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/ScrewType9_comp.png.DDS"
+    },
+    {
+      "image": "SCREWTYPE9_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/ScrewType9_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_WALLS_DOOR_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_WALLS_DOOR_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_WALLS_DOOR_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_WALLS_DOOR_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_WALLS_DOOR_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_WALLS_DOOR_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_CONSOLELIGHTS_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_ConsoleLights_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_CONSOLELIGHTS_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_ConsoleLights_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_CONSOLELIGHTS_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_ConsoleLights_emis.png.DDS"
+    },
+    {
+      "image": "A32N_INT_SWITCH_BASES_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_SWITCH_BASES_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_SWITCH_BASES_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_SWITCH_BASES_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_SWITCH_BASES_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_SWITCH_BASES_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_FCUINSETS_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_FCUInsets_EMIS.png.DDS"
+    },
+    {
+      "image": "A32N_INT_WALLS_TOP_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_WALLS_TOP_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_WALLS_TOP_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_WALLS_TOP_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_WALLS_TOP_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_WALLS_TOP_norm.png.DDS"
+    },
+    {
+      "image": "DETAILWALL2_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/DetailWall2_ALBD.png.DDS"
+    },
+    {
+      "image": "DETAILWALL2_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/DetailWall2_NORM.png.DDS"
+    },
+    {
+      "image": "DETAILWALL2_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/DetailWall2_COMP.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DECALS_CBBACK2_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DECALS_CBBack2_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DECALS_CBBACK2_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DECALS_CBBack2_NORM.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DECALS_CBBACK1_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DECALS_CBBack1_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DECALS_CBBACK1_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DECALS_CBBACK1_NORM.PNG.DDS"
+    },
+    {
+      "image": "A32N_INT_SCREW_P_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_SCREW_P_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_SCREW_P_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_SCREW_P_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_SCREW_P_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_SCREW_P_norm.png.DDS"
+    },
+    {
+      "image": "A320N_INT_DATALOADING_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A320N_INT_DataLoading_ALBD.png.DDS"
+    },
+    {
+      "image": "A320N_INT_DATALOADING_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A320N_INT_DataLoading_comp.png.DDS"
+    },
+    {
+      "image": "GEAR_PINS_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/Gear_Pins_ALBD.png.DDS"
+    },
+    {
+      "image": "GEAR_PINS_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/Gear_Pins_COMP.png.DDS"
+    },
+    {
+      "image": "GEAR_PINS_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/Gear_Pins_NORM.png.DDS"
+    },
+    {
+      "image": "A32N_INT_LEATHER_COMPONENTS_1_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_LEATHER_COMPONENTS_1_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_LEATHER_COMPONENTS_1_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_LEATHER_COMPONENTS_1_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_LEATHER_COMPONENTS_1_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_LEATHER_COMPONENTS_1_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_LEATHER_COMPONENTS_2_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_LEATHER_COMPONENTS_2_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_LEATHER_COMPONENTS_2_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_LEATHER_COMPONENTS_2_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_LEATHER_COMPONENTS_2_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_LEATHER_COMPONENTS_2_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_GS_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_GS_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_GS_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_GS_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_GS_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_GS_norm.png.DDS"
+    },
+    {
+      "image": "WALL5_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/wall5_COMP.png.DDS"
+    },
+    {
+      "image": "DETAIL_IMPERFECTION_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/Detail_Imperfection_NORM.png.DDS"
+    },
+    {
+      "image": "WINDSHIELD_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/Windshield_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_TRAY_TABLE_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_TRAY_TABLE_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_TRAY_TABLE_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_TRAY_TABLE_COMP.PNG.DDS"
+    },
+    {
+      "image": "A32N_INT_TRAY_TABLE_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_TRAY_TABLE_norm.png.DDS"
+    },
+    {
+      "image": "PANEL_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/panel_ALBD.png.DDS"
+    },
+    {
+      "image": "PANEL_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/panel_NORM.png.DDS"
+    },
+    {
+      "image": "PANEL_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/panel_COMP.png.DDS"
+    },
+    {
+      "image": "A32N_KORRY_FRAMES_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_KORRY_FRAMES_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_KORRY_FRAMES_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_KORRY_FRAMES_comp.png.DDS"
+    },
+    {
+      "image": "A32N_KORRY_FRAMES_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_KORRY_FRAMES_norm.png.DDS"
+    },
+    {
+      "image": "A32N_KORRY_MANIP_3_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_KORRY_MANIP_3_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_KORRY_MANIP_3_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_KORRY_MANIP_3_comp.png.DDS"
+    },
+    {
+      "image": "A32N_KORRY_MANIP_3_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_KORRY_MANIP_3_norm.png.DDS"
+    },
+    {
+      "image": "A32N_KORRY_MANIP_3_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_KORRY_MANIP_3_EMIS.png.DDS"
+    },
+    {
+      "image": "A32N_INT_KNOBS_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_KNOBS_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_KNOBS_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_KNOBS_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_KNOBS_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_KNOBS_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_KNOBS_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_KNOBS_EMIS.png.DDS"
+    },
+    {
+      "image": "A320N_INT_THROTTLEMARKING_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A320N_INT_THROTTLEMARKING_ALBD.png.DDS"
+    },
+    {
+      "image": "A320N_INT_THROTTLEMARKING_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A320N_INT_THROTTLEMARKING_norm.png.DDS"
+    },
+    {
+      "image": "A320N_INT_THROTTLEMARKING_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A320N_INT_THROTTLEMARKING_emis.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DZUS_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DZUS_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DZUS_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DZUS_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_DZUS_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_DZUS_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_PED_PANELS_T_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_PED_PANELS_T_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_PED_PANELS_T_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_PED_PANELS_T_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_PED_PANELS_T_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_PED_PANELS_T_NORM.PNG.DDS"
+    },
+    {
+      "image": "BATTERED_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/battered_ALBD.png.DDS"
+    },
+    {
+      "image": "BATTERED_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/battered_NORM.png.DDS"
+    },
+    {
+      "image": "BATTERED_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/battered_COMP.png.DDS"
+    },
+    {
+      "image": "A32N_INT_PED_PANELS_B_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_PED_PANELS_B_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_PED_PANELS_B_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_PED_PANELS_B_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_PED_PANELS_B_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_PED_PANELS_B_NORM.PNG.DDS"
+    },
+    {
+      "image": "A32N_INT_OVH_PANELS_T_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_OVH_PANELS_T_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_OVH_PANELS_T_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_OVH_PANELS_T_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_OVH_PANELS_T_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_OVH_PANELS_T_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_OVH_PANELS_M_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_OVH_PANELS_M_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_OVH_PANELS_M_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_OVH_PANELS_M_COMP.png.DDS"
+    },
+    {
+      "image": "A32N_INT_OVH_PANELS_M_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_OVH_PANELS_M_NORM.PNG.DDS"
+    },
+    {
+      "image": "A32N_INT_OVH_PANELS_L_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_OVH_PANELS_L_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_OVH_PANELS_L_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_OVH_PANELS_L_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_OVH_PANELS_L_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_OVH_PANELS_L_NORM.PNG.DDS"
+    },
+    {
+      "image": "DUST_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/Dust_ALBD.png.DDS"
+    },
+    {
+      "image": "DUST_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/Dust_NORM.png.DDS"
+    },
+    {
+      "image": "A32N_INT_FCU_PANELS_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_FCU_PANELS_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_FCU_PANELS_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_FCU_PANELS_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_FCU_PANELS_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_FCU_PANELS_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_TRAY_L_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_TRAY_L_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_TRAY_L_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_TRAY_L_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_TRAY_L_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_TRAY_L_norm.png.DDS"
+    },
+    {
+      "image": "A32N_KORRY_MANIP_4_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_KORRY_MANIP_4_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_KORRY_MANIP_4_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_KORRY_MANIP_4_comp.png.DDS"
+    },
+    {
+      "image": "A32N_KORRY_MANIP_4_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_KORRY_MANIP_4_norm.png.DDS"
+    },
+    {
+      "image": "A32N_KORRY_MANIP_2_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_KORRY_MANIP_2_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_KORRY_MANIP_2_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_KORRY_MANIP_2_COMP.png.DDS"
+    },
+    {
+      "image": "A32N_KORRY_MANIP_2_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_KORRY_MANIP_2_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_MCDU_MANIPS_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_MCDU_MANIPS_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_MCDU_MANIPS_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_MCDU_MANIPS_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_MCDU_MANIPS_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_MCDU_MANIPS_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_KNOBSNEW_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_KNOBSNew_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_KNOBSNEW_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_KNOBSNew_COMP.png.DDS"
+    },
+    {
+      "image": "A32N_INT_KNOBSNEW_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_KNOBSNew_NORM.png.DDS"
+    },
+    {
+      "image": "A32N_INT_KNOBSNEW_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_KNOBSNew_EMIS.png.DDS"
+    },
+    {
+      "image": "A32N_INT_PANELS_1_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_PANELS_1_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_PANELS_1_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_PANELS_1_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_PANELS_1_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_PANELS_1_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_PANELS_1_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_PANELS_1_EMIS.png.DDS"
+    },
+    {
+      "image": "A32N_INT_MIP_FRAMES_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_MIP_FRAMES_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_MIP_FRAMES_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_MIP_FRAMES_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_MIP_FRAMES_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_MIP_FRAMES_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_SCREW_MIP_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_SCREW_MIP_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_SCREW_MIP_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_SCREW_MIP_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_SCREW_MIP_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_SCREW_MIP_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_WALLS_MID_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_WALLS_MID_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_WALLS_MID_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_WALLS_MID_COMP.PNG.DDS"
+    },
+    {
+      "image": "A32N_INT_WALLS_MID_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_WALLS_MID_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_WALLS_AUX_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_WALLS_AUX_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_WALLS_AUX_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_WALLS_AUX_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_WALLS_AUX_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_WALLS_AUX_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_MCDU_SHELL_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_MCDU_SHELL_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_MCDU_SHELL_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_MCDU_SHELL_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_MCDU_SHELL_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_MCDU_SHELL_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_WALLS_REAR_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_WALLS_REAR_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_WALLS_REAR_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_WALLS_REAR_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_WALLS_REAR_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_WALLS_REAR_norm.png.DDS"
+    },
+    {
+      "image": "A320N_INT_FLOOR_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A320N_INT_FLOOR_ALBD.png.DDS"
+    },
+    {
+      "image": "A320N_INT_FLOOR_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A320N_INT_FLOOR_COMP.png.DDS"
+    },
+    {
+      "image": "A320N_INT_FLOOR_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A320N_INT_FLOOR_NORM.png.DDS"
+    },
+    {
+      "image": "DETAILCARPET_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/DetailCarpet_ALBD.png.DDS"
+    },
+    {
+      "image": "DETAILCARPET_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/DetailCarpet_NORM.png.DDS"
+    },
+    {
+      "image": "DETAILCARPET_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/DetailCarpet_COMP.png.DDS"
+    },
+    {
+      "image": "A32N_INT_WALLS_LOWER_MISC_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_WALLS_LOWER_MISC_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_WALLS_LOWER_MISC_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_WALLS_LOWER_MISC_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_WALLS_LOWER_MISC_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_WALLS_LOWER_MISC_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_WALLS_LOWER_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_WALLS_LOWER_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_WALLS_LOWER_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo-enhanced/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_WALLS_LOWER_COMP.PNG.DDS"
+    },
+    {
+      "image": "A32N_INT_WALLS_LOWER_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_WALLS_LOWER_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_JUMPSEAT_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_JUMPSEAT_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_JUMPSEAT_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_JUMPSEAT_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_JUMPSEAT_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_JUMPSEAT_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_GS_SIDE_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_GS_SIDE_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_GS_SIDE_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_GS_SIDE_comp.png.DDS"
+    },
+    {
+      "image": "A32N_INT_GS_SIDE_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_GS_SIDE_norm.png.DDS"
+    },
+    {
+      "image": "A32N_INT_WALLS_WIND2_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_WALLS_WIND2_ALBD.png.DDS"
+    },
+    {
+      "image": "A32N_INT_WALLS_WIND2_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "microsoft-aircraft-a320neo/SimObjects/Airplanes/microsoft-aircraft-a320neo/texture.interior/A32N_INT_WALLS_WIND2_comp.png.DDS"
+    }
+  ]
+}

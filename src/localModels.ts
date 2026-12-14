@@ -166,6 +166,12 @@ export async function download(id: AircraftId) {
     if (!total) throw Error('No hosted assets');
     await Promise.all(Array.from({ length: 5 }, worker));
     install(id, folder, persistent ? 'cached' : 'session');
+    // Drop copies left over from earlier deployments of this aircraft.
+    if (cache) try {
+      const current = new Set(entries.map(entry => new URL(key(id, entry), location.href).href));
+      for (const request of await cache.keys())
+        if (request.url.includes('/assets-local/' + id + '/') && !current.has(request.url)) await cache.delete(request);
+    } catch { /* Cleanup is best effort. */ }
   } catch {
     controller.abort();
     update(id, 'error');

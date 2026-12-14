@@ -10,6 +10,8 @@ import { FeedbackToast, InspectorPanel, InstructionBar } from './ui/Overlays';
 interface Meta {
   generatedAt: string;
   pilotCamera: { eye: [number, number, number]; pitchDeg: number };
+  /** Set when setup-assets also converted the exterior model. */
+  exterior?: unknown;
 }
 
 export function App() {
@@ -25,6 +27,7 @@ export function App() {
         registry.eye.fromArray(meta.pilotCamera.eye);
         registry.pitchDeg = meta.pilotCamera.pitchDeg;
         registry.version = meta.generatedAt;
+        useTrainer.getState().setExteriorAvailable(!!meta.exterior);
         setAssets('ok');
       })
       .catch(() => setAssets('missing'));

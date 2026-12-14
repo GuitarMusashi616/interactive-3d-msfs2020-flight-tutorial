@@ -96,6 +96,9 @@
       "title": "Level at 10,000",
       "kind": "check",
       "instruction": "Watch the FMA: ALTS (capturing) then ALT at 10,000 ft.",
+      "frame": [
+        "display.pfd1"
+      ],
       "expect": {
         "fgc.vert": "ALT",
         "flight.alt": {

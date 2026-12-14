@@ -36,6 +36,9 @@
       "title": "V-speeds on the PFD",
       "kind": "check",
       "instruction": "Check V1 / VR / V2 on the PFD speed tape.",
+      "frame": [
+        "display.pfd1"
+      ],
       "expect": {
         "fms.perf.toSent": true
       },
@@ -46,6 +49,9 @@
       "title": "FMA shows TO / TO",
       "kind": "check",
       "instruction": "Check the top of the PFD: TO (lateral) and TO (vertical) in green.",
+      "frame": [
+        "display.pfd1"
+      ],
       "expect": {
         "fgc.lat": "TO",
         "fgc.vert": "TO"
@@ -81,6 +87,10 @@
       "title": "Lined up",
       "kind": "check",
       "instruction": "Final check: heading 044 matches the runway, flaps 15, trim T/O, displays normal.",
+      "frame": [
+        "display.pfd1",
+        "display.mfd1"
+      ],
       "why": "Last chance to catch a wrong runway or configuration."
     }
   ]

@@ -3,12 +3,18 @@ import { useGLTF } from '@react-three/drei';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { NODE_TO_CONTROL } from '../data/schema';
-import { useTrainer } from '../store';
+import { useTrainer, yokeNeeded } from '../store';
 import { DETENT_ANIM, getSimState, type SimState } from '../sim/sim';
 import { screenMaterial, SCREEN_IDS } from '../displays/displays';
 import { indexModel, registry, resolveNode } from './registry';
 
 const MODEL_URL = '/assets-local/cj4/cockpit.gltf';
+
+/**
+ * Stray parts of the interior model placed ~4.5 m ahead of the nose (never seen from the seat, but
+ * they float in front of the aircraft in the outside view).
+ */
+const STRAY_NODES = new Set(['HANDLING_Yoke_Base', 'HANDLING_YOKE_BASE_1']);
 
 /** Invisible MSFS click-box meshes that must stay raycastable. */
 const HITBOX_NODES = new Set(['HANDLING_Yoke_Hider_1_Add_2', 'HANDLING_Yoke_Hider_2_Add_2']);
@@ -22,6 +28,7 @@ interface MsfsHints {
 function prepareMaterials(root: THREE.Object3D) {
   root.traverse((o) => {
     const mesh = o as THREE.Mesh;
+    if (STRAY_NODES.has(o.name)) o.visible = false;
     if (!mesh.isMesh) return;
     // Legacy "AS_*" screen meshes overlap the WT_* ones.
     if (/^AS_(PFD|MFD|FMS)_Screen/.test(mesh.name) || /^AS_(PFD|MFD|FMS)_Screen/.test(mesh.parent?.name ?? '')) {
@@ -57,6 +64,54 @@ function prepareMaterials(root: THREE.Object3D) {
     if (first && SCREEN_IDS[first.name]) mesh.material = screenMaterial(SCREEN_IDS[first.name]);
     mesh.userData.originalMaterial = mesh.material;
   });
+}
+
+/**
+ * Button lamps: the `*_SEQ1` / `*_SEQ2` decal meshes carry the lit legend in the DECALS emissive map.
+ * In MSFS their emissive is driven by the cockpit XML; here it follows the simulator, and a lamp
+ * only lights when the battery bus is powered. (The RUN/STOP button: SEQ1 = RUN, SEQ2 = STOP.)
+ */
+export const LAMPS: Record<string, (s: SimState) => boolean> = {
+  LIGHTING_Push_Light_Beacon_1_SEQ1: (s) => s.lights.beacon,
+  LIGHTING_Push_Light_Navigation_1_SEQ1: (s) => s.lights.nav,
+  LIGHTING_Push_Light_Taxi_1_SEQ1: (s) => s.lights.taxi,
+  LIGHTING_Push_Light_Logo_1_SEQ1: (s) => s.lights.logo,
+  LIGHTING_Push_Light_Strobe_1_SEQ1: (s) => s.lights.strobe,
+  LIGHTING_Push_Light_Landing_1_SEQ1: (s) => s.lights.landing,
+  LIGHTING_Push_Light_SeatBelt_SEQ1: (s) => s.lights.seatbelt,
+  FUEL_Push_RunStop_1_SEQ1: (s) => s.eng[0].runStop,
+  FUEL_Push_RunStop_2_SEQ1: (s) => s.eng[1].runStop,
+  ENGINE_Push_Starter_1_SEQ1: (s) => s.eng[0].starting,
+  ENGINE_Push_Starter_2_SEQ1: (s) => s.eng[1].starting,
+  ENGINE_Push_Ignition_1_SEQ1: (s) => s.eng[0].ign,
+  ENGINE_Push_Ignition_2_SEQ1: (s) => s.eng[1].ign,
+  DEICE_Push_Pitot_1_SEQ1: (s) => s.pitot[0],
+  DEICE_Push_Pitot_2_SEQ1: (s) => s.pitot[1],
+};
+const LAMP_ON = 2.2;
+
+/** Gives every lamp mesh its own copy of the (shared) decal material, with a white emissive tint. */
+function prepareLamps(root: THREE.Object3D) {
+  const out: { node: string; mat: THREE.MeshStandardMaterial }[] = [];
+  root.traverse((o) => {
+    if (!LAMPS[o.name]) return;
+    o.traverse((m) => {
+      const mesh = m as THREE.Mesh;
+      if (!mesh.isMesh || Array.isArray(mesh.material)) return;
+      // Idempotent: React (StrictMode) may run this twice on the same cached glTF scene.
+      let mat = mesh.userData.lampMaterial as THREE.MeshStandardMaterial | undefined;
+      if (!mat) {
+        mat = (mesh.material as THREE.MeshStandardMaterial).clone();
+        mat.emissive.set(0xffffff);
+        mat.emissiveIntensity = 0;
+        mesh.userData.lampMaterial = mat;
+      }
+      mesh.material = mat;
+      mesh.userData.originalMaterial = mat;
+      out.push({ node: o.name, mat });
+    });
+  });
+  return out;
 }
 
 function isVisibleChain(o: THREE.Object3D | null): boolean {
@@ -122,6 +177,7 @@ export function Cockpit() {
     prepareMaterials(gltf.scene);
     return gltf.scene;
   }, [gltf.scene]);
+  const lamps = useMemo(() => prepareLamps(scene), [scene]);
 
   // One paused action per driven clip; its time is set from the sim every frame.
   const mixer = useMemo(() => new THREE.AnimationMixer(scene), [scene]);
@@ -163,9 +219,15 @@ export function Cockpit() {
       }
     }
     if (changed) mixer.update(0);
+    const powered = s.elec.battery !== 'OFF';
+    for (const l of lamps) {
+      const goal = powered && LAMPS[l.node](s) ? LAMP_ON : 0;
+      const cur = l.mat.emissiveIntensity;
+      if (cur !== goal) l.mat.emissiveIntensity = Math.abs(goal - cur) < 0.02 ? goal : cur + (goal - cur) * Math.min(1, dt * 18);
+    }
     const y1 = registry.byName.get('HANDLING_Yoke_Hider_1');
     const y2 = registry.byName.get('HANDLING_Yoke_Hider_2');
-    if (y1) y1.visible = !s.yokeHidden[0];
+    if (y1) y1.visible = !s.yokeHidden[0] || yokeNeeded(useTrainer.getState());
     if (y2) y2.visible = !s.yokeHidden[1];
   });
 

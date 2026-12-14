@@ -12,6 +12,9 @@
       "title": "Level off at FL240",
       "kind": "check",
       "instruction": "Watch the FMA: ALTS then ALT at FL240.",
+      "frame": [
+        "display.pfd1"
+      ],
       "expect": {
         "fgc.vert": "ALT"
       },

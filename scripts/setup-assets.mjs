@@ -6,7 +6,8 @@
  * committed or redistributed. `assets-local/` is listed in .gitignore.
  *
  * What it does:
- *   1. Copies the CJ4 interior model (CJ4_Cockpit_LODxx.gltf + .bin) out of the game folder.
+ *   1. Copies the CJ4 interior model (CJ4_Cockpit_LODxx.gltf + .bin) and the exterior model
+ *      (CJ4_LODxx.gltf + .bin, skip with --no-exterior) out of the game folder.
  *   2. Decodes every referenced DDS texture (BC1/BC3/BC5-signed/BC7) to WebP, resolving MSFS's
  *      texture fallback folders (fs-base/texture/*).
  *   3. Rewrites the glTF so three.js can load it: MSFT_texture_dds → plain `source`, strips the
@@ -17,7 +18,7 @@
  * The game folder is treated as strictly read-only.
  *
  * Usage:
- *   npm run setup-assets -- [--msfs "/mnt/d/MSFS 2020"] [--lod 0] [--max-size 1024]
+ *   npm run setup-assets -- [--msfs "/mnt/d/MSFS 2020"] [--lod 0] [--max-size 1024] [--no-exterior]
  * Environment: MSFS_ROOT can be used instead of --msfs.
  */
 import fs from 'node:fs';
@@ -193,197 +194,238 @@ async function decodeDds(file) {
 
 // ---------------------------------------------------------------- glTF rewrite
 const MODEL_DIR = path.join(AIRCRAFT, 'model');
-const srcGltf = path.join(MODEL_DIR, `CJ4_Cockpit_LOD${LOD}.gltf`);
-if (!fs.existsSync(srcGltf)) {
-  console.error(`Missing ${srcGltf}`);
+fs.mkdirSync(OUT_TEX, { recursive: true });
+/** Texture files already written in this run (the cockpit and exterior share the folder). */
+const writtenTextures = new Map();
+
+/**
+ * Converts one MSFS model (`<srcGltf>` + its .bin) into `<name>.gltf`, `<name>.bin` and
+ * `<name>-attr.bin` in assets-local/cj4/, decoding its textures into textures/.
+ * `dropSkinned`: remove skinned meshes (MSFS ground crew / wires), keeping their nodes.
+ */
+async function convertModel(srcGltf, name, { dropSkinned = false } = {}) {
+  const gltf = JSON.parse(fs.readFileSync(srcGltf, 'utf8'));
+  const binName = gltf.buffers[0].uri;
+  fs.copyFileSync(path.join(MODEL_DIR, binName), path.join(OUT, `${name}.bin`));
+  gltf.buffers[0].uri = `${name}.bin`;
+  if (dropSkinned) {
+    let dropped = 0;
+    for (const n of gltf.nodes) {
+      if (n.skin !== undefined) {
+        delete n.skin;
+        delete n.mesh;
+        dropped++;
+      }
+    }
+    delete gltf.skins;
+    if (dropped) console.log(`${name}: dropped ${dropped} skinned meshes (ground crew / wires).`);
+  }
+
+  // Vertex attributes: ASOBO_asset_optimized stores NORMAL/TANGENT as int8 (÷127), TEXCOORD_n and
+  // COLOR_0 as IEEE half floats inside SHORT accessors. Standard glTF readers would take the raw
+  // integers, so de-quantize them to float32 in a second buffer. COLOR_0 (MSFS-internal masks) is dropped.
+  {
+    const bin = fs.readFileSync(path.join(MODEL_DIR, binName));
+    const chunks = [];
+    let extraLen = 0;
+    const converted = new Map();
+    const half = (h) => {
+      const s = h & 0x8000 ? -1 : 1;
+      const e = (h >> 10) & 0x1f;
+      const f = h & 0x3ff;
+      if (e === 0) return s * 2 ** -14 * (f / 1024);
+      if (e === 31) return f ? NaN : s * Infinity;
+      return s * 2 ** (e - 15) * (1 + f / 1024);
+    };
+    const NC = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
+    const CS = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5126: 4 };
+    const convert = (ai, kind) => {
+      const key = `${ai}:${kind}`;
+      if (converted.has(key)) return converted.get(key);
+      const acc = gltf.accessors[ai];
+      if (acc.componentType === 5126) return ai; // already float
+      const bv = gltf.bufferViews[acc.bufferView];
+      const nc = NC[acc.type];
+      const cs = CS[acc.componentType];
+      const stride = bv.byteStride || nc * cs;
+      const base = (bv.byteOffset || 0) + (acc.byteOffset || 0);
+      const outNc = kind === 'normal' ? 3 : nc;
+      const out = new Float32Array(acc.count * outNc);
+      for (let i = 0; i < acc.count; i++) {
+        const o = base + i * stride;
+        const v = [];
+        for (let c = 0; c < nc; c++) {
+          const p = o + c * cs;
+          if (kind === 'half') v.push(half(bin.readUInt16LE(p)));
+          else v.push((cs === 1 ? bin.readInt8(p) : bin.readInt16LE(p)) / (cs === 1 ? 127 : 32767));
+        }
+        if (kind === 'normal' || kind === 'tangent') {
+          const len = Math.hypot(v[0], v[1], v[2]) || 1;
+          v[0] /= len; v[1] /= len; v[2] /= len;
+          if (kind === 'tangent') v[3] = v[3] < 0 ? -1 : 1;
+        }
+        for (let c = 0; c < outNc; c++) out[i * outNc + c] = v[c];
+      }
+      const bytes = Buffer.from(out.buffer);
+      gltf.bufferViews.push({ buffer: 1, byteOffset: extraLen, byteLength: bytes.length });
+      chunks.push(bytes);
+      extraLen += bytes.length;
+      const newAcc = { bufferView: gltf.bufferViews.length - 1, componentType: 5126, count: acc.count, type: outNc === 3 ? 'VEC3' : acc.type };
+      gltf.accessors.push(newAcc);
+      const idx = gltf.accessors.length - 1;
+      converted.set(key, idx);
+      return idx;
+    };
+    // Index sub-ranges: optimized meshes share one big index accessor between primitives; each primitive
+    // draws `PrimitiveCount` triangles from `StartIndex`, offset by `BaseVertexIndex` (extras.ASOBO_primitive).
+    let rebased = 0;
+    const rebaseIndices = (prim) => {
+      const info = prim.extras?.ASOBO_primitive;
+      if (!info || prim.indices === undefined) return;
+      const acc = gltf.accessors[prim.indices];
+      const bv = gltf.bufferViews[acc.bufferView];
+      const cs = CS[acc.componentType];
+      const start = info.StartIndex || 0;
+      const count = (info.PrimitiveCount ?? acc.count / 3) * 3;
+      const baseVertex = info.BaseVertexIndex || 0;
+      const base = (bv.byteOffset || 0) + (acc.byteOffset || 0) + start * cs;
+      const out = new Uint32Array(count);
+      for (let i = 0; i < count; i++) {
+        const p = base + i * cs;
+        out[i] = (cs === 2 ? bin.readUInt16LE(p) : cs === 1 ? bin.readUInt8(p) : bin.readUInt32LE(p)) + baseVertex;
+      }
+      // MSFS triangles are wound clockwise (D3D); glTF/three.js expect counter-clockwise front faces.
+      for (let i = 0; i + 2 < count; i += 3) {
+        const t = out[i + 1];
+        out[i + 1] = out[i + 2];
+        out[i + 2] = t;
+      }
+      const bytes = Buffer.from(out.buffer);
+      gltf.bufferViews.push({ buffer: 1, byteOffset: extraLen, byteLength: bytes.length, target: 34963 });
+      chunks.push(bytes);
+      extraLen += bytes.length;
+      gltf.accessors.push({ bufferView: gltf.bufferViews.length - 1, componentType: 5125, count, type: 'SCALAR' });
+      prim.indices = gltf.accessors.length - 1;
+      rebased++;
+    };
+    for (const mesh of gltf.meshes) {
+      for (const prim of mesh.primitives) {
+        rebaseIndices(prim);
+        const at = prim.attributes;
+        for (const name of Object.keys(at)) {
+          if (name.startsWith('COLOR_')) delete at[name];
+          else if (name === 'NORMAL') at[name] = convert(at[name], 'normal');
+          else if (name === 'TANGENT') at[name] = convert(at[name], 'tangent');
+          else if (name.startsWith('TEXCOORD_')) at[name] = convert(at[name], 'half');
+        }
+        delete prim.extras;
+      }
+    }
+    fs.writeFileSync(path.join(OUT, `${name}-attr.bin`), Buffer.concat(chunks));
+    gltf.buffers.push({ uri: `${name}-attr.bin`, byteLength: extraLen });
+    console.log(`${name}: de-quantized ${converted.size} vertex attribute accessors, re-based ${rebased} index ranges (+${(extraLen / 1e6).toFixed(1)} MB).`);
+  }
+
+  // Images: decode + rewrite URIs
+  const report = [];
+  const failedImages = new Set();
+  let done = 0;
+  for (const [i, img] of gltf.images.entries()) {
+    const base = img.uri.split(/[\\/]/).pop();
+    const outName = base.replace(/\.(PNG|TIF|TGA|JPG)?\.?DDS$/i, '').toLowerCase() + '.webp';
+    delete img.extras;
+    img.uri = `textures/${outName}`;
+    img.mimeType = 'image/webp';
+    const src = texIndex.get(base.toUpperCase());
+    const outPath = path.join(OUT_TEX, outName);
+    ++done;
+    if (writtenTextures.has(outName)) {
+      const prev = writtenTextures.get(outName);
+      report.push(prev);
+      if (prev.status !== 'ok') failedImages.add(i);
+      continue;
+    }
+    if (process.stdout.isTTY) process.stdout.write(`\r[${done}/${gltf.images.length}] ${base.padEnd(48)}`);
+    if (!src) {
+      report.push({ image: base, status: 'missing' });
+      writtenTextures.set(outName, report[report.length - 1]);
+      failedImages.add(i);
+      continue;
+    }
+    try {
+      const { rgba, w, h, dds } = await decodeDds(src);
+      const isNormal = /_NORM\./i.test(base);
+      await sharp(rgba, { raw: { width: w, height: h, channels: 4 } })
+        .webp({ quality: isNormal ? 95 : 88, alphaQuality: 90 })
+        .toFile(outPath);
+      report.push({ image: base, status: 'ok', format: dds.format, size: `${dds.width}→${w}`, from: path.relative(PKG_ROOT, src) });
+    } catch (e) {
+      report.push({ image: base, status: 'failed', error: String(e.message || e) });
+      failedImages.add(i);
+    }
+    writtenTextures.set(outName, report[report.length - 1]);
+  }
+  if (process.stdout.isTTY) process.stdout.write('\n');
+
+  // Textures: MSFT_texture_dds → source
+  for (const tex of gltf.textures) {
+    const ext = tex.extensions?.MSFT_texture_dds;
+    if (ext && tex.source === undefined) tex.source = ext.source;
+    delete tex.extensions;
+  }
+  // Textures whose image failed: drop references from materials (flat material fallback).
+  const badTextures = new Set(gltf.textures.map((t, i) => (failedImages.has(t.source) ? i : -1)).filter((i) => i >= 0));
+  const stripBadTex = (obj) => {
+    if (!obj || typeof obj !== 'object') return;
+    for (const k of Object.keys(obj)) {
+      const v = obj[k];
+      if (v && typeof v === 'object' && typeof v.index === 'number' && k.endsWith('Texture') && badTextures.has(v.index)) delete obj[k];
+      else stripBadTex(v);
+    }
+  };
+
+  // Materials: strip ASOBO_* extensions but keep useful hints in extras.
+  const materialHints = {};
+  for (const mat of gltf.materials) {
+    stripBadTex(mat);
+    const ext = mat.extensions || {};
+    const hints = {};
+    if (ext.ASOBO_material_invisible || ext.ASOBO_material_environment_occluder) hints.invisible = true;
+    if (ext.ASOBO_material_glass || ext.ASOBO_material_kitty_glass) hints.glass = true;
+    if (ext.ASOBO_material_blend_gbuffer) hints.decal = true;
+    if (Object.keys(hints).length) {
+      mat.extras = { ...(mat.extras || {}), msfs: hints };
+      materialHints[mat.name] = hints;
+    }
+    delete mat.extensions;
+  }
+  // Mesh/node-level ASOBO extensions (tags etc.)
+  for (const coll of ['meshes', 'nodes']) for (const o of gltf[coll] || []) delete o.extensions;
+  delete gltf.asset.extensions;
+  gltf.extensionsUsed = (gltf.extensionsUsed || []).filter((e) => e.startsWith('KHR_'));
+  gltf.extensionsRequired = (gltf.extensionsRequired || []).filter((e) => e.startsWith('KHR_'));
+  if (!gltf.extensionsUsed.length) delete gltf.extensionsUsed;
+  if (!gltf.extensionsRequired.length) delete gltf.extensionsRequired;
+
+  fs.writeFileSync(path.join(OUT, `${name}.gltf`), JSON.stringify(gltf));
+  return { gltf, report, materialHints };
+}
+
+const srcCockpit = path.join(MODEL_DIR, `CJ4_Cockpit_LOD${LOD}.gltf`);
+if (!fs.existsSync(srcCockpit)) {
+  console.error(`Missing ${srcCockpit}`);
   process.exit(1);
 }
-fs.mkdirSync(OUT_TEX, { recursive: true });
+const cockpit = await convertModel(srcCockpit, 'cockpit');
 
-const gltf = JSON.parse(fs.readFileSync(srcGltf, 'utf8'));
-const binName = gltf.buffers[0].uri;
-fs.copyFileSync(path.join(MODEL_DIR, binName), path.join(OUT, 'cockpit.bin'));
-gltf.buffers[0].uri = 'cockpit.bin';
-
-// Vertex attributes: ASOBO_asset_optimized stores NORMAL/TANGENT as int8 (÷127), TEXCOORD_n and
-// COLOR_0 as IEEE half floats inside SHORT accessors. Standard glTF readers would take the raw
-// integers, so de-quantize them to float32 in a second buffer. COLOR_0 (MSFS-internal masks) is dropped.
-{
-  const bin = fs.readFileSync(path.join(MODEL_DIR, binName));
-  const chunks = [];
-  let extraLen = 0;
-  const converted = new Map();
-  const half = (h) => {
-    const s = h & 0x8000 ? -1 : 1;
-    const e = (h >> 10) & 0x1f;
-    const f = h & 0x3ff;
-    if (e === 0) return s * 2 ** -14 * (f / 1024);
-    if (e === 31) return f ? NaN : s * Infinity;
-    return s * 2 ** (e - 15) * (1 + f / 1024);
-  };
-  const NC = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
-  const CS = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5126: 4 };
-  const convert = (ai, kind) => {
-    const key = `${ai}:${kind}`;
-    if (converted.has(key)) return converted.get(key);
-    const acc = gltf.accessors[ai];
-    if (acc.componentType === 5126) return ai; // already float
-    const bv = gltf.bufferViews[acc.bufferView];
-    const nc = NC[acc.type];
-    const cs = CS[acc.componentType];
-    const stride = bv.byteStride || nc * cs;
-    const base = (bv.byteOffset || 0) + (acc.byteOffset || 0);
-    const outNc = kind === 'normal' ? 3 : nc;
-    const out = new Float32Array(acc.count * outNc);
-    for (let i = 0; i < acc.count; i++) {
-      const o = base + i * stride;
-      const v = [];
-      for (let c = 0; c < nc; c++) {
-        const p = o + c * cs;
-        if (kind === 'half') v.push(half(bin.readUInt16LE(p)));
-        else v.push((cs === 1 ? bin.readInt8(p) : bin.readInt16LE(p)) / (cs === 1 ? 127 : 32767));
-      }
-      if (kind === 'normal' || kind === 'tangent') {
-        const len = Math.hypot(v[0], v[1], v[2]) || 1;
-        v[0] /= len; v[1] /= len; v[2] /= len;
-        if (kind === 'tangent') v[3] = v[3] < 0 ? -1 : 1;
-      }
-      for (let c = 0; c < outNc; c++) out[i * outNc + c] = v[c];
-    }
-    const bytes = Buffer.from(out.buffer);
-    gltf.bufferViews.push({ buffer: 1, byteOffset: extraLen, byteLength: bytes.length });
-    chunks.push(bytes);
-    extraLen += bytes.length;
-    const newAcc = { bufferView: gltf.bufferViews.length - 1, componentType: 5126, count: acc.count, type: outNc === 3 ? 'VEC3' : acc.type };
-    gltf.accessors.push(newAcc);
-    const idx = gltf.accessors.length - 1;
-    converted.set(key, idx);
-    return idx;
-  };
-  // Index sub-ranges: optimized meshes share one big index accessor between primitives; each primitive
-  // draws `PrimitiveCount` triangles from `StartIndex`, offset by `BaseVertexIndex` (extras.ASOBO_primitive).
-  let rebased = 0;
-  const rebaseIndices = (prim) => {
-    const info = prim.extras?.ASOBO_primitive;
-    if (!info || prim.indices === undefined) return;
-    const acc = gltf.accessors[prim.indices];
-    const bv = gltf.bufferViews[acc.bufferView];
-    const cs = CS[acc.componentType];
-    const start = info.StartIndex || 0;
-    const count = (info.PrimitiveCount ?? acc.count / 3) * 3;
-    const baseVertex = info.BaseVertexIndex || 0;
-    const base = (bv.byteOffset || 0) + (acc.byteOffset || 0) + start * cs;
-    const out = new Uint32Array(count);
-    for (let i = 0; i < count; i++) {
-      const p = base + i * cs;
-      out[i] = (cs === 2 ? bin.readUInt16LE(p) : cs === 1 ? bin.readUInt8(p) : bin.readUInt32LE(p)) + baseVertex;
-    }
-    // MSFS triangles are wound clockwise (D3D); glTF/three.js expect counter-clockwise front faces.
-    for (let i = 0; i + 2 < count; i += 3) {
-      const t = out[i + 1];
-      out[i + 1] = out[i + 2];
-      out[i + 2] = t;
-    }
-    const bytes = Buffer.from(out.buffer);
-    gltf.bufferViews.push({ buffer: 1, byteOffset: extraLen, byteLength: bytes.length, target: 34963 });
-    chunks.push(bytes);
-    extraLen += bytes.length;
-    gltf.accessors.push({ bufferView: gltf.bufferViews.length - 1, componentType: 5125, count, type: 'SCALAR' });
-    prim.indices = gltf.accessors.length - 1;
-    rebased++;
-  };
-  for (const mesh of gltf.meshes) {
-    for (const prim of mesh.primitives) {
-      rebaseIndices(prim);
-      const at = prim.attributes;
-      for (const name of Object.keys(at)) {
-        if (name.startsWith('COLOR_')) delete at[name];
-        else if (name === 'NORMAL') at[name] = convert(at[name], 'normal');
-        else if (name === 'TANGENT') at[name] = convert(at[name], 'tangent');
-        else if (name.startsWith('TEXCOORD_')) at[name] = convert(at[name], 'half');
-      }
-      delete prim.extras;
-    }
-  }
-  fs.writeFileSync(path.join(OUT, 'cockpit-attr.bin'), Buffer.concat(chunks));
-  gltf.buffers.push({ uri: 'cockpit-attr.bin', byteLength: extraLen });
-  console.log(`De-quantized ${converted.size} vertex attribute accessors, re-based ${rebased} index ranges (+${(extraLen / 1e6).toFixed(1)} MB).`);
-}
-
-// Images: decode + rewrite URIs
-const report = [];
-const failedImages = new Set();
-let done = 0;
-for (const [i, img] of gltf.images.entries()) {
-  const base = img.uri.split(/[\\/]/).pop();
-  const outName = base.replace(/\.(PNG|TIF|TGA|JPG)?\.?DDS$/i, '').toLowerCase() + '.webp';
-  delete img.extras;
-  img.uri = `textures/${outName}`;
-  img.mimeType = 'image/webp';
-  const src = texIndex.get(base.toUpperCase());
-  const outPath = path.join(OUT_TEX, outName);
-  ++done;
-  if (process.stdout.isTTY) process.stdout.write(`\r[${done}/${gltf.images.length}] ${base.padEnd(48)}`);
-  if (!src) {
-    report.push({ image: base, status: 'missing' });
-    failedImages.add(i);
-    continue;
-  }
-  try {
-    const { rgba, w, h, dds } = await decodeDds(src);
-    const isNormal = /_NORM\./i.test(base);
-    await sharp(rgba, { raw: { width: w, height: h, channels: 4 } })
-      .webp({ quality: isNormal ? 95 : 88, alphaQuality: 90 })
-      .toFile(outPath);
-    report.push({ image: base, status: 'ok', format: dds.format, size: `${dds.width}→${w}`, from: path.relative(PKG_ROOT, src) });
-  } catch (e) {
-    report.push({ image: base, status: 'failed', error: String(e.message || e) });
-    failedImages.add(i);
-  }
-}
-if (process.stdout.isTTY) process.stdout.write('\n');
-
-// Textures: MSFT_texture_dds → source
-for (const tex of gltf.textures) {
-  const ext = tex.extensions?.MSFT_texture_dds;
-  if (ext && tex.source === undefined) tex.source = ext.source;
-  delete tex.extensions;
-}
-// Textures whose image failed: drop references from materials (flat material fallback).
-const badTextures = new Set(gltf.textures.map((t, i) => (failedImages.has(t.source) ? i : -1)).filter((i) => i >= 0));
-const stripBadTex = (obj) => {
-  if (!obj || typeof obj !== 'object') return;
-  for (const k of Object.keys(obj)) {
-    const v = obj[k];
-    if (v && typeof v === 'object' && typeof v.index === 'number' && k.endsWith('Texture') && badTextures.has(v.index)) delete obj[k];
-    else stripBadTex(v);
-  }
-};
-
-// Materials: strip ASOBO_* extensions but keep useful hints in extras.
-const materialHints = {};
-for (const mat of gltf.materials) {
-  stripBadTex(mat);
-  const ext = mat.extensions || {};
-  const hints = {};
-  if (ext.ASOBO_material_invisible || ext.ASOBO_material_environment_occluder) hints.invisible = true;
-  if (ext.ASOBO_material_glass || ext.ASOBO_material_kitty_glass) hints.glass = true;
-  if (ext.ASOBO_material_blend_gbuffer) hints.decal = true;
-  if (Object.keys(hints).length) {
-    mat.extras = { ...(mat.extras || {}), msfs: hints };
-    materialHints[mat.name] = hints;
-  }
-  delete mat.extensions;
-}
-// Mesh/node-level ASOBO extensions (tags etc.)
-for (const coll of ['meshes', 'nodes']) for (const o of gltf[coll] || []) delete o.extensions;
-delete gltf.asset.extensions;
-gltf.extensionsUsed = (gltf.extensionsUsed || []).filter((e) => e.startsWith('KHR_'));
-gltf.extensionsRequired = (gltf.extensionsRequired || []).filter((e) => e.startsWith('KHR_'));
-if (!gltf.extensionsUsed.length) delete gltf.extensionsUsed;
-if (!gltf.extensionsRequired.length) delete gltf.extensionsRequired;
-
-fs.writeFileSync(path.join(OUT, 'cockpit.gltf'), JSON.stringify(gltf));
+// Exterior (fuselage, wings, engines, gear, control surfaces): MSFS shows it around the interior too
+// (model.cfg withInterior_showExterior), so it shares the cockpit's coordinate frame.
+const srcExterior = path.join(MODEL_DIR, `CJ4_LOD${LOD}.gltf`);
+let exterior = null;
+if (args.includes('--no-exterior')) console.log('Exterior skipped (--no-exterior).');
+else if (!fs.existsSync(srcExterior)) console.warn(`Exterior model not found (${srcExterior}): skipped.`);
+else exterior = await convertModel(srcExterior, 'exterior', { dropSkinned: true });
+if (!exterior) for (const f of ['exterior.gltf', 'exterior.bin', 'exterior-attr.bin']) fs.rmSync(path.join(OUT, f), { force: true });
 
 // ---------------------------------------------------------------- camera / meta
 // cameras.cfg: eyepoint (feet, from datum: longitudinal, lateral, vertical) + Pilot camera InitialXyz
@@ -403,20 +445,24 @@ const eye = [
 ];
 const meta = {
   generatedAt: new Date().toISOString(),
-  source: path.relative(MSFS_ROOT, srcGltf),
+  source: path.relative(MSFS_ROOT, srcCockpit),
+  exterior: exterior ? { source: path.relative(MSFS_ROOT, srcExterior), textures: exterior.report } : null,
   lod: LOD,
   maxTextureSize: MAX_SIZE,
   pilotCamera: { eye, pitchDeg: pbh[0], headingDeg: pbh[2] ?? 0, cameraCfg: { eyepointFt: eyeFt, initialXyz: xyz, initialPbh: pbh } },
-  materialHints,
-  textures: report,
+  materialHints: { ...cockpit.materialHints, ...(exterior?.materialHints ?? {}) },
+  textures: cockpit.report,
 };
 fs.writeFileSync(path.join(OUT, 'meta.json'), JSON.stringify(meta, null, 2));
 
 // Node-name index for the control inspector / mapping work (names only).
-fs.writeFileSync(path.join(OUT, 'node-names.txt'), gltf.nodes.map((n) => n.name).filter(Boolean).sort().join('\n'));
+fs.writeFileSync(path.join(OUT, 'node-names.txt'), cockpit.gltf.nodes.map((n) => n.name).filter(Boolean).sort().join('\n'));
 
-const ok = report.filter((r) => r.status === 'ok').length;
-console.log(`\nTextures: ${ok}/${report.length} converted`);
-for (const r of report.filter((r) => r.status !== 'ok')) console.log(`  ${r.status.toUpperCase()}: ${r.image}${r.error ? ' — ' + r.error : ''}`);
+for (const [label, m] of [['Cockpit', cockpit], ['Exterior', exterior]]) {
+  if (!m) continue;
+  const ok = m.report.filter((r) => r.status === 'ok').length;
+  console.log(`\n${label} textures: ${ok}/${m.report.length} converted`);
+  for (const r of m.report.filter((r) => r.status !== 'ok')) console.log(`  ${r.status.toUpperCase()}: ${r.image}${r.error ? ' — ' + r.error : ''}`);
+}
 console.log(`Pilot eye (glTF metres): ${eye.map((v) => v.toFixed(3)).join(', ')}  pitch ${pbh[0]}°`);
 console.log(`Wrote ${path.relative(REPO, OUT)}/ (git-ignored, personal use only).`);

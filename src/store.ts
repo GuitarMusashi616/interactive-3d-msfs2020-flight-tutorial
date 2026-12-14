@@ -53,6 +53,10 @@ interface TrainerState {
   cameraMode: CameraMode;
   seatRequest: number;
   focusRequest: number;
+  /** Bumped to fly the camera outside, around the aircraft. */
+  exteriorRequest: number;
+  /** The exterior model was converted (meta.json) and is shown. */
+  exteriorAvailable: boolean;
   modelStatus: 'loading' | 'ready' | 'missing';
   missingNodes: string[];
 
@@ -78,6 +82,8 @@ interface TrainerState {
   setHoverControl: (id: string | null) => void;
   setCameraMode: (m: CameraMode) => void;
   backToSeat: () => void;
+  viewExterior: () => void;
+  setExteriorAvailable: (v: boolean) => void;
   refocus: () => void;
   setModelStatus: (s: TrainerState['modelStatus'], missing?: string[]) => void;
   togglePanel: () => void;
@@ -102,9 +108,6 @@ function stepAt(procId: string, i: number): Step | undefined {
 function entering(procId: string, i: number) {
   cancelAdvance();
   const step = stepAt(procId, i);
-  const sim = getSimState();
-  if (step?.targets.some((t) => YOKE_TARGETS.has(t)) && sim.yokeHidden[0])
-    useSim.getState().replace({ ...sim, yokeHidden: [false, sim.yokeHidden[1]] });
   return {
     stepIndex: i,
     ...freshStep,
@@ -115,7 +118,13 @@ function entering(procId: string, i: number) {
 
 function loadSim(procId: string, stepIndex = 0) {
   const proc = DATA.procedures.find((p) => p.id === procId);
-  if (proc) useSim.getState().replace(computeStart(proc, stepIndex));
+  // Hidden yokes are a view preference: they stay hidden across steps and procedures.
+  if (proc) useSim.getState().replace({ ...computeStart(proc, stepIndex), yokeHidden: getSimState().yokeHidden });
+}
+
+/** The current step uses the pilot's yoke (trim switch, rotate): it is shown even if hidden. */
+export function yokeNeeded(s: Pick<TrainerState, 'procedureId' | 'stepIndex' | 'completed'>): boolean {
+  return !!currentStep(s)?.targets.some((t) => YOKE_TARGETS.has(t));
 }
 
 export const useTrainer = create<TrainerState>((set, get) => {
@@ -162,6 +171,8 @@ export const useTrainer = create<TrainerState>((set, get) => {
     cameraMode: 'look',
     seatRequest: 0,
     focusRequest: 0,
+    exteriorRequest: 0,
+    exteriorAvailable: false,
     modelStatus: 'loading',
     missingNodes: [],
     panelCollapsed: false,
@@ -215,7 +226,15 @@ export const useTrainer = create<TrainerState>((set, get) => {
       }
       if (s.cduFocused && !isCduKey(id)) set({ cduFocused: false });
       if (isYokeHider(id)) {
+        if (id === 'yoke_hider_l' && yokeNeeded(s)) {
+          fb('info', 'This step uses the yoke, so it stays visible for now.');
+          return;
+        }
         run(id!, 'click', info);
+        return;
+      }
+      if (id?.startsWith('display.')) {
+        fb('info', `That's the ${DATA.controls[id].label}: a display, there is nothing to press on it.`);
         return;
       }
       const step = currentStep(s);
@@ -295,6 +314,8 @@ export const useTrainer = create<TrainerState>((set, get) => {
     setHoverControl: (hoverControl) => set({ hoverControl }),
     setCameraMode: (cameraMode) => set({ cameraMode }),
     backToSeat: () => set((s) => ({ seatRequest: s.seatRequest + 1 })),
+    viewExterior: () => set((s) => ({ exteriorRequest: s.exteriorRequest + 1 })),
+    setExteriorAvailable: (exteriorAvailable) => set({ exteriorAvailable }),
     refocus: () => set((s) => ({ focusRequest: s.focusRequest + 1 })),
     setModelStatus: (modelStatus, missing = []) => set({ modelStatus, missingNodes: missing }),
     togglePanel: () => set((s) => ({ panelCollapsed: !s.panelCollapsed })),

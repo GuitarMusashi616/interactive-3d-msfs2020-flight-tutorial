@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { EffectComposer, Outline } from '@react-three/postprocessing';
 import { BlendFunction, KernelSize } from 'postprocessing';
 import * as THREE from 'three';
 import { currentStep, highlightActive, highlightTargets, useTrainer } from '../store';
-import { meshesOf, registry } from './registry';
+import { cameraOutside, meshesOf, registry } from './registry';
 
 /**
  * Adds a glow "skin" to each mesh: a child mesh that shares the geometry and draws with an additive
@@ -43,7 +43,7 @@ function useGlowOverlay(meshes: THREE.Mesh[], color: string, pulse: boolean, bas
   });
 }
 
-/** Current-step target: pulsing glow + screen-space outline (visible through occluders) + scene dimming. */
+/** Current-step target: pulsing screen-space outline (visible through occluders) + scene dimming. */
 export function TargetHighlight() {
   const step = useTrainer(currentStep);
   const active = useTrainer(highlightActive);
@@ -54,17 +54,25 @@ export function TargetHighlight() {
     [active, step, clicked],
   );
   const meshes = useMemo(() => (ready ? meshesOf(targets) : []), [targets, ready]);
-  useGlowOverlay(meshes, '#22d3ee', true);
-  useDimming(meshes.length > 0);
+  // From outside the aircraft the x-ray outline would shine through the fuselage: hide it there.
+  const [outside, setOutside] = useState(false);
+  useFrame(({ camera }) => {
+    const o = cameraOutside(camera);
+    if (o !== outside) setOutside(o);
+  });
+  // No glow fill on the target: a cyan fill reads as the button's own lamp being lit (that then
+  // "goes out" when clicked). The pulsing screen-space outline carries the highlight, and the real
+  // button lamps (Cockpit LAMPS) follow the simulator.
+  useDimming(meshes.length > 0 && !outside);
 
   return (
     <EffectComposer multisampling={4} autoClear={false}>
       <Outline
-        selection={meshes}
+        selection={outside ? [] : meshes}
         blendFunction={BlendFunction.SCREEN}
         visibleEdgeColor={0x22d3ee}
         hiddenEdgeColor={0x0891b2}
-        edgeStrength={6}
+        edgeStrength={8}
         pulseSpeed={0.6}
         kernelSize={KernelSize.SMALL}
         blur

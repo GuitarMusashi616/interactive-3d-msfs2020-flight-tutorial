@@ -103,6 +103,9 @@
       "title": "Engines spooled down",
       "kind": "check",
       "instruction": "Watch N2 drop to zero on both engines.",
+      "frame": [
+        "display.mfd1"
+      ],
       "expect": {
         "eng.0.n2": {
           "max": 5

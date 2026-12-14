@@ -16,7 +16,19 @@ export const registry = {
   version: '',
   /** Current animation fraction per driven clip (for debugging / checks, e.g. flaps at 0.5 = 15°). */
   anims: new Map<string, number>(),
+  /** Bounds of the exterior model (gear down), once it has loaded: frames the outside view. */
+  exteriorBox: null as THREE.Box3 | null,
+  exteriorRoot: null as THREE.Object3D | null,
 };
+
+/** Controls whose union is the pilot's CDU unit (screen corner keys + bottom row). */
+export const CDU_FRAME = ['cdu.screen', 'cdu.l1', 'cdu.r1', 'cdu.l6', 'cdu.r6', 'cdu.z', 'cdu.exec', 'cdu.idx'];
+
+const _camPos = new THREE.Vector3();
+/** The camera is outside the aircraft (✈ Outside view): no cockpit callouts / target outlines. */
+export function cameraOutside(camera: THREE.Camera): boolean {
+  return !!registry.exteriorBox && !registry.exteriorBox.containsPoint(camera.getWorldPosition(_camPos));
+}
 
 export function indexModel(root: THREE.Object3D, gltfNodeNames: string[]): string[] {
   registry.root = root;

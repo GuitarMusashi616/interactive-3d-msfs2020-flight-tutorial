@@ -456,28 +456,31 @@ button.on {
 }
 
 /* ---------- 3D callout ---------- */
-.callout {
-  position: relative;
-  width: 0;
-  height: 0;
-}
-.callout-line {
+.callout-layer {
   position: absolute;
-  left: -4px;
-  top: -66px;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 5;
+}
+.callout-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   overflow: visible;
 }
-.callout-line circle {
+.callout-svg circle {
   fill: var(--accent);
 }
-.callout-line line {
+.callout-svg line {
   stroke: var(--accent);
   stroke-width: 2;
 }
 .callout-card {
   position: absolute;
-  left: 84px;
-  bottom: 60px;
+  left: 0;
+  top: 0;
   width: 270px;
   background: rgba(10, 20, 28, 0.94);
   border: 1px solid var(--accent);

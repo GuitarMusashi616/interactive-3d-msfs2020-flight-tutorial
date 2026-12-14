@@ -1066,6 +1066,51 @@
         "CDU_Push_plusMinus_1"
       ],
       "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "display.pfd1": {
+      "label": "PFD 1 (left)",
+      "panel": "Pilot's displays",
+      "location": "the left-most display, in front of the pilot",
+      "nodes": [
+        "WT_PFD_Screen_L"
+      ],
+      "msfs": "A display: nothing to click, just read it."
+    },
+    "display.mfd1": {
+      "label": "MFD 1 (engines)",
+      "panel": "Pilot's displays",
+      "location": "the second display from the left, inboard of the pilot's PFD (engine indications on the left side)",
+      "nodes": [
+        "WT_MFD_Screen_L"
+      ],
+      "msfs": "A display: nothing to click, just read it."
+    },
+    "display.mfd2": {
+      "label": "MFD 2",
+      "panel": "Copilot's displays",
+      "location": "the second display from the right, inboard of the copilot's PFD",
+      "nodes": [
+        "WT_MFD_Screen_R"
+      ],
+      "msfs": "A display: nothing to click, just read it."
+    },
+    "display.pfd2": {
+      "label": "PFD 2 (right)",
+      "panel": "Copilot's displays",
+      "location": "the right-most display, in front of the copilot",
+      "nodes": [
+        "WT_PFD_Screen_R"
+      ],
+      "msfs": "A display: nothing to click, just read it."
+    },
+    "display.stby": {
+      "label": "Standby instrument",
+      "panel": "Pilot's displays",
+      "location": "the small standby display between the pilot's PFD and MFD, below the glareshield",
+      "nodes": [
+        "AttitudeBackup_Screen"
+      ],
+      "msfs": "A display: nothing to click, just read it."
     }
   }
 }

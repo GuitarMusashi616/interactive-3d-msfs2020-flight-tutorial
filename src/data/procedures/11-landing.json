@@ -12,6 +12,10 @@
       "title": "Stabilised",
       "kind": "check",
       "instruction": "Check: gear down (3 green), flaps 35, on VAPP, LOC and GS centred.",
+      "frame": [
+        "display.pfd1",
+        "display.mfd1"
+      ],
       "why": "Not stable by 1,000 ft above the runway = go around."
     },
     {
@@ -19,6 +23,9 @@
       "title": "Minimums",
       "kind": "check",
       "instruction": "Approaching 200 ft above the runway: runway in sight?",
+      "frame": [
+        "display.pfd1"
+      ],
       "expect": {
         "flight.agl": {
           "max": 250

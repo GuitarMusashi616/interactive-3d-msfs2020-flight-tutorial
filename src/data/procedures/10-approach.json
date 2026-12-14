@@ -55,6 +55,9 @@
       "title": "Localizer capture",
       "kind": "check",
       "instruction": "Watch LOC turn green as the aircraft turns onto the inbound course.",
+      "frame": [
+        "display.pfd1"
+      ],
       "expect": {
         "fgc.lat": "LOC"
       },
@@ -77,6 +80,9 @@
       "title": "Glideslope capture",
       "kind": "check",
       "instruction": "Watch GS turn green as the glideslope is intercepted from below.",
+      "frame": [
+        "display.pfd1"
+      ],
       "expect": {
         "fgc.vert": "GS"
       },
@@ -123,6 +129,9 @@
       "title": "On speed",
       "kind": "check",
       "instruction": "Slow to VAPP (the AP bug) with the throttles: there is no autothrottle.",
+      "frame": [
+        "display.pfd1"
+      ],
       "why": "A stable approach: on speed, on the localizer and the glideslope, configured by 1,000 ft."
     }
   ]

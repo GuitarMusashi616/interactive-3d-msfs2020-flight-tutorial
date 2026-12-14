@@ -53,7 +53,10 @@ export function SidePanel() {
         </button>
       </header>
 
-      <select className="picker" value={s.procedureId} onChange={(e) => s.selectProcedure(e.target.value)} aria-label="Procedure">
+      <select className="picker" value={s.procedureId} onChange={(e) => {
+          s.selectProcedure(e.target.value);
+          e.target.blur(); // so the arrow keys walk instead of changing the procedure
+        }} aria-label="Procedure">
         {PHASES.map((ph) => {
           const procs = DATA.procedures.filter((p) => p.phase === ph);
           if (!procs.length) return null;
@@ -197,6 +200,11 @@ export function SidePanel() {
         <button onClick={s.backToSeat} title="Back to the pilot's eye point">
           ⌂ Seat
         </button>
+        {s.exteriorAvailable && (
+          <button onClick={s.viewExterior} title="Step outside: orbit around the aircraft (Ctrl+Space or ⌂ Seat to get back in)">
+            ✈ Outside
+          </button>
+        )}
         <button onClick={s.toggleYokes} title="Hide / show both yokes (or click a yoke column in the cockpit)">
           {yokesHidden ? 'Show yokes' : 'Hide yokes'}
         </button>
@@ -205,7 +213,10 @@ export function SidePanel() {
         </button>
         <label className="speed" title="Simulation speed">
           ⏱
-          <select value={timeScale} onChange={(e) => setTimeScale(Number(e.target.value))}>
+          <select value={timeScale} onChange={(e) => {
+            setTimeScale(Number(e.target.value));
+            e.target.blur();
+          }}>
             {[1, 2, 4, 8, 16].map((n) => (
               <option key={n} value={n}>
                 {n}×

@@ -43,6 +43,19 @@ export function DevHook() {
         const d = camera.getWorldDirection(new THREE.Vector3());
         return [d.x, d.y, d.z].map((v) => Math.round(v * 1000) / 1000);
       },
+      /** First cockpit-model hits along a ray (to map the cabin: floor, walls, seats). */
+      ray(origin: [number, number, number], dir: [number, number, number]) {
+        const rc = new THREE.Raycaster(new THREE.Vector3(...origin), new THREE.Vector3(...dir).normalize());
+        return rc
+          .intersectObject(registry.root ?? scene, true)
+          .filter((i) => i.object.visible)
+          .slice(0, 3)
+          .map((i) => `${i.object.name} @${i.distance.toFixed(2)}`);
+      },
+      /** Camera position (to check walking). */
+      camPos() {
+        return camera.position.toArray().map((v) => Math.round(v * 1000) / 1000);
+      },
       /** Screen position of any glTF node's visible meshes. */
       projectNode(name: string) {
         let o = registry.byName.get(name) as THREE.Object3D | undefined;

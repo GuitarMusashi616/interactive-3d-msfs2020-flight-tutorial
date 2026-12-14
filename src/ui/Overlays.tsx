@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { DATA } from '../data/schema';
 import { currentStep, highlightActive, useTrainer } from '../store';
+import { hasCheckCallout } from '../scene/StepLabel';
 
 /** Toast for click feedback (correct / wrong / info). */
 export function FeedbackToast() {
@@ -27,8 +28,10 @@ export function InstructionBar() {
   const mode = useTrainer((s) => s.mode);
   const cameraMode = useTrainer((s) => s.cameraMode);
   if (!step) return null;
-  const showBar = mode === 'practice' && (!active || step.kind === 'check');
-  const showCheckBar = mode === 'learn' && step.kind === 'check';
+  // Check steps that point at a display carry their instruction in the 3D callout instead.
+  const checkCallout = hasCheckCallout(step);
+  const showBar = mode === 'practice' && (!active || step.kind === 'check') && !checkCallout;
+  const showCheckBar = mode === 'learn' && step.kind === 'check' && !checkCallout;
   return (
     <>
       {(showBar || showCheckBar) && (
@@ -38,8 +41,8 @@ export function InstructionBar() {
       )}
       <div className="hud-hint small">
         {cameraMode === 'look'
-          ? 'Seat view: right-drag to look around · scroll to zoom · left-click presses controls · scroll over a knob turns it (Shift = fast)'
-          : 'Orbit view: right-drag to orbit · middle-drag to pan · scroll to dolly · left-click presses controls'}
+          ? 'Seat view: right-drag to look around · arrow keys walk (Shift = faster) · Ctrl+Space back to the seat · scroll to zoom · left-click presses controls'
+          : 'Orbit view: right-drag to orbit · middle-drag to pan · scroll to dolly · arrow keys walk · Ctrl+Space back to the seat'}
       </div>
     </>
   );

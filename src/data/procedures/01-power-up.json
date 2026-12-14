@@ -38,6 +38,11 @@
       "title": "Displays waking up",
       "kind": "check",
       "instruction": "Check that the standby instrument and the left PFD / MFD come on.",
+      "frame": [
+        "display.stby",
+        "display.pfd1",
+        "display.mfd1"
+      ],
       "why": "Confirms the battery is connected and gives you attitude and altitude on the standby before anything else."
     },
     {
@@ -69,6 +74,12 @@
       "title": "All screens on",
       "kind": "check",
       "instruction": "Check: both PFDs, both MFDs and the CDU are now showing data.",
+      "frame": [
+        "display.pfd1",
+        "display.mfd1",
+        "display.mfd2",
+        "display.pfd2"
+      ],
       "why": "If a screen stays dark, an electrical switch is still off: fix it before programming the FMS."
     }
   ]

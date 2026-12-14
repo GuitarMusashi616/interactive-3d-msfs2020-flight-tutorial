@@ -28,6 +28,9 @@
       "title": "Accelerate to VR",
       "kind": "check",
       "instruction": "Keep straight and watch the speed reach VR.",
+      "frame": [
+        "display.pfd1"
+      ],
       "expect": {
         "flight.ias": {
           "min": "vr"
@@ -60,6 +63,9 @@
       "title": "Positive rate",
       "kind": "check",
       "instruction": "Check a positive climb: vertical speed up, altimeter rising.",
+      "frame": [
+        "display.pfd1"
+      ],
       "expect": {
         "flight.vs": {
           "min": 300
@@ -99,6 +105,9 @@
       "title": "Climb and accelerate",
       "kind": "check",
       "instruction": "Climb through 1,000 ft above the runway and accelerate past V2 + 15.",
+      "frame": [
+        "display.pfd1"
+      ],
       "expect": {
         "flight.agl": {
           "min": 1000

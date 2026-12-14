@@ -1,67 +1,235 @@
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { Html } from '@react-three/drei';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { DATA } from '../data/schema';
+import { DATA, type Step } from '../data/schema';
 import { currentStep, highlightActive, highlightTargets, useTrainer } from '../store';
 import { entryHint } from '../sim/flow';
 import { useSim } from '../sim/sim';
 import { progressLines } from '../ui/progress';
-import { controlBox } from './registry';
+import { cameraOutside, CDU_FRAME, controlBox } from './registry';
 
 /**
- * Callout anchored on the target control: a leader line from the control to a card holding the
- * instruction and the MSFS "how to" text (or, for CDU steps, the key sequence).
+ * Step callout: a card holding the instruction and the MSFS "how to" (or the CDU key sequence / a
+ * live progress line), with a leader line to the target.
+ *
+ * The card lives in screen space. Every frame the target ("anchor") and the area it must not cover
+ * ("avoid": the targets, the whole CDU for CDU steps, the display for check steps) are projected to
+ * the screen, and the card is put beside that area (right, left, above or below, whichever fits).
+ * So it never hides the key or button the user has to press.
  */
-export function StepLabel() {
+
+interface CalloutSpec {
+  anchor: string;
+  avoid: string[];
+  /** Other targets get a small name tag (e.g. "both throttles"). */
+  others: string[];
+  kind: Step['kind'];
+}
+
+/** Check steps with a `frame` point at the display (or control) to watch, in both modes. */
+export const hasCheckCallout = (step: Step | undefined) => step?.kind === 'check' && !!step.frame?.length;
+
+function useCalloutSpec(): CalloutSpec | null {
   const step = useTrainer(currentStep);
   const active = useTrainer(highlightActive);
   const clicked = useTrainer((s) => s.clickedTargets);
   const ready = useTrainer((s) => s.modelStatus === 'ready');
-  // Re-render on sim changes only for the progress line (cheap: a few strings).
-  const progress = useSim((s) => progressLines(step, s).join(' · '));
-
-  const anchors = useMemo(() => {
-    if (!ready || !step || !active) return [];
-    const ids = step.kind === 'cdu' ? ['cdu.screen'] : highlightTargets(step, clicked);
-    return ids
-      .map((t) => ({ id: t, box: controlBox(t) }))
-      .filter((a): a is { id: string; box: THREE.Box3 } => !!a.box)
-      .map((a) => ({ id: a.id, pos: a.box.getCenter(new THREE.Vector3()) }));
+  return useMemo(() => {
+    if (!ready || !step) return null;
+    if (hasCheckCallout(step)) return { anchor: step.frame![0], avoid: step.frame!, others: [], kind: 'check' };
+    if (!active || step.kind === 'check') return null;
+    if (step.kind === 'cdu') {
+      const t = highlightTargets(step, clicked).filter((id) => id !== 'cdu.screen');
+      return { anchor: t[0] ?? 'cdu.screen', avoid: CDU_FRAME, others: [], kind: 'cdu' };
+    }
+    const t = highlightTargets(step, clicked);
+    if (!t.length) return null;
+    return { anchor: t[0], avoid: t, others: t.slice(1), kind: step.kind };
   }, [ready, step, active, clicked]);
+}
 
-  if (!step || !anchors.length) return null;
-  const [main, ...others] = anchors;
-  const control = DATA.controls[main.id];
-  const isCdu = step.kind === 'cdu';
+/** Screen-space geometry shared between the in-canvas tracker and the DOM card (CSS px, canvas-relative). */
+const geom = {
+  visible: false,
+  w: 0,
+  h: 0,
+  ax: 0,
+  ay: 0,
+  avoid: { l: 0, t: 0, r: 0, b: 0 },
+  layout: null as null | (() => void),
+};
 
+const V = new THREE.Vector3();
+const corners = Array.from({ length: 8 }, () => new THREE.Vector3());
+
+/** In the <Canvas>: projects the anchor and the avoid box every frame. */
+export function StepLabel() {
+  const spec = useCalloutSpec();
+  const { camera, size } = useThree();
+
+  useFrame(() => {
+    if (!spec) {
+      if (geom.visible) {
+        geom.visible = false;
+        geom.layout?.();
+      }
+      return;
+    }
+    const anchorBox = controlBox(spec.anchor);
+    const avoid = new THREE.Box3();
+    for (const id of spec.avoid) {
+      const b = controlBox(id);
+      if (b) avoid.union(b);
+    }
+    if (!anchorBox || avoid.isEmpty()) return;
+    anchorBox.getCenter(V).project(camera);
+    // Behind the camera, far off screen, or looking at the aircraft from outside: no callout.
+    const on = V.z < 1 && Math.abs(V.x) < 1.2 && Math.abs(V.y) < 1.2 && !cameraOutside(camera);
+    geom.ax = ((V.x + 1) / 2) * size.width;
+    geom.ay = ((1 - V.y) / 2) * size.height;
+    const { min, max } = avoid;
+    let i = 0;
+    for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) corners[i++].set(x, y, z);
+    let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+    for (const c of corners) {
+      c.project(camera);
+      const px = ((c.x + 1) / 2) * size.width;
+      const py = ((1 - c.y) / 2) * size.height;
+      l = Math.min(l, px);
+      r = Math.max(r, px);
+      t = Math.min(t, py);
+      b = Math.max(b, py);
+    }
+    const pad = 10;
+    geom.avoid = { l: l - pad, t: t - pad, r: r + pad, b: b + pad };
+    geom.w = size.width;
+    geom.h = size.height;
+    geom.visible = on;
+    geom.layout?.();
+  });
+
+  if (!spec || !spec.others.length) return null;
   return (
     <>
-      <Html position={main.pos} zIndexRange={[20, 10]} style={{ pointerEvents: 'none' }}>
-        <div className="callout">
-          <svg className="callout-line" width="90" height="70" viewBox="0 0 90 70">
-            <circle cx="4" cy="66" r="4" />
-            <line x1="4" y1="66" x2="88" y2="2" />
-          </svg>
-          <div className="callout-card">
-            <div className="callout-target">{isCdu ? 'CDU entry' : control.label}</div>
-            <div className="callout-instr">{step.instruction}</div>
-            {isCdu && step.keys ? (
-              <div className="callout-keys">{entryHint(step.keys)}</div>
-            ) : (
-              <div className="callout-msfs">
-                <span>In MSFS:</span> {step.msfs ?? control.msfs}
-              </div>
-            )}
-            {progress && <div className="callout-progress">{progress}</div>}
-          </div>
-        </div>
-      </Html>
-      {!isCdu &&
-        others.map((o) => (
-          <Html key={o.id} position={o.pos} zIndexRange={[20, 10]} style={{ pointerEvents: 'none' }}>
-            <div className="callout-tag">{DATA.controls[o.id].label}</div>
-          </Html>
-        ))}
+      {spec.others.map((id) => (
+        <OtherTag key={id} id={id} />
+      ))}
     </>
+  );
+}
+
+function OtherTag({ id }: { id: string }) {
+  const pos = useMemo(() => controlBox(id)?.getCenter(new THREE.Vector3()), [id]);
+  if (!pos) return null;
+  return (
+    <Html position={pos} zIndexRange={[20, 10]} style={{ pointerEvents: 'none' }}>
+      <div className="callout-tag">{DATA.controls[id].label}</div>
+    </Html>
+  );
+}
+
+type Side = 'right' | 'left' | 'above' | 'below';
+const SIDES: Side[] = ['right', 'left', 'above', 'below'];
+
+/** Where to put a w×h card next to the avoid rect, preferring `prefer`, then right / left / above / below. */
+function place(cw: number, ch: number, prefer: Side | null) {
+  const { w: W, h: H, ax, ay, avoid: A } = geom;
+  const m = 18;
+  const edge = 8;
+  const clampX = (x: number) => Math.min(Math.max(x, edge), W - cw - edge);
+  const clampY = (y: number) => Math.min(Math.max(y, edge), H - ch - edge);
+  const cand: Record<Side, { x: number; y: number; fits: boolean }> = {
+    right: { x: A.r + m, y: clampY(ay - ch / 2), fits: A.r + m + cw <= W - edge },
+    left: { x: A.l - m - cw, y: clampY(ay - ch / 2), fits: A.l - m - cw >= edge },
+    above: { x: clampX(ax - cw / 2), y: A.t - m - ch, fits: A.t - m - ch >= edge },
+    below: { x: clampX(ax - cw / 2), y: A.b + m, fits: A.b + m + ch <= H - edge },
+  };
+  const order = prefer ? [prefer, ...SIDES.filter((s) => s !== prefer)] : SIDES;
+  const fit = order.find((s) => cand[s].fits);
+  if (fit) return { side: fit, ...cand[fit] };
+  // Nothing fits (zoomed right in): the clamped spot that covers the least of the avoid area.
+  let best = { side: order[0], x: 0, y: 0, overlap: Infinity };
+  for (const s of order) {
+    const x = clampX(cand[s].x);
+    const y = clampY(cand[s].y);
+    const ox = Math.max(0, Math.min(x + cw, A.r) - Math.max(x, A.l));
+    const oy = Math.max(0, Math.min(y + ch, A.b) - Math.max(y, A.t));
+    if (ox * oy < best.overlap) best = { side: s, x, y, overlap: ox * oy };
+  }
+  return best;
+}
+
+/** DOM layer (sibling of the <Canvas>): the card and its leader line, positioned from `geom`. */
+export function StepCallout() {
+  const step = useTrainer(currentStep);
+  const spec = useCalloutSpec();
+  const progress = useSim((s) => progressLines(step, s).join(' · '));
+  const cardRef = useRef<HTMLDivElement>(null);
+  const lineRef = useRef<SVGLineElement>(null);
+  const dotRef = useRef<SVGCircleElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const side = useRef<Side | null>(null);
+
+  useLayoutEffect(() => {
+    side.current = null;
+    geom.layout = () => {
+      const card = cardRef.current;
+      const svg = svgRef.current;
+      if (!card || !svg) return;
+      const show = geom.visible;
+      card.style.visibility = show ? 'visible' : 'hidden';
+      svg.style.visibility = show ? 'visible' : 'hidden';
+      if (!show) return;
+      const cw = card.offsetWidth;
+      const ch = card.offsetHeight;
+      const p = place(cw, ch, side.current);
+      side.current = p.side;
+      card.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px)`;
+      // Leader line: anchor → nearest point of the card.
+      const nx = Math.min(Math.max(geom.ax, p.x), p.x + cw);
+      const ny = Math.min(Math.max(geom.ay, p.y), p.y + ch);
+      dotRef.current?.setAttribute('cx', String(geom.ax));
+      dotRef.current?.setAttribute('cy', String(geom.ay));
+      lineRef.current?.setAttribute('x1', String(geom.ax));
+      lineRef.current?.setAttribute('y1', String(geom.ay));
+      lineRef.current?.setAttribute('x2', String(nx));
+      lineRef.current?.setAttribute('y2', String(ny));
+    };
+    geom.layout();
+    return () => {
+      geom.layout = null;
+    };
+  }, [spec]);
+
+  if (!step || !spec) return null;
+  const control = DATA.controls[spec.anchor];
+  const watched = spec.avoid.map((id) => DATA.controls[id].label);
+  const title =
+    spec.kind === 'cdu'
+      ? 'CDU entry'
+      : spec.kind === 'check'
+        ? `Watch: ${watched.length > 2 ? 'the displays' : watched.join(' + ')}`
+        : control.label;
+
+  return (
+    <div className="callout-layer">
+      <svg ref={svgRef} className="callout-svg" style={{ visibility: 'hidden' }}>
+        <line ref={lineRef} />
+        <circle ref={dotRef} r="4" />
+      </svg>
+      <div ref={cardRef} className="callout-card" style={{ visibility: 'hidden' }}>
+        <div className="callout-target">{title}</div>
+        <div className="callout-instr">{step.instruction}</div>
+        {spec.kind === 'cdu' && step.keys ? (
+          <div className="callout-keys">{entryHint(step.keys)}</div>
+        ) : spec.kind !== 'check' ? (
+          <div className="callout-msfs">
+            <span>In MSFS:</span> {step.msfs ?? control.msfs}
+          </div>
+        ) : null}
+        {progress && <div className="callout-progress">{progress}</div>}
+      </div>
+    </div>
   );
 }

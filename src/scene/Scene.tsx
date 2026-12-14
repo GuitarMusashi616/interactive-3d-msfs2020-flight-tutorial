@@ -6,10 +6,11 @@ import { useTrainer } from '../store';
 import { CameraRig } from './CameraRig';
 import { Cockpit } from './Cockpit';
 import { InspectorHighlight, TargetHighlight } from './Highlight';
-import { StepLabel } from './StepLabel';
+import { StepCallout, StepLabel } from './StepLabel';
 import { DevHook } from './DevHook';
 import { Sky } from './Sky';
 import { SimDriver } from './SimDriver';
+import { Exterior } from './Exterior';
 
 function Loader() {
   const { progress, item } = useProgress();
@@ -24,6 +25,7 @@ function Loader() {
 export function Scene() {
   const status = useTrainer((s) => s.modelStatus);
   const inspector = useTrainer((s) => s.inspector);
+  const exterior = useTrainer((s) => s.exteriorAvailable);
   return (
     // Right mouse is the look-around button: no browser context menu over the 3D view.
     <div className={`scene ${inspector ? 'inspecting' : ''}`} onContextMenu={(e) => e.preventDefault()}>
@@ -49,10 +51,13 @@ export function Scene() {
           <StepLabel />
           <InspectorHighlight />
         </Suspense>
+        {/* Separate boundary: the cockpit appears without waiting for the exterior. */}
+        <Suspense fallback={null}>{exterior && <Exterior />}</Suspense>
         <TargetHighlight />
         <CameraRig />
         <DevHook />
       </Canvas>
+      <StepCallout />
       {status === 'loading' && <Loader />}
     </div>
   );

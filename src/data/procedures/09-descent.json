@@ -37,6 +37,9 @@
       "title": "Top of descent",
       "kind": "check",
       "instruction": "VPATH is armed (white) until the top of descent; watch it turn green as the descent starts.",
+      "frame": [
+        "display.pfd1"
+      ],
       "expect": {
         "fgc.vert": "VPTH"
       },
@@ -68,6 +71,9 @@
       "title": "Speed control",
       "kind": "check",
       "instruction": "If the speed runs above 250 kt below 10,000 ft, use the speedbrake.",
+      "frame": [
+        "display.pfd1"
+      ],
       "why": "Speed limit 250 kt below 10,000 ft (example: check local rules)."
     },
     {
@@ -75,6 +81,9 @@
       "title": "Level at the PUT constraint",
       "kind": "check",
       "instruction": "VNAV levels off at 11,000 ft for the PUT constraint (VALT).",
+      "frame": [
+        "display.pfd1"
+      ],
       "expect": {
         "fgc.vert": "ALT",
         "flight.alt": {

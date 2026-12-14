@@ -28,7 +28,7 @@ export interface AircraftProfile {
   span: number;
   /** Controls whose union is the pilot's CDU/MCDU unit (framing for CDU steps). */
   cduFrame: string[];
-  /** The yoke / sidestick can be hidden (MSFS yoke hider). */
+  /** The yoke / sidestick can be hidden. */
   hideableYokes: boolean;
 }
 

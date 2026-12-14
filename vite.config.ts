@@ -4,8 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 /**
- * Serves the git-ignored `assets-local/` folder (converted MSFS assets, personal use only) at
- * `/assets-local/` in dev and preview. The assets are deliberately NOT copied into `dist/`.
+ * Serves the local `assets-local/` folder at `/assets-local/` in dev and preview.
  */
 function localAssets(): Plugin {
   const root = path.resolve(import.meta.dirname, 'assets-local');
@@ -31,7 +30,7 @@ function localAssets(): Plugin {
     fs.createReadStream(file).pipe(res);
   };
   return {
-    name: 'local-msfs-assets',
+    name: 'local-aircraft-assets',
     configureServer: (server) => void server.middlewares.use(handler),
     configurePreviewServer: (server) => void server.middlewares.use(handler),
   };

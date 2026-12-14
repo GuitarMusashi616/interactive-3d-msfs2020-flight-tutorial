@@ -3,6 +3,8 @@ import { AIRCRAFT_IDS, PROFILES } from '../aircraft';
 import { DEFAULT_SOUND, useConfig, type AircraftId, type FlightSettings, type SoundSettings } from '../config';
 import { AIRPORTS, bearingDeg, bestRunway, distanceNm, findAirport, maxCruiseFor } from '../sim/navdb';
 import { audio } from '../audio/engine';
+import { fetchModelMeta, useLocalModels } from '../localModels';
+import { LoadModels } from './LoadModels';
 
 type Availability = Record<AircraftId, 'checking' | 'ok' | 'missing'>;
 
@@ -12,17 +14,17 @@ const MIN_CRUISE = 6000;
 
 function useAvailability(): Availability {
   const [avail, setAvail] = useState<Availability>(() => Object.fromEntries(AIRCRAFT_IDS.map((id) => [id, 'checking'])) as Availability);
+  const localRev = useLocalModels((s) => s.rev);
   useEffect(() => {
     let live = true;
     for (const id of AIRCRAFT_IDS)
-      fetch(`${import.meta.env.BASE_URL}assets-local/${PROFILES[id].assets}/meta.json`, { cache: 'no-store' })
-        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      fetchModelMeta(id)
         .then(() => live && setAvail((a) => ({ ...a, [id]: 'ok' })))
         .catch(() => live && setAvail((a) => ({ ...a, [id]: 'missing' })));
     return () => {
       live = false;
     };
-  }, []);
+  }, [localRev]);
   return avail;
 }
 
@@ -56,13 +58,12 @@ export function SetupMenu() {
   const autoArr = origin && dest ? bestRunway(dest, course).id : '';
 
   const problem = useMemo(() => {
-    if (avail[f.aircraft] === 'missing') return `${profile.title} assets are not installed (run setup-assets for it).`;
     if (!origin || !dest) return 'Pick both airports.';
     if (origin.ident === dest.ident) return 'Departure and arrival must differ.';
     if (dist < MIN_TRIP_NM) return `Too short: at least ${MIN_TRIP_NM} NM between the airports.`;
     if (dist > profile.rangeNm) return `${Math.round(dist)} NM is beyond the ${profile.short}'s range (~${profile.rangeNm} NM).`;
     return null;
-  }, [avail, f.aircraft, profile, origin, dest, dist]);
+  }, [profile, origin, dest, dist]);
 
   const set = (p: Partial<FlightSettings>) => setF((cur) => ({ ...cur, ...p }));
   const sound = cfg.sound;
@@ -137,6 +138,7 @@ export function SetupMenu() {
               );
             })}
           </div>
+          <LoadModels />
         </section>
 
         <section>

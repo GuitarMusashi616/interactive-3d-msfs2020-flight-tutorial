@@ -4,7 +4,7 @@
   "phase": "Preflight",
   "order": 2,
   "summary": "Program the FMS: position, origin / destination, departure, route, performance and V-speeds.",
-  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (CJ4) practice; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
   "steps": [
     {
       "id": "idx",

@@ -1,6 +1,6 @@
 /**
  * Per-aircraft facts about the cockpit model: which meshes are screens, button lamps, levers and
- * how each MSFS animation clip follows the simulator (as a 0..1 fraction of the clip).
+ * how each animation clip follows the simulator (as a 0..1 fraction of the clip).
  */
 import * as THREE from 'three';
 import type { AircraftId } from '../config';
@@ -10,7 +10,7 @@ import { DETENT_ANIM, type SimState } from '../sim/sim';
 export interface CockpitConfig {
   /** Nodes that are never shown (stray parts, duplicated screens…). */
   hidden: (name: string, parentName: string) => boolean;
-  /** Invisible MSFS click-box meshes that must stay raycastable. */
+  /** Invisible click-box meshes that must stay raycastable. */
   hitboxNodes: Set<string>;
   /** Replacement material for a screen mesh (null = hide the mesh, undefined = not a screen). */
   screen: (mesh: THREE.Mesh, firstMaterial: THREE.Material) => THREE.Material | null | undefined;

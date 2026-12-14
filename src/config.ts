@@ -62,7 +62,7 @@ export const DEFAULT_SOUND: SoundSettings = {
   ui: 0.5,
 };
 
-const KEY = 'msfs-trainer-config-v1';
+const KEY = 'cockpit-trainer-config-v1';
 
 function load(): { flight: FlightSettings; sound: SoundSettings; seen: boolean } {
   try {

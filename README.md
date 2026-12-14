@@ -1,36 +1,33 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# Interactive 3D MSFS 2020 flight tutorial: CJ4 and A320neo cockpit trainer
+# Interactive 3D flight tutorial: CJ4 and A320neo cockpit trainer
 
-A personal 3D cockpit rehearsal trainer for two Microsoft Flight Simulator 2020 aircraft: the
+A 3D cockpit rehearsal trainer for two aircraft: the
 **Cessna Citation CJ4** and the **Airbus A320neo V2 (iniBuilds)**. It renders the real virtual cockpit
-from your own MSFS install, then walks you through a whole flight step by step, between any two airports
-you pick. It highlights each control, says how to operate it in MSFS, checks that you click the right one,
+from local aircraft models, then walks you through a whole flight step by step, between any two airports
+you pick. It highlights each control, explains how to operate it, checks that you click the right one,
 and plays synthesized cockpit sounds.
 
-> ⚠️ **Personal use only.** The 3D model and textures come from your local MSFS installation and are
-> converted into `assets-local/`, which is **git-ignored and must never be committed or shared**.
-> The procedures are **examples: verify them in the sim**. They are beginner sim targets, not real-world CJ4
-> or A320 data.
+> Procedures are examples for simulator training. They are not real-world flight guidance.
 
 Created in [T3 Code](https://t3.codes).
 
 ## Live version (GitHub Pages)
 
-**<https://guitarmusashi616.github.io/interactive-3d-msfs2020-flight-tutorial/>**
+**<https://guitarmusashi616.github.io/interactive-3d-flight-tutorial/>**
 
 The hosted copy is served from the `gh-pages` branch. To update it after changing the code, run
 `npm run deploy-pages` ([`scripts/deploy-pages.mjs`](scripts/deploy-pages.mjs)): it type checks, builds for
-the `/<repo>/` sub-path and force-pushes `dist/` to `gh-pages`. It refuses to deploy if any converted MSFS
-file ends up in `dist/`.
+the `/<repo>/` sub-path and force-pushes `dist/` to `gh-pages`.
 
-The hosted copy has **no 3D cockpit or exterior models**: they come from your own MSFS install and are never
-published. You can still pick an aircraft and route and read the lessons in the side panel. For the full 3D
-trainer, clone the repository and follow [Setup](#setup).
+The hosted copy includes the lessons and flight setup. Local models can be loaded from your computer.
+
+For the 3D cockpit on the hosted copy, press **Load my models** (in the setup menu) and choose your local
+`assets-local` folder. The browser reads the files from your disk; choose the folder again after a reload.
 
 ## Setup
 
-Requirements: Node.js ≥ 22 (Linux / WSL), and MSFS 2020 installed (default path `/mnt/d/MSFS 2020`).
+Requirements: Node.js ≥ 22 (Linux / WSL) and a compatible aircraft installation.
 
 ```bash
 npm install
@@ -41,7 +38,7 @@ npm run dev                       # http://localhost:5173
 Options for the asset step:
 
 ```bash
-npm run setup-assets -- --msfs "/mnt/e/Games/MSFS 2020"   # or MSFS_ROOT=... npm run setup-assets
+npm run setup-assets -- --source "/path/to/flight-simulator"
 npm run setup-assets -- --aircraft a320                    # one aircraft only (cj4 | a320 | all)
 npm run setup-assets -- --lod 1                            # lighter cockpit model (LOD00 is the default)
 npm run setup-assets -- --ext-lod 1                        # exterior LOD (CJ4 default 00, A320 default 02)
@@ -127,7 +124,7 @@ in order from cold & dark, then the procedure's start position is set. So the FM
 engines and lights are already as you left them.
 
 - **Learn mode**: the camera glides to each control, which gets a pulsing cyan outline. A callout
-  shows the instruction, how to do it in MSFS and, for knobs, the live value ("ALT SEL 3000 → 5000").
+  shows the instruction, how to operate it and, for knobs, the live value ("ALT SEL 3000 → 5000").
   The callout is placed beside the target (for CDU steps, beside the whole CDU), so it never covers the
   key or button you have to press. CDU steps frame the whole CDU from above the pedestal (so the yoke never
   sits between you and the keys).
@@ -144,7 +141,7 @@ engines and lights are already as you left them.
   wait for the aircraft (engine spool-up, altitude capture, glideslope) complete on their own. If the state
   is already right when a step starts, you get **"Already set: continue"**. **Skip** does the step for you.
 - A **wrong click** names the control you clicked and says where the right one is. It does not operate it.
-- The **"i"** button on the step card shows *why it matters*, the MSFS how-to and the disclaimer.
+- The **"i"** button on the step card shows *why it matters*, the control instructions and the disclaimer.
   The **«** button collapses the panel.
 - **⏱** speeds up the simulation (2×–16×) for climbs and descents.
 
@@ -180,11 +177,11 @@ view of the whole aircraft: the default livery, gear, flaps and speedbrakes, and
 simulator, and the nav (red / green / white), beacon, strobe, landing and taxi lights glow when they are on.
 Right-drag orbits and the wheel dollies. A patch of apron and a soft shadow are drawn under the aircraft on the
 ground. Step callouts and target outlines are hidden from outside; **⌂ Seat** or Ctrl+Space gets you back in.
-The exterior is also visible from the cockpit (wings, engines, nose), as in MSFS.
+The exterior is also visible from the cockpit (wings, engines, nose), in the simulator.
 
 **Yokes** (CJ4) start at the neutral, level pose from the model's own animations (the middle of
 `HANDLING_YOKE_Lever_StickLR` / `StickForeAft`, which is where `CJ4_Cockpit.xml` puts zero input). Click a
-yoke column or its base to hide / show it, as in MSFS (`HANDLING_Yoke_Hider_1/2`, clickable
+yoke column or its base to hide / show it, in the simulator (`HANDLING_Yoke_Hider_1/2`, clickable
 `…_Hider_1_Add_2` base). **Hide yokes** in the panel does both. Hiding is never a wrong click, and it stays
 as you set it across steps and procedures. Only on steps that use the yoke (trim, rotate) is the pilot's
 yoke shown, and it disappears again afterwards.
@@ -192,7 +189,7 @@ yoke shown, and it disappears again afterwards.
 ### CDU / MCDU
 
 The pilot's CDU (CJ4) or MCDU (A320) is a working, simplified FMS: pages, line-select keys, a scratchpad, MOD/EXEC.
-Enter data by clicking the 3D keys, using **CDU ⧉** (pop-out copy, like MSFS), or by clicking the CDU
+Enter data by clicking the 3D keys, using **CDU ⧉** (pop-out copy, like the simulator), or by clicking the CDU
 screen and typing:
 
 | Keyboard | CDU |
@@ -268,7 +265,7 @@ airports share one distance-haze curve, so the runway fades into the horizon lik
 ## Sound
 
 All sounds are **synthesized** in the browser with the Web Audio API ([`src/audio/`](src/audio)); no sound
-files are read from MSFS. Audio starts at the first click or key press (browser autoplay rules) and pauses
+files are read from the simulator installation. Audio starts at the first click or key press (browser autoplay rules) and pauses
 while the tab is hidden.
 
 - **Engines**: per-engine roar, turbine whine and fan buzz that follow N1 / N2, panned left / right; the APU.
@@ -287,8 +284,7 @@ trainer) and a **Test** button.
 
 ## Asset pipeline (`scripts/setup-assets.mjs`)
 
-It reads from the game folder **read-only** and writes only to `assets-local/<aircraft>/` (git-ignored; the
-script refuses to run if `.gitignore` doesn't list `assets-local/`).
+It reads from the game folder **read-only** and writes only to `assets-local/<aircraft>/`.
 
 1. Copies the cockpit and exterior glTF + `.bin` (written as `cockpit.*` and `exterior.*`):
    `asobo-aircraft-cj4/.../CJ4_Cockpit_LOD00` and `CJ4_LOD00`; for the A320
@@ -296,12 +292,12 @@ script refuses to run if `.gitignore` doesn't list `assets-local/`).
    cockpit are cut off) and `model/A320NEO_EXT_LOD02`. Package overlays are merged: a file in the iniBuilds
    `-enhanced` package wins over the base one. Skinned meshes (ground crew, wires) are dropped. The A320 wing
    skin, which is skinned to the wing-flex bones, is kept as a static mesh.
-2. **Un-optimizes the MSFS glTF** (`ASOBO_asset_optimized`). The original isn't standard glTF:
+2. **Un-optimizes the source glTF** (`ASOBO_asset_optimized`). The original isn't standard glTF:
    - primitives share one big index buffer and use `extras.ASOBO_primitive` (`StartIndex`, `PrimitiveCount`,
      `BaseVertexIndex`), so the script re-bases them into per-primitive `uint32` index accessors;
    - triangles are wound clockwise (D3D), so the script flips them for three.js;
    - normals and tangents are int8 and UVs are half-floats, so the script de-quantizes them to float32;
-     `COLOR_0` (MSFS masks) is dropped.
+     `COLOR_0` (source masks) is dropped.
    The rewritten data goes in a second buffer, `cockpit-attr.bin` / `exterior-attr.bin`.
 3. **Textures**: decodes every DDS (BC1 / BC3 / BC7 via `texture2ddecoder.js`, signed BC5 normal maps
    with a built-in decoder, green flipped DirectX→OpenGL) and saves WebP. Missing textures are looked up in the
@@ -314,7 +310,7 @@ script refuses to run if `.gitignore` doesn't list `assets-local/`).
 
 The app checks for `assets-local/<aircraft>/meta.json` to know which aircraft are available.
 
-Vite serves `assets-local/` at `/assets-local/` in dev/preview only. It is never copied into `dist/`.
+Vite serves `assets-local/` at `/assets-local/` in dev and preview.
 
 ## Adding a control mapping
 
@@ -327,7 +323,7 @@ Control ids map to glTF node names in `src/data/<aircraft>/controls.json`
   "panel": "Autopilot panel (glareshield)",
   "location": "on the glareshield autopilot panel, right of HDG",   // used in wrong-click feedback
   "nodes": ["AUTOPILOT_Push_Approach"],                             // a click on any of these (or their children) counts
-  "msfs": "Click to push."                                           // shown in the callout
+  "instructions": "Click to push."                                           // shown in the callout
 }
 ```
 
@@ -359,7 +355,7 @@ Three kinds of step:
 ```jsonc
 // click: operate the target control(s); done when `expect` matches the simulator state
 { "id": "flaps15", "title": "Flaps 15", "instruction": "Set flaps 15.", "targets": ["flaps_lever"],
-  "expect": { "flaps": 15 }, "why": "…", "detail": "optional, shown under i", "msfs": "optional how-to override" }
+  "expect": { "flaps": 15 }, "why": "…", "detail": "optional, shown under i", "instructions": "optional how-to override" }
 
 // check: verification; with `expect` it completes by itself, without it the user presses "Checked".
 // `frame` (optional) glides the camera to what should be watched: display.pfd1 / mfd1 / mfd2 / pfd2 / stby,
@@ -384,10 +380,10 @@ Three kinds of step:
 ## Project layout
 
 ```
-scripts/setup-assets.mjs     MSFS → assets-local/<aircraft>/ converter (personal use)
+scripts/setup-assets.mjs     source → assets-local/<aircraft>/ converter 
 scripts/check-controls.mjs   mapping sanity check
 scripts/test-procedures.mjs  runs every procedure against the simulation on several routes
-scripts/deploy-pages.mjs     builds the hosted copy (no MSFS assets) and pushes it to gh-pages
+scripts/deploy-pages.mjs     builds the hosted copy and pushes it to gh-pages
 src/config.ts, aircraft.ts   chosen aircraft / route / sound settings; per-aircraft profiles (detents, eye, range)
 src/data/<aircraft>/         controls.json, procedures/*.json (12 phases); schema.ts, vars.ts (route templating)
 src/sim/                     simulation (sim.ts + cj4.ts / a320.ts), FMS (fms.ts), CJ4 CDU (cdu.ts),

@@ -8,7 +8,7 @@
       "nodes": [
         "AUTOPILOT_Push_Heading"
       ],
-      "msfs": "Click to push. Lights the HDG mode (green on the PFD)."
+      "instructions": "Click to push. Lights the HDG mode (green on the PFD)."
     },
     "hdg_knob": {
       "label": "HDG knob",
@@ -18,7 +18,7 @@
         "AUTOPILOT_Knob_Heading",
         "AUTOPILOT_Knob_Heading_Push"
       ],
-      "msfs": "Hover and scroll to move the heading bug (Shift = 10°). Click (push) to sync the bug to your current heading."
+      "instructions": "Hover and scroll to move the heading bug (Shift = 10°). Click (push) to sync the bug to your current heading."
     },
     "ap.nav": {
       "label": "NAV button",
@@ -27,7 +27,7 @@
       "nodes": [
         "AUTOPILOT_Push_Navigation"
       ],
-      "msfs": "Click to push. NAV follows the active NAV source (FMS = magenta route)."
+      "instructions": "Click to push. NAV follows the active NAV source (FMS = magenta route)."
     },
     "ap.alt_knob": {
       "label": "ALT selector knob",
@@ -37,7 +37,7 @@
         "AUTOPILOT_Knob_Altitude",
         "AUTOPILOT_Knob_Altitude_Push"
       ],
-      "msfs": "Hover and scroll to set the altitude (100 ft per notch; spin fast or hold Shift for 1,000 ft)."
+      "instructions": "Hover and scroll to set the altitude (100 ft per notch; spin fast or hold Shift for 1,000 ft)."
     },
     "ap.alt": {
       "label": "ALT button",
@@ -46,7 +46,7 @@
       "nodes": [
         "AUTOPILOT_Push_Altitude"
       ],
-      "msfs": "Click to push: holds the current altitude."
+      "instructions": "Click to push: holds the current altitude."
     },
     "ap.flc": {
       "label": "FLC button",
@@ -55,7 +55,7 @@
       "nodes": [
         "AUTOPILOT_Push_FlightLevelChange"
       ],
-      "msfs": "Click to push. FLC climbs to the ALT selector while holding the speed set on the SPEED knob."
+      "instructions": "Click to push. FLC climbs to the ALT selector while holding the speed set on the SPEED knob."
     },
     "ap.speed_knob": {
       "label": "SPEED knob",
@@ -65,7 +65,7 @@
         "AUTOPILOT_Knob_SpeedMach",
         "AUTOPILOT_Knob_SpeedMach_Push"
       ],
-      "msfs": "Hover and scroll to set the speed target (Shift = 10 kt steps)."
+      "instructions": "Hover and scroll to set the speed target (Shift = 10 kt steps)."
     },
     "ap.vs": {
       "label": "VS button",
@@ -74,7 +74,7 @@
       "nodes": [
         "AUTOPILOT_Push_VerticalSpeed"
       ],
-      "msfs": "Click to push. Then roll the VS wheel to set the climb rate."
+      "instructions": "Click to push. Then roll the VS wheel to set the climb rate."
     },
     "ap.vs_wheel": {
       "label": "VS wheel",
@@ -85,7 +85,7 @@
         "AUTOPILOT_Knob_VerticalSpeed_UP",
         "AUTOPILOT_Knob_VerticalSpeed_DN"
       ],
-      "msfs": "Scroll over the wheel (or click its up / down halves) to set the vertical speed in 100 fpm steps."
+      "instructions": "Scroll over the wheel (or click its up / down halves) to set the vertical speed in 100 fpm steps."
     },
     "ap.vnav": {
       "label": "VNAV button",
@@ -94,7 +94,7 @@
       "nodes": [
         "AUTOPILOT_Push_VerticalNavigation"
       ],
-      "msfs": "Click to push."
+      "instructions": "Click to push."
     },
     "ap.ap_engage": {
       "label": "AP button",
@@ -103,7 +103,7 @@
       "nodes": [
         "AUTOPILOT_Push_Autopilot"
       ],
-      "msfs": "Click to push (keyboard default: Z). Check AP shows green on the PFD."
+      "instructions": "Click to push (keyboard default: Z). Check AP shows green on the PFD."
     },
     "ap.yd": {
       "label": "YD button (yaw damper)",
@@ -112,7 +112,7 @@
       "nodes": [
         "AUTOPILOT_Push_YawDamper"
       ],
-      "msfs": "Click to push. YD shows on the PFD when engaged."
+      "instructions": "Click to push. YD shows on the PFD when engaged."
     },
     "ap.fd1": {
       "label": "FD button (pilot side)",
@@ -121,7 +121,7 @@
       "nodes": [
         "AUTOPILOT_Push_FlightDirector_1"
       ],
-      "msfs": "Click to push: toggles the flight director bars on the PFD."
+      "instructions": "Click to push: toggles the flight director bars on the PFD."
     },
     "flaps_lever": {
       "label": "Flap lever",
@@ -130,7 +130,7 @@
       "nodes": [
         "HANDLING_Lever_Flaps"
       ],
-      "msfs": "Left-click: one notch down (UP → 15 → 35). Right-click: one notch up. Or scroll (up = flaps up). Keys F6 / F7 in MSFS."
+      "instructions": "Left-click: one notch down (UP → 15 → 35). Right-click: one notch up. Or scroll (up = flaps up). Keys F6 / F7 in flight simulator."
     },
     "throttle_l": {
       "label": "Left throttle",
@@ -140,7 +140,7 @@
         "ENGINE_Lever_Throttle_1",
         "ENGINE_Button_TOGA_1"
       ],
-      "msfs": "Left-click: forward one detent (IDLE → CRU → CLB → TO). Right-click: back one detent. Or scroll up / down over the lever."
+      "instructions": "Left-click: forward one detent (IDLE → CRU → CLB → TO). Right-click: back one detent. Or scroll up / down over the lever."
     },
     "throttle_r": {
       "label": "Right throttle",
@@ -150,7 +150,7 @@
         "ENGINE_Lever_Throttle_2",
         "ENGINE_Button_TOGA_2"
       ],
-      "msfs": "Left-click: forward one detent (IDLE → CRU → CLB → TO). Right-click: back one detent. Or scroll up / down over the lever."
+      "instructions": "Left-click: forward one detent (IDLE → CRU → CLB → TO). Right-click: back one detent. Or scroll up / down over the lever."
     },
     "gear_lever": {
       "label": "Landing gear lever",
@@ -159,7 +159,7 @@
       "nodes": [
         "LANDING_GEAR_Lever_Gear"
       ],
-      "msfs": "Click the lever to move it (keyboard default: G)."
+      "instructions": "Click the lever to move it (keyboard default: G)."
     },
     "trim_switch": {
       "label": "Pitch trim switch",
@@ -168,7 +168,7 @@
       "nodes": [
         "HANDLING_YOKE_Switch_ElevatorTrim_1"
       ],
-      "msfs": "Click to set the pitch trim into the green TO band (in MSFS: trim keys or the yoke trim switch)."
+      "instructions": "Click to set the pitch trim into the green TO band (in flight simulator: trim keys or the yoke trim switch)."
     },
     "yoke": {
       "label": "Control yoke",
@@ -177,7 +177,7 @@
       "nodes": [
         "HANDLING_Yoke_1"
       ],
-      "msfs": "Click the yoke to rotate (pull back) when the speed reaches VR."
+      "instructions": "Click the yoke to rotate (pull back) when the speed reaches VR."
     },
     "parking_brake": {
       "label": "Parking brake handle",
@@ -186,7 +186,7 @@
       "nodes": [
         "LANDING_GEAR_Switch_ParkingBrake"
       ],
-      "msfs": "Click to pull / push the handle (keyboard default: Ctrl + .)."
+      "instructions": "Click to pull / push the handle (keyboard default: Ctrl + .)."
     },
     "landing_lights": {
       "label": "LANDING light button",
@@ -196,7 +196,7 @@
         "LIGHTING_Push_Light_Landing_1",
         "LIGHTING_Push_Light_Landing_1_SEQ1"
       ],
-      "msfs": "Click to push."
+      "instructions": "Click to push."
     },
     "strobe_lights": {
       "label": "STROBE light button",
@@ -206,7 +206,7 @@
         "LIGHTING_Push_Light_Strobe_1",
         "LIGHTING_Push_Light_Strobe_1_SEQ1"
       ],
-      "msfs": "Click to push."
+      "instructions": "Click to push."
     },
     "elec.battery": {
       "label": "BATTERY switch",
@@ -215,7 +215,7 @@
       "nodes": [
         "ELECTRICAL_Switch_Battery_Master_1"
       ],
-      "msfs": "Click to toggle (up = BATT on). Scroll down for EMER."
+      "instructions": "Click to toggle (up = BATT on). Scroll down for EMER."
     },
     "elec.avionics": {
       "label": "AVIONICS switch",
@@ -224,7 +224,7 @@
       "nodes": [
         "ELECTRICAL_Switch_Avionics_Bus_1"
       ],
-      "msfs": "Click to toggle."
+      "instructions": "Click to toggle."
     },
     "lights.beacon": {
       "label": "BEACON light button",
@@ -234,7 +234,7 @@
         "LIGHTING_Push_Light_Beacon_1",
         "LIGHTING_Push_Light_Beacon_1_SEQ1"
       ],
-      "msfs": "Click to push (lit = on)."
+      "instructions": "Click to push (lit = on)."
     },
     "lights.nav": {
       "label": "NAV light button",
@@ -244,7 +244,7 @@
         "LIGHTING_Push_Light_Navigation_1",
         "LIGHTING_Push_Light_Navigation_1_SEQ1"
       ],
-      "msfs": "Click to push (lit = on)."
+      "instructions": "Click to push (lit = on)."
     },
     "lights.taxi": {
       "label": "TAXI light button",
@@ -254,7 +254,7 @@
         "LIGHTING_Push_Light_Taxi_1",
         "LIGHTING_Push_Light_Taxi_1_SEQ1"
       ],
-      "msfs": "Click to push (lit = on)."
+      "instructions": "Click to push (lit = on)."
     },
     "lights.logo": {
       "label": "LOGO light button",
@@ -264,7 +264,7 @@
         "LIGHTING_Push_Light_Logo_1",
         "LIGHTING_Push_Light_Logo_1_SEQ1"
       ],
-      "msfs": "Click to push (lit = on)."
+      "instructions": "Click to push (lit = on)."
     },
     "lights.seatbelt": {
       "label": "SEAT BELT button",
@@ -274,7 +274,7 @@
         "LIGHTING_Push_Light_SeatBelt",
         "LIGHTING_Push_Light_SeatBelt_SEQ1"
       ],
-      "msfs": "Click to push."
+      "instructions": "Click to push."
     },
     "eng.run_l": {
       "label": "L ENGINE RUN button",
@@ -286,7 +286,7 @@
         "FUEL_Push_RunStop_1_SEQ2",
         "FUEL_Push_RunStop_1_Cover"
       ],
-      "msfs": "Click to push (RUN lights). In the sim the guard opens automatically."
+      "instructions": "Click to push (RUN lights). In the sim the guard opens automatically."
     },
     "eng.run_r": {
       "label": "R ENGINE RUN button",
@@ -298,7 +298,7 @@
         "FUEL_Push_RunStop_2_SEQ2",
         "FUEL_Push_RunStop_2_Cover"
       ],
-      "msfs": "Click to push (RUN lights)."
+      "instructions": "Click to push (RUN lights)."
     },
     "eng.start_l": {
       "label": "L ENGINE START button",
@@ -308,7 +308,7 @@
         "ENGINE_Push_Starter_1",
         "ENGINE_Push_Starter_1_SEQ1"
       ],
-      "msfs": "Click to push once: the start runs automatically."
+      "instructions": "Click to push once: the start runs automatically."
     },
     "eng.start_r": {
       "label": "R ENGINE START button",
@@ -318,7 +318,7 @@
         "ENGINE_Push_Starter_2",
         "ENGINE_Push_Starter_2_SEQ1"
       ],
-      "msfs": "Click to push once: the start runs automatically."
+      "instructions": "Click to push once: the start runs automatically."
     },
     "eng.ign_l": {
       "label": "L IGNITION button",
@@ -328,7 +328,7 @@
         "ENGINE_Push_Ignition_1",
         "ENGINE_Push_Ignition_1_SEQ1"
       ],
-      "msfs": "Click to push (ON = continuous ignition). Normally left in NORM."
+      "instructions": "Click to push (ON = continuous ignition). Normally left in NORM."
     },
     "eng.ign_r": {
       "label": "R IGNITION button",
@@ -338,7 +338,7 @@
         "ENGINE_Push_Ignition_2",
         "ENGINE_Push_Ignition_2_SEQ1"
       ],
-      "msfs": "Click to push."
+      "instructions": "Click to push."
     },
     "ice.pitot_l": {
       "label": "L PITOT/STATIC heat button",
@@ -348,7 +348,7 @@
         "DEICE_Push_Pitot_1",
         "DEICE_Push_Pitot_1_SEQ1"
       ],
-      "msfs": "Click to push (lit = on)."
+      "instructions": "Click to push (lit = on)."
     },
     "ice.pitot_r": {
       "label": "R PITOT/STATIC heat button",
@@ -358,7 +358,7 @@
         "DEICE_Push_Pitot_2",
         "DEICE_Push_Pitot_2_SEQ1"
       ],
-      "msfs": "Click to push (lit = on)."
+      "instructions": "Click to push (lit = on)."
     },
     "speedbrake": {
       "label": "Speedbrake lever",
@@ -368,7 +368,7 @@
         "HANDLING_Lever_Spoilers",
         "HANDLING_Lever_Spoilers_Rod"
       ],
-      "msfs": "Click to extend / retract (key: /)."
+      "instructions": "Click to extend / retract (key: /)."
     },
     "dcp.nav": {
       "label": "NAV source button (DCP)",
@@ -377,7 +377,7 @@
       "nodes": [
         "push_pilot_DCP_NAV"
       ],
-      "msfs": "Click to cycle the PFD navigation source: FMS1 → LOC1 → FMS1."
+      "instructions": "Click to cycle the PFD navigation source: FMS1 → LOC1 → FMS1."
     },
     "ap.baro_knob": {
       "label": "BARO knob",
@@ -387,7 +387,7 @@
         "AUTOPILOT_Knob_Baro_1",
         "AUTOPILOT_Knob_Baro_1_Push"
       ],
-      "msfs": "Scroll to set the altimeter; click (push) to toggle STD."
+      "instructions": "Scroll to set the altimeter; click (push) to toggle STD."
     },
     "ap.crs1_knob": {
       "label": "CRS1 knob",
@@ -397,7 +397,7 @@
         "AUTOPILOT_Knob_Course_1",
         "AUTOPILOT_Knob_Course_1_Push"
       ],
-      "msfs": "Scroll to set the course; push to centre the needle."
+      "instructions": "Scroll to set the course; push to centre the needle."
     },
     "ap.appr": {
       "label": "APPR button",
@@ -406,7 +406,7 @@
       "nodes": [
         "AUTOPILOT_Push_Approach"
       ],
-      "msfs": "Click to arm the approach (LOC + GS with NAV source LOC1)."
+      "instructions": "Click to arm the approach (LOC + GS with NAV source LOC1)."
     },
     "ap.bank": {
       "label": "½ BANK button",
@@ -415,7 +415,7 @@
       "nodes": [
         "AUTOPILOT_Push_Bank"
       ],
-      "msfs": "Click to toggle low-bank (half bank)."
+      "instructions": "Click to toggle low-bank (half bank)."
     },
     "ap.ap_disc": {
       "label": "YD/AP DISC bar",
@@ -424,7 +424,7 @@
       "nodes": [
         "AUTOPILOT_Push_Disconnect"
       ],
-      "msfs": "Click to disconnect the autopilot and yaw damper (or the red button on the yoke / key)."
+      "instructions": "Click to disconnect the autopilot and yaw damper (or the red button on the yoke / key)."
     },
     "yoke_hider_l": {
       "label": "Pilot yoke column (hide/show)",
@@ -434,7 +434,7 @@
         "HANDLING_Yoke_Hider_1_Add_2",
         "HANDLING_Yoke_Hider_1"
       ],
-      "msfs": "Click the yoke base to hide or show the yoke, like MSFS."
+      "instructions": "Click the yoke base to hide or show the yoke, like flight simulator."
     },
     "yoke_hider_r": {
       "label": "Co-pilot yoke column (hide/show)",
@@ -444,7 +444,7 @@
         "HANDLING_Yoke_Hider_2_Add_2",
         "HANDLING_Yoke_Hider_2"
       ],
-      "msfs": "Click the yoke base to hide or show the yoke."
+      "instructions": "Click the yoke base to hide or show the yoke."
     },
     "cdu.screen": {
       "label": "CDU screen",
@@ -453,7 +453,7 @@
       "nodes": [
         "WT_FMS_Screen_L"
       ],
-      "msfs": "Click the screen to focus the CDU for keyboard entry."
+      "instructions": "Click the screen to focus the CDU for keyboard entry."
     },
     "cdu.0": {
       "label": "CDU key 0",
@@ -462,7 +462,7 @@
       "nodes": [
         "CDU_Push_0_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.1": {
       "label": "CDU key 1",
@@ -471,7 +471,7 @@
       "nodes": [
         "CDU_Push_1_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.2": {
       "label": "CDU key 2",
@@ -480,7 +480,7 @@
       "nodes": [
         "CDU_Push_2_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.3": {
       "label": "CDU key 3",
@@ -489,7 +489,7 @@
       "nodes": [
         "CDU_Push_3_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.4": {
       "label": "CDU key 4",
@@ -498,7 +498,7 @@
       "nodes": [
         "CDU_Push_4_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.5": {
       "label": "CDU key 5",
@@ -507,7 +507,7 @@
       "nodes": [
         "CDU_Push_5_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.6": {
       "label": "CDU key 6",
@@ -516,7 +516,7 @@
       "nodes": [
         "CDU_Push_6_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.7": {
       "label": "CDU key 7",
@@ -525,7 +525,7 @@
       "nodes": [
         "CDU_Push_7_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.8": {
       "label": "CDU key 8",
@@ -534,7 +534,7 @@
       "nodes": [
         "CDU_Push_8_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.9": {
       "label": "CDU key 9",
@@ -543,7 +543,7 @@
       "nodes": [
         "CDU_Push_9_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.a": {
       "label": "CDU key A",
@@ -552,7 +552,7 @@
       "nodes": [
         "CDU_Push_A_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.brtdim": {
       "label": "CDU BRT/DIM key",
@@ -561,7 +561,7 @@
       "nodes": [
         "CDU_Push_BRTDIM_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.b": {
       "label": "CDU key B",
@@ -570,7 +570,7 @@
       "nodes": [
         "CDU_Push_B_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.c": {
       "label": "CDU key C",
@@ -579,7 +579,7 @@
       "nodes": [
         "CDU_Push_C_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.deparr": {
       "label": "CDU DEP/ARR key",
@@ -588,7 +588,7 @@
       "nodes": [
         "CDU_Push_DEPARR_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.dir": {
       "label": "CDU DIR key",
@@ -597,7 +597,7 @@
       "nodes": [
         "CDU_Push_DIR_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.dsplmenu": {
       "label": "CDU DSPL MENU key",
@@ -606,7 +606,7 @@
       "nodes": [
         "CDU_Push_DSPLMENU_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.d": {
       "label": "CDU key D",
@@ -615,7 +615,7 @@
       "nodes": [
         "CDU_Push_D_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.exec": {
       "label": "CDU EXEC key",
@@ -624,7 +624,7 @@
       "nodes": [
         "CDU_Push_EXEC_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.e": {
       "label": "CDU key E",
@@ -633,7 +633,7 @@
       "nodes": [
         "CDU_Push_E_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.fpln": {
       "label": "CDU FPLN key",
@@ -642,7 +642,7 @@
       "nodes": [
         "CDU_Push_FPLN_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.f": {
       "label": "CDU key F",
@@ -651,7 +651,7 @@
       "nodes": [
         "CDU_Push_F_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.g": {
       "label": "CDU key G",
@@ -660,7 +660,7 @@
       "nodes": [
         "CDU_Push_G_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.h": {
       "label": "CDU key H",
@@ -669,7 +669,7 @@
       "nodes": [
         "CDU_Push_H_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.idx": {
       "label": "CDU IDX key",
@@ -678,7 +678,7 @@
       "nodes": [
         "CDU_Push_IDX_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.i": {
       "label": "CDU key I",
@@ -687,7 +687,7 @@
       "nodes": [
         "CDU_Push_I_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.j": {
       "label": "CDU key J",
@@ -696,7 +696,7 @@
       "nodes": [
         "CDU_Push_J_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.k": {
       "label": "CDU key K",
@@ -705,7 +705,7 @@
       "nodes": [
         "CDU_Push_K_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.l1": {
       "label": "CDU line-select key 1L",
@@ -714,7 +714,7 @@
       "nodes": [
         "CDU_Push_L1_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.l2": {
       "label": "CDU line-select key 2L",
@@ -723,7 +723,7 @@
       "nodes": [
         "CDU_Push_L2_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.l3": {
       "label": "CDU line-select key 3L",
@@ -732,7 +732,7 @@
       "nodes": [
         "CDU_Push_L3_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.l4": {
       "label": "CDU line-select key 4L",
@@ -741,7 +741,7 @@
       "nodes": [
         "CDU_Push_L4_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.l5": {
       "label": "CDU line-select key 5L",
@@ -750,7 +750,7 @@
       "nodes": [
         "CDU_Push_L5_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.l6": {
       "label": "CDU line-select key 6L",
@@ -759,7 +759,7 @@
       "nodes": [
         "CDU_Push_L6_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.legs": {
       "label": "CDU LEGS key",
@@ -768,7 +768,7 @@
       "nodes": [
         "CDU_Push_LEGS_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.l": {
       "label": "CDU key L",
@@ -777,7 +777,7 @@
       "nodes": [
         "CDU_Push_L_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.mfdadv": {
       "label": "CDU MFD ADV key",
@@ -786,7 +786,7 @@
       "nodes": [
         "CDU_Push_MFDADV_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.mfddata": {
       "label": "CDU MFD DATA key",
@@ -795,7 +795,7 @@
       "nodes": [
         "CDU_Push_MFDDATA_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.msg": {
       "label": "CDU MSG key",
@@ -804,7 +804,7 @@
       "nodes": [
         "CDU_Push_MSG_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.m": {
       "label": "CDU key M",
@@ -813,7 +813,7 @@
       "nodes": [
         "CDU_Push_M_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.next": {
       "label": "CDU NEXT key",
@@ -822,7 +822,7 @@
       "nodes": [
         "CDU_Push_NEXT_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.n": {
       "label": "CDU key N",
@@ -831,7 +831,7 @@
       "nodes": [
         "CDU_Push_N_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.o": {
       "label": "CDU key O",
@@ -840,7 +840,7 @@
       "nodes": [
         "CDU_Push_O_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.perf": {
       "label": "CDU PERF key",
@@ -849,7 +849,7 @@
       "nodes": [
         "CDU_Push_PERF_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.prev": {
       "label": "CDU PREV key",
@@ -858,7 +858,7 @@
       "nodes": [
         "CDU_Push_PREV_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.p": {
       "label": "CDU key P",
@@ -867,7 +867,7 @@
       "nodes": [
         "CDU_Push_P_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.q": {
       "label": "CDU key Q",
@@ -876,7 +876,7 @@
       "nodes": [
         "CDU_Push_Q_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.r1": {
       "label": "CDU line-select key 1R",
@@ -885,7 +885,7 @@
       "nodes": [
         "CDU_Push_R1_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.r2": {
       "label": "CDU line-select key 2R",
@@ -894,7 +894,7 @@
       "nodes": [
         "CDU_Push_R2_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.r3": {
       "label": "CDU line-select key 3R",
@@ -903,7 +903,7 @@
       "nodes": [
         "CDU_Push_R3_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.r4": {
       "label": "CDU line-select key 4R",
@@ -912,7 +912,7 @@
       "nodes": [
         "CDU_Push_R4_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.r5": {
       "label": "CDU line-select key 5R",
@@ -921,7 +921,7 @@
       "nodes": [
         "CDU_Push_R5_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.r6": {
       "label": "CDU line-select key 6R",
@@ -930,7 +930,7 @@
       "nodes": [
         "CDU_Push_R6_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.r": {
       "label": "CDU key R",
@@ -939,7 +939,7 @@
       "nodes": [
         "CDU_Push_R_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.sp": {
       "label": "CDU SP (space) key",
@@ -948,7 +948,7 @@
       "nodes": [
         "CDU_Push_SP_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.s": {
       "label": "CDU key S",
@@ -957,7 +957,7 @@
       "nodes": [
         "CDU_Push_S_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.tun": {
       "label": "CDU TUN key",
@@ -966,7 +966,7 @@
       "nodes": [
         "CDU_Push_TUN_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.t": {
       "label": "CDU key T",
@@ -975,7 +975,7 @@
       "nodes": [
         "CDU_Push_T_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.u": {
       "label": "CDU key U",
@@ -984,7 +984,7 @@
       "nodes": [
         "CDU_Push_U_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.v": {
       "label": "CDU key V",
@@ -993,7 +993,7 @@
       "nodes": [
         "CDU_Push_V_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.w": {
       "label": "CDU key W",
@@ -1002,7 +1002,7 @@
       "nodes": [
         "CDU_Push_W_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.x": {
       "label": "CDU key X",
@@ -1011,7 +1011,7 @@
       "nodes": [
         "CDU_Push_X_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.y": {
       "label": "CDU key Y",
@@ -1020,7 +1020,7 @@
       "nodes": [
         "CDU_Push_Y_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.z": {
       "label": "CDU key Z",
@@ -1029,7 +1029,7 @@
       "nodes": [
         "CDU_Push_Z_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.clr": {
       "label": "CDU CLR key",
@@ -1038,7 +1038,7 @@
       "nodes": [
         "CDU_Push_clr_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.div": {
       "label": "CDU / key",
@@ -1047,7 +1047,7 @@
       "nodes": [
         "CDU_Push_div_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.dot": {
       "label": "CDU . key",
@@ -1056,7 +1056,7 @@
       "nodes": [
         "CDU_Push_dot_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "cdu.plusminus": {
       "label": "CDU +/- key",
@@ -1065,7 +1065,7 @@
       "nodes": [
         "CDU_Push_plusMinus_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the CDU is focused."
     },
     "display.pfd1": {
       "label": "PFD 1 (left)",
@@ -1074,7 +1074,7 @@
       "nodes": [
         "WT_PFD_Screen_L"
       ],
-      "msfs": "A display: nothing to click, just read it."
+      "instructions": "A display: nothing to click, just read it."
     },
     "display.mfd1": {
       "label": "MFD 1 (engines)",
@@ -1083,7 +1083,7 @@
       "nodes": [
         "WT_MFD_Screen_L"
       ],
-      "msfs": "A display: nothing to click, just read it."
+      "instructions": "A display: nothing to click, just read it."
     },
     "display.mfd2": {
       "label": "MFD 2",
@@ -1092,7 +1092,7 @@
       "nodes": [
         "WT_MFD_Screen_R"
       ],
-      "msfs": "A display: nothing to click, just read it."
+      "instructions": "A display: nothing to click, just read it."
     },
     "display.pfd2": {
       "label": "PFD 2 (right)",
@@ -1101,7 +1101,7 @@
       "nodes": [
         "WT_PFD_Screen_R"
       ],
-      "msfs": "A display: nothing to click, just read it."
+      "instructions": "A display: nothing to click, just read it."
     },
     "display.stby": {
       "label": "Standby instrument",
@@ -1110,7 +1110,7 @@
       "nodes": [
         "AttitudeBackup_Screen"
       ],
-      "msfs": "A display: nothing to click, just read it."
+      "instructions": "A display: nothing to click, just read it."
     }
   }
 }

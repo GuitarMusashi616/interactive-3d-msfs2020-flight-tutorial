@@ -5,7 +5,7 @@
   "order": 12,
   "start": "rollout",
   "summary": "Clean up after landing, taxi in, engines off and secure the aircraft.",
-  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A320 practice (iniBuilds A320neo V2 in MSFS); not an official Airbus or iniBuilds procedure. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds documentation and the aircraft checklist as the reference.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A320 practice (A320neo in flight simulator); for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds documentation and the aircraft checklist as the reference.",
   "steps": [
     {
       "id": "splrs",

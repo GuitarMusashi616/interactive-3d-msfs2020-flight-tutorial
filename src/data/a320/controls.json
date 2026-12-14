@@ -8,7 +8,7 @@
       "nodes": [
         "ELEC_BAT1"
       ],
-      "msfs": "Click to press the pushbutton (it latches; the legend shows the state). OFF legend = off."
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). OFF legend = off."
     },
     "elec.bat2": {
       "label": "BAT 2 pushbutton",
@@ -17,7 +17,7 @@
       "nodes": [
         "ELEC_BAT2"
       ],
-      "msfs": "Click to press the pushbutton (it latches; the legend shows the state)."
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
     },
     "elec.ext_pwr": {
       "label": "EXT PWR pushbutton",
@@ -26,7 +26,7 @@
       "nodes": [
         "ELEC_EXT"
       ],
-      "msfs": "Click to press the pushbutton (it latches; the legend shows the state). AVAIL (green) → press → ON (blue)."
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). AVAIL (green) → press → ON (blue)."
     },
     "elec.apu_gen": {
       "label": "APU GEN pushbutton",
@@ -35,7 +35,7 @@
       "nodes": [
         "ELEC_APU_GEN"
       ],
-      "msfs": "Click to press the pushbutton (it latches; the legend shows the state)."
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
     },
     "elec.gen1": {
       "label": "GEN 1 pushbutton",
@@ -44,7 +44,7 @@
       "nodes": [
         "ELEC_GEN1"
       ],
-      "msfs": "Click to press the pushbutton (it latches; the legend shows the state)."
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
     },
     "elec.gen2": {
       "label": "GEN 2 pushbutton",
@@ -53,7 +53,7 @@
       "nodes": [
         "ELEC_GEN2"
       ],
-      "msfs": "Click to press the pushbutton (it latches; the legend shows the state)."
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
     },
     "apu.master": {
       "label": "APU MASTER SW",
@@ -62,7 +62,7 @@
       "nodes": [
         "APU_MASTER"
       ],
-      "msfs": "Click to press the pushbutton (it latches; the legend shows the state). ON (blue) when pressed."
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). ON (blue) when pressed."
     },
     "apu.start": {
       "label": "APU START pushbutton",
@@ -71,7 +71,7 @@
       "nodes": [
         "APU_START"
       ],
-      "msfs": "Click to press the pushbutton (it latches; the legend shows the state). ON while starting, AVAIL (green) when the APU is ready."
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). ON while starting, AVAIL (green) when the APU is ready."
     },
     "apu.bleed": {
       "label": "APU BLEED pushbutton",
@@ -80,7 +80,7 @@
       "nodes": [
         "APU_BLEED"
       ],
-      "msfs": "Click to press the pushbutton (it latches; the legend shows the state). ON (blue) supplies APU bleed air for the packs and the engine starters."
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). ON (blue) supplies APU bleed air for the packs and the engine starters."
     },
     "adirs.1": {
       "label": "ADIRS 1 mode selector",
@@ -89,7 +89,7 @@
       "nodes": [
         "ADIRS_1"
       ],
-      "msfs": "Left-click: turn to NAV. Right-click: back to OFF. Or scroll over the knob."
+      "instructions": "Left-click: turn to NAV. Right-click: back to OFF. Or scroll over the knob."
     },
     "adirs.2": {
       "label": "ADIRS 2 mode selector",
@@ -98,7 +98,7 @@
       "nodes": [
         "ADIRS_2"
       ],
-      "msfs": "Left-click: turn to NAV. Right-click: back to OFF. Or scroll over the knob."
+      "instructions": "Left-click: turn to NAV. Right-click: back to OFF. Or scroll over the knob."
     },
     "adirs.3": {
       "label": "ADIRS 3 mode selector",
@@ -107,7 +107,7 @@
       "nodes": [
         "ADIRS_3"
       ],
-      "msfs": "Left-click: turn to NAV. Right-click: back to OFF. Or scroll over the knob."
+      "instructions": "Left-click: turn to NAV. Right-click: back to OFF. Or scroll over the knob."
     },
     "air.pack1": {
       "label": "PACK 1 pushbutton",
@@ -116,7 +116,7 @@
       "nodes": [
         "AC_PACK1"
       ],
-      "msfs": "Click to press the pushbutton (it latches; the legend shows the state)."
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
     },
     "air.pack2": {
       "label": "PACK 2 pushbutton",
@@ -125,7 +125,7 @@
       "nodes": [
         "AC_PACK2"
       ],
-      "msfs": "Click to press the pushbutton (it latches; the legend shows the state)."
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
     },
     "ice.probe": {
       "label": "PROBE/WINDOW HEAT pushbutton",
@@ -134,7 +134,7 @@
       "nodes": [
         "PROBE_HEAT"
       ],
-      "msfs": "Click to press the pushbutton (it latches; the legend shows the state). (AUTO heats the probes with an engine running; ON forces it.)"
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). (AUTO heats the probes with an engine running; ON forces it.)"
     },
     "lights.strobe": {
       "label": "STROBE switch",
@@ -143,7 +143,7 @@
       "nodes": [
         "LT_STROBE"
       ],
-      "msfs": "Left-click: up one position. Right-click: down one position. Or scroll."
+      "instructions": "Left-click: up one position. Right-click: down one position. Or scroll."
     },
     "lights.beacon": {
       "label": "BEACON switch",
@@ -152,7 +152,7 @@
       "nodes": [
         "LT_BEACON"
       ],
-      "msfs": "Click to toggle ON / OFF."
+      "instructions": "Click to toggle ON / OFF."
     },
     "lights.wing": {
       "label": "WING light switch",
@@ -161,7 +161,7 @@
       "nodes": [
         "LT_WING"
       ],
-      "msfs": "Click to toggle ON / OFF."
+      "instructions": "Click to toggle ON / OFF."
     },
     "lights.nav": {
       "label": "NAV & LOGO switch",
@@ -170,7 +170,7 @@
       "nodes": [
         "LT_NAVLOGO"
       ],
-      "msfs": "Click to toggle (position 2 = on in this trainer)."
+      "instructions": "Click to toggle (position 2 = on in this trainer)."
     },
     "lights.rwy_turnoff": {
       "label": "RWY TURN OFF switch",
@@ -179,7 +179,7 @@
       "nodes": [
         "LT_RWYTURN"
       ],
-      "msfs": "Click to toggle."
+      "instructions": "Click to toggle."
     },
     "lights.land": {
       "label": "LAND lights switches",
@@ -189,7 +189,7 @@
         "LT_LDG_L",
         "LT_LDG_R"
       ],
-      "msfs": "Left-click: up one position. Right-click: down one position. Or scroll."
+      "instructions": "Left-click: up one position. Right-click: down one position. Or scroll."
     },
     "lights.nose": {
       "label": "NOSE light switch",
@@ -198,7 +198,7 @@
       "nodes": [
         "LT_TAXI"
       ],
-      "msfs": "Left-click: up one position. Right-click: down one position. Or scroll. (0 OFF, 1 TAXI, 2 T.O.)"
+      "instructions": "Left-click: up one position. Right-click: down one position. Or scroll. (0 OFF, 1 TAXI, 2 T.O.)"
     },
     "lights.seatbelt": {
       "label": "SEAT BELTS switch",
@@ -207,7 +207,7 @@
       "nodes": [
         "LT_SIGN_SEATBELTS"
       ],
-      "msfs": "Click to toggle ON / OFF."
+      "instructions": "Click to toggle ON / OFF."
     },
     "eng.mode": {
       "label": "ENG MODE selector",
@@ -216,7 +216,7 @@
       "nodes": [
         "ENG_MODE"
       ],
-      "msfs": "Left-click: turn right (towards IGN START). Right-click: turn left (towards CRANK). Or scroll."
+      "instructions": "Left-click: turn right (towards IGN START). Right-click: turn left (towards CRANK). Or scroll."
     },
     "eng.master1": {
       "label": "ENG 1 MASTER switch",
@@ -226,7 +226,7 @@
         "ENG1_SWITCH",
         "ENG_1_SWITCH_HELPER"
       ],
-      "msfs": "Click to switch ON / OFF."
+      "instructions": "Click to switch ON / OFF."
     },
     "eng.master2": {
       "label": "ENG 2 MASTER switch",
@@ -236,7 +236,7 @@
         "ENG2_SWITCH",
         "ENG_2_SWITCH_HELPER"
       ],
-      "msfs": "Click to switch ON / OFF."
+      "instructions": "Click to switch ON / OFF."
     },
     "throttle_l": {
       "label": "Thrust lever 1",
@@ -247,7 +247,7 @@
         "SKEL_Throttle_1",
         "THR_1_REV"
       ],
-      "msfs": "Left-click: forward one detent (IDLE → CL → FLX/MCT → TOGA). Right-click: back one detent (and from IDLE to REV on the ground). Or scroll over the lever."
+      "instructions": "Left-click: forward one detent (IDLE → CL → FLX/MCT → TOGA). Right-click: back one detent (and from IDLE to REV on the ground). Or scroll over the lever."
     },
     "throttle_r": {
       "label": "Thrust lever 2",
@@ -258,7 +258,7 @@
         "SKEL_Throttle_2",
         "THR_2_REV"
       ],
-      "msfs": "Left-click: forward one detent (IDLE → CL → FLX/MCT → TOGA). Right-click: back one detent (and from IDLE to REV on the ground). Or scroll over the lever."
+      "instructions": "Left-click: forward one detent (IDLE → CL → FLX/MCT → TOGA). Right-click: back one detent (and from IDLE to REV on the ground). Or scroll over the lever."
     },
     "flaps_lever": {
       "label": "FLAPS lever",
@@ -268,7 +268,7 @@
         "FLAPS",
         "FLAPS_PULL"
       ],
-      "msfs": "Left-click: one step down (more flap). Right-click: one step up. Or scroll."
+      "instructions": "Left-click: one step down (more flap). Right-click: one step up. Or scroll."
     },
     "speedbrake": {
       "label": "SPEED BRAKE lever",
@@ -277,7 +277,7 @@
       "nodes": [
         "SPEEDBRAKE"
       ],
-      "msfs": "Left-click: ARM / disarm the ground spoilers. Right-click: extend / retract the speed brakes in flight."
+      "instructions": "Left-click: ARM / disarm the ground spoilers. Right-click: extend / retract the speed brakes in flight."
     },
     "parking_brake": {
       "label": "PARK BRK handle",
@@ -286,7 +286,7 @@
       "nodes": [
         "PARKING_BRAKE"
       ],
-      "msfs": "Click to set ON / OFF."
+      "instructions": "Click to set ON / OFF."
     },
     "gear_lever": {
       "label": "Landing gear lever",
@@ -295,7 +295,7 @@
       "nodes": [
         "GEAR_LEVER"
       ],
-      "msfs": "Click to move UP / DOWN."
+      "instructions": "Click to move UP / DOWN."
     },
     "autobrake.lo": {
       "label": "AUTO BRK LO pushbutton",
@@ -304,7 +304,7 @@
       "nodes": [
         "AUTO_BRK_LO"
       ],
-      "msfs": "Click to press the pushbutton (it latches; the legend shows the state)."
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
     },
     "autobrake.med": {
       "label": "AUTO BRK MED pushbutton",
@@ -313,7 +313,7 @@
       "nodes": [
         "AUTO_BRK_MED"
       ],
-      "msfs": "Click to press the pushbutton (it latches; the legend shows the state)."
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
     },
     "autobrake.max": {
       "label": "AUTO BRK MAX pushbutton",
@@ -322,7 +322,7 @@
       "nodes": [
         "AUTO_BRK_MAX"
       ],
-      "msfs": "Click to press the pushbutton (it latches; the legend shows the state)."
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
     },
     "sidestick": {
       "label": "Captain sidestick",
@@ -335,7 +335,7 @@
         "CPT_JOY_HELPER_ROLL",
         "CPT_JOY_TRIG"
       ],
-      "msfs": "Click to pull back and rotate (at VR)."
+      "instructions": "Click to pull back and rotate (at VR)."
     },
     "ap.disc": {
       "label": "Sidestick AP disconnect button",
@@ -344,7 +344,7 @@
       "nodes": [
         "SIDE_STICK_DISCO_CPT"
       ],
-      "msfs": "Click to disconnect the autopilot (press twice to silence the cavalry charge)."
+      "instructions": "Click to disconnect the autopilot (press twice to silence the cavalry charge)."
     },
     "warn.master_caution": {
       "label": "MASTER CAUT light",
@@ -353,7 +353,7 @@
       "nodes": [
         "MASTER_CAUT_CPT"
       ],
-      "msfs": "Click to acknowledge."
+      "instructions": "Click to acknowledge."
     },
     "warn.master_warning": {
       "label": "MASTER WARN light",
@@ -362,7 +362,7 @@
       "nodes": [
         "MASTER_WARN_CPT"
       ],
-      "msfs": "Click to acknowledge."
+      "instructions": "Click to acknowledge."
     },
     "fcu.spd": {
       "label": "SPD knob",
@@ -372,7 +372,7 @@
         "FCU_SPD",
         "FCU_SPD_PULL"
       ],
-      "msfs": "Scroll to turn (Shift = bigger steps). Left-click = PUSH (managed), right-click = PULL (selected)."
+      "instructions": "Scroll to turn (Shift = bigger steps). Left-click = PUSH (managed), right-click = PULL (selected)."
     },
     "fcu.hdg": {
       "label": "HDG knob",
@@ -382,7 +382,7 @@
         "FCU_HDG",
         "FCU_HDG_PULL"
       ],
-      "msfs": "Scroll to turn (Shift = bigger steps). Left-click = PUSH (managed), right-click = PULL (selected)."
+      "instructions": "Scroll to turn (Shift = bigger steps). Left-click = PUSH (managed), right-click = PULL (selected)."
     },
     "fcu.alt": {
       "label": "ALT knob",
@@ -392,7 +392,7 @@
         "FCU_ALT",
         "FCU_ALT_PULL"
       ],
-      "msfs": "Scroll to turn (Shift = bigger steps). Left-click = PUSH (managed), right-click = PULL (selected)."
+      "instructions": "Scroll to turn (Shift = bigger steps). Left-click = PUSH (managed), right-click = PULL (selected)."
     },
     "fcu.vs": {
       "label": "V/S knob",
@@ -402,7 +402,7 @@
         "FCU_VS",
         "FCU_VS_PULL"
       ],
-      "msfs": "Scroll to set the vertical speed (V/S mode). Left-click = PUSH (level off), right-click = PULL (V/S mode)."
+      "instructions": "Scroll to set the vertical speed (V/S mode). Left-click = PUSH (level off), right-click = PULL (V/S mode)."
     },
     "fcu.ap1": {
       "label": "AP 1 pushbutton",
@@ -411,7 +411,7 @@
       "nodes": [
         "FCU_SEL_AP1"
       ],
-      "msfs": "Click to press the pushbutton (it latches; the legend shows the state). A green bar shows it is engaged."
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). A green bar shows it is engaged."
     },
     "fcu.ap2": {
       "label": "AP 2 pushbutton",
@@ -420,7 +420,7 @@
       "nodes": [
         "FCU_SEL_AP2"
       ],
-      "msfs": "Click to press the pushbutton (it latches; the legend shows the state)."
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
     },
     "fcu.athr": {
       "label": "A/THR pushbutton",
@@ -429,7 +429,7 @@
       "nodes": [
         "FCU_SEL_ATHR"
       ],
-      "msfs": "Click to press the pushbutton (it latches; the legend shows the state). Green bar = autothrust armed / active."
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). Green bar = autothrust armed / active."
     },
     "fcu.loc": {
       "label": "LOC pushbutton",
@@ -438,7 +438,7 @@
       "nodes": [
         "FCU_SEL_LOC"
       ],
-      "msfs": "Click to press the pushbutton (it latches; the legend shows the state)."
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
     },
     "fcu.appr": {
       "label": "APPR pushbutton",
@@ -447,7 +447,7 @@
       "nodes": [
         "FCU_SEL_APPR"
       ],
-      "msfs": "Click to press the pushbutton (it latches; the legend shows the state)."
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
     },
     "fcu.exped": {
       "label": "EXPED pushbutton",
@@ -456,7 +456,7 @@
       "nodes": [
         "FCU_SEL_EXPED"
       ],
-      "msfs": "Click to press the pushbutton (it latches; the legend shows the state)."
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
     },
     "fcu.spd_mach": {
       "label": "SPD/MACH pushbutton",
@@ -465,7 +465,7 @@
       "nodes": [
         "FCU_SPD_MACH"
       ],
-      "msfs": "Click to press the pushbutton (it latches; the legend shows the state)."
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
     },
     "fcu.trk_fpa": {
       "label": "HDG-V/S / TRK-FPA pushbutton",
@@ -474,7 +474,7 @@
       "nodes": [
         "FCU_TRK_FPA"
       ],
-      "msfs": "Click to press the pushbutton (it latches; the legend shows the state)."
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
     },
     "efis.fd": {
       "label": "FD pushbutton",
@@ -483,7 +483,7 @@
       "nodes": [
         "ND_SEL_FD_CPT"
       ],
-      "msfs": "Click to press the pushbutton (it latches; the legend shows the state)."
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
     },
     "efis.ls": {
       "label": "LS pushbutton",
@@ -492,7 +492,7 @@
       "nodes": [
         "ND_SEL_LS_CPT"
       ],
-      "msfs": "Click to press the pushbutton (it latches; the legend shows the state). Shows the ILS scales on the PFD."
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). Shows the ILS scales on the PFD."
     },
     "efis.nd_mode": {
       "label": "ND mode selector",
@@ -501,7 +501,7 @@
       "nodes": [
         "ND_MAP_MODE_CPT"
       ],
-      "msfs": "Left-click: next mode. Right-click: previous mode. Or scroll."
+      "instructions": "Left-click: next mode. Right-click: previous mode. Or scroll."
     },
     "efis.nd_range": {
       "label": "ND range selector",
@@ -510,7 +510,7 @@
       "nodes": [
         "ND_MAP_RANGE_CPT"
       ],
-      "msfs": "Left-click: larger range. Right-click: smaller range. Or scroll."
+      "instructions": "Left-click: larger range. Right-click: smaller range. Or scroll."
     },
     "efis.baro": {
       "label": "BARO knob",
@@ -520,7 +520,7 @@
         "QNH_CPT",
         "QNH_PULL_CPT"
       ],
-      "msfs": "Scroll to set QNH. Left-click = PUSH (QNH), right-click = PULL (STD)."
+      "instructions": "Scroll to set QNH. Left-click = PUSH (QNH), right-click = PULL (STD)."
     },
     "ecam.eng": {
       "label": "ECAM ENG page key",
@@ -529,7 +529,7 @@
       "nodes": [
         "ECAM_CP_SEL_ENG"
       ],
-      "msfs": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
+      "instructions": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
     },
     "ecam.apu": {
       "label": "ECAM APU page key",
@@ -538,7 +538,7 @@
       "nodes": [
         "ECAM_CP_SEL_APU"
       ],
-      "msfs": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
+      "instructions": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
     },
     "ecam.wheel": {
       "label": "ECAM WHEEL page key",
@@ -547,7 +547,7 @@
       "nodes": [
         "ECAM_CP_SEL_WHEEL"
       ],
-      "msfs": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
+      "instructions": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
     },
     "ecam.door": {
       "label": "ECAM DOOR page key",
@@ -556,7 +556,7 @@
       "nodes": [
         "ECAM_CP_SEL_DOOR"
       ],
-      "msfs": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
+      "instructions": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
     },
     "ecam.elec": {
       "label": "ECAM ELEC page key",
@@ -565,7 +565,7 @@
       "nodes": [
         "ECAM_CP_SEL_ELEC"
       ],
-      "msfs": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
+      "instructions": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
     },
     "ecam.fuel": {
       "label": "ECAM FUEL page key",
@@ -574,7 +574,7 @@
       "nodes": [
         "ECAM_CP_SEL_FUEL"
       ],
-      "msfs": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
+      "instructions": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
     },
     "ecam.bleed": {
       "label": "ECAM BLEED page key",
@@ -583,7 +583,7 @@
       "nodes": [
         "ECAM_CP_SEL_BLEED"
       ],
-      "msfs": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
+      "instructions": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
     },
     "ecam.fctl": {
       "label": "ECAM F/CTL page key",
@@ -592,7 +592,7 @@
       "nodes": [
         "ECAM_CP_SEL_FCTL"
       ],
-      "msfs": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
+      "instructions": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
     },
     "ecam.hyd": {
       "label": "ECAM HYD page key",
@@ -601,7 +601,7 @@
       "nodes": [
         "ECAM_CP_SEL_HYD"
       ],
-      "msfs": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
+      "instructions": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
     },
     "ecam.sts": {
       "label": "ECAM STS page key",
@@ -610,7 +610,7 @@
       "nodes": [
         "ECAM_CP_SEL_STS"
       ],
-      "msfs": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
+      "instructions": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
     },
     "ecam.to_config": {
       "label": "T.O CONFIG key",
@@ -619,7 +619,7 @@
       "nodes": [
         "ECAM_CP_SEL_TO_CONFIG"
       ],
-      "msfs": "Click to test the takeoff configuration."
+      "instructions": "Click to test the takeoff configuration."
     },
     "ecam.clr": {
       "label": "ECAM CLR key",
@@ -629,7 +629,7 @@
         "ECAM_CP_SEL_CLR_L",
         "ECAM_CP_SEL_CLR_R"
       ],
-      "msfs": "Click to clear the message."
+      "instructions": "Click to clear the message."
     },
     "display.pfd1": {
       "label": "Captain PFD",
@@ -638,7 +638,7 @@
       "nodes": [
         "CPT_PFD_SCREEN"
       ],
-      "msfs": "A display: nothing to click, just read it."
+      "instructions": "A display: nothing to click, just read it."
     },
     "display.nd1": {
       "label": "Captain ND",
@@ -647,7 +647,7 @@
       "nodes": [
         "CPT_ND_SCREEN"
       ],
-      "msfs": "A display: nothing to click, just read it."
+      "instructions": "A display: nothing to click, just read it."
     },
     "display.ewd": {
       "label": "Upper ECAM (E/WD)",
@@ -656,7 +656,7 @@
       "nodes": [
         "EWD_SCREEN"
       ],
-      "msfs": "A display: nothing to click, just read it."
+      "instructions": "A display: nothing to click, just read it."
     },
     "display.sd": {
       "label": "Lower ECAM (SD)",
@@ -665,7 +665,7 @@
       "nodes": [
         "ECAM_SCREEN"
       ],
-      "msfs": "A display: nothing to click, just read it."
+      "instructions": "A display: nothing to click, just read it."
     },
     "display.fcu": {
       "label": "FCU windows",
@@ -674,7 +674,7 @@
       "nodes": [
         "FCU_SCREEN"
       ],
-      "msfs": "A display: nothing to click, just read it."
+      "instructions": "A display: nothing to click, just read it."
     },
     "display.isis": {
       "label": "Standby instrument (ISIS)",
@@ -683,7 +683,7 @@
       "nodes": [
         "ISIS_SCREEN"
       ],
-      "msfs": "A display: nothing to click, just read it."
+      "instructions": "A display: nothing to click, just read it."
     },
     "display.pfd2": {
       "label": "First officer PFD",
@@ -692,7 +692,7 @@
       "nodes": [
         "FO_PFD_SCREEN"
       ],
-      "msfs": "A display: nothing to click, just read it."
+      "instructions": "A display: nothing to click, just read it."
     },
     "display.nd2": {
       "label": "First officer ND",
@@ -701,7 +701,7 @@
       "nodes": [
         "FO_ND_SCREEN"
       ],
-      "msfs": "A display: nothing to click, just read it."
+      "instructions": "A display: nothing to click, just read it."
     },
     "cdu.screen": {
       "label": "MCDU screen",
@@ -710,7 +710,7 @@
       "nodes": [
         "FMS1_SCREEN"
       ],
-      "msfs": "Click the screen to focus the MCDU for keyboard entry."
+      "instructions": "Click the screen to focus the MCDU for keyboard entry."
     },
     "cdu.l1": {
       "label": "MCDU line-select key 1L",
@@ -719,7 +719,7 @@
       "nodes": [
         "MCDU_CPT_LSK1_L"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.r1": {
       "label": "MCDU line-select key 1R",
@@ -728,7 +728,7 @@
       "nodes": [
         "MCDU_CPT_LSK1_R"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.l2": {
       "label": "MCDU line-select key 2L",
@@ -737,7 +737,7 @@
       "nodes": [
         "MCDU_CPT_LSK2_L"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.r2": {
       "label": "MCDU line-select key 2R",
@@ -746,7 +746,7 @@
       "nodes": [
         "MCDU_CPT_LSK2_R"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.l3": {
       "label": "MCDU line-select key 3L",
@@ -755,7 +755,7 @@
       "nodes": [
         "MCDU_CPT_LSK3_L"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.r3": {
       "label": "MCDU line-select key 3R",
@@ -764,7 +764,7 @@
       "nodes": [
         "MCDU_CPT_LSK3_R"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.l4": {
       "label": "MCDU line-select key 4L",
@@ -773,7 +773,7 @@
       "nodes": [
         "MCDU_CPT_LSK4_L"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.r4": {
       "label": "MCDU line-select key 4R",
@@ -782,7 +782,7 @@
       "nodes": [
         "MCDU_CPT_LSK4_R"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.l5": {
       "label": "MCDU line-select key 5L",
@@ -791,7 +791,7 @@
       "nodes": [
         "MCDU_CPT_LSK5_L"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.r5": {
       "label": "MCDU line-select key 5R",
@@ -800,7 +800,7 @@
       "nodes": [
         "MCDU_CPT_LSK5_R"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.l6": {
       "label": "MCDU line-select key 6L",
@@ -809,7 +809,7 @@
       "nodes": [
         "MCDU_CPT_LSK6_L"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.r6": {
       "label": "MCDU line-select key 6R",
@@ -818,7 +818,7 @@
       "nodes": [
         "MCDU_CPT_LSK6_R"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.a": {
       "label": "MCDU key A",
@@ -827,7 +827,7 @@
       "nodes": [
         "MCDU_CPT_LET_A"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.b": {
       "label": "MCDU key B",
@@ -836,7 +836,7 @@
       "nodes": [
         "MCDU_CPT_LET_B"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.c": {
       "label": "MCDU key C",
@@ -845,7 +845,7 @@
       "nodes": [
         "MCDU_CPT_LET_C"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.d": {
       "label": "MCDU key D",
@@ -854,7 +854,7 @@
       "nodes": [
         "MCDU_CPT_LET_D"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.e": {
       "label": "MCDU key E",
@@ -863,7 +863,7 @@
       "nodes": [
         "MCDU_CPT_LET_E"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.f": {
       "label": "MCDU key F",
@@ -872,7 +872,7 @@
       "nodes": [
         "MCDU_CPT_LET_F"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.g": {
       "label": "MCDU key G",
@@ -881,7 +881,7 @@
       "nodes": [
         "MCDU_CPT_LET_G"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.h": {
       "label": "MCDU key H",
@@ -890,7 +890,7 @@
       "nodes": [
         "MCDU_CPT_LET_H"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.i": {
       "label": "MCDU key I",
@@ -899,7 +899,7 @@
       "nodes": [
         "MCDU_CPT_LET_I"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.j": {
       "label": "MCDU key J",
@@ -908,7 +908,7 @@
       "nodes": [
         "MCDU_CPT_LET_J"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.k": {
       "label": "MCDU key K",
@@ -917,7 +917,7 @@
       "nodes": [
         "MCDU_CPT_LET_K"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.l": {
       "label": "MCDU key L",
@@ -926,7 +926,7 @@
       "nodes": [
         "MCDU_CPT_LET_L"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.m": {
       "label": "MCDU key M",
@@ -935,7 +935,7 @@
       "nodes": [
         "MCDU_CPT_LET_M"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.n": {
       "label": "MCDU key N",
@@ -944,7 +944,7 @@
       "nodes": [
         "MCDU_CPT_LET_N"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.o": {
       "label": "MCDU key O",
@@ -953,7 +953,7 @@
       "nodes": [
         "MCDU_CPT_LET_O"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.p": {
       "label": "MCDU key P",
@@ -962,7 +962,7 @@
       "nodes": [
         "MCDU_CPT_LET_P"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.q": {
       "label": "MCDU key Q",
@@ -971,7 +971,7 @@
       "nodes": [
         "MCDU_CPT_LET_Q"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.r": {
       "label": "MCDU key R",
@@ -980,7 +980,7 @@
       "nodes": [
         "MCDU_CPT_LET_R"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.s": {
       "label": "MCDU key S",
@@ -989,7 +989,7 @@
       "nodes": [
         "MCDU_CPT_LET_S"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.t": {
       "label": "MCDU key T",
@@ -998,7 +998,7 @@
       "nodes": [
         "MCDU_CPT_LET_T"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.u": {
       "label": "MCDU key U",
@@ -1007,7 +1007,7 @@
       "nodes": [
         "MCDU_CPT_LET_U"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.v": {
       "label": "MCDU key V",
@@ -1016,7 +1016,7 @@
       "nodes": [
         "MCDU_CPT_LET_V"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.w": {
       "label": "MCDU key W",
@@ -1025,7 +1025,7 @@
       "nodes": [
         "MCDU_CPT_LET_W"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.x": {
       "label": "MCDU key X",
@@ -1034,7 +1034,7 @@
       "nodes": [
         "MCDU_CPT_LET_X"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.y": {
       "label": "MCDU key Y",
@@ -1043,7 +1043,7 @@
       "nodes": [
         "MCDU_CPT_LET_Y"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.z": {
       "label": "MCDU key Z",
@@ -1052,7 +1052,7 @@
       "nodes": [
         "MCDU_CPT_LET_Z"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.0": {
       "label": "MCDU key 0",
@@ -1061,7 +1061,7 @@
       "nodes": [
         "MCDU_CPT_NUM_0"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.1": {
       "label": "MCDU key 1",
@@ -1070,7 +1070,7 @@
       "nodes": [
         "MCDU_CPT_NUM_1"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.2": {
       "label": "MCDU key 2",
@@ -1079,7 +1079,7 @@
       "nodes": [
         "MCDU_CPT_NUM_2"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.3": {
       "label": "MCDU key 3",
@@ -1088,7 +1088,7 @@
       "nodes": [
         "MCDU_CPT_NUM_3"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.4": {
       "label": "MCDU key 4",
@@ -1097,7 +1097,7 @@
       "nodes": [
         "MCDU_CPT_NUM_4"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.5": {
       "label": "MCDU key 5",
@@ -1106,7 +1106,7 @@
       "nodes": [
         "MCDU_CPT_NUM_5"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.6": {
       "label": "MCDU key 6",
@@ -1115,7 +1115,7 @@
       "nodes": [
         "MCDU_CPT_NUM_6"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.7": {
       "label": "MCDU key 7",
@@ -1124,7 +1124,7 @@
       "nodes": [
         "MCDU_CPT_NUM_7"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.8": {
       "label": "MCDU key 8",
@@ -1133,7 +1133,7 @@
       "nodes": [
         "MCDU_CPT_NUM_8"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.9": {
       "label": "MCDU key 9",
@@ -1142,7 +1142,7 @@
       "nodes": [
         "MCDU_CPT_NUM_9"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.clr": {
       "label": "MCDU CLR key",
@@ -1151,7 +1151,7 @@
       "nodes": [
         "MCDU_CPT_LET_CLR"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.div": {
       "label": "MCDU / key",
@@ -1160,7 +1160,7 @@
       "nodes": [
         "MCDU_CPT_LET_SLASH"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.sp": {
       "label": "MCDU SP key",
@@ -1169,7 +1169,7 @@
       "nodes": [
         "MCDU_CPT_LET_SP"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.ovfy": {
       "label": "MCDU OVFY key",
@@ -1178,7 +1178,7 @@
       "nodes": [
         "MCDU_CPT_LET_OVFY"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.dot": {
       "label": "MCDU . key",
@@ -1187,7 +1187,7 @@
       "nodes": [
         "MCDU_CPT_NUM_PERIOD"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.plusminus": {
       "label": "MCDU +/- key",
@@ -1196,7 +1196,7 @@
       "nodes": [
         "MCDU_CPT_NUM_PLUS_MINUS"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.dir": {
       "label": "MCDU DIR key",
@@ -1205,7 +1205,7 @@
       "nodes": [
         "MCDU_CPT_DIR"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.prog": {
       "label": "MCDU PROG key",
@@ -1214,7 +1214,7 @@
       "nodes": [
         "MCDU_CPT_PROG"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.perf": {
       "label": "MCDU PERF key",
@@ -1223,7 +1223,7 @@
       "nodes": [
         "MCDU_CPT_PERF"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.init": {
       "label": "MCDU INIT key",
@@ -1232,7 +1232,7 @@
       "nodes": [
         "MCDU_CPT_INT"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.data": {
       "label": "MCDU DATA key",
@@ -1241,7 +1241,7 @@
       "nodes": [
         "MCDU_CPT_DATA"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.fpln": {
       "label": "MCDU F-PLN key",
@@ -1250,7 +1250,7 @@
       "nodes": [
         "MCDU_CPT_FPLN"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.radnav": {
       "label": "MCDU RAD NAV key",
@@ -1259,7 +1259,7 @@
       "nodes": [
         "MCDU_CPT_RADNAV"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.fuelpred": {
       "label": "MCDU FUEL PRED key",
@@ -1268,7 +1268,7 @@
       "nodes": [
         "MCDU_CPT_FUELPRED"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.secfpln": {
       "label": "MCDU SEC F-PLN key",
@@ -1277,7 +1277,7 @@
       "nodes": [
         "MCDU_CPT_SEC_FPLN"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.atccomm": {
       "label": "MCDU ATC COMM key",
@@ -1286,7 +1286,7 @@
       "nodes": [
         "MCDU_CPT_ATC_COMM"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.menu": {
       "label": "MCDU MCDU MENU key",
@@ -1295,7 +1295,7 @@
       "nodes": [
         "MCDU_CPT_MCDU_MENU"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.airport": {
       "label": "MCDU AIRPORT key",
@@ -1304,7 +1304,7 @@
       "nodes": [
         "MCDU_CPT_AIRPORT"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.prev": {
       "label": "MCDU ← (slew left) key",
@@ -1313,7 +1313,7 @@
       "nodes": [
         "MCDU_CPT_ARROW_L"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.next": {
       "label": "MCDU → (slew right) key",
@@ -1322,7 +1322,7 @@
       "nodes": [
         "MCDU_CPT_ARROW_R"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.up": {
       "label": "MCDU ↑ key",
@@ -1331,7 +1331,7 @@
       "nodes": [
         "MCDU_CPT_ARROW_UP"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.down": {
       "label": "MCDU ↓ key",
@@ -1340,7 +1340,7 @@
       "nodes": [
         "MCDU_CPT_ARROW_DOWN"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     },
     "cdu.brtdim": {
       "label": "MCDU BRT/DIM key",
@@ -1349,7 +1349,7 @@
       "nodes": [
         "MCDU_CPT_BRTDIM"
       ],
-      "msfs": "Click the key, or type on your keyboard while the MCDU is focused."
+      "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
     }
   }
 }

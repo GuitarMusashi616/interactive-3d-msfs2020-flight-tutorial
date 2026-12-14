@@ -14,8 +14,8 @@ export const ControlSchema = z.object({
   location: z.string().min(1),
   /** glTF node names. A click on any of them (or any child mesh) counts as this control. */
   nodes: z.array(z.string().min(1)).min(1),
-  /** How to operate it with the mouse / keyboard in MSFS. */
-  msfs: z.string().min(1),
+  /** How to operate it with the mouse / keyboard. */
+  instructions: z.string().min(1),
 });
 
 export const ControlsFileSchema = z.object({
@@ -64,8 +64,8 @@ export const StepSchema = z
     frame: z.array(z.string()).optional(),
     detail: z.string().optional(),
     why: z.string().min(1),
-    /** Optional override of the control's MSFS how-to text for this step. */
-    msfs: z.string().optional(),
+    /** Optional override of the control instructions for this step. */
+    instructions: z.string().optional(),
   })
   .refine((s) => s.kind !== 'click' || s.targets.length > 0, { message: 'click steps need at least one target' })
   .refine((s) => s.kind !== 'cdu' || (s.keys?.length && s.expect), { message: 'cdu steps need keys and expect' });

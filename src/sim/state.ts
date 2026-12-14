@@ -246,7 +246,7 @@ export interface ActionInput {
 }
 export interface ControlAction {
   click?: (s: S, a: ActionInput) => string | void;
-  /** Right-click (no drag): the "move back" direction on levers, like MSFS's legacy interaction. */
+  /** Right-click (no drag): the "move back" direction on levers. */
   rclick?: (s: S, a: ActionInput) => string | void;
   wheel?: (s: S, a: ActionInput) => string | void;
 }

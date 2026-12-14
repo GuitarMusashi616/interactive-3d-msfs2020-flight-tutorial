@@ -10,6 +10,8 @@ import { SetupMenu } from './ui/SetupMenu';
 import { AudioDriver } from './audio/AudioDriver';
 import { useConfig, type AircraftId } from './config';
 import { PROFILES } from './aircraft';
+import { fetchModelMeta, useLocalModels } from './localModels';
+import { LoadModels } from './ui/LoadModels';
 
 interface Meta {
   generatedAt: string;
@@ -25,6 +27,7 @@ export function App() {
   const aircraft = useConfig((s) => s.flight.aircraft);
   const rev = useConfig((s) => s.rev);
   const menuOpen = useConfig((s) => s.menuOpen);
+  const localRev = useLocalModels((s) => s.rev);
   const [loaded, setLoaded] = useState<AircraftId | null>(null);
 
   // A new flight setup (menu "Start"): reload the procedures, route and simulator.
@@ -34,8 +37,7 @@ export function App() {
     let cancelled = false;
     setAssets('checking');
     useTrainer.getState().setModelStatus('loading');
-    fetch(`${import.meta.env.BASE_URL}assets-local/${PROFILES[aircraft].assets}/meta.json`, { cache: 'no-store' })
-      .then((r) => (r.ok ? (r.json() as Promise<Meta>) : Promise.reject(new Error(String(r.status)))))
+    fetchModelMeta<Meta>(aircraft)
       .then((meta) => {
         if (cancelled) return;
         registry.eye.fromArray(meta.pilotCamera.eye);
@@ -52,7 +54,7 @@ export function App() {
     return () => {
       cancelled = true;
     };
-  }, [aircraft]);
+  }, [aircraft, localRev]);
 
   if (DATA.errors.length)
     return (
@@ -73,16 +75,13 @@ export function App() {
               <h2>{PROFILES[aircraft].title} model not found</h2>
               {import.meta.env.VITE_HOSTED && (
                 <p>
-                  This hosted copy has no 3D models: they are converted from your own MSFS install and are
-                  never published. The lessons in the side panel still work. For the 3D cockpit, clone the
-                  repository and run it locally.
+                  This hosted copy includes the lessons and flight setup. For the 3D cockpit, load the models
+                  from your computer.
                 </p>
               )}
-              <p>
-                Build the local assets from your MSFS install (personal use only, git-ignored):
-              </p>
-              <pre>npm run setup-assets -- --aircraft {aircraft} --msfs "/mnt/d/MSFS 2020"</pre>
-              <p className="muted small">Then reload this page, or pick another aircraft in the menu.</p>
+              <LoadModels />
+              <p>No models yet? Build them from your local aircraft installation:</p>
+              <pre>npm run setup-assets -- --aircraft {aircraft} --source "/path/to/installation"</pre>
               <button className="primary" onClick={() => useConfig.getState().setMenuOpen(true)}>
                 Open the menu
               </button>

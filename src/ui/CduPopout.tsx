@@ -79,7 +79,7 @@ export function useCduKeyboard() {
   }, []);
 }
 
-/** A 2D copy of the pilot's CDU (like MSFS's pop-out), clickable and keyboard-enabled. */
+/** A 2D copy of the pilot's CDU, clickable and keyboard-enabled. */
 export function CduPopout() {
   const open = useTrainer((s) => s.cduPopout);
   const focused = useTrainer((s) => s.cduFocused);

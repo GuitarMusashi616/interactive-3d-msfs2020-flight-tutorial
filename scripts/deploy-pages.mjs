@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds the hosted copy (no MSFS assets) and force-pushes it to the `gh-pages` branch of `origin`.
+// Builds the hosted copy and force-pushes it to the `gh-pages` branch of `origin`.
 // Usage: npm run deploy-pages
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -16,12 +16,12 @@ const repo = path.basename(remote).replace(/\.git$/, '');
 run('npx', ['tsc', '--noEmit', '-p', '.']);
 run('npx', ['vite', 'build', `--base=/${repo}/`], { env: { ...process.env, VITE_HOSTED: '1' } });
 
-// Never publish converted game assets.
+// Check the build output for unexpected model files.
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
   e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]);
 const bad = walk(dist).filter((f) => /assets-local|\.(gltf|glb|bin|dds|ktx2?)$/i.test(path.relative(dist, f)));
 if (bad.length) {
-  console.error('Refusing to deploy, MSFS-derived files found in dist/:\n' + bad.join('\n'));
+  console.error('Unexpected model files found in dist/:\n' + bad.join('\n'));
   process.exit(1);
 }
 

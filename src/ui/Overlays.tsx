@@ -64,7 +64,7 @@ export function InspectorPanel() {
             panel: '…',
             location: '…',
             nodes: [inspected.nodeName],
-            msfs: 'Click to push.',
+            instructions: 'Click to push.',
           },
         },
         null,

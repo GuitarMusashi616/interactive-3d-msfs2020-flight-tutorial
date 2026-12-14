@@ -14,7 +14,7 @@ export const registry = {
   byControl: new Map<string, THREE.Object3D[]>(),
   eye: new THREE.Vector3(0.341, 1.391, 3.64),
   pitchDeg: -2.8,
-  /** meta.json generatedAt: appended to asset URLs so a re-run of setup-assets is never served stale. */
+  /** meta.json generatedAt: appended to asset URLs so a re-run of setup-assets is served fresh. */
   version: '',
   /** Current animation fraction per driven clip (for debugging / checks, e.g. flaps at 0.5 = 15°). */
   anims: new Map<string, number>(),
@@ -100,5 +100,5 @@ export function meshesOf(controlIds: string[]): THREE.Mesh[] {
 
 export function pilotForward(): THREE.Vector3 {
   const p = THREE.MathUtils.degToRad(registry.pitchDeg);
-  return new THREE.Vector3(0, Math.sin(p), Math.cos(p)); // +Z is forward in the MSFS glTF
+  return new THREE.Vector3(0, Math.sin(p), Math.cos(p)); // +Z is forward in the model coordinate frame
 }

@@ -1,28 +1,25 @@
 #!/usr/bin/env node
 /**
- * Builds `assets-local/<aircraft>/` (git-ignored) from a local MSFS 2020 install, for every supported
+ * Builds `assets-local/<aircraft>/` from a local flight simulator install, for every supported
  * aircraft that is installed: the Asobo / Working Title CJ4 and the iniBuilds A320neo V2.
- *
- * PERSONAL USE ONLY. The output is derived from Microsoft/Asobo/iniBuilds game assets and must never be
- * committed or redistributed. `assets-local/` is listed in .gitignore.
  *
  * What it does, per aircraft:
  *   1. Reads the interior (cockpit) and exterior glTF models out of the game folder. Packages are
  *      layered like the sim does it: the A320neo V2 "enhanced" package overrides the base package.
  *   2. Drops what the trainer never shows: skinned meshes (ground crew, wires, rudder-pedal brushes)
  *      and, for the A320, the ~10 M-triangle passenger cabin behind the cockpit door.
- *   3. Un-optimizes the MSFS glTF (ASOBO_asset_optimized: shared index ranges, D3D winding, int8
+ *   3. Un-optimizes the source glTF (optimized asset format: shared index ranges, D3D winding, int8
  *      normals, half-float UVs) and repacks every accessor that is still used into ONE compact .bin.
- *   4. Decodes every texture still referenced (BC1/BC3/BC5-signed/BC7 DDS) to WebP, resolving MSFS's
+ *   4. Decodes every texture still referenced (BC1/BC3/BC5-signed/BC7 DDS) to WebP, resolving the source format's
  *      texture.cfg fallback folders.
  *   5. Writes meta.json (pilot eye from cameras.cfg, texture report), node-names.txt and anim-names.txt.
  *
  * The game folder is treated as strictly read-only.
  *
  * Usage:
- *   npm run setup-assets -- [--aircraft cj4|a320|all] [--msfs "/mnt/d/MSFS 2020"] [--lod 0]
+ *   npm run setup-assets -- [--aircraft cj4|a320|all] [--source "/path/to/installation"] [--lod 0]
  *                           [--ext-lod N] [--max-size 1024] [--no-exterior]
- * Environment: MSFS_ROOT can be used instead of --msfs.
+ * Environment: SIMULATOR_ROOT can be used instead of --source.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,17 +36,12 @@ const arg = (name, def) => {
   const i = args.indexOf(`--${name}`);
   return i >= 0 && args[i + 1] ? args[i + 1] : def;
 };
-const MSFS_ROOT = arg('msfs', process.env.MSFS_ROOT || '/mnt/d/MSFS 2020');
+const SIMULATOR_ROOT = arg('source', process.env.SIMULATOR_ROOT || '/mnt/d/Flight Simulator');
 const MAX_SIZE = Number(arg('max-size', '1024'));
 const WANT = arg('aircraft', 'all');
-const PKG_ROOT = path.join(MSFS_ROOT, 'Updates/Official/Steam');
+const PKG_ROOT = path.join(SIMULATOR_ROOT, 'Updates/Official/Steam');
 const lodArg = args.includes('--lod') ? String(arg('lod', '0')).padStart(2, '0') : null;
 const extLodArg = args.includes('--ext-lod') ? String(arg('ext-lod', '0')).padStart(2, '0') : null;
-
-if (!fs.readFileSync(path.join(REPO, '.gitignore'), 'utf8').includes('assets-local/')) {
-  console.error('Refusing to run: .gitignore must contain "assets-local/" first.');
-  process.exit(1);
-}
 
 /**
  * Aircraft profiles. `dirs` are package folders, most specific first (overlays win). Model and
@@ -301,7 +293,7 @@ for (const id of ids) {
   const writtenTextures = new Map();
 
   /**
-   * Converts one MSFS model into `<name>.gltf` + `<name>.bin` in assets-local/<id>/, decoding its
+   * Converts one aircraft model into `<name>.gltf` + `<name>.bin` in assets-local/<id>/, decoding its
    * textures into textures/.
    */
   async function convertModel(srcGltf, name, { keepForwardOfZ, keepSkins = null } = {}) {
@@ -420,7 +412,7 @@ for (const id of ids) {
         const p = base + i * cs;
         out[i] = (cs === 2 ? bin.readUInt16LE(p) : cs === 1 ? bin.readUInt8(p) : bin.readUInt32LE(p)) + baseVertex;
       }
-      // MSFS triangles are wound clockwise (D3D); glTF/three.js expect counter-clockwise front faces.
+    // Source triangles are wound clockwise (D3D); glTF/three.js expect counter-clockwise front faces.
       for (let i = 0; i + 2 < count; i += 3) {
         const t = out[i + 1];
         out[i + 1] = out[i + 2];
@@ -591,7 +583,7 @@ for (const id of ids) {
       if (ext.ASOBO_material_glass || ext.ASOBO_material_kitty_glass || ext.ASOBO_material_windshield) hints.glass = true;
       if (ext.ASOBO_material_blend_gbuffer) hints.decal = true;
       if (Object.keys(hints).length) {
-        mat.extras = { ...(mat.extras || {}), msfs: hints };
+        mat.extras = { ...(mat.extras || {}), hints };
         materialHints[mat.name] = hints;
       }
       delete mat.extensions;
@@ -615,7 +607,7 @@ for (const id of ids) {
   }
   const cockpit = await convertModel(srcCockpit, 'cockpit', { keepForwardOfZ: ac.keepForwardOfZ });
 
-  // Exterior (fuselage, wings, engines, gear, control surfaces): MSFS shows it around the interior
+  // Exterior (fuselage, wings, engines, gear, control surfaces): the simulator shows it around the interior
   // too (model.cfg withInterior_showExterior), so it shares the cockpit's coordinate frame.
   let exterior = null;
   let srcExterior = null;
@@ -642,14 +634,14 @@ for (const id of ids) {
   const xyz = nums((pilotBlock.match(/InitialXyz\s*=\s*([^\n;]+)/i) || [, '0,0,0'])[1]);
   const pbh = nums((pilotBlock.match(/InitialPbh\s*=\s*([^\n;]+)/i) || [, '0,0,0'])[1]);
   const FT = 0.3048;
-  // MSFS is left-handed (x = right); the exported glTF mirrors lateral so the captain's seat is +X.
+  // The source is left-handed (x = right); the exported glTF mirrors lateral so the captain's seat is +X.
   const eye = [-(eyeFt[1] * FT + xyz[0]), eyeFt[2] * FT + xyz[1], eyeFt[0] * FT + xyz[2]];
   const meta = {
     aircraft: id,
     title: ac.title,
     generatedAt: new Date().toISOString(),
-    source: path.relative(MSFS_ROOT, srcCockpit),
-    exterior: exterior ? { source: path.relative(MSFS_ROOT, srcExterior), textures: exterior.report } : null,
+    source: path.relative(SIMULATOR_ROOT, srcCockpit),
+    exterior: exterior ? { source: path.relative(SIMULATOR_ROOT, srcExterior), textures: exterior.report } : null,
     lod: cockpitLod,
     maxTextureSize: MAX_SIZE,
     pilotCamera: { eye, pitchDeg: pbh[0], headingDeg: pbh[1] ?? 0, cameraCfg: { eyepointFt: eyeFt, initialXyz: xyz, initialPbh: pbh } },
@@ -673,5 +665,5 @@ for (const id of ids) {
     if (bad.length > 12) console.log(`  … and ${bad.length - 12} more (see meta.json)`);
   }
   console.log(`Pilot eye (glTF metres): ${eye.map((v) => v.toFixed(3)).join(', ')}  pitch ${meta.pilotCamera.pitchDeg}°`);
-  console.log(`Wrote ${path.relative(REPO, OUT)}/ (git-ignored, personal use only).`);
+  console.log(`Wrote ${path.relative(REPO, OUT)}/.`);
 }

@@ -10,7 +10,7 @@ import { progressLines } from '../ui/progress';
 import { cameraOutside, cduFrame, controlBox } from './registry';
 
 /**
- * Step callout: a card holding the instruction and the MSFS "how to" (or the CDU key sequence / a
+ * Step callout: a card holding the instruction and control guidance (or the CDU key sequence / a
  * live progress line), with a leader line to the target.
  *
  * The card lives in screen space. Every frame the target ("anchor") and the area it must not cover
@@ -224,8 +224,8 @@ export function StepCallout() {
         {spec.kind === 'cdu' && step.keys ? (
           <div className="callout-keys">{entryHint(step.keys)}</div>
         ) : spec.kind !== 'check' ? (
-          <div className="callout-msfs">
-            <span>In MSFS:</span> {step.msfs ?? control.msfs}
+          <div className="callout-instructions">
+            <span>How:</span> {step.instructions ?? control.instructions}
           </div>
         ) : null}
         {progress && <div className="callout-progress">{progress}</div>}

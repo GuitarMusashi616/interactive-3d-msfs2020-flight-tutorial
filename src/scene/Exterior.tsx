@@ -8,8 +8,8 @@ import type { AircraftId } from '../config';
 import { registry } from './registry';
 
 /**
- * The aircraft exterior (fuselage, wings, engines, gear, control surfaces) from the MSFS model,
- * converted by `npm run setup-assets`. MSFS shows it around the interior as well
+ * The aircraft exterior (fuselage, wings, engines, gear, control surfaces) from the flight model,
+ * converted by `npm run setup-assets`. The simulator shows it around the interior as well
  * (model.cfg `withInterior_showExterior`), and both models share one coordinate frame, so it is
  * simply added to the scene. It is never clickable. Gear, flaps, speedbrakes and the engine fans
  * follow the simulator, and the exterior lights are drawn as glow sprites.
@@ -17,9 +17,9 @@ import { registry } from './registry';
 type LightKind = 'nav_red' | 'nav_green' | 'nav_white' | 'beacon' | 'strobe' | 'landing' | 'taxi';
 
 interface ExteriorConfig {
-  /** Nodes / materials that are MSFS effects, frost overlays, ground-service props or blur variants. */
+  /** Nodes / materials that are effects, frost overlays, ground-service props or blur variants. */
   hidden: (name: string, parentIsRoot: boolean, materialName: string) => boolean;
-  /** Clip fractions from the simulator (MSFS anims: 0–100 % of travel; surfaces are neutral at 50 %). */
+  /** Clip fractions from the simulator (animations: 0–100 % of travel; surfaces are neutral at 50 %). */
   anims: (s: SimState) => Record<string, number>;
   /** Spinning parts: clip → revolutions per second. */
   spin: (s: SimState) => Record<string, number>;
@@ -175,7 +175,7 @@ function prepareExterior(root: THREE.Object3D, cfg: ExteriorConfig) {
     mesh.userData.exteriorReady = true;
     const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     for (const mat of mats as THREE.MeshStandardMaterial[]) {
-      const hints = (mat.userData?.msfs ?? {}) as { invisible?: boolean; glass?: boolean; decal?: boolean };
+      const hints = (mat.userData?.hints ?? {}) as { invisible?: boolean; glass?: boolean; decal?: boolean };
       if (hints.invisible || mat.name === 'COLLISION' || mat.name === 'LOD6') mesh.visible = false;
       if (isWindshield(mat.name)) {
         // Tinted from outside; culled from inside so the cockpit's own glass is the only layer.

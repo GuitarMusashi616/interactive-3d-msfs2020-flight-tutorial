@@ -55,7 +55,7 @@ export function SidePanel() {
         <div>
           <h1>{profile.short} cockpit trainer</h1>
           <p className="muted small">
-            MSFS 2020 · {profile.title} ·{' '}
+                {profile.title} ·{' '}
             <button className="link" onClick={openMenu} title="Change the aircraft, route or sound">
               {route.origin.ident} {route.depRwy.id} → {route.dest.ident} {route.arrRwy.id} · FL{Math.round(route.cruiseAlt / 100)}
             </button>
@@ -133,7 +133,7 @@ export function SidePanel() {
           <section className="card">
             <div className="card-title">
               <span className="step-no">{s.stepIndex + 1}</span> {step.title}
-              <button className={`icon info ${more ? 'on' : ''}`} onClick={() => setMore(!more)} title="More: why it matters and how to do it in MSFS" aria-expanded={more}>
+              <button className={`icon info ${more ? 'on' : ''}`} onClick={() => setMore(!more)} title="More: why it matters and how to operate the control" aria-expanded={more}>
                 i
               </button>
             </div>
@@ -176,13 +176,13 @@ export function SidePanel() {
             {more && (
               <div className="more">
                 {step.detail && <p>{step.detail}</p>}
-                {(step.msfs || control) && step.kind !== 'cdu' && (
-                  <p className="msfs">
-                    <b>In MSFS:</b> {step.msfs ?? control?.msfs}
+                {(step.instructions || control) && step.kind !== 'cdu' && (
+                  <p className="instructions">
+                    <b>How:</b> {step.instructions ?? control?.instructions}
                   </p>
                 )}
                 {step.kind === 'cdu' && (
-                  <p className="msfs">
+                  <p className="instructions">
                     <b>CDU:</b> click the keys on the 3D CDU, use the pop-out CDU, or click the CDU screen and type on your keyboard.
                   </p>
                 )}

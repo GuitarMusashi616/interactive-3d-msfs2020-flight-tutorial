@@ -12,7 +12,7 @@ import { getSimState } from '../sim/sim';
 const ACTION = CameraControlsImpl.ACTION;
 
 /**
- * Left mouse is reserved for pressing cockpit controls. Right-drag looks around (like MSFS),
+ * Left mouse is reserved for pressing cockpit controls. Right-drag looks around,
  * the wheel zooms (or dollies in orbit view), and middle-drag pans in orbit view.
  * While the mouse is over a knob / lever that takes the wheel, the wheel goes to that control.
  */

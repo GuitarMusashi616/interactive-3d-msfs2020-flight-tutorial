@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Personal 3D cockpit procedure rehearsal trainer for the MSFS 2020 Cessna Citation CJ4 and iniBuilds A320neo V2 (not for distribution).",
+  "description": "Interactive 3D cockpit procedure rehearsal trainer for the Cessna Citation CJ4 and Airbus A320neo.",
   "scripts": {
     "setup-assets": "node scripts/setup-assets.mjs",
     "dev": "vite",

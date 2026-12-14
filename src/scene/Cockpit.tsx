@@ -10,7 +10,7 @@ import { COCKPITS, type CockpitConfig } from './cockpitConfig';
 import { indexModel, registry, resolveNode } from './registry';
 import type { AircraftId } from '../config';
 
-interface MsfsHints {
+interface MaterialHints {
   invisible?: boolean;
   glass?: boolean;
   decal?: boolean;
@@ -29,9 +29,9 @@ function prepareMaterials(root: THREE.Object3D, cfg: CockpitConfig) {
     if (!mesh.isMesh) return;
     const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     for (const mat of mats) {
-      const hints = (mat.userData?.msfs ?? {}) as MsfsHints;
+      const hints = (mat.userData?.hints ?? {}) as MaterialHints;
       if (hints.invisible) {
-        // MSFS click-boxes (e.g. the yoke-hider base) stay clickable but are never drawn.
+        // Invisible click areas (e.g. the yoke-hider base) stay clickable.
         if (cfg.hitboxNodes.has(mesh.name)) mesh.userData.hitbox = true;
         else mesh.visible = false;
       }
@@ -64,7 +64,7 @@ const LAMP_ON = 2.2;
 
 /**
  * Button lamps: the `*_SEQ1` / `*_SEQ2` decal meshes carry the lit legend in an emissive map. In
- * MSFS their emissive is driven by the cockpit XML; here every lamp mesh gets its own copy of the
+ * In the simulator their emissive is driven by the cockpit XML; here every lamp mesh gets its own copy of the
  * (shared) material with a white emissive tint whose intensity follows the simulator.
  */
 function prepareLamps(root: THREE.Object3D, lamps: CockpitConfig['lamps']) {
@@ -98,7 +98,7 @@ function isVisibleChain(o: THREE.Object3D | null): boolean {
 function isGlass(o: THREE.Object3D): boolean {
   const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
   const mat = Array.isArray(m) ? m[0] : m;
-  return !!mat && (!!(mat.userData?.msfs as MsfsHints | undefined)?.glass || isWindshield(mat));
+  return !!mat && (!!(mat.userData?.hints as MaterialHints | undefined)?.glass || isWindshield(mat));
 }
 
 /** First visible, non-glass hit (glass over the screens / windshield must not swallow clicks). */
@@ -191,7 +191,7 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
     if (hit) click(describe(hit.object));
   };
 
-  // Right-click without a drag = "move back" on levers (flaps up, throttle back), like MSFS legacy mode.
+  // Right-click without a drag = "move back" on levers (flaps up, throttle back).
   const onContextMenu = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
     if (e.delta > 6) return;

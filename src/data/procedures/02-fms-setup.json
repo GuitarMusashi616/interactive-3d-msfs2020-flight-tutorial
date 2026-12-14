@@ -1,0 +1,457 @@
+{
+  "id": "fms-setup",
+  "title": "FMS setup (CDU)",
+  "phase": "Preflight",
+  "order": 2,
+  "summary": "Program the FMS: position, origin / destination, departure, route, performance and V-speeds.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The KJFK→KBOS flight, the TRNG1 departure, the EX1 airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
+  "steps": [
+    {
+      "id": "idx",
+      "title": "INDEX page",
+      "kind": "cdu",
+      "instruction": "Press IDX to open the INDEX page.",
+      "keys": [
+        "IDX"
+      ],
+      "targets": [
+        "cdu.idx"
+      ],
+      "expect": {
+        "fms.page": "IDX"
+      },
+      "why": "The INDEX page is the CDU's menu of setup pages."
+    },
+    {
+      "id": "posinit",
+      "title": "POS INIT page",
+      "kind": "cdu",
+      "instruction": "Press LSK 3L (<POS INIT).",
+      "keys": [
+        "L3"
+      ],
+      "targets": [
+        "cdu.l3"
+      ],
+      "expect": {
+        "fms.page": "POSINIT"
+      },
+      "why": "The FMS must know where the aircraft is before it can compute a route."
+    },
+    {
+      "id": "load",
+      "title": "Load GNSS position",
+      "kind": "cdu",
+      "instruction": "Press LSK 4R (LOAD>) to load the GNSS position.",
+      "keys": [
+        "R4"
+      ],
+      "targets": [
+        "cdu.r4"
+      ],
+      "expect": {
+        "fms.posLoaded": true
+      },
+      "why": "Initialises the FMS position from GPS. In the sim this is often automatic, but it is good practice to check."
+    },
+    {
+      "id": "fpln",
+      "title": "FPLN page",
+      "kind": "cdu",
+      "instruction": "Press FPLN.",
+      "keys": [
+        "FPLN"
+      ],
+      "targets": [
+        "cdu.fpln"
+      ],
+      "expect": {
+        "fms.page": "FPLN"
+      },
+      "why": "The flight plan page holds origin, destination and the route."
+    },
+    {
+      "id": "origin",
+      "title": "Origin KJFK",
+      "kind": "cdu",
+      "instruction": "Type KJFK, then press LSK 1L (ORIGIN).",
+      "keys": [
+        "KJFK",
+        "L1"
+      ],
+      "targets": [
+        "cdu.l1"
+      ],
+      "expect": {
+        "fmsWork.origin": "KJFK"
+      },
+      "detail": "Typo? CLR deletes one character. Click the CDU screen to type with your keyboard instead.",
+      "why": "Letters go into the scratchpad (bottom line); a line-select key moves the scratchpad into that field."
+    },
+    {
+      "id": "dest",
+      "title": "Destination KBOS",
+      "kind": "cdu",
+      "instruction": "Type KBOS, then press LSK 1R (DEST).",
+      "keys": [
+        "KBOS",
+        "R1"
+      ],
+      "targets": [
+        "cdu.r1"
+      ],
+      "expect": {
+        "fmsWork.dest": "KBOS"
+      },
+      "why": "The destination closes the plan; the title shows MOD FPLN because the change is not active yet."
+    },
+    {
+      "id": "exec1",
+      "title": "EXEC",
+      "kind": "cdu",
+      "instruction": "Press EXEC to activate the plan.",
+      "keys": [
+        "EXEC"
+      ],
+      "targets": [
+        "cdu.exec"
+      ],
+      "expect": {
+        "fms.act.dest": "KBOS",
+        "fmsMod": false
+      },
+      "why": "Every FMS change is a MOD (modification) until you press EXEC. Forgetting EXEC is the #1 FMS mistake."
+    },
+    {
+      "id": "deparr",
+      "title": "DEP/ARR page",
+      "kind": "cdu",
+      "instruction": "Press DEP/ARR.",
+      "keys": [
+        "DEPARR"
+      ],
+      "targets": [
+        "cdu.deparr"
+      ],
+      "expect": {
+        "fms.page": "DEPARR"
+      },
+      "why": "Departures, arrivals and approaches are chosen here."
+    },
+    {
+      "id": "dep",
+      "title": "Departure page",
+      "kind": "cdu",
+      "instruction": "Press LSK 1L (<DEP) for KJFK departures.",
+      "keys": [
+        "L1"
+      ],
+      "targets": [
+        "cdu.l1"
+      ],
+      "expect": {
+        "fms.page": "DEPART"
+      },
+      "why": "The DEPART page lists runways (right) and SIDs (left)."
+    },
+    {
+      "id": "rwy",
+      "title": "Runway 04L",
+      "kind": "cdu",
+      "instruction": "Select RW04L with LSK 1R.",
+      "keys": [
+        "R1"
+      ],
+      "targets": [
+        "cdu.r1"
+      ],
+      "expect": {
+        "fmsWork.depRwy": "04L"
+      },
+      "why": "The runway sets the start of the route and the takeoff performance."
+    },
+    {
+      "id": "sid",
+      "title": "SID TRNG1",
+      "kind": "cdu",
+      "instruction": "Select the TRNG1 departure with LSK 1L.",
+      "keys": [
+        "L1"
+      ],
+      "targets": [
+        "cdu.l1"
+      ],
+      "expect": {
+        "fmsWork.sid": "TRNG1"
+      },
+      "why": "A SID (standard instrument departure) is the published path from the runway to the en-route structure. TRNG1 is a fictional example."
+    },
+    {
+      "id": "exec2",
+      "title": "EXEC",
+      "kind": "cdu",
+      "instruction": "Press EXEC.",
+      "keys": [
+        "EXEC"
+      ],
+      "targets": [
+        "cdu.exec"
+      ],
+      "expect": {
+        "fms.act.sid": "TRNG1",
+        "fmsMod": false
+      },
+      "why": "Activates the departure."
+    },
+    {
+      "id": "fpln2",
+      "title": "Back to FPLN",
+      "kind": "cdu",
+      "instruction": "Press FPLN.",
+      "keys": [
+        "FPLN"
+      ],
+      "targets": [
+        "cdu.fpln"
+      ],
+      "expect": {
+        "fms.page": "FPLN"
+      },
+      "why": "The SID now shows as the first VIA/TO line (TRNG1 → MERIT); the dashed line below is where the route continues."
+    },
+    {
+      "id": "via",
+      "title": "Airway EX1",
+      "kind": "cdu",
+      "instruction": "Type EX1, then press LSK 5L (VIA).",
+      "keys": [
+        "EX1",
+        "L5"
+      ],
+      "targets": [
+        "cdu.l5"
+      ],
+      "expect": {
+        "fmsWork.route.0.via": "EX1"
+      },
+      "why": "VIA is how you get to the next point: an airway or DIRECT. EX1 is a fictional example airway MERIT–HFD–PUT."
+    },
+    {
+      "id": "to",
+      "title": "To PUT",
+      "kind": "cdu",
+      "instruction": "Type PUT, then press LSK 5R (TO).",
+      "keys": [
+        "PUT",
+        "R5"
+      ],
+      "targets": [
+        "cdu.r5"
+      ],
+      "expect": {
+        "fmsWork.route.0.to": "PUT"
+      },
+      "why": "TO is where you leave the airway. The FMS fills in the waypoints in between."
+    },
+    {
+      "id": "exec3",
+      "title": "EXEC",
+      "kind": "cdu",
+      "instruction": "Press EXEC.",
+      "keys": [
+        "EXEC"
+      ],
+      "targets": [
+        "cdu.exec"
+      ],
+      "expect": {
+        "fms.act.route.0.to": "PUT",
+        "fmsMod": false
+      },
+      "why": "Activates the route."
+    },
+    {
+      "id": "legs",
+      "title": "Review LEGS",
+      "kind": "cdu",
+      "instruction": "Press LEGS and review the waypoints (RW04L, CCC, MERIT, HFD, PUT, KBOS).",
+      "keys": [
+        "LEGS"
+      ],
+      "targets": [
+        "cdu.legs"
+      ],
+      "expect": {
+        "fms.page": "LEGS"
+      },
+      "why": "LEGS is the waypoint-by-waypoint view with courses, distances and altitude constraints. Check it against your clearance; the magenta line appears on the MFD."
+    },
+    {
+      "id": "perf",
+      "title": "PERF menu",
+      "kind": "cdu",
+      "instruction": "Press PERF.",
+      "keys": [
+        "PERF"
+      ],
+      "targets": [
+        "cdu.perf"
+      ],
+      "expect": {
+        "fms.page": "PERF"
+      },
+      "why": "The performance pages turn weights and weather into speeds."
+    },
+    {
+      "id": "perfinit",
+      "title": "PERF INIT",
+      "kind": "cdu",
+      "instruction": "Press LSK 1L (<PERF INIT).",
+      "keys": [
+        "L1"
+      ],
+      "targets": [
+        "cdu.l1"
+      ],
+      "expect": {
+        "fms.page": "PERFINIT"
+      },
+      "why": "Weights and cruise altitude."
+    },
+    {
+      "id": "crz",
+      "title": "Cruise altitude FL240",
+      "kind": "cdu",
+      "instruction": "Type 240, then press LSK 1R (CRZ ALT).",
+      "keys": [
+        "240",
+        "R1"
+      ],
+      "targets": [
+        "cdu.r1"
+      ],
+      "expect": {
+        "fms.perf.crzAlt": 24000
+      },
+      "why": "The cruise altitude lets the FMS plan the climb and the top of descent."
+    },
+    {
+      "id": "pax",
+      "title": "Passengers: 2",
+      "kind": "cdu",
+      "instruction": "Type 2, then press LSK 2L (PASS/WT).",
+      "keys": [
+        "2",
+        "L2"
+      ],
+      "targets": [
+        "cdu.l2"
+      ],
+      "expect": {
+        "fms.perf.pax": 2
+      },
+      "why": "Passenger weight goes into the gross weight, which drives V-speeds."
+    },
+    {
+      "id": "cargo",
+      "title": "Cargo: 100 lb",
+      "kind": "cdu",
+      "instruction": "Type 100, then press LSK 3L (CARGO).",
+      "keys": [
+        "100",
+        "L3"
+      ],
+      "targets": [
+        "cdu.l3"
+      ],
+      "expect": {
+        "fms.perf.cargo": 100
+      },
+      "why": "Cargo completes the zero-fuel weight; sensed fuel is added automatically."
+    },
+    {
+      "id": "to_page",
+      "title": "TAKEOFF REF",
+      "kind": "cdu",
+      "instruction": "Press LSK 6R (TAKEOFF>).",
+      "keys": [
+        "R6"
+      ],
+      "targets": [
+        "cdu.r6"
+      ],
+      "expect": {
+        "fms.page": "TAKEOFF"
+      },
+      "why": "Takeoff conditions for the V-speed calculation."
+    },
+    {
+      "id": "oat",
+      "title": "OAT 15 °C",
+      "kind": "cdu",
+      "instruction": "Type 15, then press LSK 1R (OAT).",
+      "keys": [
+        "15",
+        "R1"
+      ],
+      "targets": [
+        "cdu.r1"
+      ],
+      "expect": {
+        "fms.perf.toOat": 15
+      },
+      "why": "Temperature changes engine thrust and takeoff distance."
+    },
+    {
+      "id": "wind",
+      "title": "Wind 040/05",
+      "kind": "cdu",
+      "instruction": "Type 040/05, then press LSK 2L (WIND).",
+      "keys": [
+        "040/05",
+        "L2"
+      ],
+      "targets": [
+        "cdu.l2"
+      ],
+      "expect": {
+        "fms.perf.toWind": "040/05"
+      },
+      "why": "Headwind shortens the takeoff roll. Use the ATIS wind; 040/05 is an example."
+    },
+    {
+      "id": "qnh",
+      "title": "QNH 29.92",
+      "kind": "cdu",
+      "instruction": "Type 29.92, then press LSK 2R (QNH).",
+      "keys": [
+        "29.92",
+        "R2"
+      ],
+      "targets": [
+        "cdu.r2"
+      ],
+      "expect": {
+        "fms.perf.toQnh": "29.92"
+      },
+      "why": "Pressure gives the pressure altitude used by the performance calculation."
+    },
+    {
+      "id": "send",
+      "title": "SEND V-speeds",
+      "kind": "cdu",
+      "instruction": "Check V1 / VR / V2, then press LSK 6R (SEND>) to put them on the PFD.",
+      "keys": [
+        "R6"
+      ],
+      "targets": [
+        "cdu.r6"
+      ],
+      "expect": {
+        "fms.perf.toSent": true
+      },
+      "detail": "The trainer's V-speeds come from a made-up formula: use the real FMS numbers in the sim.",
+      "why": "SEND places the V1, VR and V2 bugs on the PFD speed tape so you know when to rotate."
+    }
+  ]
+}

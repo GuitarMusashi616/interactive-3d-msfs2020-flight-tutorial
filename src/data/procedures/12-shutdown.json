@@ -1,0 +1,174 @@
+{
+  "id": "shutdown",
+  "title": "After landing & shutdown",
+  "phase": "After landing",
+  "order": 12,
+  "start": "rollout",
+  "summary": "Clean up, park, and shut down.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The KJFK→KBOS flight, the TRNG1 departure, the EX1 airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
+  "steps": [
+    {
+      "id": "spdbrk",
+      "title": "Speedbrake retract",
+      "instruction": "Retract the speedbrake.",
+      "targets": [
+        "speedbrake"
+      ],
+      "expect": {
+        "speedbrake": false
+      },
+      "why": "Clean up after landing."
+    },
+    {
+      "id": "flaps",
+      "title": "Flaps UP",
+      "instruction": "Raise the flaps (right-click the lever until UP).",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 0
+      },
+      "why": "After-landing flow."
+    },
+    {
+      "id": "strobe",
+      "title": "STROBES off",
+      "instruction": "Turn the strobes off.",
+      "targets": [
+        "strobe_lights"
+      ],
+      "expect": {
+        "lights.strobe": false
+      },
+      "why": "Off the runway."
+    },
+    {
+      "id": "landing",
+      "title": "LANDING lights off",
+      "instruction": "Turn the landing lights off.",
+      "targets": [
+        "landing_lights"
+      ],
+      "expect": {
+        "lights.landing": false
+      },
+      "why": "Don't dazzle others on the ground."
+    },
+    {
+      "id": "taxi",
+      "title": "Taxi to parking",
+      "kind": "check",
+      "instruction": "Taxi to the parking spot (not simulated).",
+      "why": "Taxi light stays on while moving."
+    },
+    {
+      "id": "brake",
+      "title": "Parking brake set",
+      "instruction": "Set the parking brake.",
+      "targets": [
+        "parking_brake"
+      ],
+      "expect": {
+        "parkBrake": true
+      },
+      "why": "Hold the aircraft before stopping the engines."
+    },
+    {
+      "id": "stop_l",
+      "title": "LEFT engine STOP",
+      "instruction": "Press the LEFT ENGINE RUN button to STOP.",
+      "targets": [
+        "eng.run_l"
+      ],
+      "expect": {
+        "eng.0.runStop": false
+      },
+      "why": "Shuts off fuel to the left engine."
+    },
+    {
+      "id": "stop_r",
+      "title": "RIGHT engine STOP",
+      "instruction": "Press the RIGHT ENGINE RUN button to STOP.",
+      "targets": [
+        "eng.run_r"
+      ],
+      "expect": {
+        "eng.1.runStop": false
+      },
+      "why": "Shuts off fuel to the right engine."
+    },
+    {
+      "id": "spool",
+      "title": "Engines spooled down",
+      "kind": "check",
+      "instruction": "Watch N2 drop to zero on both engines.",
+      "expect": {
+        "eng.0.n2": {
+          "max": 5
+        },
+        "eng.1.n2": {
+          "max": 5
+        }
+      },
+      "set": {
+        "eng.0.n2": 0,
+        "eng.1.n2": 0,
+        "eng.0.n1": 0,
+        "eng.1.n1": 0
+      },
+      "why": "Wait for the engines to stop before the beacon goes off."
+    },
+    {
+      "id": "beacon",
+      "title": "BEACON off",
+      "instruction": "Turn the beacon off.",
+      "targets": [
+        "lights.beacon"
+      ],
+      "expect": {
+        "lights.beacon": false
+      },
+      "why": "Signals the ground crew it is safe to approach."
+    },
+    {
+      "id": "lights",
+      "title": "NAV & TAXI lights off",
+      "instruction": "Turn the NAV and TAXI lights off.",
+      "targets": [
+        "lights.nav",
+        "lights.taxi"
+      ],
+      "match": "all",
+      "expect": {
+        "lights.nav": false,
+        "lights.taxi": false
+      },
+      "why": "Exterior lights off."
+    },
+    {
+      "id": "avionics",
+      "title": "AVIONICS off",
+      "instruction": "Switch AVIONICS off.",
+      "targets": [
+        "elec.avionics"
+      ],
+      "expect": {
+        "elec.avionics": false
+      },
+      "why": "Avionics off before the battery."
+    },
+    {
+      "id": "battery",
+      "title": "BATTERY off",
+      "instruction": "Switch the BATTERY off.",
+      "targets": [
+        "elec.battery"
+      ],
+      "expect": {
+        "elec.battery": "OFF"
+      },
+      "why": "Cold and dark again: flight complete."
+    }
+  ]
+}

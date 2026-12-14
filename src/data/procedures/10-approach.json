@@ -1,0 +1,129 @@
+{
+  "id": "approach",
+  "title": "ILS approach",
+  "phase": "Arrival",
+  "order": 10,
+  "start": "approach",
+  "summary": "Tune the ILS, LOC1 source, arm APPR, configure on the glideslope.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The KJFK→KBOS flight, the TRNG1 departure, the EX1 airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
+  "steps": [
+    {
+      "id": "tune",
+      "title": "Tune ILS 110.30",
+      "kind": "cdu",
+      "instruction": "Press TUN, type 110.30, then LSK 2L (NAV1).",
+      "keys": [
+        "TUN",
+        "110.30",
+        "L2"
+      ],
+      "targets": [
+        "cdu.tun",
+        "cdu.l2"
+      ],
+      "expect": {
+        "fms.nav1": "110.30"
+      },
+      "why": "The ILS needs its frequency in NAV1 (example frequency: check the chart)."
+    },
+    {
+      "id": "navsrc",
+      "title": "NAV source LOC1",
+      "instruction": "Press the NAV button on the display control panel to switch the PFD source FMS1 → LOC1.",
+      "targets": [
+        "dcp.nav"
+      ],
+      "expect": {
+        "fgc.navSource": "LOC1"
+      },
+      "why": "The PFD needle (now green) shows the localizer instead of the FMS route."
+    },
+    {
+      "id": "appr",
+      "title": "Arm APPR",
+      "instruction": "Press APPR. The FMA shows LOC and GS armed in white.",
+      "targets": [
+        "ap.appr"
+      ],
+      "expect": {
+        "fgc.appr": true
+      },
+      "why": "APPR arms both the localizer and the glideslope capture."
+    },
+    {
+      "id": "loc",
+      "title": "Localizer capture",
+      "kind": "check",
+      "instruction": "Watch LOC turn green as the aircraft turns onto the inbound course.",
+      "expect": {
+        "fgc.lat": "LOC"
+      },
+      "why": "Green = active, white = armed."
+    },
+    {
+      "id": "flaps15",
+      "title": "Flaps 15",
+      "instruction": "Set flaps 15 (below 200 kt).",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 15
+      },
+      "why": "First stage of slowing down for landing."
+    },
+    {
+      "id": "gs",
+      "title": "Glideslope capture",
+      "kind": "check",
+      "instruction": "Watch GS turn green as the glideslope is intercepted from below.",
+      "expect": {
+        "fgc.vert": "GS"
+      },
+      "why": "The autopilot now flies down the 3° glide path."
+    },
+    {
+      "id": "gear",
+      "title": "Gear DOWN",
+      "instruction": "Lower the landing gear.",
+      "targets": [
+        "gear_lever"
+      ],
+      "expect": {
+        "gear": "DOWN"
+      },
+      "why": "Gear down at glideslope capture."
+    },
+    {
+      "id": "flaps35",
+      "title": "Flaps 35",
+      "instruction": "Set flaps 35 (LAND).",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 35
+      },
+      "why": "Landing flaps."
+    },
+    {
+      "id": "missed",
+      "title": "Missed-approach altitude",
+      "instruction": "Set the ALT selector to the missed-approach altitude (3000 ft in this example).",
+      "targets": [
+        "ap.alt_knob"
+      ],
+      "expect": {
+        "fgc.altSel": 3000
+      },
+      "why": "If you go around, the FD climbs to this altitude."
+    },
+    {
+      "id": "speed",
+      "title": "On speed",
+      "kind": "check",
+      "instruction": "Slow to VAPP (the AP bug) with the throttles: there is no autothrottle.",
+      "why": "A stable approach: on speed, on the localizer and the glideslope, configured by 1,000 ft."
+    }
+  ]
+}

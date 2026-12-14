@@ -1,0 +1,59 @@
+import { Suspense } from 'react';
+import { Canvas } from '@react-three/fiber';
+import { Environment, Lightformer, useProgress } from '@react-three/drei';
+import * as THREE from 'three';
+import { useTrainer } from '../store';
+import { CameraRig } from './CameraRig';
+import { Cockpit } from './Cockpit';
+import { InspectorHighlight, TargetHighlight } from './Highlight';
+import { StepLabel } from './StepLabel';
+import { DevHook } from './DevHook';
+import { Sky } from './Sky';
+import { SimDriver } from './SimDriver';
+
+function Loader() {
+  const { progress, item } = useProgress();
+  return (
+    <div className="scene-overlay">
+      <div>Loading CJ4 cockpit… {progress.toFixed(0)}%</div>
+      <div className="muted small">{item?.split('/').pop()}</div>
+    </div>
+  );
+}
+
+export function Scene() {
+  const status = useTrainer((s) => s.modelStatus);
+  const inspector = useTrainer((s) => s.inspector);
+  return (
+    // Right mouse is the look-around button: no browser context menu over the 3D view.
+    <div className={`scene ${inspector ? 'inspecting' : ''}`} onContextMenu={(e) => e.preventDefault()}>
+      <Canvas
+        camera={{ fov: 55, near: 0.01, far: 200, position: [0.341, 1.391, 3.64] }}
+        gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
+        dpr={[1, 2]}
+      >
+        <hemisphereLight args={['#dbe9ff', '#3a3530', 0.6]} />
+        <directionalLight position={[2, 6, 10]} intensity={1.6} />
+        <directionalLight position={[-3, 3, -4]} intensity={0.4} />
+        {/* Local studio-style environment for reflections: no network fetch for an HDRI. */}
+        <Environment resolution={128} frames={1} background={false}>
+          <Lightformer form="rect" intensity={2.5} position={[0, 4, 8]} scale={[10, 4, 1]} />
+          <Lightformer form="rect" intensity={1.2} position={[-6, 2, 2]} rotation-y={Math.PI / 2} scale={[8, 3, 1]} />
+          <Lightformer form="rect" intensity={1.2} position={[6, 2, 2]} rotation-y={-Math.PI / 2} scale={[8, 3, 1]} />
+          <Lightformer form="rect" intensity={0.6} position={[0, -3, 3]} rotation-x={Math.PI / 2} scale={[10, 10, 1]} />
+        </Environment>
+        <Sky />
+        <SimDriver />
+        <Suspense fallback={null}>
+          <Cockpit />
+          <StepLabel />
+          <InspectorHighlight />
+        </Suspense>
+        <TargetHighlight />
+        <CameraRig />
+        <DevHook />
+      </Canvas>
+      {status === 'loading' && <Loader />}
+    </div>
+  );
+}

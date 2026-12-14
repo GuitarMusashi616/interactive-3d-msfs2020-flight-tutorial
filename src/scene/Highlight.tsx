@@ -1,0 +1,112 @@
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { EffectComposer, Outline } from '@react-three/postprocessing';
+import { BlendFunction, KernelSize } from 'postprocessing';
+import * as THREE from 'three';
+import { currentStep, highlightActive, highlightTargets, useTrainer } from '../store';
+import { meshesOf, registry } from './registry';
+
+/**
+ * Adds a glow "skin" to each mesh: a child mesh that shares the geometry and draws with an additive
+ * material. The original (shared) materials are never touched, so highlights can't leak.
+ */
+function useGlowOverlay(meshes: THREE.Mesh[], color: string, pulse: boolean, baseOpacity = 0.55) {
+  const material = useMemo(
+    () =>
+      new THREE.MeshBasicMaterial({
+        color,
+        transparent: true,
+        opacity: baseOpacity,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -2,
+        toneMapped: false,
+      }),
+    [color, baseOpacity],
+  );
+  useEffect(() => {
+    const overlays = meshes.map((m) => {
+      const o = new THREE.Mesh(m.geometry, material);
+      o.name = '__glow';
+      o.raycast = () => {};
+      o.renderOrder = 10;
+      m.add(o);
+      return o;
+    });
+    return () => overlays.forEach((o) => o.removeFromParent());
+  }, [meshes, material]);
+  useEffect(() => () => material.dispose(), [material]);
+  useFrame(({ clock }) => {
+    if (pulse) material.opacity = baseOpacity * (0.45 + 0.55 * (0.5 + 0.5 * Math.sin(clock.elapsedTime * 4)));
+  });
+}
+
+/** Current-step target: pulsing glow + screen-space outline (visible through occluders) + scene dimming. */
+export function TargetHighlight() {
+  const step = useTrainer(currentStep);
+  const active = useTrainer(highlightActive);
+  const clicked = useTrainer((s) => s.clickedTargets);
+  const ready = useTrainer((s) => s.modelStatus === 'ready');
+  const targets = useMemo(
+    () => (active && step ? highlightTargets(step, clicked) : []),
+    [active, step, clicked],
+  );
+  const meshes = useMemo(() => (ready ? meshesOf(targets) : []), [targets, ready]);
+  useGlowOverlay(meshes, '#22d3ee', true);
+  useDimming(meshes.length > 0);
+
+  return (
+    <EffectComposer multisampling={4} autoClear={false}>
+      <Outline
+        selection={meshes}
+        blendFunction={BlendFunction.SCREEN}
+        visibleEdgeColor={0x22d3ee}
+        hiddenEdgeColor={0x0891b2}
+        edgeStrength={6}
+        pulseSpeed={0.6}
+        kernelSize={KernelSize.SMALL}
+        blur
+        xRay
+      />
+    </EffectComposer>
+  );
+}
+
+/** Inspector: orange glow on the hovered node, yellow on the last clicked one. */
+export function InspectorHighlight() {
+  const hovered = useTrainer((s) => s.hovered?.nodeName);
+  const inspected = useTrainer((s) => s.inspected?.nodeName);
+  const collect = (name?: string) => {
+    const out: THREE.Mesh[] = [];
+    if (name)
+      registry.byName.get(name)?.traverse((m) => {
+        if ((m as THREE.Mesh).isMesh && m.name !== '__glow' && m.visible && !m.userData.hitbox) out.push(m as THREE.Mesh);
+      });
+    return out;
+  };
+  const hov = useMemo(() => collect(hovered), [hovered]);
+  const ins = useMemo(() => collect(inspected), [inspected]);
+  useGlowOverlay(hov, '#ff9f1c', false, 0.6);
+  useGlowOverlay(ins, '#ffd166', true, 0.5);
+  return null;
+}
+
+/** Smoothly dims environment + lights while a target is highlighted, so the glow stands out. */
+function useDimming(on: boolean) {
+  const level = useRef(1);
+  useFrame(({ scene }, dt) => {
+    const goal = on ? 0.5 : 1;
+    if (Math.abs(level.current - goal) < 0.002) return;
+    level.current += (goal - level.current) * Math.min(1, dt * 4);
+    scene.environmentIntensity = level.current;
+    scene.traverse((o) => {
+      const l = o as THREE.Light;
+      if (l.isLight) {
+        l.userData.baseIntensity ??= l.intensity;
+        l.intensity = l.userData.baseIntensity * level.current;
+      }
+    });
+  });
+}

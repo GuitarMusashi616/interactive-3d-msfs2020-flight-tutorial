@@ -1,0 +1,98 @@
+{
+  "id": "taxi",
+  "title": "Before taxi & taxi",
+  "phase": "Ground",
+  "order": 4,
+  "summary": "Configure for departure and taxi to the runway.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The KJFK→KBOS flight, the TRNG1 departure, the EX1 airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
+  "steps": [
+    {
+      "id": "pitot",
+      "title": "PITOT/STATIC heat on",
+      "instruction": "Turn on both PITOT/STATIC heat buttons.",
+      "targets": [
+        "ice.pitot_l",
+        "ice.pitot_r"
+      ],
+      "match": "all",
+      "expect": {
+        "pitot.0": true,
+        "pitot.1": true
+      },
+      "why": "Heated probes keep the airspeed and altitude readings working in icing."
+    },
+    {
+      "id": "flaps",
+      "title": "Flaps 15",
+      "instruction": "Set the flaps to 15 (left-click the flap lever once).",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 15
+      },
+      "why": "Flaps 15 is the usual takeoff setting: more lift at low speed."
+    },
+    {
+      "id": "trim",
+      "title": "Trim for takeoff",
+      "instruction": "Set the pitch trim in the green T/O band (yoke trim switch).",
+      "targets": [
+        "trim_switch"
+      ],
+      "expect": {
+        "trim": "TO"
+      },
+      "detail": "The yoke is shown automatically for this step. The MFD shows T/O when the trim is in the band.",
+      "why": "Wrong trim makes the rotation too heavy or too light."
+    },
+    {
+      "id": "fd",
+      "title": "Flight director on",
+      "instruction": "Press the FD button (pilot side) to show the flight director.",
+      "targets": [
+        "ap.fd1"
+      ],
+      "expect": {
+        "fgc.fd": true
+      },
+      "set": {
+        "fgc.lat": "TO",
+        "fgc.vert": "TO"
+      },
+      "why": "On the ground the FD shows TO / TO: wings level and the takeoff pitch to follow after rotation."
+    },
+    {
+      "id": "taxi_light",
+      "title": "TAXI light on",
+      "instruction": "Turn the TAXI light on.",
+      "targets": [
+        "lights.taxi"
+      ],
+      "expect": {
+        "lights.taxi": true
+      },
+      "why": "Makes you visible while moving on the ground."
+    },
+    {
+      "id": "brake_off",
+      "title": "Parking brake off",
+      "instruction": "Release the parking brake.",
+      "targets": [
+        "parking_brake"
+      ],
+      "expect": {
+        "parkBrake": false
+      },
+      "why": "You are ready to roll."
+    },
+    {
+      "id": "taxi",
+      "title": "Taxi to RW04L",
+      "kind": "check",
+      "instruction": "Taxi to runway 04L: a little thrust to start rolling, then back to IDLE; ≤ 20 kt straight, ≤ 10 kt in turns.",
+      "detail": "The taxi itself is not simulated here; the next lesson starts lined up on the runway.",
+      "why": "There is no autothrottle and the jet accelerates quickly: taxi with small, short thrust inputs."
+    }
+  ]
+}

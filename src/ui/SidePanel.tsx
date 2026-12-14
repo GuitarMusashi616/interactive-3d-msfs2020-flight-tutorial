@@ -1,0 +1,229 @@
+import { useEffect, useRef, useState } from 'react';
+import { DATA, PHASES } from '../data/schema';
+import { currentProcedure, currentStep, highlightActive, useTrainer } from '../store';
+import { entryHint } from '../sim/flow';
+import { useSim } from '../sim/sim';
+import { progressLines } from './progress';
+
+export function SidePanel() {
+  const s = useTrainer();
+  const proc = currentProcedure(s);
+  const step = currentStep(s);
+  const showTarget = highlightActive(s);
+  const listRef = useRef<HTMLOListElement>(null);
+  const [more, setMore] = useState(false);
+  const progress = useSim((sim) => progressLines(step, sim).join(' · '));
+  const timeScale = useSim((sim) => sim.timeScale);
+  const setTimeScale = useSim((sim) => sim.setTimeScale);
+  const yokesHidden = useSim((sim) => sim.yokeHidden[0] && sim.yokeHidden[1]);
+
+  useEffect(() => {
+    listRef.current?.querySelector('.current')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [s.stepIndex, s.procedureId, s.panelCollapsed]);
+
+  if (s.panelCollapsed)
+    return (
+      <aside className="panel collapsed">
+        <button className="icon" onClick={s.togglePanel} title="Show the lesson panel" aria-label="Show the lesson panel">
+          »
+        </button>
+        {proc && (
+          <div className="collapsed-step" title={step?.instruction}>
+            {s.completed ? '✓' : `${s.stepIndex + 1}/${proc.steps.length}`}
+          </div>
+        )}
+      </aside>
+    );
+
+  if (!proc) return <aside className="panel">No procedures found.</aside>;
+  const total = proc.steps.length;
+  const done = s.completed ? total : s.stepIndex;
+  const control = step?.targets[0] ? DATA.controls[step.targets[0]] : undefined;
+  const waitsForSim = step?.kind === 'check' && !!step.expect;
+
+  return (
+    <aside className="panel">
+      <header className="panel-head">
+        <div>
+          <h1>CJ4 cockpit trainer</h1>
+          <p className="muted small">MSFS 2020 · Citation CJ4 · personal rehearsal</p>
+        </div>
+        <button className="icon" onClick={s.togglePanel} title="Collapse the panel" aria-label="Collapse the panel">
+          «
+        </button>
+      </header>
+
+      <select className="picker" value={s.procedureId} onChange={(e) => s.selectProcedure(e.target.value)} aria-label="Procedure">
+        {PHASES.map((ph) => {
+          const procs = DATA.procedures.filter((p) => p.phase === ph);
+          if (!procs.length) return null;
+          return (
+            <optgroup key={ph} label={ph}>
+              {procs.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.order}. {p.title}
+                </option>
+              ))}
+            </optgroup>
+          );
+        })}
+      </select>
+
+      <div className="row-2">
+        <div className="seg-group" role="radiogroup" aria-label="Mode">
+          {(['learn', 'practice'] as const).map((m) => (
+            <button
+              key={m}
+              role="radio"
+              aria-checked={s.mode === m}
+              className={`seg ${s.mode === m ? 'on' : ''}`}
+              onClick={() => s.setMode(m)}
+              title={m === 'learn' ? 'Guided: the target is highlighted' : 'Find each control yourself'}
+            >
+              {m === 'learn' ? 'Learn' : 'Practice'}
+            </button>
+          ))}
+        </div>
+        <button className="icon" onClick={s.reset} title="Restart this procedure (resets the aircraft to its start state)" aria-label="Restart procedure">
+          ↺
+        </button>
+      </div>
+
+      <div className="progress" aria-label={`${done} of ${total} steps done`}>
+        <div className="progress-bar" style={{ width: `${(done / total) * 100}%` }} />
+        <span>
+          {done}/{total}
+        </span>
+      </div>
+
+      {s.completed ? (
+        <section className="card done-card">
+          <div className="card-title">✓ {proc.title}: complete</div>
+          <p className="small">The cockpit stays live: keep exploring, or pick the next procedure.</p>
+          <div className="btns">
+            <button className="primary" onClick={() => nextProcedure(proc.id)}>
+              Next procedure →
+            </button>
+            {s.mode === 'learn' && <button onClick={() => s.setMode('practice')}>Practice this</button>}
+          </div>
+        </section>
+      ) : (
+        step && (
+          <section className="card">
+            <div className="card-title">
+              <span className="step-no">{s.stepIndex + 1}</span> {step.title}
+              <button className={`icon info ${more ? 'on' : ''}`} onClick={() => setMore(!more)} title="More: why it matters and how to do it in MSFS" aria-expanded={more}>
+                i
+              </button>
+            </div>
+            <p className="instruction">{step.instruction}</p>
+            {step.kind === 'cdu' && step.keys && (showTarget || s.mode === 'learn') && <div className="keys">{entryHint(step.keys)}</div>}
+            {step.kind === 'click' && step.match === 'all' && step.targets.length > 1 && (
+              <div className="chips">
+                {step.targets.map((t) => (
+                  <span key={t} className={`chip ${s.clickedTargets.includes(t) ? 'chip-done' : ''}`}>
+                    {DATA.controls[t].label}
+                  </span>
+                ))}
+              </div>
+            )}
+            {progress && <div className="progress-line">{progress}</div>}
+            {waitsForSim && !s.entrySatisfied && <div className="waiting">Waiting for the aircraft…</div>}
+            <div className="btns">
+              {s.entrySatisfied ? (
+                <button className="primary" onClick={s.advance} title="Already in the right state">
+                  ✓ Already set: continue
+                </button>
+              ) : step.kind === 'check' && !step.expect ? (
+                <button className="primary" onClick={s.advance}>
+                  ✓ Checked
+                </button>
+              ) : s.mode === 'practice' && !showTarget ? (
+                <button onClick={s.revealHint}>💡 Hint</button>
+              ) : (
+                <button onClick={s.refocus} title="Move the camera to the target again">
+                  ⌖ Show me
+                </button>
+              )}
+              <button onClick={s.skip} title="Do this step for me and move on">
+                Skip ⏭
+              </button>
+            </div>
+            {s.mode === 'practice' && step.kind !== 'check' && !showTarget && (
+              <p className="small muted">Wrong clicks: {s.wrongClicks}/2 (the target is shown after 2).</p>
+            )}
+            {more && (
+              <div className="more">
+                {step.detail && <p>{step.detail}</p>}
+                {(step.msfs || control) && step.kind !== 'cdu' && (
+                  <p className="msfs">
+                    <b>In MSFS:</b> {step.msfs ?? control?.msfs}
+                  </p>
+                )}
+                {step.kind === 'cdu' && (
+                  <p className="msfs">
+                    <b>CDU:</b> click the keys on the 3D CDU, use the pop-out CDU, or click the CDU screen and type on your keyboard.
+                  </p>
+                )}
+                <p>
+                  <b>Why it matters:</b> {step.why}
+                </p>
+                <p className="disclaimer">⚠ {proc.disclaimer}</p>
+              </div>
+            )}
+          </section>
+        )
+      )}
+
+      <ol className="steps" ref={listRef}>
+        {proc.steps.map((st, i) => {
+          const state = s.completed || i < s.stepIndex ? 'done' : i === s.stepIndex ? 'current' : 'todo';
+          return (
+            <li key={st.id} className={state}>
+              <button onClick={() => s.goToStep(i)} title={st.instruction}>
+                <span className="dot">{state === 'done' ? '✓' : i + 1}</span>
+                <span className="st-title">{st.title}</span>
+                {st.kind !== 'click' && <span className="tag">{st.kind === 'cdu' ? 'CDU' : 'check'}</span>}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="example-badge" title={proc.disclaimer}>
+        EXAMPLE PROCEDURE · verify in sim
+      </p>
+
+      <footer className="panel-foot">
+        <button onClick={s.backToSeat} title="Back to the pilot's eye point">
+          ⌂ Seat
+        </button>
+        <button onClick={s.toggleYokes} title="Hide / show both yokes (or click a yoke column in the cockpit)">
+          {yokesHidden ? 'Show yokes' : 'Hide yokes'}
+        </button>
+        <button className={s.cduPopout ? 'on' : ''} onClick={s.toggleCduPopout} title="Pop-out CDU with keyboard entry">
+          CDU ⧉
+        </button>
+        <label className="speed" title="Simulation speed">
+          ⏱
+          <select value={timeScale} onChange={(e) => setTimeScale(Number(e.target.value))}>
+            {[1, 2, 4, 8, 16].map((n) => (
+              <option key={n} value={n}>
+                {n}×
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="toggle" title="Developer tool: show node names under the mouse">
+          <input type="checkbox" checked={s.inspector} onChange={s.toggleInspector} /> Inspector
+        </label>
+      </footer>
+    </aside>
+  );
+}
+
+function nextProcedure(id: string) {
+  const i = DATA.procedures.findIndex((p) => p.id === id);
+  const next = DATA.procedures[i + 1];
+  if (next) useTrainer.getState().selectProcedure(next.id);
+  else useTrainer.getState().reset();
+}

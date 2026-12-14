@@ -1,0 +1,86 @@
+import * as THREE from 'three';
+import { DATA } from '../data/schema';
+
+/**
+ * Index of the loaded cockpit model: glTF node name → Object3D, and control id → objects.
+ * Filled once by <Cockpit> after the model loads; read by the camera rig, highlight and label.
+ */
+export const registry = {
+  root: null as THREE.Object3D | null,
+  nodeNames: new Set<string>(),
+  byName: new Map<string, THREE.Object3D>(),
+  byControl: new Map<string, THREE.Object3D[]>(),
+  eye: new THREE.Vector3(0.341, 1.391, 3.64),
+  pitchDeg: -2.8,
+  /** meta.json generatedAt: appended to asset URLs so a re-run of setup-assets is never served stale. */
+  version: '',
+  /** Current animation fraction per driven clip (for debugging / checks, e.g. flaps at 0.5 = 15°). */
+  anims: new Map<string, number>(),
+};
+
+export function indexModel(root: THREE.Object3D, gltfNodeNames: string[]): string[] {
+  registry.root = root;
+  registry.nodeNames = new Set(gltfNodeNames);
+  registry.byName.clear();
+  registry.byControl.clear();
+  root.traverse((o) => {
+    if (o.name && registry.nodeNames.has(o.name) && !registry.byName.has(o.name)) registry.byName.set(o.name, o);
+  });
+  const missing: string[] = [];
+  for (const [id, c] of Object.entries(DATA.controls)) {
+    const objs = c.nodes.map((n) => registry.byName.get(n)).filter((o): o is THREE.Object3D => !!o);
+    c.nodes.filter((n) => !registry.byName.has(n)).forEach((n) => missing.push(`${id}: ${n}`));
+    registry.byControl.set(id, objs);
+  }
+  return missing;
+}
+
+/** Nearest ancestor (or self) that is a real glTF node, plus the chain of named nodes up to the root. */
+export function resolveNode(obj: THREE.Object3D): { nodeName: string; path: string[] } {
+  const path: string[] = [];
+  let o: THREE.Object3D | null = obj;
+  let nodeName = '';
+  while (o && o !== registry.root) {
+    if (o.name && registry.nodeNames.has(o.name)) {
+      if (!nodeName) nodeName = o.name;
+      path.push(o.name);
+    }
+    o = o.parent;
+  }
+  return { nodeName: nodeName || obj.name || '(unnamed)', path };
+}
+
+/** World-space bounding box of a control's visible meshes. */
+export function controlBox(controlId: string): THREE.Box3 | null {
+  const objs = registry.byControl.get(controlId);
+  if (!objs?.length) return null;
+  const box = new THREE.Box3();
+  const tmp = new THREE.Box3();
+  for (const obj of objs) {
+    obj.updateWorldMatrix(true, true);
+    obj.traverse((m) => {
+      if ((m as THREE.Mesh).isMesh && m.visible && !m.userData.hitbox) {
+        const mesh = m as THREE.Mesh;
+        if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+        tmp.copy(mesh.geometry.boundingBox!).applyMatrix4(mesh.matrixWorld);
+        box.union(tmp);
+      }
+    });
+  }
+  return box.isEmpty() ? null : box;
+}
+
+export function meshesOf(controlIds: string[]): THREE.Mesh[] {
+  const out: THREE.Mesh[] = [];
+  for (const id of controlIds)
+    for (const obj of registry.byControl.get(id) ?? [])
+      obj.traverse((m) => {
+        if ((m as THREE.Mesh).isMesh && m.visible && !m.userData.hitbox) out.push(m as THREE.Mesh);
+      });
+  return out;
+}
+
+export function pilotForward(): THREE.Vector3 {
+  const p = THREE.MathUtils.degToRad(registry.pitchDeg);
+  return new THREE.Vector3(0, Math.sin(p), Math.cos(p)); // +Z is forward in the MSFS glTF
+}

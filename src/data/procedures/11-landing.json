@@ -1,0 +1,104 @@
+{
+  "id": "landing",
+  "title": "Landing",
+  "phase": "Arrival",
+  "order": 11,
+  "start": "final",
+  "summary": "Minimums, disconnect, flare, touchdown, stop.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The KJFK→KBOS flight, the TRNG1 departure, the EX1 airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
+  "steps": [
+    {
+      "id": "stable",
+      "title": "Stabilised",
+      "kind": "check",
+      "instruction": "Check: gear down (3 green), flaps 35, on VAPP, LOC and GS centred.",
+      "why": "Not stable by 1,000 ft above the runway = go around."
+    },
+    {
+      "id": "mins",
+      "title": "Minimums",
+      "kind": "check",
+      "instruction": "Approaching 200 ft above the runway: runway in sight?",
+      "expect": {
+        "flight.agl": {
+          "max": 250
+        }
+      },
+      "set": {
+        "flight.lat": 42.3461,
+        "flight.lon": -71.0209,
+        "flight.alt": 240
+      },
+      "why": "Decision point for an ILS."
+    },
+    {
+      "id": "disc",
+      "title": "Autopilot OFF",
+      "instruction": "Disconnect the autopilot (YD/AP DISC bar).",
+      "targets": [
+        "ap.ap_disc"
+      ],
+      "expect": {
+        "fgc.ap": false
+      },
+      "why": "Land by hand: the autopilot is not certified to land."
+    },
+    {
+      "id": "idle",
+      "title": "Throttles IDLE",
+      "instruction": "At about 50 ft, both throttles to IDLE.",
+      "targets": [
+        "throttle_l",
+        "throttle_r"
+      ],
+      "match": "all",
+      "expect": {
+        "throttle.0": 0,
+        "throttle.1": 0
+      },
+      "why": "Idle for the flare."
+    },
+    {
+      "id": "touch",
+      "title": "Flare and touchdown",
+      "kind": "check",
+      "instruction": "Raise the nose 2–3° and let it settle onto the runway.",
+      "expect": {
+        "flight.onGround": true
+      },
+      "set": {
+        "flight.alt": 15,
+        "flight.vs": 0,
+        "flight.ias": 110
+      },
+      "why": "A gentle flare, main wheels first."
+    },
+    {
+      "id": "spoilers",
+      "title": "Speedbrake / spoilers",
+      "instruction": "Deploy the speedbrake (ground spoilers).",
+      "targets": [
+        "speedbrake"
+      ],
+      "expect": {
+        "speedbrake": true
+      },
+      "why": "Dumps lift so the brakes work; the CJ4 has no thrust reversers."
+    },
+    {
+      "id": "stop",
+      "title": "Slow down",
+      "kind": "check",
+      "instruction": "Brake to taxi speed.",
+      "expect": {
+        "flight.ias": {
+          "max": 40
+        }
+      },
+      "set": {
+        "flight.ias": 30
+      },
+      "why": "Then leave the runway."
+    }
+  ]
+}

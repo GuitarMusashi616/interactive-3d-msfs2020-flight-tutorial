@@ -1,0 +1,1071 @@
+{
+  "$comment": "Trainer control id -> glTF node names in CJ4_Cockpit_LOD00 (found via CJ4_Cockpit.xml NODE_ID / ANIM_NAME and the node list). A click on any listed node (or any of its child meshes) counts as that control. The first node is used to frame the camera and place the label.",
+  "controls": {
+    "ap.hdg": {
+      "label": "HDG button",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "in the centre of the glareshield autopilot panel, next to the HDG knob (between NAV and APPR)",
+      "nodes": [
+        "AUTOPILOT_Push_Heading"
+      ],
+      "msfs": "Click to push. Lights the HDG mode (green on the PFD)."
+    },
+    "hdg_knob": {
+      "label": "HDG knob",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "in the centre of the glareshield autopilot panel",
+      "nodes": [
+        "AUTOPILOT_Knob_Heading",
+        "AUTOPILOT_Knob_Heading_Push"
+      ],
+      "msfs": "Hover and scroll to move the heading bug (Shift = 10°). Click (push) to sync the bug to your current heading."
+    },
+    "ap.nav": {
+      "label": "NAV button",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "on the glareshield autopilot panel, just left of HDG",
+      "nodes": [
+        "AUTOPILOT_Push_Navigation"
+      ],
+      "msfs": "Click to push. NAV follows the active NAV source (FMS = magenta route)."
+    },
+    "ap.alt_knob": {
+      "label": "ALT selector knob",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "on the glareshield autopilot panel, right of centre (right of APPR)",
+      "nodes": [
+        "AUTOPILOT_Knob_Altitude",
+        "AUTOPILOT_Knob_Altitude_Push"
+      ],
+      "msfs": "Hover and scroll to set the altitude (100 ft per notch; spin fast or hold Shift for 1,000 ft)."
+    },
+    "ap.alt": {
+      "label": "ALT button",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "on the glareshield autopilot panel, right of centre, above the ALT knob",
+      "nodes": [
+        "AUTOPILOT_Push_Altitude"
+      ],
+      "msfs": "Click to push: holds the current altitude."
+    },
+    "ap.flc": {
+      "label": "FLC button",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "on the glareshield autopilot panel, left of centre, next to the SPEED knob",
+      "nodes": [
+        "AUTOPILOT_Push_FlightLevelChange"
+      ],
+      "msfs": "Click to push. FLC climbs to the ALT selector while holding the speed set on the SPEED knob."
+    },
+    "ap.speed_knob": {
+      "label": "SPEED knob",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "on the glareshield autopilot panel, left of centre, between the VS wheel and NAV",
+      "nodes": [
+        "AUTOPILOT_Knob_SpeedMach",
+        "AUTOPILOT_Knob_SpeedMach_Push"
+      ],
+      "msfs": "Hover and scroll to set the speed target (Shift = 10 kt steps)."
+    },
+    "ap.vs": {
+      "label": "VS button",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "on the left part of the glareshield autopilot panel, next to the VS wheel",
+      "nodes": [
+        "AUTOPILOT_Push_VerticalSpeed"
+      ],
+      "msfs": "Click to push. Then roll the VS wheel to set the climb rate."
+    },
+    "ap.vs_wheel": {
+      "label": "VS wheel",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "on the left part of the glareshield autopilot panel, the thumb wheel between VS and FLC",
+      "nodes": [
+        "AUTOPILOT_Knob_VerticalSpeed_Visual",
+        "AUTOPILOT_Knob_VerticalSpeed_UP",
+        "AUTOPILOT_Knob_VerticalSpeed_DN"
+      ],
+      "msfs": "Scroll over the wheel (or click its up / down halves) to set the vertical speed in 100 fpm steps."
+    },
+    "ap.vnav": {
+      "label": "VNAV button",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "on the left part of the glareshield autopilot panel, just below VS",
+      "nodes": [
+        "AUTOPILOT_Push_VerticalNavigation"
+      ],
+      "msfs": "Click to push."
+    },
+    "ap.ap_engage": {
+      "label": "AP button",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "on the right part of the glareshield autopilot panel, right of YD",
+      "nodes": [
+        "AUTOPILOT_Push_Autopilot"
+      ],
+      "msfs": "Click to push (keyboard default: Z). Check AP shows green on the PFD."
+    },
+    "ap.yd": {
+      "label": "YD button (yaw damper)",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "on the glareshield autopilot panel, right of the ALT knob, between ALT and AP",
+      "nodes": [
+        "AUTOPILOT_Push_YawDamper"
+      ],
+      "msfs": "Click to push. YD shows on the PFD when engaged."
+    },
+    "ap.fd1": {
+      "label": "FD button (pilot side)",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "at the far left end of the glareshield autopilot panel, next to the CRS1 knob",
+      "nodes": [
+        "AUTOPILOT_Push_FlightDirector_1"
+      ],
+      "msfs": "Click to push: toggles the flight director bars on the PFD."
+    },
+    "flaps_lever": {
+      "label": "Flap lever",
+      "panel": "Centre pedestal",
+      "location": "on the centre pedestal, just right of the two throttle levers",
+      "nodes": [
+        "HANDLING_Lever_Flaps"
+      ],
+      "msfs": "Left-click: one notch down (UP → 15 → 35). Right-click: one notch up. Or scroll (up = flaps up). Keys F6 / F7 in MSFS."
+    },
+    "throttle_l": {
+      "label": "Left throttle",
+      "panel": "Centre pedestal",
+      "location": "on the centre pedestal, the left of the two throttle levers",
+      "nodes": [
+        "ENGINE_Lever_Throttle_1",
+        "ENGINE_Button_TOGA_1"
+      ],
+      "msfs": "Left-click: forward one detent (IDLE → CRU → CLB → TO). Right-click: back one detent. Or scroll up / down over the lever."
+    },
+    "throttle_r": {
+      "label": "Right throttle",
+      "panel": "Centre pedestal",
+      "location": "on the centre pedestal, the right of the two throttle levers",
+      "nodes": [
+        "ENGINE_Lever_Throttle_2",
+        "ENGINE_Button_TOGA_2"
+      ],
+      "msfs": "Left-click: forward one detent (IDLE → CRU → CLB → TO). Right-click: back one detent. Or scroll up / down over the lever."
+    },
+    "gear_lever": {
+      "label": "Landing gear lever",
+      "panel": "Main panel (centre)",
+      "location": "in the centre of the main panel, below the standby instrument (between the two MFDs)",
+      "nodes": [
+        "LANDING_GEAR_Lever_Gear"
+      ],
+      "msfs": "Click the lever to move it (keyboard default: G)."
+    },
+    "trim_switch": {
+      "label": "Pitch trim switch",
+      "panel": "Control yoke",
+      "location": "on the left horn of the pilot's control yoke (thumb switch)",
+      "nodes": [
+        "HANDLING_YOKE_Switch_ElevatorTrim_1"
+      ],
+      "msfs": "Click to set the pitch trim into the green TO band (in MSFS: trim keys or the yoke trim switch)."
+    },
+    "yoke": {
+      "label": "Control yoke",
+      "panel": "Control yoke",
+      "location": "the pilot's control yoke, directly in front of the left seat",
+      "nodes": [
+        "HANDLING_Yoke_1"
+      ],
+      "msfs": "Click the yoke to rotate (pull back) when the speed reaches VR."
+    },
+    "parking_brake": {
+      "label": "Parking brake handle",
+      "panel": "Lower left panel",
+      "location": "low on the pilot's side of the main panel, left of the yoke column (PARK BRAKE PULL handle)",
+      "nodes": [
+        "LANDING_GEAR_Switch_ParkingBrake"
+      ],
+      "msfs": "Click to pull / push the handle (keyboard default: Ctrl + .)."
+    },
+    "landing_lights": {
+      "label": "LANDING light button",
+      "panel": "Lighting panel",
+      "location": "on the EXTERIOR LIGHTS panel at the front of the centre pedestal (LDG button)",
+      "nodes": [
+        "LIGHTING_Push_Light_Landing_1",
+        "LIGHTING_Push_Light_Landing_1_SEQ1"
+      ],
+      "msfs": "Click to push."
+    },
+    "strobe_lights": {
+      "label": "STROBE light button",
+      "panel": "Lighting panel",
+      "location": "on the EXTERIOR LIGHTS panel at the front of the centre pedestal (STROBE button)",
+      "nodes": [
+        "LIGHTING_Push_Light_Strobe_1",
+        "LIGHTING_Push_Light_Strobe_1_SEQ1"
+      ],
+      "msfs": "Click to push."
+    },
+    "elec.battery": {
+      "label": "BATTERY switch",
+      "panel": "Left lower panel",
+      "location": "on the far-left lower panel, outboard of the pilot's knee (top of the two toggle switches)",
+      "nodes": [
+        "ELECTRICAL_Switch_Battery_Master_1"
+      ],
+      "msfs": "Click to toggle (up = BATT on). Scroll down for EMER."
+    },
+    "elec.avionics": {
+      "label": "AVIONICS switch",
+      "panel": "Left lower panel",
+      "location": "on the far-left lower panel, just below the BATTERY switch",
+      "nodes": [
+        "ELECTRICAL_Switch_Avionics_Bus_1"
+      ],
+      "msfs": "Click to toggle."
+    },
+    "lights.beacon": {
+      "label": "BEACON light button",
+      "panel": "Exterior lights panel (front of pedestal)",
+      "location": "on the EXTERIOR LIGHTS panel at the front of the centre pedestal (top row, far left)",
+      "nodes": [
+        "LIGHTING_Push_Light_Beacon_1",
+        "LIGHTING_Push_Light_Beacon_1_SEQ1"
+      ],
+      "msfs": "Click to push (lit = on)."
+    },
+    "lights.nav": {
+      "label": "NAV light button",
+      "panel": "Exterior lights panel (front of pedestal)",
+      "location": "on the EXTERIOR LIGHTS panel at the front of the centre pedestal (top row)",
+      "nodes": [
+        "LIGHTING_Push_Light_Navigation_1",
+        "LIGHTING_Push_Light_Navigation_1_SEQ1"
+      ],
+      "msfs": "Click to push (lit = on)."
+    },
+    "lights.taxi": {
+      "label": "TAXI light button",
+      "panel": "Exterior lights panel (front of pedestal)",
+      "location": "on the EXTERIOR LIGHTS panel at the front of the centre pedestal (bottom row, far left)",
+      "nodes": [
+        "LIGHTING_Push_Light_Taxi_1",
+        "LIGHTING_Push_Light_Taxi_1_SEQ1"
+      ],
+      "msfs": "Click to push (lit = on)."
+    },
+    "lights.logo": {
+      "label": "LOGO light button",
+      "panel": "Exterior lights panel (front of pedestal)",
+      "location": "on the EXTERIOR LIGHTS panel at the front of the centre pedestal (bottom row)",
+      "nodes": [
+        "LIGHTING_Push_Light_Logo_1",
+        "LIGHTING_Push_Light_Logo_1_SEQ1"
+      ],
+      "msfs": "Click to push (lit = on)."
+    },
+    "lights.seatbelt": {
+      "label": "SEAT BELT button",
+      "panel": "Exterior lights panel (front of pedestal)",
+      "location": "on the EXTERIOR LIGHTS panel at the front of the centre pedestal (top row, right)",
+      "nodes": [
+        "LIGHTING_Push_Light_SeatBelt",
+        "LIGHTING_Push_Light_SeatBelt_SEQ1"
+      ],
+      "msfs": "Click to push."
+    },
+    "eng.run_l": {
+      "label": "L ENGINE RUN button",
+      "panel": "Centre pedestal",
+      "location": "at the front of the centre pedestal, the left of the two guarded ENGINE RUN/STOP buttons",
+      "nodes": [
+        "FUEL_Push_RunStop_1",
+        "FUEL_Push_RunStop_1_SEQ1",
+        "FUEL_Push_RunStop_1_SEQ2",
+        "FUEL_Push_RunStop_1_Cover"
+      ],
+      "msfs": "Click to push (RUN lights). In the sim the guard opens automatically."
+    },
+    "eng.run_r": {
+      "label": "R ENGINE RUN button",
+      "panel": "Centre pedestal",
+      "location": "at the front of the centre pedestal, the right of the two guarded ENGINE RUN/STOP buttons",
+      "nodes": [
+        "FUEL_Push_RunStop_2",
+        "FUEL_Push_RunStop_2_SEQ1",
+        "FUEL_Push_RunStop_2_SEQ2",
+        "FUEL_Push_RunStop_2_Cover"
+      ],
+      "msfs": "Click to push (RUN lights)."
+    },
+    "eng.start_l": {
+      "label": "L ENGINE START button",
+      "panel": "Centre pedestal",
+      "location": "on the aft centre pedestal behind the throttles, left START button",
+      "nodes": [
+        "ENGINE_Push_Starter_1",
+        "ENGINE_Push_Starter_1_SEQ1"
+      ],
+      "msfs": "Click to push once: the start runs automatically."
+    },
+    "eng.start_r": {
+      "label": "R ENGINE START button",
+      "panel": "Centre pedestal",
+      "location": "on the aft centre pedestal behind the throttles, right START button",
+      "nodes": [
+        "ENGINE_Push_Starter_2",
+        "ENGINE_Push_Starter_2_SEQ1"
+      ],
+      "msfs": "Click to push once: the start runs automatically."
+    },
+    "eng.ign_l": {
+      "label": "L IGNITION button",
+      "panel": "Left lower panel",
+      "location": "on the left lower panel near the BATTERY switch (left of the pair)",
+      "nodes": [
+        "ENGINE_Push_Ignition_1",
+        "ENGINE_Push_Ignition_1_SEQ1"
+      ],
+      "msfs": "Click to push (ON = continuous ignition). Normally left in NORM."
+    },
+    "eng.ign_r": {
+      "label": "R IGNITION button",
+      "panel": "Left lower panel",
+      "location": "on the left lower panel near the BATTERY switch (right of the pair)",
+      "nodes": [
+        "ENGINE_Push_Ignition_2",
+        "ENGINE_Push_Ignition_2_SEQ1"
+      ],
+      "msfs": "Click to push."
+    },
+    "ice.pitot_l": {
+      "label": "L PITOT/STATIC heat button",
+      "panel": "Main panel (lower centre-left)",
+      "location": "on the lower main panel left of the CDU, the left of the two PITOT/STATIC buttons",
+      "nodes": [
+        "DEICE_Push_Pitot_1",
+        "DEICE_Push_Pitot_1_SEQ1"
+      ],
+      "msfs": "Click to push (lit = on)."
+    },
+    "ice.pitot_r": {
+      "label": "R PITOT/STATIC heat button",
+      "panel": "Main panel (lower centre-left)",
+      "location": "on the lower main panel left of the CDU, the right of the two PITOT/STATIC buttons",
+      "nodes": [
+        "DEICE_Push_Pitot_2",
+        "DEICE_Push_Pitot_2_SEQ1"
+      ],
+      "msfs": "Click to push (lit = on)."
+    },
+    "speedbrake": {
+      "label": "Speedbrake lever",
+      "panel": "Centre pedestal",
+      "location": "on the centre pedestal, just left of the throttles",
+      "nodes": [
+        "HANDLING_Lever_Spoilers",
+        "HANDLING_Lever_Spoilers_Rod"
+      ],
+      "msfs": "Click to extend / retract (key: /)."
+    },
+    "dcp.nav": {
+      "label": "NAV source button (DCP)",
+      "panel": "Display control panel (glareshield, left)",
+      "location": "on the pilot's display control panel at the left end of the glareshield, next to the BARO knob",
+      "nodes": [
+        "push_pilot_DCP_NAV"
+      ],
+      "msfs": "Click to cycle the PFD navigation source: FMS1 → LOC1 → FMS1."
+    },
+    "ap.baro_knob": {
+      "label": "BARO knob",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "at the left end of the glareshield, on the display control panel",
+      "nodes": [
+        "AUTOPILOT_Knob_Baro_1",
+        "AUTOPILOT_Knob_Baro_1_Push"
+      ],
+      "msfs": "Scroll to set the altimeter; click (push) to toggle STD."
+    },
+    "ap.crs1_knob": {
+      "label": "CRS1 knob",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "on the glareshield left of the VS / VNAV buttons",
+      "nodes": [
+        "AUTOPILOT_Knob_Course_1",
+        "AUTOPILOT_Knob_Course_1_Push"
+      ],
+      "msfs": "Scroll to set the course; push to centre the needle."
+    },
+    "ap.appr": {
+      "label": "APPR button",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "on the glareshield autopilot panel right of the HDG knob (upper of the APPR / B/C pair)",
+      "nodes": [
+        "AUTOPILOT_Push_Approach"
+      ],
+      "msfs": "Click to arm the approach (LOC + GS with NAV source LOC1)."
+    },
+    "ap.bank": {
+      "label": "½ BANK button",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "on the glareshield autopilot panel, below NAV",
+      "nodes": [
+        "AUTOPILOT_Push_Bank"
+      ],
+      "msfs": "Click to toggle low-bank (half bank)."
+    },
+    "ap.ap_disc": {
+      "label": "YD/AP DISC bar",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "on the glareshield autopilot panel, the long bar under the AP button",
+      "nodes": [
+        "AUTOPILOT_Push_Disconnect"
+      ],
+      "msfs": "Click to disconnect the autopilot and yaw damper (or the red button on the yoke / key)."
+    },
+    "yoke_hider_l": {
+      "label": "Pilot yoke column (hide/show)",
+      "panel": "Yoke",
+      "location": "the pilot's yoke column and its base",
+      "nodes": [
+        "HANDLING_Yoke_Hider_1_Add_2",
+        "HANDLING_Yoke_Hider_1"
+      ],
+      "msfs": "Click the yoke base to hide or show the yoke, like MSFS."
+    },
+    "yoke_hider_r": {
+      "label": "Co-pilot yoke column (hide/show)",
+      "panel": "Yoke",
+      "location": "the co-pilot's yoke column and its base",
+      "nodes": [
+        "HANDLING_Yoke_Hider_2_Add_2",
+        "HANDLING_Yoke_Hider_2"
+      ],
+      "msfs": "Click the yoke base to hide or show the yoke."
+    },
+    "cdu.screen": {
+      "label": "CDU screen",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU at the top of the centre pedestal",
+      "nodes": [
+        "WT_FMS_Screen_L"
+      ],
+      "msfs": "Click the screen to focus the CDU for keyboard entry."
+    },
+    "cdu.0": {
+      "label": "CDU key 0",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_0_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.1": {
+      "label": "CDU key 1",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_1_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.2": {
+      "label": "CDU key 2",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_2_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.3": {
+      "label": "CDU key 3",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_3_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.4": {
+      "label": "CDU key 4",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_4_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.5": {
+      "label": "CDU key 5",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_5_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.6": {
+      "label": "CDU key 6",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_6_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.7": {
+      "label": "CDU key 7",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_7_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.8": {
+      "label": "CDU key 8",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_8_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.9": {
+      "label": "CDU key 9",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_9_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.a": {
+      "label": "CDU key A",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_A_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.brtdim": {
+      "label": "CDU BRT/DIM key",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_BRTDIM_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.b": {
+      "label": "CDU key B",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_B_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.c": {
+      "label": "CDU key C",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_C_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.deparr": {
+      "label": "CDU DEP/ARR key",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_DEPARR_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.dir": {
+      "label": "CDU DIR key",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_DIR_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.dsplmenu": {
+      "label": "CDU DSPL MENU key",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_DSPLMENU_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.d": {
+      "label": "CDU key D",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_D_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.exec": {
+      "label": "CDU EXEC key",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_EXEC_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.e": {
+      "label": "CDU key E",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_E_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.fpln": {
+      "label": "CDU FPLN key",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_FPLN_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.f": {
+      "label": "CDU key F",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_F_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.g": {
+      "label": "CDU key G",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_G_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.h": {
+      "label": "CDU key H",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_H_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.idx": {
+      "label": "CDU IDX key",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_IDX_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.i": {
+      "label": "CDU key I",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_I_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.j": {
+      "label": "CDU key J",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_J_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.k": {
+      "label": "CDU key K",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_K_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.l1": {
+      "label": "CDU line-select key 1L",
+      "panel": "CDU (centre pedestal)",
+      "location": "beside the CDU screen, left side, row 1",
+      "nodes": [
+        "CDU_Push_L1_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.l2": {
+      "label": "CDU line-select key 2L",
+      "panel": "CDU (centre pedestal)",
+      "location": "beside the CDU screen, left side, row 2",
+      "nodes": [
+        "CDU_Push_L2_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.l3": {
+      "label": "CDU line-select key 3L",
+      "panel": "CDU (centre pedestal)",
+      "location": "beside the CDU screen, left side, row 3",
+      "nodes": [
+        "CDU_Push_L3_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.l4": {
+      "label": "CDU line-select key 4L",
+      "panel": "CDU (centre pedestal)",
+      "location": "beside the CDU screen, left side, row 4",
+      "nodes": [
+        "CDU_Push_L4_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.l5": {
+      "label": "CDU line-select key 5L",
+      "panel": "CDU (centre pedestal)",
+      "location": "beside the CDU screen, left side, row 5",
+      "nodes": [
+        "CDU_Push_L5_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.l6": {
+      "label": "CDU line-select key 6L",
+      "panel": "CDU (centre pedestal)",
+      "location": "beside the CDU screen, left side, row 6",
+      "nodes": [
+        "CDU_Push_L6_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.legs": {
+      "label": "CDU LEGS key",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_LEGS_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.l": {
+      "label": "CDU key L",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_L_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.mfdadv": {
+      "label": "CDU MFD ADV key",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_MFDADV_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.mfddata": {
+      "label": "CDU MFD DATA key",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_MFDDATA_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.msg": {
+      "label": "CDU MSG key",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_MSG_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.m": {
+      "label": "CDU key M",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_M_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.next": {
+      "label": "CDU NEXT key",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_NEXT_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.n": {
+      "label": "CDU key N",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_N_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.o": {
+      "label": "CDU key O",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_O_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.perf": {
+      "label": "CDU PERF key",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_PERF_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.prev": {
+      "label": "CDU PREV key",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_PREV_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.p": {
+      "label": "CDU key P",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_P_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.q": {
+      "label": "CDU key Q",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_Q_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.r1": {
+      "label": "CDU line-select key 1R",
+      "panel": "CDU (centre pedestal)",
+      "location": "beside the CDU screen, right side, row 1",
+      "nodes": [
+        "CDU_Push_R1_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.r2": {
+      "label": "CDU line-select key 2R",
+      "panel": "CDU (centre pedestal)",
+      "location": "beside the CDU screen, right side, row 2",
+      "nodes": [
+        "CDU_Push_R2_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.r3": {
+      "label": "CDU line-select key 3R",
+      "panel": "CDU (centre pedestal)",
+      "location": "beside the CDU screen, right side, row 3",
+      "nodes": [
+        "CDU_Push_R3_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.r4": {
+      "label": "CDU line-select key 4R",
+      "panel": "CDU (centre pedestal)",
+      "location": "beside the CDU screen, right side, row 4",
+      "nodes": [
+        "CDU_Push_R4_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.r5": {
+      "label": "CDU line-select key 5R",
+      "panel": "CDU (centre pedestal)",
+      "location": "beside the CDU screen, right side, row 5",
+      "nodes": [
+        "CDU_Push_R5_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.r6": {
+      "label": "CDU line-select key 6R",
+      "panel": "CDU (centre pedestal)",
+      "location": "beside the CDU screen, right side, row 6",
+      "nodes": [
+        "CDU_Push_R6_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.r": {
+      "label": "CDU key R",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_R_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.sp": {
+      "label": "CDU SP (space) key",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_SP_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.s": {
+      "label": "CDU key S",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_S_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.tun": {
+      "label": "CDU TUN key",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_TUN_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.t": {
+      "label": "CDU key T",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_T_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.u": {
+      "label": "CDU key U",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_U_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.v": {
+      "label": "CDU key V",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_V_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.w": {
+      "label": "CDU key W",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_W_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.x": {
+      "label": "CDU key X",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_X_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.y": {
+      "label": "CDU key Y",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_Y_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.z": {
+      "label": "CDU key Z",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_Z_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.clr": {
+      "label": "CDU CLR key",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_clr_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.div": {
+      "label": "CDU / key",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_div_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.dot": {
+      "label": "CDU . key",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_dot_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    },
+    "cdu.plusminus": {
+      "label": "CDU +/- key",
+      "panel": "CDU (centre pedestal)",
+      "location": "on the pilot's CDU keyboard (top of the centre pedestal)",
+      "nodes": [
+        "CDU_Push_plusMinus_1"
+      ],
+      "msfs": "Click the key, or type on your keyboard while the CDU is focused."
+    }
+  }
+}

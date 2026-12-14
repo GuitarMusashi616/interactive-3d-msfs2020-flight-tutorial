@@ -1,0 +1,347 @@
+import { create } from 'zustand';
+import { DATA, type Procedure, type Step } from './data/schema';
+import { CDU_KEYS, type CduKey } from './sim/fms';
+import { applyStep, computeStart } from './sim/flow';
+import { checkExpect, getSimState, RCLICK_CONTROLS, useSim, WHEEL_CONTROLS } from './sim/sim';
+
+export type Mode = 'learn' | 'practice';
+export type CameraMode = 'look' | 'orbit';
+
+export interface Feedback {
+  kind: 'ok' | 'wrong' | 'info';
+  text: string;
+  at: number;
+}
+
+export interface Inspected {
+  nodeName: string;
+  path: string[];
+  controlId?: string;
+}
+
+export interface ClickInfo {
+  nodeName: string;
+  controlId?: string;
+  path: string[];
+}
+
+/** Node names that look like interactive parts, so a click on them counts as a wrong attempt. */
+const INTERACTIVE_RE = /(push|knob|lever|switch|button|yoke|wheel)/i;
+const YOKE_TARGETS = new Set(['yoke', 'trim_switch']);
+const CDU_KEY_SET = new Set<string>(CDU_KEYS);
+const isYokeHider = (id?: string) => id === 'yoke_hider_l' || id === 'yoke_hider_r';
+const isCduKey = (id?: string) => !!id && id.startsWith('cdu.') && CDU_KEY_SET.has(id.slice(4).toUpperCase());
+
+interface TrainerState {
+  procedureId: string;
+  stepIndex: number;
+  mode: Mode;
+  clickedTargets: string[];
+  wrongClicks: number;
+  hintRevealed: boolean;
+  completed: boolean;
+  /** The current step's expected state was already true when the step started: offer "Continue". */
+  entrySatisfied: boolean;
+  feedback: Feedback | null;
+
+  inspector: boolean;
+  inspected: Inspected | null;
+  hovered: Inspected | null;
+  /** Control under the mouse (any mode): used to route the wheel to knobs instead of the camera. */
+  hoverControl: string | null;
+
+  cameraMode: CameraMode;
+  seatRequest: number;
+  focusRequest: number;
+  modelStatus: 'loading' | 'ready' | 'missing';
+  missingNodes: string[];
+
+  panelCollapsed: boolean;
+  cduFocused: boolean;
+  cduPopout: boolean;
+
+  selectProcedure: (id: string) => void;
+  setMode: (m: Mode) => void;
+  reset: () => void;
+  goToStep: (i: number) => void;
+  /** Skip: apply the step's result to the simulation, then move on. */
+  skip: () => void;
+  /** Move on without changing the simulation (step done / acknowledged). */
+  advance: () => void;
+  revealHint: () => void;
+  click: (info: ClickInfo, kind?: 'click' | 'rclick') => void;
+  wheel: (info: ClickInfo, dir: 1 | -1, fast: boolean) => void;
+  cduKey: (key: CduKey) => void;
+  evaluate: () => void;
+  toggleInspector: () => void;
+  setHovered: (h: Inspected | null) => void;
+  setHoverControl: (id: string | null) => void;
+  setCameraMode: (m: CameraMode) => void;
+  backToSeat: () => void;
+  refocus: () => void;
+  setModelStatus: (s: TrainerState['modelStatus'], missing?: string[]) => void;
+  togglePanel: () => void;
+  setCduFocused: (v: boolean) => void;
+  toggleCduPopout: () => void;
+  toggleYokes: () => void;
+}
+
+const freshStep = { clickedTargets: [] as string[], wrongClicks: 0, hintRevealed: false };
+let advanceTimer: ReturnType<typeof setTimeout> | undefined;
+/** Cancel a pending auto-advance (and forget the handle: `evaluate` treats a set handle as pending). */
+function cancelAdvance() {
+  clearTimeout(advanceTimer);
+  advanceTimer = undefined;
+}
+
+function stepAt(procId: string, i: number): Step | undefined {
+  return DATA.procedures.find((p) => p.id === procId)?.steps[i];
+}
+
+/** State to merge when (re)entering a step. */
+function entering(procId: string, i: number) {
+  cancelAdvance();
+  const step = stepAt(procId, i);
+  const sim = getSimState();
+  if (step?.targets.some((t) => YOKE_TARGETS.has(t)) && sim.yokeHidden[0])
+    useSim.getState().replace({ ...sim, yokeHidden: [false, sim.yokeHidden[1]] });
+  return {
+    stepIndex: i,
+    ...freshStep,
+    completed: false,
+    entrySatisfied: !!step?.expect && checkExpect(getSimState(), step.expect).ok,
+  };
+}
+
+function loadSim(procId: string, stepIndex = 0) {
+  const proc = DATA.procedures.find((p) => p.id === procId);
+  if (proc) useSim.getState().replace(computeStart(proc, stepIndex));
+}
+
+export const useTrainer = create<TrainerState>((set, get) => {
+  const fb = (kind: Feedback['kind'], text: string) => set({ feedback: { kind, text, at: Date.now() } });
+
+  /** Run a cockpit action on the simulator and report its message, if any. */
+  const run = (controlId: string, kind: 'click' | 'rclick' | 'wheel', info: ClickInfo, dir?: 1 | -1, fast?: boolean) => {
+    const msg = useSim.getState().apply(controlId, kind, { node: info.nodeName, dir, fast });
+    if (msg) fb('info', msg);
+    return msg;
+  };
+
+  const wrong = (info: ClickInfo, step: Step) => {
+    const s = get();
+    const targets = step.targets.filter((t) => !s.clickedTargets.includes(t)).map((t) => DATA.controls[t]);
+    const where = targets.length
+      ? targets.map((c) => `The ${c.label} is ${c.location}.`).join(' ')
+      : step.kind === 'cdu'
+        ? 'This step is done on the CDU.'
+        : '';
+    const name = info.controlId ? DATA.controls[info.controlId].label : humanize(info.nodeName);
+    if (info.controlId || INTERACTIVE_RE.test(info.path.join(' '))) {
+      const n = s.wrongClicks + 1;
+      set({
+        wrongClicks: n,
+        focusRequest: n === 2 && s.mode === 'practice' ? s.focusRequest + 1 : s.focusRequest,
+      });
+      fb('wrong', `✗ That's the ${name} (${info.nodeName}). ${where}${n >= 2 && s.mode === 'practice' ? ' It is highlighted now.' : ''}`);
+    } else fb('info', `That's cockpit structure (${info.nodeName}), not a control. ${where}`);
+  };
+
+  return {
+    procedureId: DATA.procedures[0]?.id ?? '',
+    stepIndex: 0,
+    mode: 'learn',
+    ...freshStep,
+    completed: false,
+    entrySatisfied: false,
+    feedback: null,
+    inspector: false,
+    inspected: null,
+    hovered: null,
+    hoverControl: null,
+    cameraMode: 'look',
+    seatRequest: 0,
+    focusRequest: 0,
+    modelStatus: 'loading',
+    missingNodes: [],
+    panelCollapsed: false,
+    cduFocused: false,
+    cduPopout: false,
+
+    selectProcedure: (id) => {
+      loadSim(id);
+      set((s) => ({ procedureId: id, ...entering(id, 0), feedback: null, seatRequest: s.seatRequest + 1 }));
+    },
+    setMode: (mode) =>
+      set((s) => ({ mode, ...freshStep, feedback: null, seatRequest: mode === 'practice' ? s.seatRequest + 1 : s.seatRequest })),
+    reset: () => {
+      loadSim(get().procedureId);
+      set((s) => ({ ...entering(s.procedureId, 0), feedback: null, seatRequest: s.seatRequest + 1 }));
+    },
+    goToStep: (i) => {
+      loadSim(get().procedureId, i);
+      set((s) => ({ ...entering(s.procedureId, i), feedback: null }));
+    },
+    skip: () => {
+      const step = currentStep(get());
+      if (step) useSim.getState().replace(applyStep(getSimState(), step));
+      get().advance();
+    },
+    advance: () => {
+      const proc = currentProcedure(get());
+      if (!proc) return;
+      const i = get().stepIndex;
+      if (i >= proc.steps.length - 1) {
+        cancelAdvance();
+        set((s) => ({ completed: true, ...freshStep, seatRequest: s.seatRequest + 1 }));
+      } else set((s) => entering(s.procedureId, i + 1));
+    },
+    revealHint: () => set((s) => ({ hintRevealed: true, focusRequest: s.focusRequest + 1 })),
+
+    click: (info, kind = 'click') => {
+      const s = get();
+      // Right-click only means something on levers (move back one notch); elsewhere it is just the camera button.
+      if (kind === 'rclick' && (s.inspector || !info.controlId || !RCLICK_CONTROLS.has(info.controlId))) return;
+      if (s.inspector) {
+        set({ inspected: { nodeName: info.nodeName, path: info.path, controlId: info.controlId } });
+        return;
+      }
+      const id = info.controlId;
+      // The CDU screen focuses the CDU for typing; yoke hiding is a view helper. Neither is ever "wrong".
+      if (id === 'cdu.screen') {
+        set({ cduFocused: true });
+        fb('info', 'CDU focused: type on your keyboard (Backspace = CLR, F1–F6 = left LSKs, Shift+F1–F6 = right LSKs, Enter = EXEC). Esc to leave.');
+        return;
+      }
+      if (s.cduFocused && !isCduKey(id)) set({ cduFocused: false });
+      if (isYokeHider(id)) {
+        run(id!, 'click', info);
+        return;
+      }
+      const step = currentStep(s);
+      if (!step) {
+        // Free play after the procedure: everything works.
+        if (id) run(id, kind, info);
+        return;
+      }
+      const isTarget = !!id && step.targets.includes(id);
+      if (isTarget || (step.kind === 'cdu' && isCduKey(id))) {
+        run(id!, kind, info);
+        if (isTarget) {
+          const clicked = Array.from(new Set([...s.clickedTargets, id!]));
+          set({ clickedTargets: clicked });
+          if (step.kind === 'click' && !step.expect && kind === 'click') {
+            const remaining = step.targets.filter((t) => !clicked.includes(t));
+            if (step.match === 'all' && remaining.length) {
+              fb('ok', `✓ ${DATA.controls[id!].label}. Now the ${remaining.map((r) => DATA.controls[r].label).join(' and ')}.`);
+              return;
+            }
+            fb('ok', `✓ ${DATA.controls[id!].label}: correct.`);
+            get().advance();
+            return;
+          }
+        }
+        get().evaluate();
+        return;
+      }
+      if (step.kind === 'check' && !id) {
+        fb('info', 'This is a check step: nothing to click.');
+        return;
+      }
+      wrong(info, step);
+    },
+
+    wheel: (info, dir, fast) => {
+      const s = get();
+      const id = info.controlId;
+      if (s.inspector || !id || !WHEEL_CONTROLS.has(id)) return;
+      const step = currentStep(s);
+      if (step && !step.targets.includes(id)) {
+        const t = step.targets.map((x) => DATA.controls[x]?.label).filter(Boolean);
+        fb('info', `That's the ${DATA.controls[id].label}.${t.length ? ` This step uses the ${t.join(' / ')}.` : ''}`);
+        return;
+      }
+      run(id, 'wheel', info, dir, fast);
+      if (step && !s.clickedTargets.includes(id)) set({ clickedTargets: [...s.clickedTargets, id] });
+      get().evaluate();
+    },
+
+    cduKey: (key) => get().click({ nodeName: `CDU_Push_${key}_1`, controlId: `cdu.${key.toLowerCase()}`, path: [] }),
+
+    evaluate: () => {
+      const s = get();
+      const step = currentStep(s);
+      if (!step?.expect) return;
+      const { ok } = checkExpect(getSimState(), step.expect);
+      if (!ok) {
+        if (s.entrySatisfied) set({ entrySatisfied: false });
+        cancelAdvance();
+        return;
+      }
+      if (s.entrySatisfied || advanceTimer) return;
+      const at = { proc: s.procedureId, i: s.stepIndex };
+      advanceTimer = setTimeout(() => {
+        advanceTimer = undefined;
+        const now = get();
+        if (now.procedureId !== at.proc || now.stepIndex !== at.i || now.completed) return;
+        if (!checkExpect(getSimState(), step.expect).ok) return;
+        fb('ok', `✓ ${step.title}: done.`);
+        get().advance();
+      }, 450);
+    },
+
+    toggleInspector: () => set((s) => ({ inspector: !s.inspector, inspected: null, hovered: null })),
+    setHovered: (hovered) => set({ hovered }),
+    setHoverControl: (hoverControl) => set({ hoverControl }),
+    setCameraMode: (cameraMode) => set({ cameraMode }),
+    backToSeat: () => set((s) => ({ seatRequest: s.seatRequest + 1 })),
+    refocus: () => set((s) => ({ focusRequest: s.focusRequest + 1 })),
+    setModelStatus: (modelStatus, missing = []) => set({ modelStatus, missingNodes: missing }),
+    togglePanel: () => set((s) => ({ panelCollapsed: !s.panelCollapsed })),
+    setCduFocused: (cduFocused) => set({ cduFocused }),
+    toggleCduPopout: () => set((s) => ({ cduPopout: !s.cduPopout })),
+    toggleYokes: () => {
+      const sim = getSimState();
+      const hide = !(sim.yokeHidden[0] && sim.yokeHidden[1]);
+      useSim.getState().replace({ ...sim, yokeHidden: [hide, hide] });
+    },
+  };
+});
+
+// Steps that wait for the aircraft (engine spool-up, altitude capture…) complete from the sim tick.
+useSim.subscribe(() => useTrainer.getState().evaluate());
+
+export function currentProcedure(s: Pick<TrainerState, 'procedureId'>): Procedure | undefined {
+  return DATA.procedures.find((p) => p.id === s.procedureId);
+}
+
+export function currentStep(s: Pick<TrainerState, 'procedureId' | 'stepIndex' | 'completed'>): Step | undefined {
+  if (s.completed) return undefined;
+  return currentProcedure(s)?.steps[s.stepIndex];
+}
+
+/** Whether the current target should be shown (highlight + label + camera move). */
+export function highlightActive(s: Pick<TrainerState, 'mode' | 'hintRevealed' | 'wrongClicks'>): boolean {
+  return s.mode === 'learn' || s.hintRevealed || s.wrongClicks >= 2;
+}
+
+/** Controls to highlight for a step (targets, or for CDU steps the keys of its entry). */
+export function highlightTargets(step: Step | undefined, clicked: string[]): string[] {
+  if (!step) return [];
+  if (step.kind === 'cdu' && !step.targets.length) return ['cdu.screen'];
+  return step.targets.filter((t) => !clicked.includes(t) || step.kind === 'cdu');
+}
+
+export function humanize(nodeName: string): string {
+  return nodeName
+    .replace(/_SEQ\d+$/i, '')
+    .replace(/_/g, ' ')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .toLowerCase();
+}
+
+/** Load the first procedure's start state once the module is imported. */
+export function initTrainer() {
+  loadSim(useTrainer.getState().procedureId);
+  useTrainer.setState(entering(useTrainer.getState().procedureId, 0));
+}

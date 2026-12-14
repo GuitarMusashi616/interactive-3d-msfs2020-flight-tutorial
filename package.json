@@ -1,0 +1,39 @@
+{
+  "name": "cj4-cockpit-trainer",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Personal 3D cockpit procedure rehearsal trainer for the MSFS 2020 Cessna Citation CJ4 (not for distribution).",
+  "scripts": {
+    "setup-assets": "node scripts/setup-assets.mjs",
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "typecheck": "tsc --noEmit -p .",
+    "preview": "vite preview",
+    "check-controls": "node scripts/check-controls.mjs"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@react-three/postprocessing": "^3.2.2",
+    "camera-controls": "^3.1.2",
+    "immer": "^11.2.14",
+    "postprocessing": "^6.39.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "sharp": "^0.35.6",
+    "texture2ddecoder.js": "^1.1.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}

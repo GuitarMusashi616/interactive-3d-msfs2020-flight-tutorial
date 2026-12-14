@@ -1,0 +1,75 @@
+{
+  "id": "power-up",
+  "title": "Cold & dark → power up",
+  "phase": "Preflight",
+  "order": 1,
+  "start": "gate",
+  "summary": "Bring a cold-and-dark CJ4 to life: battery, avionics, first lights.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The KJFK→KBOS flight, the TRNG1 departure, the EX1 airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
+  "steps": [
+    {
+      "id": "brake",
+      "title": "Parking brake set",
+      "instruction": "Make sure the parking brake is set (handle pulled out).",
+      "targets": [
+        "parking_brake"
+      ],
+      "expect": {
+        "parkBrake": true
+      },
+      "detail": "In this scenario it should already be set: if so, just continue.",
+      "why": "The brakes must hold the jet before anything is powered or started."
+    },
+    {
+      "id": "battery",
+      "title": "BATTERY on",
+      "instruction": "Switch the BATTERY on.",
+      "targets": [
+        "elec.battery"
+      ],
+      "expect": {
+        "elec.battery": "ON"
+      },
+      "detail": "Up = BATT. Down is EMER (emergency bus only); leave it in BATT.",
+      "why": "The battery powers the essential bus: the standby instrument and the pilot's displays wake up."
+    },
+    {
+      "id": "stby",
+      "title": "Displays waking up",
+      "kind": "check",
+      "instruction": "Check that the standby instrument and the left PFD / MFD come on.",
+      "why": "Confirms the battery is connected and gives you attitude and altitude on the standby before anything else."
+    },
+    {
+      "id": "avionics",
+      "title": "AVIONICS on",
+      "instruction": "Switch AVIONICS on.",
+      "targets": [
+        "elec.avionics"
+      ],
+      "expect": {
+        "elec.avionics": true
+      },
+      "why": "Powers the rest of the avionics: right-side displays and both CDUs (needed for FMS setup)."
+    },
+    {
+      "id": "nav",
+      "title": "NAV lights on",
+      "instruction": "Turn the NAV (position) lights on.",
+      "targets": [
+        "lights.nav"
+      ],
+      "expect": {
+        "lights.nav": true
+      },
+      "why": "Position lights show other traffic and ground crew that the aircraft is powered."
+    },
+    {
+      "id": "all_on",
+      "title": "All screens on",
+      "kind": "check",
+      "instruction": "Check: both PFDs, both MFDs and the CDU are now showing data.",
+      "why": "If a screen stays dark, an electrical switch is still off: fix it before programming the FMS."
+    }
+  ]
+}

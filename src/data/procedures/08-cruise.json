@@ -1,0 +1,241 @@
+{
+  "id": "cruise",
+  "title": "Cruise & arrival setup",
+  "phase": "Enroute",
+  "order": 8,
+  "start": "cruise",
+  "summary": "Level off at FL240, cruise thrust, then load the arrival and approach speeds.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The KJFK→KBOS flight, the TRNG1 departure, the EX1 airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
+  "steps": [
+    {
+      "id": "level",
+      "title": "Level off at FL240",
+      "kind": "check",
+      "instruction": "Watch the FMA: ALTS then ALT at FL240.",
+      "expect": {
+        "fgc.vert": "ALT"
+      },
+      "set": {
+        "flight.alt": 24000,
+        "fgc.holdAlt": 24000,
+        "flight.vs": 0
+      },
+      "why": "Level-off happens on its own; your job is to set cruise thrust."
+    },
+    {
+      "id": "cru",
+      "title": "Throttles to CRU",
+      "instruction": "Pull both throttles back one detent to CRU (right-click each).",
+      "targets": [
+        "throttle_l",
+        "throttle_r"
+      ],
+      "match": "all",
+      "expect": {
+        "throttle.0": 1,
+        "throttle.1": 1
+      },
+      "why": "No autothrottle: without this the speed keeps building."
+    },
+    {
+      "id": "prog",
+      "title": "PROGRESS page",
+      "kind": "cdu",
+      "instruction": "Press IDX, then LSK 5R (PROG>) to see distance and fuel.",
+      "keys": [
+        "IDX",
+        "R5"
+      ],
+      "targets": [
+        "cdu.idx",
+        "cdu.r5"
+      ],
+      "expect": {
+        "fms.page": "PROG"
+      },
+      "why": "PROG shows the distance to the next waypoint and the destination, and your fuel."
+    },
+    {
+      "id": "deparr",
+      "title": "DEP/ARR",
+      "kind": "cdu",
+      "instruction": "Press DEP/ARR.",
+      "keys": [
+        "DEPARR"
+      ],
+      "targets": [
+        "cdu.deparr"
+      ],
+      "expect": {
+        "fms.page": "DEPARR"
+      },
+      "why": "Load the arrival long before the descent."
+    },
+    {
+      "id": "arr",
+      "title": "KBOS arrivals",
+      "kind": "cdu",
+      "instruction": "Press LSK 2R (ARR> for KBOS).",
+      "keys": [
+        "R2"
+      ],
+      "targets": [
+        "cdu.r2"
+      ],
+      "expect": {
+        "fms.page": "ARRIVAL"
+      },
+      "why": "Approaches are listed on the right."
+    },
+    {
+      "id": "ils",
+      "title": "ILS 04R",
+      "kind": "cdu",
+      "instruction": "Select ILS 04R with LSK 1R.",
+      "keys": [
+        "R1"
+      ],
+      "targets": [
+        "cdu.r1"
+      ],
+      "expect": {
+        "fmsWork.approach": "ILS 04R"
+      },
+      "why": "The approach you expect from the ATIS."
+    },
+    {
+      "id": "trans",
+      "title": "Transition PUT",
+      "kind": "cdu",
+      "instruction": "Select the PUT transition with LSK 3L.",
+      "keys": [
+        "L3"
+      ],
+      "targets": [
+        "cdu.l3"
+      ],
+      "expect": {
+        "fmsWork.appTrans": "PUT"
+      },
+      "why": "The transition links your route (ending at PUT) to the approach."
+    },
+    {
+      "id": "exec",
+      "title": "EXEC",
+      "kind": "cdu",
+      "instruction": "Press EXEC.",
+      "keys": [
+        "EXEC"
+      ],
+      "targets": [
+        "cdu.exec"
+      ],
+      "expect": {
+        "fms.act.approach": "ILS 04R",
+        "fmsMod": false
+      },
+      "why": "Activates the arrival."
+    },
+    {
+      "id": "legs",
+      "title": "Check LEGS",
+      "kind": "cdu",
+      "instruction": "Press LEGS and check the constraints: PUT 11000A, CF04R 3000A, FF04R 1900.",
+      "keys": [
+        "LEGS"
+      ],
+      "targets": [
+        "cdu.legs"
+      ],
+      "expect": {
+        "fms.page": "LEGS"
+      },
+      "why": "VNAV descends to meet these altitude constraints."
+    },
+    {
+      "id": "perf",
+      "title": "APPROACH REF",
+      "kind": "cdu",
+      "instruction": "Press PERF, then LSK 4L (<APPROACH).",
+      "keys": [
+        "PERF",
+        "L4"
+      ],
+      "targets": [
+        "cdu.perf",
+        "cdu.l4"
+      ],
+      "expect": {
+        "fms.page": "APPROACH"
+      },
+      "why": "Landing speeds for the destination."
+    },
+    {
+      "id": "oat",
+      "title": "OAT 8 °C",
+      "kind": "cdu",
+      "instruction": "Type 8, then LSK 1R (OAT).",
+      "keys": [
+        "8",
+        "R1"
+      ],
+      "targets": [
+        "cdu.r1"
+      ],
+      "expect": {
+        "fms.perf.appOat": 8
+      },
+      "why": "Destination weather from the ATIS (example values)."
+    },
+    {
+      "id": "wind",
+      "title": "Wind 040/08",
+      "kind": "cdu",
+      "instruction": "Type 040/08, then LSK 2L (WIND).",
+      "keys": [
+        "040/08",
+        "L2"
+      ],
+      "targets": [
+        "cdu.l2"
+      ],
+      "expect": {
+        "fms.perf.appWind": "040/08"
+      },
+      "why": "Destination wind."
+    },
+    {
+      "id": "qnh",
+      "title": "QNH 29.92",
+      "kind": "cdu",
+      "instruction": "Type 29.92, then LSK 2R (QNH).",
+      "keys": [
+        "29.92",
+        "R2"
+      ],
+      "targets": [
+        "cdu.r2"
+      ],
+      "expect": {
+        "fms.perf.appQnh": "29.92"
+      },
+      "why": "Destination pressure."
+    },
+    {
+      "id": "send",
+      "title": "SEND VREF / VAPP",
+      "kind": "cdu",
+      "instruction": "Press LSK 6R (SEND>).",
+      "keys": [
+        "R6"
+      ],
+      "targets": [
+        "cdu.r6"
+      ],
+      "expect": {
+        "fms.perf.appSent": true
+      },
+      "why": "Puts the REF and AP (approach speed) bugs on the PFD for the landing."
+    }
+  ]
+}

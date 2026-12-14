@@ -1,0 +1,109 @@
+{
+  "id": "engine-start",
+  "title": "Engine start",
+  "phase": "Engine start",
+  "order": 3,
+  "summary": "Start both FJ44 engines with the RUN and START buttons and watch N2 / ITT.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The KJFK→KBOS flight, the TRNG1 departure, the EX1 airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
+  "steps": [
+    {
+      "id": "beacon",
+      "title": "BEACON on",
+      "instruction": "Turn the BEACON on.",
+      "targets": [
+        "lights.beacon"
+      ],
+      "expect": {
+        "lights.beacon": true
+      },
+      "why": "The red beacon warns the ground crew that the engines are about to start."
+    },
+    {
+      "id": "idle",
+      "title": "Throttles at IDLE",
+      "kind": "check",
+      "instruction": "Confirm both throttles are at IDLE.",
+      "expect": {
+        "throttle.0": 0,
+        "throttle.1": 0
+      },
+      "why": "Starting with the throttles forward would overspeed / overheat the engine."
+    },
+    {
+      "id": "run_l",
+      "title": "LEFT engine RUN",
+      "instruction": "Press the LEFT ENGINE RUN button.",
+      "targets": [
+        "eng.run_l"
+      ],
+      "expect": {
+        "eng.0.runStop": true
+      },
+      "why": "RUN arms the fuel and ignition for that engine (the CJ4 has no fuel cutoff on the throttle)."
+    },
+    {
+      "id": "start_l",
+      "title": "LEFT START",
+      "instruction": "Press the LEFT START button once.",
+      "targets": [
+        "eng.start_l"
+      ],
+      "expect": {
+        "eng.0.starting": true
+      },
+      "why": "The starter spins the engine; fuel and ignition come on automatically as N2 rises."
+    },
+    {
+      "id": "wait_l",
+      "title": "Left engine stabilises",
+      "kind": "check",
+      "instruction": "Watch the MFD: N2 rises, ITT rises then settles; the engine is running at idle (N2 ≈ 50 %).",
+      "expect": {
+        "eng.0.running": true
+      },
+      "detail": "About 20 seconds. Use the ⏱ speed selector to go faster.",
+      "why": "Watching ITT during the start catches a hot start early."
+    },
+    {
+      "id": "run_r",
+      "title": "RIGHT engine RUN",
+      "instruction": "Press the RIGHT ENGINE RUN button.",
+      "targets": [
+        "eng.run_r"
+      ],
+      "expect": {
+        "eng.1.runStop": true
+      },
+      "why": "Arms the right engine."
+    },
+    {
+      "id": "start_r",
+      "title": "RIGHT START",
+      "instruction": "Press the RIGHT START button once.",
+      "targets": [
+        "eng.start_r"
+      ],
+      "expect": {
+        "eng.1.starting": true
+      },
+      "why": "Starts the right engine."
+    },
+    {
+      "id": "wait_r",
+      "title": "Right engine stabilises",
+      "kind": "check",
+      "instruction": "Watch N2 / ITT on the right engine until it is stable at idle.",
+      "expect": {
+        "eng.1.running": true
+      },
+      "why": "Both engines at idle and stable before you continue."
+    },
+    {
+      "id": "after",
+      "title": "After start",
+      "kind": "check",
+      "instruction": "Check the EIS: both N1 ≈ 24 %, ITT stable, no warnings.",
+      "why": "A quick scan of the engine page catches a problem while you are still parked."
+    }
+  ]
+}

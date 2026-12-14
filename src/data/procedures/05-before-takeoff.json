@@ -1,0 +1,87 @@
+{
+  "id": "before-takeoff",
+  "title": "Before takeoff",
+  "phase": "Departure",
+  "order": 5,
+  "start": "runway",
+  "summary": "Final setup, lined up on runway 04L.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The KJFK→KBOS flight, the TRNG1 departure, the EX1 airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
+  "steps": [
+    {
+      "id": "alt",
+      "title": "ALT selector 5000",
+      "instruction": "Set the altitude selector to 5000 ft (the initial altitude).",
+      "targets": [
+        "ap.alt_knob"
+      ],
+      "expect": {
+        "fgc.altSel": 5000
+      },
+      "why": "Always set the cleared altitude first: it is the target every vertical mode will stop at."
+    },
+    {
+      "id": "hdg",
+      "title": "HDG bug to runway heading",
+      "instruction": "Set the heading bug to the runway heading (044): push the HDG knob to sync.",
+      "targets": [
+        "hdg_knob"
+      ],
+      "expect": {
+        "fgc.hdgBug": 44
+      },
+      "why": "Gives the autopilot / FD a sensible heading if you need HDG right after takeoff."
+    },
+    {
+      "id": "vspeeds",
+      "title": "V-speeds on the PFD",
+      "kind": "check",
+      "instruction": "Check V1 / VR / V2 on the PFD speed tape.",
+      "expect": {
+        "fms.perf.toSent": true
+      },
+      "why": "You need VR to know when to rotate."
+    },
+    {
+      "id": "fma",
+      "title": "FMA shows TO / TO",
+      "kind": "check",
+      "instruction": "Check the top of the PFD: TO (lateral) and TO (vertical) in green.",
+      "expect": {
+        "fgc.lat": "TO",
+        "fgc.vert": "TO"
+      },
+      "why": "Confirms the flight director is in takeoff mode."
+    },
+    {
+      "id": "landing",
+      "title": "LANDING lights on",
+      "instruction": "Turn the LANDING lights on.",
+      "targets": [
+        "landing_lights"
+      ],
+      "expect": {
+        "lights.landing": true
+      },
+      "why": "See and be seen on the runway."
+    },
+    {
+      "id": "strobe",
+      "title": "STROBES on",
+      "instruction": "Turn the STROBE lights on.",
+      "targets": [
+        "strobe_lights"
+      ],
+      "expect": {
+        "lights.strobe": true
+      },
+      "why": "Strobes on = entering an active runway."
+    },
+    {
+      "id": "final",
+      "title": "Lined up",
+      "kind": "check",
+      "instruction": "Final check: heading 044 matches the runway, flaps 15, trim T/O, displays normal.",
+      "why": "Last chance to catch a wrong runway or configuration."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# Extracted / converted MSFS game assets — personal use only, NEVER commit.
+assets-local/
+public/assets-local
+# Build / deps
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+# Editor / OS
+.DS_Store
+*.log

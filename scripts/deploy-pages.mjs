@@ -16,15 +16,6 @@ const repo = path.basename(remote).replace(/\.git$/, '');
 run('npx', ['tsc', '--noEmit', '-p', '.']);
 run('npx', ['vite', 'build', `--base=/${repo}/`], { env: { ...process.env, VITE_HOSTED: '1' } });
 
-// Check the build output for unexpected model files.
-const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-  e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]);
-const bad = walk(dist).filter((f) => /assets-local|\.(gltf|glb|bin|dds|ktx2?)$/i.test(path.relative(dist, f)));
-if (bad.length) {
-  console.error('Unexpected model files found in dist/:\n' + bad.join('\n'));
-  process.exit(1);
-}
-
 fs.writeFileSync(path.join(dist, '.nojekyll'), '');
 const sha = out('git', ['rev-parse', '--short', 'HEAD']);
 // Commit as the same identity as the source repository.

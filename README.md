@@ -14,16 +14,16 @@ Created in [T3 Code](https://t3.codes).
 
 ## Live version (GitHub Pages)
 
-**<https://guitarmusashi616.github.io/interactive-3d-flight-tutorial/>**
+**<https://guitarmusashi616.github.io/interactive-3d-msfs2020-flight-tutorial/>**
 
 The hosted copy is served from the `gh-pages` branch. To update it after changing the code, run
 `npm run deploy-pages` ([`scripts/deploy-pages.mjs`](scripts/deploy-pages.mjs)): it type checks, builds for
 the `/<repo>/` sub-path and force-pushes `dist/` to `gh-pages`.
 
-The hosted copy includes the lessons and flight setup. Local models can be loaded from your computer.
-
-For the 3D cockpit on the hosted copy, press **Load my models** (in the setup menu) and choose your local
-`assets-local` folder. The browser reads the files from your disk; choose the folder again after a reload.
+The deployment includes both aircraft folders from `assets-local`. Select a plane to download it.
+The illustration and progress bar fill with color during the download. Select the ready plane to
+start the tutorial. Your browser reuses cached files on later visits unless site data is cleared
+or evicted. You can also choose **Open assets-local folder** to use files from disk for this visit.
 
 ## Setup
 

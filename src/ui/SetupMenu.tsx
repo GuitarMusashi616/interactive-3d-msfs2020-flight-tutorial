@@ -1,32 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AIRCRAFT_IDS, PROFILES } from '../aircraft';
-import { DEFAULT_SOUND, useConfig, type AircraftId, type FlightSettings, type SoundSettings } from '../config';
+import { DEFAULT_FLIGHT, DEFAULT_SOUND, useConfig, type FlightSettings, type SoundSettings } from '../config';
 import { AIRPORTS, bearingDeg, bestRunway, distanceNm, findAirport, maxCruiseFor } from '../sim/navdb';
 import { audio } from '../audio/engine';
-import { fetchModelMeta, useLocalModels } from '../localModels';
+import { download, sizeMB, useModels } from '../localModels';
 import { LoadModels } from './LoadModels';
-
-type Availability = Record<AircraftId, 'checking' | 'ok' | 'missing'>;
 
 /** Shortest trip the generated SID / airway / approach still fits in. */
 const MIN_TRIP_NM = 100;
 const MIN_CRUISE = 6000;
-
-function useAvailability(): Availability {
-  const [avail, setAvail] = useState<Availability>(() => Object.fromEntries(AIRCRAFT_IDS.map((id) => [id, 'checking'])) as Availability);
-  const localRev = useLocalModels((s) => s.rev);
-  useEffect(() => {
-    let live = true;
-    for (const id of AIRCRAFT_IDS)
-      fetchModelMeta(id)
-        .then(() => live && setAvail((a) => ({ ...a, [id]: 'ok' })))
-        .catch(() => live && setAvail((a) => ({ ...a, [id]: 'missing' })));
-    return () => {
-      live = false;
-    };
-  }, [localRev]);
-  return avail;
-}
 
 function Slider({ label, value, onChange, disabled }: { label: string; value: number; onChange: (v: number) => void; disabled?: boolean }) {
   return (
@@ -43,9 +25,9 @@ function Slider({ label, value, onChange, disabled }: { label: string; value: nu
  * "Start" applies it: the trainer rebuilds the route (fictional SID, airway and approach between
  * the two real airports), reloads the lessons for the aircraft and puts you at the gate.
  */
-export function SetupMenu() {
+export function SetupMenu({ picker = false }: { picker?: boolean }) {
   const cfg = useConfig();
-  const avail = useAvailability();
+  const models = useModels();
   const [f, setF] = useState<FlightSettings>(() => ({ ...cfg.flight }));
   const firstRun = cfg.firstRun;
   const profile = PROFILES[f.aircraft];
@@ -97,48 +79,68 @@ export function SetupMenu() {
   const levels: number[] = [];
   for (let a = MIN_CRUISE; a <= ceiling; a += 1000) levels.push(a);
 
+  const cards = (
+    <div className="aircraft-cards">
+      {AIRCRAFT_IDS.map(id => {
+        const { status, progress } = models[id];
+        const ready = progress === 100;
+        const busy = status === 'checking' || status === 'downloading';
+        const label = {
+          checking: 'Checking downloads…', idle: 'Not downloaded', downloading: `Downloading · ${progress}%`,
+          cached: 'Downloaded', local: 'Local folder', session: 'Ready for this visit', error: 'Download interrupted',
+        }[status];
+        return (
+          <button key={id} disabled={busy || (!ready && !sizeMB(id))}
+            className={`aircraft-card ${!picker && f.aircraft === id ? 'on' : ''}`}
+            onClick={() => {
+              if (!ready) return void download(id);
+              if (!picker) return set({ aircraft: id });
+              audio.resume();
+              audio.ui('start');
+              const flight = problem || dist > PROFILES[id].rangeNm ? DEFAULT_FLIGHT : f;
+              cfg.applyFlight({ ...flight, aircraft: id, cruiseAlt: Math.min(flight.cruiseAlt, PROFILES[id].maxCruiseAlt) });
+            }}>
+            <span className="plane-art" aria-hidden="true">
+              <img src={`${import.meta.env.BASE_URL}${id}.svg`} alt="" />
+              <img style={{ clipPath: `inset(0 ${100 - progress}% 0 0)` }} src={`${import.meta.env.BASE_URL}${id}.svg`} alt="" />
+            </span>
+            <span className="plane-info">
+              <strong>{PROFILES[id].title}</strong>
+              <span className="meter"><span style={{ width: progress + '%' }} /></span>
+              <span className="plane-state">
+                <span>{label}</span>
+                <b>{ready ? (picker ? 'Start tutorial →' : f.aircraft === id ? 'Selected' : 'Select') :
+                  busy ? '' : status === 'error' ? 'Retry ↓' : sizeMB(id) ? `Download · ${sizeMB(id)} MB ↓` : 'Choose folder'}</b>
+              </span>
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  if (picker) return (
+    <main className="hangar">
+      <div>
+        <div className="trainer-name">Cockpit trainer</div>
+        <h1>Choose your aircraft</h1>
+        <p>Download a plane, then select it to start the tutorial.</p>
+        {cards}
+        <LoadModels />
+      </div>
+    </main>
+  );
+
   return (
     <div className="menu-backdrop" role="dialog" aria-modal="true" aria-label="Flight setup">
       <div className="menu">
         <header className="menu-head">
-          <div>
-            <h2>Flight setup</h2>
-            <p className="muted small">Choose the aircraft and route, then start at the gate, cold &amp; dark.</p>
-          </div>
-          {!firstRun && (
-            <button className="icon" onClick={() => cfg.setMenuOpen(false)} aria-label="Close the menu" title="Close (Esc)">
-              ×
-            </button>
-          )}
+          <h2>Flight setup</h2>
+          <button className="icon" onClick={() => cfg.setMenuOpen(false)} aria-label="Close the menu">×</button>
         </header>
-
         <section>
           <h3>Aircraft</h3>
-          <div className="aircraft-cards" role="radiogroup" aria-label="Aircraft">
-            {AIRCRAFT_IDS.map((id) => {
-              const p = PROFILES[id];
-              const a = avail[id];
-              return (
-                <button
-                  key={id}
-                  role="radio"
-                  aria-checked={f.aircraft === id}
-                  className={`aircraft-card ${f.aircraft === id ? 'on' : ''} ${a === 'missing' ? 'missing' : ''}`}
-                  onClick={() => set({ aircraft: id })}
-                >
-                  <strong>{p.title}</strong>
-                  <span className="muted small">{p.subtitle}</span>
-                  <span className="small">
-                    {p.cduName} · {p.detents.join(' / ')} · ceiling FL{p.maxCruiseAlt / 100}
-                  </span>
-                  <span className={`small ${a === 'missing' ? 'warn' : 'muted'}`}>
-                    {a === 'checking' ? 'checking assets…' : a === 'ok' ? 'model installed' : 'model not installed'}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <LoadModels />
+          {cards}
         </section>
 
         <section>

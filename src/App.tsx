@@ -9,9 +9,7 @@ import { FeedbackToast, InspectorPanel, InstructionBar } from './ui/Overlays';
 import { SetupMenu } from './ui/SetupMenu';
 import { AudioDriver } from './audio/AudioDriver';
 import { useConfig, type AircraftId } from './config';
-import { PROFILES } from './aircraft';
-import { fetchModelMeta, useLocalModels } from './localModels';
-import { LoadModels } from './ui/LoadModels';
+import { fetchModelMeta } from './localModels';
 
 interface Meta {
   generatedAt: string;
@@ -27,13 +25,14 @@ export function App() {
   const aircraft = useConfig((s) => s.flight.aircraft);
   const rev = useConfig((s) => s.rev);
   const menuOpen = useConfig((s) => s.menuOpen);
-  const localRev = useLocalModels((s) => s.rev);
+  const firstRun = useConfig((s) => s.firstRun);
   const [loaded, setLoaded] = useState<AircraftId | null>(null);
 
   // A new flight setup (menu "Start"): reload the procedures, route and simulator.
   useEffect(() => initTrainer(), [rev]);
 
   useEffect(() => {
+    if (firstRun) return;
     let cancelled = false;
     setAssets('checking');
     useTrainer.getState().setModelStatus('loading');
@@ -50,11 +49,13 @@ export function App() {
         setAssets('ok');
         useTrainer.setState((s) => ({ seatRequest: s.seatRequest + 1 }));
       })
-      .catch(() => !cancelled && setAssets('missing'));
+      .catch(() => { if (!cancelled) { setAssets('missing'); useConfig.setState({ firstRun: true, menuOpen: true }); } });
     return () => {
       cancelled = true;
     };
-  }, [aircraft, localRev]);
+  }, [aircraft, firstRun, rev]);
+
+  if (firstRun || assets === 'missing') return <SetupMenu picker />;
 
   if (DATA.errors.length)
     return (
@@ -69,25 +70,6 @@ export function App() {
       <SidePanel />
       <main className="stage">
         {assets === 'ok' && loaded === aircraft && <Scene key={aircraft} aircraft={aircraft} rev={rev} />}
-        {assets === 'missing' && (
-          <div className="scene-overlay">
-            <div className="setup-card">
-              <h2>{PROFILES[aircraft].title} model not found</h2>
-              {import.meta.env.VITE_HOSTED && (
-                <p>
-                  This hosted copy includes the lessons and flight setup. For the 3D cockpit, load the models
-                  from your computer.
-                </p>
-              )}
-              <LoadModels />
-              <p>No models yet? Build them from your local aircraft installation:</p>
-              <pre>npm run setup-assets -- --aircraft {aircraft} --source "/path/to/installation"</pre>
-              <button className="primary" onClick={() => useConfig.getState().setMenuOpen(true)}>
-                Open the menu
-              </button>
-            </div>
-          </div>
-        )}
         <InstructionBar />
         <FeedbackToast />
         <InspectorPanel />

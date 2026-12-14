@@ -1,5 +1,6 @@
 import { defineConfig, type Connect, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -8,6 +9,21 @@ import path from 'node:path';
  */
 function localAssets(): Plugin {
   const root = path.resolve(import.meta.dirname, 'assets-local');
+  const hosted = process.env.VITE_HOSTED === '1';
+  const manifests = Object.fromEntries(['cj4', 'a320'].map((id) => {
+    const dir = path.join(root, id);
+    if (!hosted) return [id, []];
+    const entries = fs.readdirSync(dir, { recursive: true, encoding: 'utf8' })
+      .filter((name) => fs.statSync(path.join(dir, name)).isFile() && name !== 'manifest.json')
+      .map((name) => {
+        const data = fs.readFileSync(path.join(dir, name));
+        return { path: name.split(path.sep).join('/'), size: data.length,
+          hash: createHash('sha256').update(data).digest('hex') };
+      });
+    for (const file of ['meta.json', 'cockpit.gltf', 'cockpit.bin'])
+      if (!entries.some((entry) => entry.path === file)) throw new Error(`Missing ${id}/${file}`);
+    return [id, entries];
+  }));
   const types: Record<string, string> = {
     '.gltf': 'model/gltf+json',
     '.bin': 'application/octet-stream',
@@ -31,6 +47,15 @@ function localAssets(): Plugin {
   };
   return {
     name: 'local-aircraft-assets',
+    config: () => ({ define: { __AIRCRAFT_FILES__: JSON.stringify(manifests) } }),
+    writeBundle(options) {
+      if (!hosted || !options.dir) return;
+      for (const [id, entries] of Object.entries(manifests)) {
+        const dest = path.join(options.dir, 'assets-local', id);
+        fs.cpSync(path.join(root, id), dest, { recursive: true });
+        fs.writeFileSync(path.join(dest, 'manifest.json'), JSON.stringify(entries.map((entry) => entry.path)));
+      }
+    },
     configureServer: (server) => void server.middlewares.use(handler),
     configurePreviewServer: (server) => void server.middlewares.use(handler),
   };

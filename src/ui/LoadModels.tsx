@@ -1,14 +1,16 @@
 import { useRef, useState } from 'react';
-import { addLocalModels } from '../localModels';
+import { addLocalModels, useModels } from '../localModels';
 
 /** "Load my models": pick the `assets-local` folder made by setup-assets on this computer. */
 export function LoadModels() {
+  const models = useModels();
+  const busy = Object.values(models).some(m => m.status === 'downloading');
   const input = useRef<HTMLInputElement>(null);
   const [failed, setFailed] = useState(false);
   return (
     <div className="load-models">
-      <button type="button" onClick={() => input.current?.click()}>
-        Load my models
+      <button disabled={busy} type="button" onClick={() => input.current?.click()}>
+        Open assets-local folder
       </button>
       <input
         ref={(el) => {
@@ -17,17 +19,16 @@ export function LoadModels() {
         }}
         type="file"
         hidden
-        onChange={(e) => {
+        onChange={async (e) => {
           const picked = Array.from(e.target.files ?? []);
           e.target.value = '';
-          if (picked.length) setFailed(!addLocalModels(picked).length);
+          if (picked.length) setFailed(!(await addLocalModels(picked)).length);
         }}
       />
       <p className="muted small">
-        Pick your <code>assets-local</code> folder. Your browser may call this an upload, but the files stay on your
-        computer. Pick it again after reloading the page.
+        Already have the files? Choose your folder to use them for this visit. Files stay on your computer.
       </p>
-      {failed && <p className="warn small">No models found in that folder. Run setup-assets first, then pick assets-local.</p>}
+      {failed && <p role="alert" className="warn small">Choose an assets-local folder containing a complete cj4 or a320 folder.</p>}
     </div>
   );
 }

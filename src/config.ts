@@ -36,7 +36,7 @@ export interface Config {
   /** Bumped whenever a new flight setup is applied: the trainer reloads its data and sim. */
   rev: number;
   menuOpen: boolean;
-  /** No flight has been set up in this browser yet: the menu cannot be dismissed without Start. */
+  /** The visitor has not entered a cockpit this session. */
   firstRun: boolean;
   applyFlight: (f: FlightSettings) => void;
   setSound: (p: Partial<SoundSettings>) => void;
@@ -64,19 +64,18 @@ export const DEFAULT_SOUND: SoundSettings = {
 
 const KEY = 'cockpit-trainer-config-v1';
 
-function load(): { flight: FlightSettings; sound: SoundSettings; seen: boolean } {
+function load(): { flight: FlightSettings; sound: SoundSettings } {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null') as { flight?: Partial<FlightSettings>; sound?: Partial<SoundSettings> } | null;
     if (raw)
       return {
         flight: { ...DEFAULT_FLIGHT, ...raw.flight },
         sound: { ...DEFAULT_SOUND, ...raw.sound },
-        seen: true,
       };
   } catch {
     /* storage blocked or corrupt: defaults */
   }
-  return { flight: { ...DEFAULT_FLIGHT }, sound: { ...DEFAULT_SOUND }, seen: false };
+  return { flight: { ...DEFAULT_FLIGHT }, sound: { ...DEFAULT_SOUND } };
 }
 
 function save(c: Pick<Config, 'flight' | 'sound'>) {
@@ -93,9 +92,8 @@ export const useConfig = create<Config>((set, get) => ({
   flight: initial.flight,
   sound: initial.sound,
   rev: 0,
-  // First visit: open the menu so the aircraft and route can be chosen.
-  menuOpen: !initial.seen,
-  firstRun: !initial.seen,
+  menuOpen: true,
+  firstRun: true,
   applyFlight: (flight) => {
     set((s) => ({ flight: { ...flight }, rev: s.rev + 1, menuOpen: false, firstRun: false }));
     save(get());

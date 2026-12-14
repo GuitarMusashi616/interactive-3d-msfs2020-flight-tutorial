@@ -709,30 +709,42 @@ button.link {
   letter-spacing: 0.08em;
   color: var(--muted);
 }
-.aircraft-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 10px;
-}
-.aircraft-card {
+.hangar {
+  height: 100%;
+  overflow: auto;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  text-align: left;
-  padding: 12px 14px;
-  border-radius: 10px;
+  background: radial-gradient(ellipse at top, #162f48, #0b121d 72%);
+  padding: 40px 20px;
 }
-.aircraft-card strong {
-  font-size: 15px;
+.hangar > div { width: min(940px, 100%); margin: auto; text-align: center; }
+.trainer-name { font: 600 12px monospace; letter-spacing: .25em; text-transform: uppercase; color: var(--accent); }
+.hangar h1 { margin: 12px 0 8px; font-size: clamp(28px, 5vw, 44px); letter-spacing: -.04em; }
+.hangar p { margin: 0 0 32px; color: #acbfd2; }
+.aircraft-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.aircraft-card {
+  padding: 0; text-align: left; overflow: hidden; background: #131f2d; border-radius: 16px;
+  border: 1px solid #354658; transition: border-color .2s, transform .2s;
 }
-.aircraft-card.on {
-  border-color: var(--accent);
-  background: #0e2a33;
-  box-shadow: 0 0 0 1px var(--accent) inset;
-}
-.aircraft-card.missing {
-  opacity: 0.65;
+.aircraft-card:enabled:hover, .aircraft-card.on, .aircraft-card:focus-visible { border-color: var(--accent); }
+.aircraft-card:enabled:hover { transform: translateY(-3px); }
+.aircraft-card:disabled { opacity: 1; cursor: default; }
+.plane-art { display: grid; }
+.plane-art img { width: 100%; grid-area: 1 / 1; transition: clip-path .25s; }
+.plane-art img:first-child { filter: grayscale(1) brightness(.82); }
+.plane-info { display: block; padding: 18px; }
+.plane-info strong { font-size: clamp(16px, 2vw, 21px); }
+.meter { display: block; background: #475464; margin: 16px 0 12px; height: 6px; border-radius: 5px; overflow: hidden; }
+.meter span { display: block; height: 100%; background: linear-gradient(90deg,#159bbd,#48ebd0); transition: width .25s; }
+.plane-state { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; font-size: 13px; color: #bdcddd; }
+.plane-state b { color: var(--accent); }
+.hangar .load-models { margin-top: 32px; }
+.hangar .load-models p { margin: 10px auto 0; max-width: 420px; }
+.hangar .load-models .warn { color: var(--warn); }
+@media (max-width: 680px) {
+  .aircraft-cards { grid-template-columns: 1fr; }
+  .hangar > div { max-width: 440px; }
+  .hangar { padding: 24px 16px; }
+  .plane-info { padding: 14px; }
 }
 .route-grid {
   display: grid;

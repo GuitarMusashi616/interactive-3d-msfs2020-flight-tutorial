@@ -1,0 +1,671 @@
+{
+  "aircraft": "cj4",
+  "title": "Cessna Citation CJ4",
+  "generatedAt": "2026-12-14T06:02:34.017Z",
+  "source": "Updates/Official/Steam/asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/model/CJ4_Cockpit_LOD00.gltf",
+  "exterior": {
+    "source": "Updates/Official/Steam/asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/model/CJ4_LOD00.gltf",
+    "textures": [
+      {
+        "image": "CESSNA_CJ4_AIRFRAME_REARGEAR_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "2048→1024",
+        "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CESSNA_CJ4_AIRFRAME_REARGEAR_ALBD.PNG.DDS"
+      },
+      {
+        "image": "CESSNA_CJ4_AIRFRAME_REARGEAR_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "2048→1024",
+        "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CESSNA_CJ4_AIRFRAME_REARGEAR_COMP.PNG.DDS"
+      },
+      {
+        "image": "CESSNA_CJ4_AIRFRAME_FUSELAGE_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "2048→1024",
+        "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CESSNA_CJ4_AIRFRAME_FUSELAGE_ALBD.PNG.DDS"
+      },
+      {
+        "image": "CESSNA_CJ4_AIRFRAME_FUSELAGE_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "2048→1024",
+        "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CESSNA_CJ4_AIRFRAME_FUSELAGE_COMP.PNG.DDS"
+      },
+      {
+        "image": "CESSNA_CJ4_AIRFRAME_FUSELAGE_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "2048→1024",
+        "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CESSNA_CJ4_AIRFRAME_FUSELAGE_NORM.PNG.DDS"
+      },
+      {
+        "image": "CESSNA_CJ4_AIRFRAME_WING_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "2048→1024",
+        "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CESSNA_CJ4_AIRFRAME_WING_ALBD.PNG.DDS"
+      },
+      {
+        "image": "CESSNA_CJ4_AIRFRAME_WING_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "2048→1024",
+        "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CESSNA_CJ4_AIRFRAME_WING_COMP.PNG.DDS"
+      },
+      {
+        "image": "CESSNA_CJ4_AIRFRAME_WING_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "2048→1024",
+        "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CESSNA_CJ4_AIRFRAME_WING_NORM.PNG.DDS"
+      },
+      {
+        "image": "CESSNA_CJ4_AIRFRAME_ENGINE_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "2048→1024",
+        "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CESSNA_CJ4_AIRFRAME_ENGINE_ALBD.PNG.DDS"
+      },
+      {
+        "image": "CESSNA_CJ4_AIRFRAME_ENGINE_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "2048→1024",
+        "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CESSNA_CJ4_AIRFRAME_ENGINE_COMP.PNG.DDS"
+      },
+      {
+        "image": "CESSNA_CJ4_AIRFRAME_ENGINE_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "2048→1024",
+        "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CESSNA_CJ4_AIRFRAME_ENGINE_NORM.PNG.DDS"
+      },
+      {
+        "image": "CESSNA_CJ4_AIRFRAME_FRONTGEAR_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "2048→1024",
+        "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CESSNA_CJ4_AIRFRAME_FRONTGEAR_ALBD.PNG.DDS"
+      },
+      {
+        "image": "CESSNA_CJ4_AIRFRAME_FRONTGEAR_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "2048→1024",
+        "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CESSNA_CJ4_AIRFRAME_FRONTGEAR_COMP.PNG.DDS"
+      },
+      {
+        "image": "CESSNA_CJ4_AIRFRAME_TEXT_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "size": "2048→1024",
+        "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CESSNA_CJ4_AIRFRAME_TEXT_ALBD.PNG.DDS"
+      },
+      {
+        "image": "CESSNA_CJ4_AIRFRAME_TEXT_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "2048→1024",
+        "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CESSNA_CJ4_AIRFRAME_TEXT_NORM.PNG.DDS"
+      },
+      {
+        "image": "CESSNA_CJ4_AIRFRAME_RIVETS_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "size": "1024→1024",
+        "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CESSNA_CJ4_AIRFRAME_RIVETS_ALBD.PNG.DDS"
+      },
+      {
+        "image": "CESSNA_CJ4_AIRFRAME_RIVETS_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "1024→1024",
+        "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CESSNA_CJ4_AIRFRAME_RIVETS_NORM.PNG.DDS"
+      },
+      {
+        "image": "CESSNA_CJ4_AIRFRAME_LIVERY_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "64→64",
+        "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CESSNA_CJ4_AIRFRAME_LIVERY_ALBD.PNG.DDS"
+      },
+      {
+        "image": "CESSNA_CJ4_AIRFRAME_PROP_SLOW_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "size": "1024→1024",
+        "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CESSNA_CJ4_AIRFRAME_PROP_SLOW_ALBD.PNG.DDS"
+      },
+      {
+        "image": "CESSNA_CJ4_AIRFRAME_PROP_BLUR_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "size": "1024→1024",
+        "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CESSNA_CJ4_AIRFRAME_PROP_BLUR_ALBD.PNG.DDS"
+      },
+      {
+        "image": "FROST_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "size": "2048→1024",
+        "from": "fs-base/texture/DetailMap/FROST_ALBD.PNG.DDS"
+      },
+      {
+        "image": "FROST_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "2048→1024",
+        "from": "fs-base/texture/DetailMap/FROST_COMP.PNG.DDS"
+      },
+      {
+        "image": "FROST_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "2048→1024",
+        "from": "fs-base/texture/DetailMap/FROST_NORM.PNG.DDS"
+      },
+      {
+        "image": "FROST_DETAIL_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "1024→1024",
+        "from": "fs-base/texture/DetailMap/FROST_DETAIL_NORM.PNG.DDS"
+      },
+      {
+        "image": "FROST_DETAIL_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "1024→1024",
+        "from": "fs-base/texture/DetailMap/FROST_DETAIL_COMP.PNG.DDS"
+      },
+      {
+        "image": "CESSNA_CJ4_AIRFRAME_LOD6_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "512→512",
+        "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CESSNA_CJ4_AIRFRAME_LOD6_ALBD.PNG.DDS"
+      },
+      {
+        "image": "CESSNA_CJ4_AIRFRAME_LOD6_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "512→512",
+        "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CESSNA_CJ4_AIRFRAME_LOD6_COMP.PNG.DDS"
+      },
+      {
+        "image": "GLASS_DETAILMAP02_MASK.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "size": "2048→1024",
+        "from": "fs-base/texture/Glass/GLASS_DETAILMAP02_MASK.PNG.DDS"
+      },
+      {
+        "image": "GLASS_DETAILMAP01_MASK.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "2048→1024",
+        "from": "fs-base/texture/Glass/GLASS_DETAILMAP01_MASK.PNG.DDS"
+      }
+    ]
+  },
+  "lod": "00",
+  "maxTextureSize": 1024,
+  "pilotCamera": {
+    "eye": [
+      0.34124000000000004,
+      1.391079,
+      3.640422
+    ],
+    "pitchDeg": -2.8,
+    "headingDeg": 0,
+    "cameraCfg": {
+      "eyepointFt": [
+        -16.37,
+        -1.3,
+        3.35
+      ],
+      "initialXyz": [
+        0.055,
+        0.369999,
+        8.629998
+      ],
+      "initialPbh": [
+        -2.8,
+        0,
+        0
+      ]
+    }
+  },
+  "materialHints": {
+    "DECALS": {
+      "decal": true
+    },
+    "GlassForGauges": {
+      "glass": true
+    },
+    "Collision": {
+      "invisible": true
+    },
+    "RegistrationNumber": {
+      "decal": true
+    },
+    "Hourmeter": {
+      "decal": true
+    },
+    "Occluder": {
+      "invisible": true
+    },
+    "FMS_Decals": {
+      "decal": true
+    },
+    "MFD_Control_Decals": {
+      "decal": true
+    },
+    "AUDIO_PANEL_Decals": {
+      "decal": true
+    },
+    "SunVisor": {
+      "glass": true
+    },
+    "TEXT": {
+      "decal": true
+    },
+    "NOPAINT RIVETS": {
+      "decal": true
+    },
+    "PAINTRIVETS": {
+      "decal": true
+    },
+    "PAINTRIVETSVERTICAL": {
+      "decal": true
+    },
+    "$RegistrationNumber": {
+      "decal": true
+    },
+    "LIVERY": {
+      "decal": true
+    },
+    "FROST": {
+      "decal": true
+    },
+    "COLLISION": {
+      "invisible": true
+    }
+  },
+  "textures": [
+    {
+      "image": "CJ4_COCKPIT_INPUTS_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_INPUTS_ALBD.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_INPUTS_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_INPUTS_COMP.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_INPUTS_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_INPUTS_NORM.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_INPUTS_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "8→8",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_INPUTS_EMIS.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_DECAL_ALBD.TIF.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "1024→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_DECAL_ALBD.TIF.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_DECAL_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_DECAL_NORM.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_DECAL_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "1024→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_DECAL_EMIS.PNG.DDS"
+    },
+    {
+      "image": "WARNINGLIGHTS_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "512→512",
+      "from": "fs-base/texture/Lights/WARNINGLIGHTS_ALBD.PNG.DDS"
+    },
+    {
+      "image": "WARNINGLIGHTS_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "256→256",
+      "from": "fs-base/texture/Lights/WARNINGLIGHTS_COMP.PNG.DDS"
+    },
+    {
+      "image": "WARNINGLIGHTS_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "256→256",
+      "from": "fs-base/texture/Lights/WARNINGLIGHTS_NORM.PNG.DDS"
+    },
+    {
+      "image": "WARNINGLIGHTS_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "512→512",
+      "from": "fs-base/texture/Lights/WARNINGLIGHTS_EMIS.PNG.DDS"
+    },
+    {
+      "image": "GLASS_DEFAULTDIRT_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "fs-base/texture/Glass/GLASS_DEFAULTDIRT_COMP.PNG.DDS"
+    },
+    {
+      "image": "GLASS_DETAILMAP02_MASK.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "2048→1024",
+      "from": "fs-base/texture/Glass/GLASS_DETAILMAP02_MASK.PNG.DDS"
+    },
+    {
+      "image": "GLASS_DETAILMAP01_MASK.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "fs-base/texture/Glass/GLASS_DETAILMAP01_MASK.PNG.DDS"
+    },
+    {
+      "image": "FROST_DETAIL_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "fs-base/texture/DetailMap/FROST_DETAIL_NORM.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_PANEL_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_PANEL_ALBD.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_PANEL_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_PANEL_COMP.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_PANEL_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_PANEL_NORM.PNG.DDS"
+    },
+    {
+      "image": "BUBBLY_PLASTIC_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "fs-base/texture/DetailMap/BUBBLY_PLASTIC_NORM.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_PEDALS_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_PEDALS_ALBD.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_PEDALS_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "1024→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_PEDALS_COMP.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_PEDALS_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_PEDALS_NORM.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_LIGHTBULBS_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "512→512",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_LIGHTBULBS_ALBD.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_LIGHTBULBS_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "512→512",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_LIGHTBULBS_EMIS.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_SHELL_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_SHELL_ALBD.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_SHELL_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_SHELL_COMP.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_SHELL_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_SHELL_NORM.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_SEAT_PILOT_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_SEAT_PILOT_ALBD.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_SEAT_PILOT_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_SEAT_PILOT_COMP.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_SEAT_PILOT_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_SEAT_PILOT_NORM.PNG.DDS"
+    },
+    {
+      "image": "CELLULAR_BLUR_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "512→512",
+      "from": "fs-base/texture/DetailMap/CELLULAR_BLUR_NORM.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_FURNITURES_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_FURNITURES_ALBD.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_FURNITURES_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_FURNITURES_COMP.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_FURNITURES_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_FURNITURES_NORM.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_SEAT_CABIN_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_SEAT_CABIN_ALBD.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_SEAT_CABIN_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_SEAT_CABIN_COMP.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_SEAT_CABIN_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_SEAT_CABIN_NORM.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_CABIN_01_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_CABIN_01_ALBD.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_CABIN_01_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_CABIN_01_COMP.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_CABIN_01_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_CABIN_01_NORM.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_CABIN_02_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_CABIN_02_ALBD.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_CABIN_02_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_CABIN_02_COMP.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_CABIN_02_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_CABIN_02_NORM.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_DOOR_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_DOOR_ALBD.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_DOOR_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_DOOR_COMP.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_DOOR_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_DOOR_NORM.PNG.DDS"
+    },
+    {
+      "image": "CELLULAR_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "fs-base/texture/DetailMap/CELLULAR_NORM.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_AOA_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_AOA_ALBD.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_AOA_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_AOA_COMP.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_AOA_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_AOA_NORM.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_YOKE_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_YOKE_ALBD.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_YOKE_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_YOKE_COMP.PNG.DDS"
+    },
+    {
+      "image": "CJ4_COCKPIT_YOKE_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4/TEXTURE/CJ4_COCKPIT_YOKE_NORM.PNG.DDS"
+    }
+  ]
+}

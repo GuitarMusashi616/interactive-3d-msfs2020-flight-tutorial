@@ -6,10 +6,11 @@ import { controlBox, registry } from './registry';
 import { DATA } from '../data/schema';
 import { checkExpect, getSimState, useSim } from '../sim/sim';
 import { entryHint, parseKeys } from '../sim/flow';
+import { useConfig } from '../config';
 
 /**
- * Dev-only helper on `window.__cj4` for debugging / automated checks:
- * `__cj4.project('ap.hdg')` → screen coordinates (CSS px, relative to the page) of a control.
+ * Dev-only helper on `window.__trainer` (alias `__cj4`) for debugging / automated checks:
+ * `__trainer.project('ap.hdg')` → screen coordinates (CSS px, relative to the page) of a control.
  */
 export function DevHook() {
   const { camera, gl, scene } = useThree();
@@ -26,6 +27,7 @@ export function DevHook() {
       entryHint,
       currentStep: () => currentStep(useTrainer.getState()),
       registry,
+      config: useConfig,
       /** Names of the cockpit meshes under a screen pixel (nearest first). */
       pick(x: number, y: number) {
         const r = gl.domElement.getBoundingClientRect();
@@ -79,7 +81,9 @@ export function DevHook() {
         return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height, onScreen: Math.abs(p.x) < 1 && Math.abs(p.y) < 1 && p.z < 1 };
       },
     };
-    (window as unknown as { __cj4: typeof api }).__cj4 = api;
+    const w = window as unknown as { __cj4: typeof api; __trainer: typeof api };
+    w.__trainer = api;
+    w.__cj4 = api;
   }, [camera, gl, controls]);
   return null;
 }

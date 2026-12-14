@@ -7,14 +7,13 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { AIRPORTS, localEN, type Airport, type Runway } from '../sim/navdb';
+import { AIRPORTS, currentRoute, localEN, type Airport, type Runway } from '../sim/navdb';
+import { PROFILES } from '../aircraft';
 import { getSimState } from '../sim/sim';
 
 const FT = 0.3048;
-const EYE_HEIGHT = 2.4; // m above ground, sitting in the CJ4
 const CLOUD_BASE_M = 1700; // ~5,500 ft MSL
 const SUN_DIR = new THREE.Vector3(-0.45, 0.62, 0.64).normalize(); // world frame: x = -east, y = up, z = north
-const ORIGIN = { lat: 40.6398, lon: -73.7789 }; // texture origin (KJFK), keeps terrain coordinates small-ish
 
 const NOISE = /* glsl */ `
   float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -148,11 +147,10 @@ const opp = (id: string) => {
   return String(n).padStart(2, '0') + side;
 };
 
-/** One airport: main runway (first in the DB), a parallel taxiway, apron and a few hangars. */
-function buildAirport(ap: Airport): THREE.Group {
+/** One airport: the runway in use (else the first in the DB), a parallel taxiway, apron and a few hangars. */
+function buildAirport(ap: Airport, rw: Runway = ap.runways[0]): THREE.Group {
   const grp = new THREE.Group();
   grp.name = ap.ident;
-  const rw = ap.runways[0];
   const len = rw.lengthFt * FT;
   const local = new THREE.Group(); // runway frame: +Z along the runway from the threshold, +X = left
   const asphalt = new THREE.MeshBasicMaterial({ color: '#4a4c50' });
@@ -218,7 +216,10 @@ export function Sky() {
     const clouds = new THREE.Mesh(new THREE.PlaneGeometry(200000, 200000, 1, 1), cloudMaterial());
     clouds.rotation.x = -Math.PI / 2;
     world.add(clouds);
-    const airports = AIRPORTS.map(buildAirport);
+    const route = currentRoute();
+    const airports = AIRPORTS.map((ap) =>
+      buildAirport(ap, ap.ident === route.origin.ident ? route.depRwy : ap.ident === route.dest.ident ? route.arrRwy : undefined),
+    );
     airports.forEach((a) => world.add(a));
     return { envScene, attitude, world, ground, clouds, airports };
   }, []);
@@ -252,8 +253,9 @@ export function Sky() {
     last.current = { key, t };
 
     const altM = f.alt * FT;
-    const eyeM = altM + EYE_HEIGHT;
-    const here = localEN(ORIGIN, f);
+    const eyeM = altM + PROFILES[getSimState().aircraft].eyeHeight;
+    // Texture origin at the departure airport keeps the terrain coordinates small.
+    const here = localEN(currentRoute().origin, f);
     // Heading, then pitch / roll (see the derivation in the README's "Sky" notes).
     env.world.rotation.set(0, THREE.MathUtils.degToRad(f.hdg), 0);
     const qz = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), THREE.MathUtils.degToRad(-f.roll));

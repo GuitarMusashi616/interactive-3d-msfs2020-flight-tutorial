@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 /**
- * Cross-checks the data files against the converted model:
- *  - every node in src/data/controls.json exists in assets-local/cj4/node-names.txt
+ * Cross-checks the data files of every aircraft (src/data/<aircraft>/) against its converted model:
+ *  - every node in controls.json exists in assets-local/<aircraft>/node-names.txt
  *  - every procedure step target / frame is a known control id
  *  - CDU steps have a key sequence made of valid tokens and an `expect`
  *  - `expect` / `set` paths start with a known simulator section
  *  - procedures have unique `order` values
  * (Full schema validation runs in the app with zod; this is a quick CLI check.)
- * Use --quiet to print only problems and the summary.
+ * Route-dependent values are `{template}` variables (see src/data/vars.ts); they are accepted here.
+ * Use --quiet to print only problems and the summary; --aircraft cj4|a320 to check one aircraft.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,9 +16,12 @@ import { fileURLToPath } from 'node:url';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const quiet = process.argv.includes('--quiet');
-const controls = JSON.parse(fs.readFileSync(path.join(REPO, 'src/data/controls.json'), 'utf8')).controls;
-const namesFile = path.join(REPO, 'assets-local/cj4/node-names.txt');
-const names = fs.existsSync(namesFile) ? new Set(fs.readFileSync(namesFile, 'utf8').split('\n')) : null;
+const only = process.argv.includes('--aircraft') ? process.argv[process.argv.indexOf('--aircraft') + 1] : null;
+const DATA_DIR = path.join(REPO, 'src/data');
+const AIRCRAFT = fs
+  .readdirSync(DATA_DIR)
+  .filter((d) => fs.existsSync(path.join(DATA_DIR, d, 'controls.json')) && (!only || d === only))
+  .sort();
 let problems = 0;
 const bad = (msg) => {
   problems++;
@@ -30,13 +34,23 @@ const CDU_KEYS = new Set([
   ...['L', 'R'].flatMap((s) => [1, 2, 3, 4, 5, 6].map((n) => `${s}${n}`)),
   'IDX', 'FPLN', 'LEGS', 'DEPARR', 'PERF', 'DIR', 'TUN', 'PREV', 'NEXT', 'EXEC', 'MSG',
   'CLR', 'DIV', 'DOT', 'SP', 'PLUSMINUS', 'MFDADV', 'MFDDATA', 'DSPLMENU', 'BRTDIM',
+  'INIT', 'PROG', 'DATA', 'RADNAV', 'FUELPRED', 'SECFPLN', 'ATCCOMM', 'MENU', 'AIRPORT', 'UP', 'DOWN', 'OVFY',
 ]);
 const SECTIONS = new Set([
   'elec', 'lights', 'eng', 'throttle', 'flaps', 'gear', 'parkBrake', 'speedbrake', 'pitot', 'trim', 'fgc', 'flight', 'fms', 'yokeHidden',
-  'fmsWork', 'fmsMod', 'legs', 'vr', 'v2', 'powered',
+  'ab', 't', 'fmsWork', 'fmsMod', 'legs', 'vr', 'v2', 'vapp', 'powered', 'running',
 ]);
+/** Stand-in for a route template variable: LSK names ("…Lower" → "l2"), else typeable text. */
+const expand = (v) => v.replace(/\{([A-Za-z0-9]+)\}/g, (_, name) => (name.endsWith('Lower') ? 'l2' : name.endsWith('Lsk') ? 'L2' : 'X'));
+let grand = { controls: 0, procedures: 0, steps: 0 };
 
-if (!names) console.warn('assets-local/cj4/node-names.txt not found: run `npm run setup-assets` to check node names.');
+for (const aircraft of AIRCRAFT) {
+console.log(`── ${aircraft} ──`);
+const controls = JSON.parse(fs.readFileSync(path.join(DATA_DIR, aircraft, 'controls.json'), 'utf8')).controls;
+const namesFile = path.join(REPO, 'assets-local', aircraft, 'node-names.txt');
+const names = fs.existsSync(namesFile) ? new Set(fs.readFileSync(namesFile, 'utf8').split('\n')) : null;
+
+if (!names) console.warn(`assets-local/${aircraft}/node-names.txt not found: run \`npm run setup-assets -- --aircraft ${aircraft}\` to check node names.`);
 let cduControls = 0;
 for (const [id, c] of Object.entries(controls)) {
   const missing = names ? c.nodes.filter((n) => !names.has(n)) : [];
@@ -46,7 +60,7 @@ for (const [id, c] of Object.entries(controls)) {
 }
 if (!quiet) console.log(`✓ ${cduControls} CDU keys (cdu.*) found`);
 
-const procDir = path.join(REPO, 'src/data/procedures');
+const procDir = path.join(DATA_DIR, aircraft, 'procedures');
 const orders = new Map();
 let total = 0;
 for (const f of fs.readdirSync(procDir).filter((f) => f.endsWith('.json')).sort()) {
@@ -56,11 +70,11 @@ for (const f of fs.readdirSync(procDir).filter((f) => f.endsWith('.json')).sort(
   const kinds = { click: 0, check: 0, cdu: 0 };
   for (const s of proc.steps) {
     kinds[s.kind ?? 'click']++;
-    for (const t of [...(s.targets ?? []), ...(s.frame ?? [])]) if (!controls[t]) bad(`${f}: step "${s.id}" targets unknown control "${t}"`);
+    for (const t of [...(s.targets ?? []), ...(s.frame ?? [])].map(expand)) if (!controls[t]) bad(`${f}: step "${s.id}" targets unknown control "${t}"`);
     if ((s.kind ?? 'click') === 'click' && !s.targets?.length) bad(`${f}: click step "${s.id}" has no targets`);
     if (s.kind === 'cdu') {
       if (!s.keys?.length || !s.expect) bad(`${f}: CDU step "${s.id}" needs keys and expect`);
-      for (const k of s.keys ?? []) {
+      for (const k of (s.keys ?? []).map(expand)) {
         const isKey = k.length > 1 && CDU_KEYS.has(k);
         if (!isKey && !/^[A-Z0-9./ -]+$/.test(k)) bad(`${f}: step "${s.id}" key token "${k}" is neither a key nor typeable text`);
       }
@@ -71,5 +85,8 @@ for (const f of fs.readdirSync(procDir).filter((f) => f.endsWith('.json')).sort(
   total += proc.steps.length;
   if (!quiet) console.log(`✓ ${f.padEnd(26)} ${String(proc.steps.length).padStart(2)} steps (click ${kinds.click}, check ${kinds.check}, cdu ${kinds.cdu})`);
 }
-console.log(`${Object.keys(controls).length} controls, ${orders.size} procedures, ${total} steps, ${problems} problem(s).`);
+console.log(`${aircraft}: ${Object.keys(controls).length} controls, ${orders.size} procedures, ${total} steps.`);
+grand = { controls: grand.controls + Object.keys(controls).length, procedures: grand.procedures + orders.size, steps: grand.steps + total };
+}
+console.log(`${AIRCRAFT.length} aircraft, ${grand.controls} controls, ${grand.procedures} procedures, ${grand.steps} steps, ${problems} problem(s).`);
 process.exit(problems ? 1 : 0);

@@ -5,6 +5,7 @@
  * secondary plan). Everything here is a pure function: (state, key, context) → new state.
  */
 import { produce, type Draft } from 'immer';
+import type { AircraftId } from '../config';
 import {
   APPROACHES,
   AIRWAYS,
@@ -32,7 +33,28 @@ export type PageId =
   | 'APPROACH'
   | 'PROG'
   | 'TUN'
-  | 'DIR';
+  | 'DIR'
+  // A320 MCDU pages (see mcdu.ts)
+  | 'MENU'
+  | 'INIT'
+  | 'INITB'
+  | 'AFPLN'
+  | 'LATREV'
+  | 'DEPARTURE'
+  | 'ARRIVALA'
+  | 'AIRWAYS'
+  | 'PERFTO'
+  | 'PERFCLB'
+  | 'PERFCRZ'
+  | 'PERFDES'
+  | 'PERFAPPR'
+  | 'RADNAV'
+  | 'APROG'
+  | 'ADIR'
+  | 'DATA'
+  | 'AIRPORTPG'
+  | 'FUELPRED'
+  | 'SECFPLN';
 
 export interface AltConstraint {
   ft: number;
@@ -72,6 +94,42 @@ export interface Perf {
   appSent: boolean;
 }
 
+/** A320 MCDU data (INIT / PERF pages). Weights in tonnes, speeds in kt. */
+export interface AbFms {
+  fltNbr: string | null;
+  ci: number | null;
+  crzTemp: number | null;
+  zfw: number | null;
+  zfwcg: number | null;
+  block: number | null;
+  v1: number | null;
+  vr: number | null;
+  v2: number | null;
+  flex: number | null;
+  toConf: number | null;
+  ths: string | null;
+  apprQnh: string | null;
+  apprTemp: number | null;
+  apprWind: string | null;
+  dh: number | null;
+  /** 3 = CONF 3, 4 = FULL. */
+  ldgConf: number;
+  /** Waypoint ident of the open lateral revision, and its row kind. */
+  latRev: string | null;
+  latRevKind: 'origin' | 'wpt' | 'dest' | null;
+  /** DEPARTURE / ARRIVAL page list: what is listed. */
+  depTab: 'RWY' | 'SID' | 'TRANS';
+  arrTab: 'APPR' | 'VIA' | 'STAR';
+  /** AIRWAYS page entry being built. */
+  awyVia: string | null;
+  /** F-PLN page scroll (rows). */
+  scroll: number;
+  /** Flight phase, for the PERF key and managed speeds. */
+  phase: 'PREFLIGHT' | 'TAKEOFF' | 'CLIMB' | 'CRUISE' | 'DESCENT' | 'APPROACH' | 'DONE';
+  /** LS frequency entered manually on RAD NAV (else autotuned from the approach). */
+  lsManual: boolean;
+}
+
 export interface FmsState {
   page: PageId;
   pageNum: number;
@@ -90,6 +148,7 @@ export interface FmsState {
   com1: string;
   /** Approach selected on the ARRIVAL page, waiting for a transition (UI state). */
   arrSelApproach: string | null;
+  ab: AbFms;
 }
 
 /** What the FMS needs to know about the aircraft. */
@@ -100,6 +159,9 @@ export interface FmsContext {
   onGround: boolean;
   gsKt: number;
   powered: boolean;
+  aircraft?: AircraftId;
+  alt?: number;
+  ias?: number;
 }
 
 export interface Leg {
@@ -123,8 +185,36 @@ export const emptyPlan = (): Plan => ({
   constraints: {},
 });
 
-export const initialFms = (): FmsState => ({
-  page: 'IDX',
+export const initialAbFms = (): AbFms => ({
+  fltNbr: null,
+  ci: null,
+  crzTemp: null,
+  zfw: null,
+  zfwcg: null,
+  block: null,
+  v1: null,
+  vr: null,
+  v2: null,
+  flex: null,
+  toConf: null,
+  ths: null,
+  apprQnh: null,
+  apprTemp: null,
+  apprWind: null,
+  dh: null,
+  ldgConf: 4,
+  latRev: null,
+  latRevKind: null,
+  depTab: 'RWY',
+  arrTab: 'APPR',
+  awyVia: null,
+  scroll: 0,
+  phase: 'PREFLIGHT',
+  lsManual: false,
+});
+
+export const initialFms = (aircraft: AircraftId = 'cj4'): FmsState => ({
+  page: aircraft === 'a320' ? 'MENU' : 'IDX',
   pageNum: 1,
   scratch: '',
   msg: null,
@@ -152,6 +242,7 @@ export const initialFms = (): FmsState => ({
   nav1: '113.00',
   com1: '121.900',
   arrSelApproach: null,
+  ab: initialAbFms(),
 });
 
 export const workingPlan = (f: FmsState): Plan => f.mod ?? f.act;
@@ -246,6 +337,8 @@ export const CDU_KEYS = [
   'L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'R1', 'R2', 'R3', 'R4', 'R5', 'R6',
   'IDX', 'FPLN', 'LEGS', 'DEPARR', 'PERF', 'DIR', 'TUN', 'PREV', 'NEXT', 'EXEC', 'MSG',
   'CLR', 'DIV', 'DOT', 'SP', 'PLUSMINUS', 'MFDADV', 'MFDDATA', 'DSPLMENU', 'BRTDIM',
+  // A320 MCDU
+  'INIT', 'PROG', 'DATA', 'RADNAV', 'FUELPRED', 'SECFPLN', 'ATCCOMM', 'MENU', 'AIRPORT', 'UP', 'DOWN', 'OVFY',
 ] as const;
 export type CduKey = (typeof CDU_KEYS)[number];
 
@@ -683,7 +776,7 @@ export function pressKey(state: FmsState, key: CduKey, ctx: FmsContext): FmsStat
 }
 
 /** Physical keyboard → CDU key (when the CDU is focused). */
-export function keyFromKeyboard(e: KeyboardEvent): CduKey | null {
+export function keyFromKeyboard(e: KeyboardEvent, aircraft: AircraftId = 'cj4'): CduKey | null {
   const k = e.key;
   if (/^[a-z0-9]$/i.test(k)) return k.toUpperCase() as CduKey;
   if (k === '/') return 'DIV';
@@ -691,9 +784,9 @@ export function keyFromKeyboard(e: KeyboardEvent): CduKey | null {
   if (k === ' ') return 'SP';
   if (k === '-' || k === '+') return 'PLUSMINUS';
   if (k === 'Backspace' || k === 'Delete') return 'CLR';
-  if (k === 'Enter') return 'EXEC';
-  if (k === 'PageDown') return 'NEXT';
-  if (k === 'PageUp') return 'PREV';
+  if (k === 'Enter') return aircraft === 'a320' ? null : 'EXEC';
+  if (k === 'PageDown') return e.shiftKey && aircraft === 'a320' ? 'DOWN' : 'NEXT';
+  if (k === 'PageUp') return e.shiftKey && aircraft === 'a320' ? 'UP' : 'PREV';
   const fk = /^F([1-6])$/.exec(k);
   if (fk) return `${e.shiftKey ? 'R' : 'L'}${fk[1]}` as CduKey;
   return null;

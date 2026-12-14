@@ -1,0 +1,191 @@
+{
+  "id": "cruise",
+  "title": "Cruise & arrival setup",
+  "phase": "Enroute",
+  "order": 8,
+  "start": "cruise",
+  "summary": "Level off at {crzText}, load the arrival and the approach data in the MCDU.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A320 practice (iniBuilds A320neo V2 in MSFS); not an official Airbus or iniBuilds procedure. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds documentation and the aircraft checklist as the reference.",
+  "steps": [
+    {
+      "id": "level",
+      "title": "Level off at {crzText}",
+      "kind": "check",
+      "instruction": "Watch the FMA: ALT* (capturing) then ALT CRZ at {crzText}.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fgc.vert": "ALT"
+      },
+      "set": {
+        "flight.alt": "{crzAlt}",
+        "fgc.holdAlt": "{crzAlt}",
+        "flight.vs": 0,
+        "fms.ab.phase": "CRUISE"
+      },
+      "why": "Managed speed changes to the cruise Mach / speed."
+    },
+    {
+      "id": "fpln",
+      "title": "F-PLN page",
+      "kind": "cdu",
+      "instruction": "Press F-PLN.",
+      "keys": [
+        "FPLN"
+      ],
+      "targets": [
+        "cdu.fpln"
+      ],
+      "expect": {
+        "fms.page": "AFPLN"
+      },
+      "why": "Prepare the arrival well before the top of descent."
+    },
+    {
+      "id": "dest",
+      "title": "Lateral revision at {dest}",
+      "kind": "cdu",
+      "instruction": "Press LSK 6L (the DEST line).",
+      "keys": [
+        "L6"
+      ],
+      "targets": [
+        "cdu.l6"
+      ],
+      "expect": {
+        "fms.page": "LATREV",
+        "fms.ab.latRevKind": "dest"
+      },
+      "why": "The destination line at the bottom opens the destination LAT REV page."
+    },
+    {
+      "id": "arrival",
+      "title": "ARRIVAL page",
+      "kind": "cdu",
+      "instruction": "Press LSK 1R (ARRIVAL>).",
+      "keys": [
+        "R1"
+      ],
+      "targets": [
+        "cdu.r1"
+      ],
+      "expect": {
+        "fms.page": "ARRIVALA"
+      },
+      "why": "Approaches, VIAs (transitions) and STARs for {dest}."
+    },
+    {
+      "id": "appr",
+      "title": "{appr}",
+      "kind": "cdu",
+      "instruction": "Select {appr} with LSK 2L.",
+      "keys": [
+        "L2"
+      ],
+      "targets": [
+        "cdu.l2"
+      ],
+      "expect": {
+        "fmsWork.approach": "{appr}"
+      },
+      "why": "The ILS also tunes the LS receiver automatically (RAD NAV page)."
+    },
+    {
+      "id": "via",
+      "title": "VIA {iaf}",
+      "kind": "cdu",
+      "instruction": "Select the {iaf} VIA with LSK 3L.",
+      "keys": [
+        "L3"
+      ],
+      "targets": [
+        "cdu.l3"
+      ],
+      "expect": {
+        "fmsWork.appTrans": "{iaf}"
+      },
+      "why": "The VIA links your route (ending at {iaf}) to the approach."
+    },
+    {
+      "id": "insert",
+      "title": "INSERT",
+      "kind": "cdu",
+      "instruction": "Press LSK 6R (INSERT*).",
+      "keys": [
+        "R6"
+      ],
+      "targets": [
+        "cdu.r6"
+      ],
+      "expect": {
+        "fms.act.approach": "{appr}",
+        "fmsMod": false
+      },
+      "why": "The arrival is in the active flight plan. Check for discontinuities on F-PLN."
+    },
+    {
+      "id": "perf",
+      "title": "PERF APPR page",
+      "kind": "cdu",
+      "instruction": "Press PERF, then NEXT PHASE (LSK 6R) twice.",
+      "keys": [
+        "PERF",
+        "R6",
+        "R6"
+      ],
+      "targets": [
+        "cdu.perf",
+        "cdu.r6"
+      ],
+      "expect": {
+        "fms.page": "PERFAPPR"
+      },
+      "why": "The approach data: QNH, temperature, wind, minimums, landing configuration."
+    },
+    {
+      "id": "qnh",
+      "title": "QNH {qnh}",
+      "kind": "cdu",
+      "instruction": "Type {qnh}, then press LSK 1L (QNH).",
+      "keys": [
+        "{qnh}",
+        "L1"
+      ],
+      "targets": [
+        "cdu.l1"
+      ],
+      "expect": {
+        "fms.ab.apprQnh": "{qnh}"
+      },
+      "why": "Destination QNH from the ATIS (example)."
+    },
+    {
+      "id": "dh",
+      "title": "Minimums DH {dh}",
+      "kind": "cdu",
+      "instruction": "Type {dh}, then press LSK 3R (RADIO / DH).",
+      "keys": [
+        "{dh}",
+        "R3"
+      ],
+      "targets": [
+        "cdu.r3"
+      ],
+      "expect": {
+        "fms.ab.dh": "{dh}"
+      },
+      "why": "Decision height for the ILS (example)."
+    },
+    {
+      "id": "vapp",
+      "title": "VAPP",
+      "kind": "check",
+      "instruction": "Read VAPP on the PERF APPR page: the final approach speed the A/THR will fly with flaps FULL.",
+      "frame": [
+        "cdu.screen"
+      ],
+      "why": "VAPP = VLS + 5 kt (calm wind)."
+    }
+  ]
+}

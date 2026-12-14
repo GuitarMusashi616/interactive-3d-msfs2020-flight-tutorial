@@ -1,170 +1,67 @@
 /**
- * Minimal aircraft simulation for the trainer: electrics, lights, engines, flight controls,
- * flight guidance (autopilot modes) and a very simple "flight director is always followed" flight
- * model. It exists to make the cockpit react believably (PFD annunciations, engine gauges, a moving
- * sky), not to fly like the real CJ4. All numbers are approximate EXAMPLE values.
+ * Minimal aircraft simulation for the trainer: the store, a very simple "flight director is always
+ * followed" flight model, flight-guidance logic shared by both aircraft, scenario presets and the
+ * step expectations. Aircraft specifics (controls, engines, power, speeds) live in cj4.ts / a320.ts.
+ * It exists to make the cockpit react believably, not to fly like the real aircraft. EXAMPLE values.
  */
 import { create } from 'zustand';
-import { produce, type Draft } from 'immer';
-import { bearingDeg, distanceNm, findAirport, findFix, movePoint, type Airport } from './navdb';
+import { produce } from 'immer';
+import { currentAircraft, getFlight, type AircraftId } from '../config';
+import { bearingDeg, distanceNm, findFix, movePoint, setRoute, type RouteInfo } from './navdb';
+import { CDU_KEYS, planLegs, workingPlan, type CduKey, type FmsContext, type FmsState } from './fms';
+import { pressAny } from './cdu';
+import { CJ4 } from './cj4';
+import { A320 } from './a320';
+import { ilsGeometry, nearestAirport } from './geo';
+import { cruiseStart, descentStart, gatePosition, standardLegs } from './routeplan';
+import type { AircraftModel, PresetId } from './model';
 import {
-  approachOf,
-  approachSpeeds,
-  CDU_KEYS,
-  initialFms,
-  planLegs,
-  pressKey,
-  takeoffSpeeds,
-  weights,
-  workingPlan,
-  type CduKey,
-  type FmsContext,
-  type FmsState,
-} from './fms';
+  angleDiff,
+  approach,
+  baseState,
+  clamp,
+  setVert,
+  type ActionInput,
+  type S,
+  type SimState,
+} from './state';
 
-export type BattPos = 'OFF' | 'ON' | 'EMER';
+export type { SimState, BattPos, Engine, Fgc, Flight, LatMode, VertMode, ActionInput, ControlAction } from './state';
+export type { PresetId } from './model';
+export { ilsGeometry, nearestAirport } from './geo';
+
+/** CJ4 throttle detents and lever animation fractions (kept for the CJ4 displays / cockpit). */
 export const DETENTS = ['IDLE', 'CRU', 'CLB', 'TO'] as const;
-/** Throttle animation fraction per detent (the anim is 0–100 % lever travel). Approximate. */
 export const DETENT_ANIM = [0, 0.67, 0.86, 1];
-const DETENT_N1 = [24, 85, 90, 95];
 
-export type LatMode = 'ROL' | 'HDG' | 'NAV' | 'LOC' | 'TO';
-export type VertMode = 'PIT' | 'FLC' | 'VS' | 'ALT' | 'ALTS' | 'VPTH' | 'GS' | 'TO';
+export const MODELS: Record<AircraftId, AircraftModel> = { cj4: CJ4, a320: A320 };
+export const modelOf = (s: { aircraft: AircraftId }) => MODELS[s.aircraft] ?? CJ4;
 
-export interface Engine {
-  runStop: boolean;
-  starting: boolean;
-  running: boolean;
-  ign: boolean;
-  n1: number;
-  n2: number;
-  itt: number;
+/** Rebuilds the route database from the menu settings (idempotent). */
+export function syncRoute(): RouteInfo {
+  const f = getFlight();
+  return setRoute({ origin: f.origin, dest: f.dest, depRwy: f.depRwy || undefined, arrRwy: f.arrRwy || undefined, cruiseAlt: f.cruiseAlt });
 }
 
-export interface Fgc {
-  fd: boolean;
-  ap: boolean;
-  yd: boolean;
-  hdgBug: number;
-  altSel: number;
-  spd: number;
-  vsTarget: number;
-  crs1: number;
-  baro: number; // inHg
-  baroStd: boolean;
-  lat: LatMode;
-  latArmed: 'NAV' | 'LOC' | null;
-  vert: VertMode;
-  vertArmed: string[];
-  holdAlt: number;
-  vnav: boolean;
-  appr: boolean;
-  bank: boolean;
-  navSource: 'FMS' | 'LOC1';
-}
-
-export interface Flight {
-  lat: number;
-  lon: number;
-  alt: number; // ft MSL
-  agl: number;
-  ias: number;
-  gs: number;
-  hdg: number;
-  pitch: number;
-  roll: number;
-  vs: number;
-  onGround: boolean;
-  fuelLb: number;
-  /** Ident of the airport whose scenery is drawn (nearest). */
-  airport: string;
-}
-
-export interface SimState {
-  elec: { battery: BattPos; avionics: boolean };
-  lights: { beacon: boolean; nav: boolean; taxi: boolean; logo: boolean; strobe: boolean; landing: boolean; seatbelt: boolean };
-  eng: [Engine, Engine];
-  throttle: [number, number];
-  flaps: 0 | 15 | 35;
-  gear: 'UP' | 'DOWN';
-  parkBrake: boolean;
-  speedbrake: boolean;
-  pitot: [boolean, boolean];
-  trim: 'TO' | 'OUT';
-  fgc: Fgc;
-  flight: Flight;
-  fms: FmsState;
-  yokeHidden: [boolean, boolean];
-  /** Bumped on every user-caused change, so the trainer can tell user changes from ticks. */
-  userRev: number;
-}
-
-const engine = (): Engine => ({ runStop: false, starting: false, running: false, ign: false, n1: 0, n2: 0, itt: 15 });
-
-export function initialSim(): SimState {
-  const jfk = findAirport('KJFK')!;
-  return {
-    elec: { battery: 'OFF', avionics: false },
-    lights: { beacon: false, nav: false, taxi: false, logo: false, strobe: false, landing: false, seatbelt: false },
-    eng: [engine(), engine()],
-    throttle: [0, 0],
-    flaps: 0,
-    gear: 'DOWN',
-    parkBrake: true,
-    speedbrake: false,
-    pitot: [false, false],
-    trim: 'OUT',
-    fgc: {
-      fd: false,
-      ap: false,
-      yd: false,
-      hdgBug: 0,
-      altSel: 0,
-      spd: 200,
-      vsTarget: 0,
-      crs1: 0,
-      baro: 29.92,
-      baroStd: false,
-      lat: 'ROL',
-      latArmed: null,
-      vert: 'PIT',
-      vertArmed: [],
-      holdAlt: 0,
-      vnav: false,
-      appr: false,
-      bank: false,
-      navSource: 'FMS',
-    },
-    flight: {
-      // Parked on the apron east of RW04L (example position).
-      lat: 40.6290,
-      lon: -73.7735,
-      alt: jfk.elevFt,
-      agl: 0,
-      ias: 0,
-      gs: 0,
-      hdg: 44,
-      pitch: 0,
-      roll: 0,
-      vs: 0,
-      onGround: true,
-      fuelLb: 3400,
-      airport: 'KJFK',
-    },
-    fms: initialFms(),
-    yokeHidden: [false, false],
-    userRev: 0,
-  };
+/** Cold & dark at the gate of the chosen origin. */
+export function initialSim(aircraft: AircraftId = currentAircraft()): SimState {
+  const r = syncRoute();
+  const model = MODELS[aircraft];
+  const s = baseState(aircraft);
+  const g = gatePosition(r);
+  s.flight = { ...s.flight, lat: g.lat, lon: g.lon, hdg: g.hdg, alt: r.origin.elevFt, airport: r.origin.ident, fuelLb: model.tripFuelLb(r) };
+  return produce(s, (d) => model.preset(d, 'gate', r));
 }
 
 // ───────────────────────────── power ─────────────────────────────
 
 export const power = {
-  batt: (s: SimState) => s.elec.battery !== 'OFF',
-  /** Pilot-side displays + standby: battery bus. */
-  left: (s: SimState) => s.elec.battery !== 'OFF',
-  /** Right displays and the CDUs: avionics switch (simplified). */
-  avionics: (s: SimState) => s.elec.battery !== 'OFF' && s.elec.avionics,
+  batt: (s: SimState) => modelOf(s).powerLamps(s),
+  /** Pilot-side displays (+ standby). */
+  left: (s: SimState) => modelOf(s).powerLeft(s),
+  /** Other displays and the CDU / MCDU. */
+  avionics: (s: SimState) => modelOf(s).powerAvionics(s),
+  lamps: (s: SimState) => modelOf(s).powerLamps(s),
 };
 
 export function fmsContext(s: SimState): FmsContext {
@@ -175,284 +72,17 @@ export function fmsContext(s: SimState): FmsContext {
     onGround: s.flight.onGround,
     gsKt: s.flight.gs,
     powered: power.avionics(s),
+    aircraft: s.aircraft,
+    alt: s.flight.alt,
+    ias: s.flight.ias,
   };
 }
 
-export function vspeeds(s: SimState) {
-  const w = weights(s.fms, s.flight.fuelLb);
-  return {
-    to: s.fms.perf.toSent ? takeoffSpeeds(w.gwt) : null,
-    app: s.fms.perf.appSent ? approachSpeeds(w.lw) : null,
-    vrRaw: takeoffSpeeds(w.gwt).vr,
-  };
-}
+export const vspeeds = (s: SimState) => modelOf(s).vspeeds(s);
 
-// ───────────────────────────── actions (cockpit controls) ─────────────────────────────
-
-type S = Draft<SimState>;
-export interface ActionInput {
-  node: string;
-  dir?: 1 | -1;
-  fast?: boolean;
-}
-export interface ControlAction {
-  click?: (s: S, a: ActionInput) => string | void;
-  /** Right-click (no drag): the "move back" direction on levers, like MSFS's legacy interaction. */
-  rclick?: (s: S, a: ActionInput) => string | void;
-  wheel?: (s: S, a: ActionInput) => string | void;
-}
-
-const wrap360 = (v: number) => ((Math.round(v) % 360) + 360) % 360 || 360;
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-
-function fdOn(s: S) {
-  if (!s.fgc.fd) s.fgc.fd = true;
-}
-function setLat(s: S, m: LatMode) {
-  fdOn(s);
-  s.fgc.lat = m;
-}
-function setVert(s: S, m: VertMode) {
-  fdOn(s);
-  s.fgc.vert = m;
-  if (m === 'ALT') s.fgc.holdAlt = Math.round(s.flight.alt / 10) * 10;
-  if (m === 'VS') s.fgc.vsTarget = Math.round(s.flight.vs / 100) * 100;
-  if (m === 'FLC' && !s.flight.onGround) s.fgc.spd = Math.round(s.flight.ias);
-}
-const toggle =
-  (get: (s: S) => boolean, put: (s: S, v: boolean) => void): ControlAction['click'] =>
-  (s) =>
-    put(s, !get(s));
-
-const throttle = (i: 0 | 1): ControlAction => ({
-  click: (s) => {
-    s.throttle[i] = Math.min(s.throttle[i] + 1, DETENTS.length - 1);
-  },
-  rclick: (s) => {
-    s.throttle[i] = Math.max(s.throttle[i] - 1, 0);
-  },
-  wheel: (s, a) => {
-    s.throttle[i] = clamp(s.throttle[i] + (a.dir ?? 1), 0, DETENTS.length - 1);
-  },
-});
-
-const FLAP_STEPS = [0, 15, 35] as const;
-
-export const ACTIONS: Record<string, ControlAction> = {
-  'elec.battery': {
-    click: (s) => {
-      s.elec.battery = s.elec.battery === 'ON' ? 'OFF' : 'ON';
-    },
-    wheel: (s, a) => {
-      const order: BattPos[] = ['ON', 'OFF', 'EMER'];
-      s.elec.battery = order[clamp(order.indexOf(s.elec.battery) - (a.dir ?? 1), 0, 2)];
-    },
-  },
-  'elec.avionics': { click: toggle((s) => s.elec.avionics, (s, v) => (s.elec.avionics = v)) },
-  'lights.beacon': { click: toggle((s) => s.lights.beacon, (s, v) => (s.lights.beacon = v)) },
-  'lights.nav': { click: toggle((s) => s.lights.nav, (s, v) => (s.lights.nav = v)) },
-  'lights.taxi': { click: toggle((s) => s.lights.taxi, (s, v) => (s.lights.taxi = v)) },
-  'lights.logo': { click: toggle((s) => s.lights.logo, (s, v) => (s.lights.logo = v)) },
-  strobe_lights: { click: toggle((s) => s.lights.strobe, (s, v) => (s.lights.strobe = v)) },
-  landing_lights: { click: toggle((s) => s.lights.landing, (s, v) => (s.lights.landing = v)) },
-  'lights.seatbelt': { click: toggle((s) => s.lights.seatbelt, (s, v) => (s.lights.seatbelt = v)) },
-  'eng.run_l': { click: toggle((s) => s.eng[0].runStop, (s, v) => (s.eng[0].runStop = v)) },
-  'eng.run_r': { click: toggle((s) => s.eng[1].runStop, (s, v) => (s.eng[1].runStop = v)) },
-  'eng.start_l': { click: (s) => startEngine(s, 0) },
-  'eng.start_r': { click: (s) => startEngine(s, 1) },
-  'eng.ign_l': { click: toggle((s) => s.eng[0].ign, (s, v) => (s.eng[0].ign = v)) },
-  'eng.ign_r': { click: toggle((s) => s.eng[1].ign, (s, v) => (s.eng[1].ign = v)) },
-  'ice.pitot_l': { click: toggle((s) => s.pitot[0], (s, v) => (s.pitot[0] = v)) },
-  'ice.pitot_r': { click: toggle((s) => s.pitot[1], (s, v) => (s.pitot[1] = v)) },
-  throttle_l: throttle(0),
-  throttle_r: throttle(1),
-  flaps_lever: {
-    click: (s) => {
-      s.flaps = FLAP_STEPS[Math.min(FLAP_STEPS.indexOf(s.flaps) + 1, 2)];
-    },
-    rclick: (s) => {
-      s.flaps = FLAP_STEPS[Math.max(FLAP_STEPS.indexOf(s.flaps) - 1, 0)];
-    },
-    wheel: (s, a) => {
-      s.flaps = FLAP_STEPS[clamp(FLAP_STEPS.indexOf(s.flaps) - (a.dir ?? 1), 0, 2)];
-    },
-  },
-  gear_lever: {
-    click: (s) => {
-      if (s.gear === 'DOWN' && s.flight.onGround) return 'The gear lever is locked down on the ground (squat switch).';
-      s.gear = s.gear === 'UP' ? 'DOWN' : 'UP';
-    },
-  },
-  parking_brake: { click: toggle((s) => s.parkBrake, (s, v) => (s.parkBrake = v)) },
-  speedbrake: { click: toggle((s) => s.speedbrake, (s, v) => (s.speedbrake = v)) },
-  trim_switch: {
-    click: (s) => {
-      s.trim = 'TO';
-    },
-  },
-  yoke: {
-    click: (s) => {
-      const f = s.flight;
-      if (!f.onGround) return;
-      const vr = vspeeds(s as SimState).to?.vr ?? vspeeds(s as SimState).vrRaw;
-      if (f.ias < vr - 5) return `Too slow to rotate (${Math.round(f.ias)} kt, VR ${vr}).`;
-      f.onGround = false;
-      f.vs = 1500;
-      f.pitch = 10;
-    },
-  },
-  yoke_hider_l: { click: (s) => void (s.yokeHidden[0] = !s.yokeHidden[0]) },
-  yoke_hider_r: { click: (s) => void (s.yokeHidden[1] = !s.yokeHidden[1]) },
-  'ap.fd1': {
-    click: (s) => {
-      s.fgc.fd = !s.fgc.fd;
-      if (!s.fgc.fd) s.fgc.ap = false;
-      else if (s.flight.onGround) {
-        s.fgc.lat = 'TO';
-        s.fgc.vert = 'TO';
-      }
-    },
-  },
-  'ap.hdg': { click: (s) => setLat(s, s.fgc.lat === 'HDG' ? 'ROL' : 'HDG') },
-  hdg_knob: {
-    click: (s) => {
-      s.fgc.hdgBug = wrap360(s.flight.hdg);
-    },
-    wheel: (s, a) => {
-      s.fgc.hdgBug = wrap360(s.fgc.hdgBug + (a.dir ?? 1) * (a.fast ? 10 : 1));
-    },
-  },
-  'ap.nav': {
-    click: (s) => {
-      if (s.fgc.lat === 'NAV' || s.fgc.latArmed === 'NAV') {
-        s.fgc.latArmed = null;
-        return setLat(s, 'ROL');
-      }
-      if (s.fgc.navSource === 'LOC1') {
-        fdOn(s);
-        s.fgc.latArmed = 'LOC';
-        return;
-      }
-      if (planLegs(s.fms.act as FmsState['act']).length < 2) return 'No active flight plan: NAV has nothing to follow.';
-      setLat(s, 'NAV');
-    },
-  },
-  'ap.alt_knob': {
-    wheel: (s, a) => {
-      s.fgc.altSel = clamp(s.fgc.altSel + (a.dir ?? 1) * (a.fast ? 1000 : 100), 0, 45000);
-    },
-  },
-  'ap.alt': { click: (s) => setVert(s, 'ALT') },
-  'ap.flc': { click: (s) => setVert(s, s.fgc.vert === 'FLC' ? 'PIT' : 'FLC') },
-  'ap.speed_knob': {
-    wheel: (s, a) => {
-      s.fgc.spd = clamp(s.fgc.spd + (a.dir ?? 1) * (a.fast ? 10 : 1), 100, 305);
-    },
-  },
-  'ap.vs': { click: (s) => setVert(s, s.fgc.vert === 'VS' ? 'PIT' : 'VS') },
-  'ap.vs_wheel': {
-    click: (s, a) => {
-      s.fgc.vsTarget = clamp(s.fgc.vsTarget + (/_DN$/.test(a.node) ? -100 : 100), -6000, 6000);
-    },
-    wheel: (s, a) => {
-      s.fgc.vsTarget = clamp(s.fgc.vsTarget + (a.dir ?? 1) * 100, -6000, 6000);
-    },
-  },
-  'ap.vnav': {
-    click: (s) => {
-      s.fgc.vnav = !s.fgc.vnav;
-      fdOn(s);
-    },
-  },
-  'ap.ap_engage': {
-    click: (s) => {
-      if (s.flight.onGround) return 'The autopilot cannot be engaged on the ground.';
-      s.fgc.ap = !s.fgc.ap;
-      if (s.fgc.ap) {
-        fdOn(s);
-        s.fgc.yd = true;
-        if (s.fgc.lat === 'TO') s.fgc.lat = 'ROL';
-        if (s.fgc.vert === 'TO') setVert(s, 'PIT');
-      }
-    },
-  },
-  'ap.yd': {
-    click: (s) => {
-      s.fgc.yd = !s.fgc.yd;
-      if (!s.fgc.yd) s.fgc.ap = false;
-    },
-  },
-  'ap.ap_disc': {
-    click: (s) => {
-      s.fgc.ap = false;
-      s.fgc.yd = false;
-    },
-  },
-  'ap.appr': {
-    click: (s) => {
-      if (s.fgc.appr) {
-        s.fgc.appr = false;
-        s.fgc.latArmed = null;
-        s.fgc.vertArmed = s.fgc.vertArmed.filter((m) => m !== 'GS');
-        if (s.fgc.lat === 'LOC') s.fgc.lat = 'ROL';
-        if (s.fgc.vert === 'GS') setVert(s, 'ALT');
-        return;
-      }
-      if (s.fgc.navSource !== 'LOC1') return 'APPR (ILS) needs the NAV source on LOC1 (FMS approaches are not simulated in this trainer).';
-      fdOn(s);
-      s.fgc.appr = true;
-      if (s.fgc.lat !== 'LOC') s.fgc.latArmed = 'LOC';
-      if (!s.fgc.vertArmed.includes('GS')) s.fgc.vertArmed.push('GS');
-    },
-  },
-  'ap.bank': { click: toggle((s) => s.fgc.bank, (s, v) => (s.fgc.bank = v)) },
-  'ap.baro_knob': {
-    click: (s) => {
-      s.fgc.baroStd = !s.fgc.baroStd;
-    },
-    wheel: (s, a) => {
-      s.fgc.baroStd = false;
-      s.fgc.baro = Math.round((s.fgc.baro + (a.dir ?? 1) * 0.01) * 100) / 100;
-    },
-  },
-  'ap.crs1_knob': {
-    click: (s) => {
-      const legs = planLegs(s.fms.act as FmsState['act']);
-      const to = legs[s.fms.activeLeg];
-      if (to) s.fgc.crs1 = wrap360(bearingDeg(s.flight, to));
-    },
-    wheel: (s, a) => {
-      s.fgc.crs1 = wrap360(s.fgc.crs1 + (a.dir ?? 1) * (a.fast ? 10 : 1));
-    },
-  },
-  'dcp.nav': {
-    click: (s) => {
-      s.fgc.navSource = s.fgc.navSource === 'FMS' ? 'LOC1' : 'FMS';
-      if (s.fgc.navSource === 'LOC1') {
-        const app = approachOf(s.fms.act as FmsState['act']);
-        const rw = app && findAirport(s.fms.act.dest!)?.runways.find((r) => r.id === app.runway);
-        if (rw?.ils) s.fgc.crs1 = rw.ils.course;
-        if (s.fgc.lat === 'NAV') {
-          s.fgc.lat = 'ROL';
-          s.fgc.latArmed = 'LOC';
-        }
-      } else if (s.fgc.lat === 'LOC' || s.fgc.latArmed === 'LOC') {
-        s.fgc.latArmed = null;
-        if (s.fgc.lat === 'LOC') s.fgc.lat = 'ROL';
-      }
-    },
-  },
-};
-
-function startEngine(s: S, i: 0 | 1): string | void {
-  if (s.elec.battery === 'OFF') return 'No electrical power: turn the BATTERY on first.';
-  const e = s.eng[i];
-  if (e.running) return 'That engine is already running.';
-  e.starting = true;
-}
-
-export const RCLICK_CONTROLS = new Set(Object.entries(ACTIONS).filter(([, a]) => a.rclick).map(([id]) => id));
-export const WHEEL_CONTROLS = new Set(Object.entries(ACTIONS).filter(([, a]) => a.wheel).map(([id]) => id));
+/** Control ids with a right-click / wheel action for the current aircraft. */
+export const RCLICK_CONTROLS = { has: (id: string) => !!modelOf(getSimState()).actions[id]?.rclick };
+export const WHEEL_CONTROLS = { has: (id: string) => !!modelOf(getSimState()).actions[id]?.wheel };
 
 // ───────────────────────────── store ─────────────────────────────
 
@@ -471,6 +101,8 @@ function stateOf(st: SimStore): SimState {
   return rest;
 }
 
+export const cduKeyOf = (controlId: string) => controlId.slice(4).toUpperCase() as CduKey;
+
 export const useSim = create<SimStore>((set, get) => ({
   ...initialSim(),
   timeScale: 1,
@@ -480,10 +112,11 @@ export const useSim = create<SimStore>((set, get) => ({
       if (kind === 'click' && CDU_KEYS.includes(cduKeyOf(controlId))) get().cdu(cduKeyOf(controlId));
       return;
     }
-    const act = ACTIONS[controlId]?.[kind];
+    const cur = stateOf(get());
+    const act = modelOf(cur).actions[controlId]?.[kind];
     if (!act) return;
     let msg: string | void = undefined;
-    const next = produce(stateOf(get()), (d) => {
+    const next = produce(cur, (d) => {
       msg = act(d, input);
       d.userRev++;
     });
@@ -492,7 +125,7 @@ export const useSim = create<SimStore>((set, get) => ({
   },
   cdu: (key) => {
     const s = stateOf(get());
-    set({ fms: pressKey(s.fms, key, fmsContext(s)), userRev: s.userRev + 1 });
+    set({ fms: pressAny(s.fms, key, fmsContext(s)), userRev: s.userRev + 1 });
   },
   replace: (s) => set({ ...s }),
   tick: (dt) => {
@@ -503,73 +136,25 @@ export const useSim = create<SimStore>((set, get) => ({
   setTimeScale: (timeScale) => set({ timeScale }),
 }));
 
-export const cduKeyOf = (controlId: string) => controlId.slice(4).toUpperCase() as CduKey;
 export const getSimState = () => stateOf(useSim.getState());
 
 // ───────────────────────────── tick ─────────────────────────────
 
-const approach = (v: number, target: number, rate: number) => (v < target ? Math.min(target, v + rate) : Math.max(target, v - rate));
-const angleDiff = (a: number, b: number) => ((b - a + 540) % 360) - 180;
-
-export function nearestAirport(lat: number, lon: number): Airport {
-  return ['KJFK', 'KBOS'].map((i) => findAirport(i)!).sort((a, b) => distanceNm({ lat, lon }, a) - distanceNm({ lat, lon }, b))[0];
-}
-
-/** Localizer / glideslope geometry for the loaded ILS approach. */
-export function ilsGeometry(s: SimState) {
-  const app = approachOf(s.fms.act);
-  const apt = s.fms.act.dest ? findAirport(s.fms.act.dest) : undefined;
-  const rw = app && apt?.runways.find((r) => r.id === app.runway);
-  if (!rw?.ils) return null;
-  const f = s.flight;
-  const d = distanceNm(rw, f);
-  const brgFromThr = bearingDeg(rw, f); // runway → aircraft
-  const back = (rw.ils.course + 180) % 360;
-  // + = aircraft LEFT of the inbound course (so the needle sits to the right: fly right).
-  const xtkNm = d * Math.sin((angleDiff(back, brgFromThr) * Math.PI) / 180);
-  const locDev = clamp(angleDiff(back, brgFromThr) / 2.5, -2.5, 2.5); // dots (±2.5° full scale)
-  const gsAlt = rw.elevFt + 50 + d * 318;
-  const gsDev = clamp((f.alt - gsAlt) / Math.max(150, d * 60), -2.5, 2.5); // + = above
-  return { rw, apt: apt!, d, xtkNm, locDev, gsAlt, gsDev, course: rw.ils.course, freqOk: s.fms.nav1 === rw.ils.freq };
-}
-
 function step(s: S, dt: number) {
   const f = s.flight;
-  // Engines.
-  s.eng.forEach((e, i) => {
-    const thrN1 = DETENT_N1[s.throttle[i]];
-    if (e.starting) {
-      e.n2 = Math.min(e.n2 + (e.n2 < 20 ? 3 : 2.2) * dt, 52);
-      if (e.runStop && e.n2 > 9) e.itt = approach(e.itt, 620, 90 * dt);
-      else if (e.n2 >= 20) e.n2 = 20;
-      if (e.runStop && e.n2 >= 50) {
-        e.running = true;
-        e.starting = false;
-      }
-      e.n1 = e.n2 * 0.46;
-    } else if (e.running) {
-      if (!e.runStop) {
-        e.running = false;
-      } else {
-        e.n1 = approach(e.n1, thrN1, 8 * dt);
-        e.n2 = approach(e.n2, 50 + (e.n1 - 24) * 0.68, 8 * dt);
-        e.itt = approach(e.itt, 470 + (e.n1 - 24) * 3.6, 40 * dt);
-      }
-    }
-    if (!e.running && !e.starting) {
-      e.n1 = approach(e.n1, 0, 3 * dt);
-      e.n2 = approach(e.n2, 0, 3 * dt);
-      e.itt = approach(e.itt, 15, 12 * dt);
-    }
-  });
-  const running = s.eng.filter((e) => e.running).length;
+  const model = modelOf(s);
+  s.t += dt;
+  model.systems(s, dt);
+  const runningEngines = s.eng.filter((e) => e.running);
+  const running = runningEngines.length;
   const n1 = (s.eng[0].running ? s.eng[0].n1 : 0) / 2 + (s.eng[1].running ? s.eng[1].n1 : 0) / 2;
-  f.fuelLb = Math.max(0, f.fuelLb - running * (0.05 + (n1 / 94) * 0.12) * dt);
+  const burnScale = s.aircraft === 'a320' ? 4.2 : 1;
+  f.fuelLb = Math.max(0, f.fuelLb - running * (0.05 + (n1 / 94) * 0.12) * burnScale * dt);
 
   // FD default modes.
   const g = s.fgc;
   if (!g.fd && !g.ap) {
-    g.lat = f.onGround ? 'ROL' : 'ROL';
+    g.lat = 'ROL';
     g.vert = 'PIT';
     g.latArmed = null;
     g.vertArmed = [];
@@ -577,13 +162,9 @@ function step(s: S, dt: number) {
 
   const legs = planLegs(s.fms.act as FmsState['act']);
   const ils = ilsGeometry(s as SimState);
-  const vr = vspeeds(s as SimState);
 
   if (f.onGround) {
-    const brake = s.parkBrake ? 6 : s.speedbrake ? 3 : 0;
-    const acc = running ? (n1 - 40) * 0.075 : -2;
-    f.ias = clamp(f.ias + (acc > 0 && !s.parkBrake ? acc : Math.min(acc, 0) - brake) * dt, 0, 200);
-    if (f.ias < 1 && !s.parkBrake && n1 < 30) f.ias = 0;
+    model.groundSpeed(s, dt, n1);
     f.vs = 0;
     f.pitch = 0;
     f.roll = 0;
@@ -618,7 +199,7 @@ function step(s: S, dt: number) {
     let pathAlt: number | null = null;
     if (g.vnav) {
       // Next altitude constraint ahead, the along-track distance to it, and a 3° path down to it.
-      const idx = legs.findIndex((l, i) => i >= s.fms.activeLeg && !!l.alt);
+      const idx = legs.findIndex((l, i) => i >= s.fms.activeLeg && !!l.alt && l.src !== 'sid');
       const to = legs[s.fms.activeLeg];
       if (idx >= 0 && to) {
         let dist = distanceNm(f, to);
@@ -636,7 +217,7 @@ function step(s: S, dt: number) {
     }
     switch (g.vert) {
       case 'TO':
-        vsTarget = 2200;
+        vsTarget = s.aircraft === 'a320' ? 2000 : 2200;
         break;
       case 'PIT':
         vsTarget = f.vs;
@@ -680,23 +261,8 @@ function step(s: S, dt: number) {
     f.vs = approach(f.vs, vsTarget, 1200 * dt);
     f.alt += (f.vs / 60) * dt;
 
-    // Speed. FLC / TO pitch for speed; otherwise thrust, drag and the descent rate set an equilibrium
-    // speed. The "pilot" also respects 250 kt below 10,000 ft, slows to 200 kt near the destination and
-    // holds the configuration speeds (flaps 15: 180 kt, flaps 35 / glideslope: VAPP).
-    if (g.vert === 'FLC') f.ias = approach(f.ias, g.spd, 2 * dt);
-    else if (g.vert === 'TO') f.ias = approach(f.ias, (vr.to?.v2 ?? vr.vrRaw + 9) + 20 + (s.flaps === 0 ? 30 : 0), 2 * dt);
-    else {
-      const drag = (s.gear === 'DOWN' ? 25 : 0) + (s.flaps === 15 ? 20 : s.flaps === 35 ? 45 : 0) + (s.speedbrake ? 40 : 0);
-      let target = 100 + (n1 - 30) * 3 - (f.alt / 1000) * 0.8 - drag - f.vs / 9;
-      const dest = s.fms.act.dest ? findAirport(s.fms.act.dest) : undefined;
-      if (f.alt < 10000) target = Math.min(target, 250);
-      if (dest && distanceNm(f, dest) < 30 && f.alt < 10000) target = Math.min(target, 200);
-      if (s.flaps === 15 || g.lat === 'LOC') target = Math.min(target, 180);
-      if (s.flaps === 35 || g.vert === 'GS') target = Math.min(target, vr.app?.vapp ?? 125);
-      f.ias = approach(f.ias, Math.max(target, s.flaps ? 110 : 140), 1.5 * dt);
-    }
-    f.ias = clamp(f.ias, 100, 320);
-    f.gs = f.ias * (1 + f.alt / 1000 * 0.017);
+    model.airSpeed(s, dt, n1);
+    f.gs = f.ias * (1 + (f.alt / 1000) * 0.017);
     f.pitch = approach(f.pitch, (Math.atan2(f.vs / 60, f.gs * 1.6878) * 180) / Math.PI + 2.5, 6 * dt);
 
     // Touchdown.
@@ -705,12 +271,14 @@ function step(s: S, dt: number) {
       f.onGround = true;
       f.alt = field.elevFt;
       f.vs = 0;
-      s.fgc.ap = false;
+      if (g.ap) s.ab.apDiscAt = s.t;
+      g.ap = false;
       g.lat = 'ROL';
       g.vert = 'PIT';
       g.latArmed = null;
       g.vertArmed = [];
       g.appr = false;
+      model.touchdown(s);
     }
   }
 
@@ -736,9 +304,11 @@ export function derived(s: SimState) {
     fmsWork: workingPlan(s.fms),
     fmsMod: !!s.fms.mod,
     legs: planLegs(s.fms.act).map((l) => l.ident),
-    vr: v.to?.vr ?? v.vrRaw,
-    v2: v.to?.v2 ?? v.vrRaw + 9,
+    vr: v.vr,
+    v2: v.v2,
+    vapp: v.vapp,
     powered: { left: power.left(s), avionics: power.avionics(s) },
+    running: s.eng.filter((e) => e.running).length,
   };
 }
 
@@ -801,6 +371,9 @@ export function checkExpect(s: SimState, expect: Record<string, Expectation> | u
 
 /** Apply a step's end state (used by Skip and when jumping ahead). */
 export function applyPatch(s: SimState, expect: Record<string, Expectation> | undefined, setPatch?: Record<string, unknown>): SimState {
+  // "=vr+1" style values in `set` are computed from the derived state (speeds depend on weights).
+  const ref = derived(s) as unknown as Record<string, unknown>;
+  const value = (v: unknown) => (typeof v === 'string' && v.startsWith('=') ? (resolveRef(v.slice(1), ref) ?? v) : v);
   return produce(s, (d) => {
     const root = d as unknown as Record<string, unknown>;
     for (const [path, exp] of Object.entries(expect ?? {})) {
@@ -813,125 +386,124 @@ export function applyPatch(s: SimState, expect: Record<string, Expectation> | un
         if (Array.isArray(arr) && !arr.includes(exp.includes)) arr.push(exp.includes);
       }
     }
-    for (const [path, v] of Object.entries(setPatch ?? {})) setPath(root, path, v);
-    // Keep engines consistent when a patch says "running".
-    d.eng.forEach((e) => {
+    for (const [path, v] of Object.entries(setPatch ?? {})) setPath(root, path, value(v));
+    // Keep engines consistent when a patch says "running" (or switches a running engine off).
+    const a320 = d.aircraft === 'a320';
+    const written = new Set([...Object.keys(expect ?? {}), ...Object.keys(setPatch ?? {})]);
+    d.eng.forEach((e, i) => {
+      if (e.running && !e.runStop && written.has(`eng.${i}.runStop`)) e.running = false;
       if (e.running) {
         e.starting = false;
         e.runStop = true;
-        if (e.n2 < 50) Object.assign(e, { n1: 24, n2: 50, itt: 480 });
+        e.ign = false;
+        if (a320 && e.n2 < 58) Object.assign(e, { n1: 19.5, n2: 59, itt: 420 });
+        else if (!a320 && e.n2 < 50) Object.assign(e, { n1: 24, n2: 50, itt: 480 });
       }
     });
+    if (written.has('flight.alt')) d.flight.agl = Math.max(0, d.flight.alt - nearestAirport(d.flight.lat, d.flight.lon).elevFt);
+    if (a320) {
+      if (written.has('ab.apuMaster') && !d.ab.apuMaster) Object.assign(d.ab, { apuAvail: false, apuStarting: false, apuBleed: false, apuN: 0 });
+      else if (d.ab.apuAvail) Object.assign(d.ab, { apuMaster: true, apuStarting: false, apuN: 100 });
+      if (d.ab.adirs.every((m) => m > 0) && d.ab.irsAlign > 0) d.ab.irsAlign = 1;
+    }
   });
 }
 
 /** Derived / read-only paths that a patch must not write. */
 function isWritable(path: string) {
-  return !/^(fmsWork|fmsMod|legs|vr|v2|powered)\b/.test(path) && !/^flight\.(agl)$/.test(path);
+  return !/^(fmsWork|fmsMod|legs|vr|v2|vapp|powered|running)\b/.test(path) && !/^flight\.(agl)$/.test(path);
 }
 
 export function replayCdu(s: SimState, keys: CduKey[]): SimState {
   let fms = s.fms;
   const ctx = { ...fmsContext(s), powered: true };
-  for (const k of keys) fms = pressKey(fms, k, ctx);
+  for (const k of keys) fms = pressAny(fms, k, ctx);
   return { ...s, fms };
 }
 
 // ───────────────────────────── scenario presets ─────────────────────────────
 
-export type PresetId = 'gate' | 'runway' | 'climb' | 'cruise' | 'descent' | 'approach' | 'final' | 'rollout';
-
 export function applyPreset(s: SimState, id: PresetId): SimState {
+  const r = syncRoute();
+  const model = modelOf(s);
   return produce(s, (d) => {
     const f = d.flight;
-    const jfk = findAirport('KJFK')!;
-    const bos = findAirport('KBOS')!;
-    const rw04l = jfk.runways[0];
-    const rw04r = bos.runways[0];
+    const dep = r.depRwy;
+    const arr = r.arrRwy;
     const legIndex = (ident: string) => Math.max(0, planLegs(d.fms.act as FmsState['act']).findIndex((l) => l.ident === ident));
     const airborne = (alt: number, ias: number, hdg: number) => {
       Object.assign(f, { alt, ias, hdg, onGround: false, vs: 0, pitch: 2.5, roll: 0 });
       d.gear = 'UP';
       d.parkBrake = false;
+      d.ab.spoilersUp = false;
     };
+    const g = d.fgc;
     switch (id) {
-      case 'gate':
-        Object.assign(f, initialSim().flight, { fuelLb: f.fuelLb });
+      case 'gate': {
+        const p = gatePosition(r);
+        Object.assign(f, { lat: p.lat, lon: p.lon, hdg: p.hdg, alt: r.origin.elevFt, ias: 0, vs: 0, onGround: true, pitch: 0, roll: 0 });
         break;
+      }
       case 'runway': {
-        const p = movePoint(rw04l, rw04l.hdg, 0.08);
-        Object.assign(f, { lat: p.lat, lon: p.lon, hdg: rw04l.hdg, alt: jfk.elevFt, ias: 0, onGround: true, vs: 0 });
+        const p = movePoint(dep, dep.hdg, 0.08);
+        Object.assign(f, { lat: p.lat, lon: p.lon, hdg: dep.hdg, alt: r.origin.elevFt, ias: 0, onGround: true, vs: 0 });
         d.parkBrake = false;
         break;
       }
       case 'climb': {
-        const p = movePoint(rw04l, rw04l.hdg, 4.5);
-        Object.assign(f, p);
-        airborne(1500, 170, 44);
-        d.flaps = 0;
-        d.fgc.vert = 'TO';
-        d.fgc.lat = 'TO';
-        d.fgc.fd = true;
-        d.fgc.ap = false;
-        d.throttle = [2, 2];
+        Object.assign(f, movePoint(dep, dep.hdg, 4.5));
+        airborne(r.origin.elevFt + 1500, d.aircraft === 'a320' ? 165 : 170, dep.hdg);
+        Object.assign(g, { vert: 'TO', lat: 'TO', fd: true, ap: false });
         break;
       }
       case 'cruise': {
-        const hfd = findFix('HFD')!;
-        Object.assign(f, movePoint(hfd, 240, 8));
-        airborne(23400, 250, 60);
+        const p = cruiseStart(r);
+        Object.assign(f, { lat: p.lat, lon: p.lon });
+        airborne(r.cruiseAlt - 600, 250, p.hdg);
         f.vs = 1000;
-        d.flaps = 0;
-        Object.assign(d.fgc, { fd: true, ap: true, yd: true, lat: 'NAV', vert: 'FLC', altSel: 24000, spd: 250, latArmed: null, vnav: false });
-        d.throttle = [2, 2];
-        d.fms.activeLeg = legIndex('HFD');
+        Object.assign(g, { fd: true, ap: true, lat: 'NAV', vert: 'FLC', altSel: r.cruiseAlt, latArmed: null, vnav: false });
+        d.fms.activeLeg = legIndex(r.awyFixes[1] ?? r.iaf);
         break;
       }
       case 'descent': {
-        // Cruising at FL240 shortly after MERIT, well before the top of descent for PUT (11000A).
-        const merit = findFix('MERIT')!;
-        const hfd = findFix('HFD')!;
-        Object.assign(f, movePoint(merit, bearingDeg(merit, hfd), 4));
-        airborne(24000, 250, bearingDeg(merit, hfd));
-        Object.assign(d.fgc, { fd: true, ap: true, yd: true, lat: 'NAV', vert: 'ALT', holdAlt: 24000, altSel: 24000, spd: 250 });
-        d.throttle = [1, 1];
-        d.fms.activeLeg = legIndex('HFD');
+        // Level at cruise, some way before the top of descent for the IAF constraint.
+        const p = descentStart(r);
+        Object.assign(f, { lat: p.lat, lon: p.lon });
+        airborne(r.cruiseAlt, d.aircraft === 'a320' ? 280 : 250, p.hdg);
+        Object.assign(g, { fd: true, ap: true, lat: 'NAV', vert: 'ALT', holdAlt: r.cruiseAlt, altSel: r.cruiseAlt, latArmed: null });
+        d.fms.activeLeg = Math.max(1, legIndex(standardLegs(r)[p.legIndex]?.ident ?? r.iaf));
         break;
       }
       case 'approach': {
-        // 9 NM outside CF04R and 4 NM left of the inbound course, on a 15° intercept heading.
-        const cf = findFix('CF04R')!;
-        const crs = rw04r.ils!.course;
+        // 9 NM outside the CF and 4 NM left of the inbound course, on a 15° intercept heading.
+        const cf = findFix(r.cf)!;
+        const crs = r.ils.course;
         Object.assign(f, movePoint(movePoint(cf, crs + 180, 9), crs - 90, 4));
-        airborne(3000, 190, crs + 15);
-        Object.assign(d.fgc, { fd: true, ap: true, yd: true, lat: 'HDG', hdgBug: crs + 15, vert: 'ALT', holdAlt: 3000, altSel: 3000, vnav: false, navSource: 'FMS', appr: false, latArmed: null, vertArmed: [] });
-        d.throttle = [1, 1];
-        d.flaps = 0;
-        d.fms.activeLeg = legIndex('CF04R');
+        airborne(r.cfAlt, 190, (crs + 15) % 360);
+        Object.assign(g, { fd: true, ap: true, lat: 'HDG', hdgBug: Math.round(crs + 15) % 360 || 360, vert: 'ALT', holdAlt: r.cfAlt, altSel: r.cfAlt, vnav: false, appr: false, latArmed: null, vertArmed: [] });
+        d.fms.activeLeg = legIndex(r.cf);
         break;
       }
       case 'final': {
-        const p = movePoint(rw04r, (rw04r.hdg + 180) % 360, 3.0);
+        const p = movePoint(arr, (arr.hdg + 180) % 360, 3.0);
         Object.assign(f, p);
-        airborne(rw04r.elevFt + 50 + 3.0 * 318, 120, rw04r.hdg);
+        airborne(arr.elevFt + 50 + 3.0 * 318, d.aircraft === 'a320' ? 135 : 120, arr.hdg);
         f.vs = -640;
         d.gear = 'DOWN';
-        d.flaps = 35;
-        d.fms.nav1 = rw04r.ils!.freq;
-        Object.assign(d.fgc, { fd: true, ap: true, yd: true, lat: 'LOC', vert: 'GS', altSel: 3000, navSource: 'LOC1', appr: true, latArmed: null, vertArmed: [], crs1: rw04r.ils!.course });
-        d.throttle = [1, 1];
-        d.fms.activeLeg = legIndex('RW04R');
+        d.fms.nav1 = r.ils.freq;
+        Object.assign(g, { fd: true, ap: true, lat: 'LOC', vert: 'GS', altSel: r.cfAlt, appr: true, latArmed: null, vertArmed: [] });
+        d.fms.activeLeg = legIndex(`RW${arr.id}`);
         break;
       }
       case 'rollout': {
-        const p = movePoint(rw04r, rw04r.hdg, 1.1);
-        Object.assign(f, p, { alt: bos.elevFt, ias: 25, hdg: rw04r.hdg, onGround: true, vs: 0, pitch: 0, roll: 0 });
+        const p = movePoint(arr, arr.hdg, 1.1);
+        Object.assign(f, p, { alt: r.dest.elevFt, ias: 25, hdg: arr.hdg, onGround: true, vs: 0, pitch: 0, roll: 0 });
         d.gear = 'DOWN';
-        d.throttle = [0, 0];
-        Object.assign(d.fgc, { ap: false, lat: 'ROL', vert: 'PIT', appr: false, latArmed: null, vertArmed: [] });
+        Object.assign(g, { ap: false, lat: 'ROL', vert: 'PIT', appr: false, latArmed: null, vertArmed: [] });
         break;
       }
     }
+    model.preset(d, id, r);
     const near = nearestAirport(f.lat, f.lon);
     f.airport = near.ident;
     f.agl = Math.max(0, f.alt - near.elevFt);

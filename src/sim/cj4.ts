@@ -1,0 +1,382 @@
+/**
+ * Cessna Citation CJ4 model: cockpit control actions, engines, speeds. Approximate EXAMPLE values,
+ * not CJ4 performance data.
+ */
+import { approachOf, approachSpeeds, planLegs, takeoffSpeeds, weights, type FmsState } from './fms';
+import { bearingDeg, distanceNm, findAirport, type RouteInfo } from './navdb';
+import type { AircraftModel, PresetId } from './model';
+import {
+  approach,
+  clamp,
+  fdOn,
+  setLat,
+  setVert,
+  toggle,
+  wrap360,
+  type BattPos,
+  type ControlAction,
+  type S,
+  type SimState,
+} from './state';
+
+export const CJ4_DETENT_N1 = [24, 85, 90, 95];
+const FLAP_STEPS = [0, 15, 35] as const;
+
+export function cj4Vspeeds(s: SimState) {
+  const w = weights(s.fms, s.flight.fuelLb);
+  return {
+    to: s.fms.perf.toSent ? takeoffSpeeds(w.gwt) : null,
+    app: s.fms.perf.appSent ? approachSpeeds(w.lw) : null,
+    vrRaw: takeoffSpeeds(w.gwt).vr,
+  };
+}
+
+const throttle = (i: 0 | 1): ControlAction => ({
+  click: (s) => {
+    s.throttle[i] = Math.min(s.throttle[i] + 1, 3);
+  },
+  rclick: (s) => {
+    s.throttle[i] = Math.max(s.throttle[i] - 1, 0);
+  },
+  wheel: (s, a) => {
+    s.throttle[i] = clamp(s.throttle[i] + (a.dir ?? 1), 0, 3);
+  },
+});
+
+function startEngine(s: S, i: 0 | 1): string | void {
+  if (s.elec.battery === 'OFF') return 'No electrical power: turn the BATTERY on first.';
+  const e = s.eng[i];
+  if (e.running) return 'That engine is already running.';
+  e.starting = true;
+}
+
+const flapIndex = (v: number) => Math.max(0, FLAP_STEPS.indexOf(v as 0 | 15 | 35));
+
+const ACTIONS: Record<string, ControlAction> = {
+  'elec.battery': {
+    click: (s) => {
+      s.elec.battery = s.elec.battery === 'ON' ? 'OFF' : 'ON';
+    },
+    wheel: (s, a) => {
+      const order: BattPos[] = ['ON', 'OFF', 'EMER'];
+      s.elec.battery = order[clamp(order.indexOf(s.elec.battery) - (a.dir ?? 1), 0, 2)];
+    },
+  },
+  'elec.avionics': { click: toggle((s) => s.elec.avionics, (s, v) => (s.elec.avionics = v)) },
+  'lights.beacon': { click: toggle((s) => s.lights.beacon, (s, v) => (s.lights.beacon = v)) },
+  'lights.nav': { click: toggle((s) => s.lights.nav, (s, v) => (s.lights.nav = v)) },
+  'lights.taxi': { click: toggle((s) => s.lights.taxi, (s, v) => (s.lights.taxi = v)) },
+  'lights.logo': { click: toggle((s) => s.lights.logo, (s, v) => (s.lights.logo = v)) },
+  strobe_lights: { click: toggle((s) => s.lights.strobe, (s, v) => (s.lights.strobe = v)) },
+  landing_lights: { click: toggle((s) => s.lights.landing, (s, v) => (s.lights.landing = v)) },
+  'lights.seatbelt': { click: toggle((s) => s.lights.seatbelt, (s, v) => (s.lights.seatbelt = v)) },
+  'eng.run_l': { click: toggle((s) => s.eng[0].runStop, (s, v) => (s.eng[0].runStop = v)) },
+  'eng.run_r': { click: toggle((s) => s.eng[1].runStop, (s, v) => (s.eng[1].runStop = v)) },
+  'eng.start_l': { click: (s) => startEngine(s, 0) },
+  'eng.start_r': { click: (s) => startEngine(s, 1) },
+  'eng.ign_l': { click: toggle((s) => s.eng[0].ign, (s, v) => (s.eng[0].ign = v)) },
+  'eng.ign_r': { click: toggle((s) => s.eng[1].ign, (s, v) => (s.eng[1].ign = v)) },
+  'ice.pitot_l': { click: toggle((s) => s.pitot[0], (s, v) => (s.pitot[0] = v)) },
+  'ice.pitot_r': { click: toggle((s) => s.pitot[1], (s, v) => (s.pitot[1] = v)) },
+  throttle_l: throttle(0),
+  throttle_r: throttle(1),
+  flaps_lever: {
+    click: (s) => {
+      s.flaps = FLAP_STEPS[Math.min(flapIndex(s.flaps) + 1, 2)];
+    },
+    rclick: (s) => {
+      s.flaps = FLAP_STEPS[Math.max(flapIndex(s.flaps) - 1, 0)];
+    },
+    wheel: (s, a) => {
+      s.flaps = FLAP_STEPS[clamp(flapIndex(s.flaps) - (a.dir ?? 1), 0, 2)];
+    },
+  },
+  gear_lever: {
+    click: (s) => {
+      if (s.gear === 'DOWN' && s.flight.onGround) return 'The gear lever is locked down on the ground (squat switch).';
+      s.gear = s.gear === 'UP' ? 'DOWN' : 'UP';
+    },
+  },
+  parking_brake: { click: toggle((s) => s.parkBrake, (s, v) => (s.parkBrake = v)) },
+  speedbrake: { click: toggle((s) => s.speedbrake, (s, v) => (s.speedbrake = v)) },
+  trim_switch: {
+    click: (s) => {
+      s.trim = 'TO';
+    },
+  },
+  yoke: {
+    click: (s) => {
+      const f = s.flight;
+      if (!f.onGround) return;
+      const v = cj4Vspeeds(s as SimState);
+      const vr = v.to?.vr ?? v.vrRaw;
+      if (f.ias < vr - 5) return `Too slow to rotate (${Math.round(f.ias)} kt, VR ${vr}).`;
+      f.onGround = false;
+      f.vs = 1500;
+      f.pitch = 10;
+    },
+  },
+  yoke_hider_l: { click: (s) => void (s.yokeHidden[0] = !s.yokeHidden[0]) },
+  yoke_hider_r: { click: (s) => void (s.yokeHidden[1] = !s.yokeHidden[1]) },
+  'ap.fd1': {
+    click: (s) => {
+      s.fgc.fd = !s.fgc.fd;
+      if (!s.fgc.fd) s.fgc.ap = false;
+      else if (s.flight.onGround) {
+        s.fgc.lat = 'TO';
+        s.fgc.vert = 'TO';
+      }
+    },
+  },
+  'ap.hdg': { click: (s) => setLat(s, s.fgc.lat === 'HDG' ? 'ROL' : 'HDG') },
+  hdg_knob: {
+    click: (s) => {
+      s.fgc.hdgBug = wrap360(s.flight.hdg);
+    },
+    wheel: (s, a) => {
+      s.fgc.hdgBug = wrap360(s.fgc.hdgBug + (a.dir ?? 1) * (a.fast ? 10 : 1));
+    },
+  },
+  'ap.nav': {
+    click: (s) => {
+      if (s.fgc.lat === 'NAV' || s.fgc.latArmed === 'NAV') {
+        s.fgc.latArmed = null;
+        return setLat(s, 'ROL');
+      }
+      if (s.fgc.navSource === 'LOC1') {
+        fdOn(s);
+        s.fgc.latArmed = 'LOC';
+        return;
+      }
+      if (planLegs(s.fms.act as FmsState['act']).length < 2) return 'No active flight plan: NAV has nothing to follow.';
+      setLat(s, 'NAV');
+    },
+  },
+  'ap.alt_knob': {
+    wheel: (s, a) => {
+      s.fgc.altSel = clamp(s.fgc.altSel + (a.dir ?? 1) * (a.fast ? 1000 : 100), 0, 45000);
+    },
+  },
+  'ap.alt': { click: (s) => setVert(s, 'ALT') },
+  'ap.flc': { click: (s) => setVert(s, s.fgc.vert === 'FLC' ? 'PIT' : 'FLC') },
+  'ap.speed_knob': {
+    wheel: (s, a) => {
+      s.fgc.spd = clamp(s.fgc.spd + (a.dir ?? 1) * (a.fast ? 10 : 1), 100, 305);
+    },
+  },
+  'ap.vs': { click: (s) => setVert(s, s.fgc.vert === 'VS' ? 'PIT' : 'VS') },
+  'ap.vs_wheel': {
+    click: (s, a) => {
+      s.fgc.vsTarget = clamp(s.fgc.vsTarget + (/_DN$/.test(a.node) ? -100 : 100), -6000, 6000);
+    },
+    wheel: (s, a) => {
+      s.fgc.vsTarget = clamp(s.fgc.vsTarget + (a.dir ?? 1) * 100, -6000, 6000);
+    },
+  },
+  'ap.vnav': {
+    click: (s) => {
+      s.fgc.vnav = !s.fgc.vnav;
+      fdOn(s);
+    },
+  },
+  'ap.ap_engage': {
+    click: (s) => {
+      if (s.flight.onGround) return 'The autopilot cannot be engaged on the ground.';
+      s.fgc.ap = !s.fgc.ap;
+      if (s.fgc.ap) {
+        fdOn(s);
+        s.fgc.yd = true;
+        if (s.fgc.lat === 'TO') s.fgc.lat = 'ROL';
+        if (s.fgc.vert === 'TO') setVert(s, 'PIT');
+      } else s.ab.apDiscAt = s.t;
+    },
+  },
+  'ap.yd': {
+    click: (s) => {
+      s.fgc.yd = !s.fgc.yd;
+      if (!s.fgc.yd && s.fgc.ap) {
+        s.fgc.ap = false;
+        s.ab.apDiscAt = s.t;
+      }
+    },
+  },
+  'ap.ap_disc': {
+    click: (s) => {
+      if (s.fgc.ap) s.ab.apDiscAt = s.t;
+      s.fgc.ap = false;
+      s.fgc.yd = false;
+    },
+  },
+  'ap.appr': {
+    click: (s) => {
+      if (s.fgc.appr) {
+        s.fgc.appr = false;
+        s.fgc.latArmed = null;
+        s.fgc.vertArmed = s.fgc.vertArmed.filter((m) => m !== 'GS');
+        if (s.fgc.lat === 'LOC') s.fgc.lat = 'ROL';
+        if (s.fgc.vert === 'GS') setVert(s, 'ALT');
+        return;
+      }
+      if (s.fgc.navSource !== 'LOC1') return 'APPR (ILS) needs the NAV source on LOC1 (FMS approaches are not simulated in this trainer).';
+      fdOn(s);
+      s.fgc.appr = true;
+      if (s.fgc.lat !== 'LOC') s.fgc.latArmed = 'LOC';
+      if (!s.fgc.vertArmed.includes('GS')) s.fgc.vertArmed.push('GS');
+    },
+  },
+  'ap.bank': { click: toggle((s) => s.fgc.bank, (s, v) => (s.fgc.bank = v)) },
+  'ap.baro_knob': {
+    click: (s) => {
+      s.fgc.baroStd = !s.fgc.baroStd;
+    },
+    wheel: (s, a) => {
+      s.fgc.baroStd = false;
+      s.fgc.baro = Math.round((s.fgc.baro + (a.dir ?? 1) * 0.01) * 100) / 100;
+    },
+  },
+  'ap.crs1_knob': {
+    click: (s) => {
+      const legs = planLegs(s.fms.act as FmsState['act']);
+      const to = legs[s.fms.activeLeg];
+      if (to) s.fgc.crs1 = wrap360(bearingDeg(s.flight, to));
+    },
+    wheel: (s, a) => {
+      s.fgc.crs1 = wrap360(s.fgc.crs1 + (a.dir ?? 1) * (a.fast ? 10 : 1));
+    },
+  },
+  'dcp.nav': {
+    click: (s) => {
+      s.fgc.navSource = s.fgc.navSource === 'FMS' ? 'LOC1' : 'FMS';
+      if (s.fgc.navSource === 'LOC1') {
+        const app = approachOf(s.fms.act as FmsState['act']);
+        const rw = app && findAirport(s.fms.act.dest!)?.runways.find((r) => r.id === app.runway);
+        if (rw?.ils) s.fgc.crs1 = rw.ils.course;
+        if (s.fgc.lat === 'NAV') {
+          s.fgc.lat = 'ROL';
+          s.fgc.latArmed = 'LOC';
+        }
+      } else if (s.fgc.lat === 'LOC' || s.fgc.latArmed === 'LOC') {
+        s.fgc.latArmed = null;
+        if (s.fgc.lat === 'LOC') s.fgc.lat = 'ROL';
+      }
+    },
+  },
+};
+
+export const CJ4: AircraftModel = {
+  id: 'cj4',
+  actions: ACTIONS,
+  powerLeft: (s) => s.elec.battery !== 'OFF',
+  powerAvionics: (s) => s.elec.battery !== 'OFF' && s.elec.avionics,
+  powerLamps: (s) => s.elec.battery !== 'OFF',
+  vspeeds(s) {
+    const v = cj4Vspeeds(s);
+    const vr = v.to?.vr ?? v.vrRaw;
+    return {
+      v1: v.to?.v1 ?? vr - 4,
+      vr,
+      v2: v.to?.v2 ?? vr + 9,
+      vapp: v.app?.vapp ?? 125,
+      toSet: !!v.to,
+      appSet: !!v.app,
+    };
+  },
+  systems(s, dt) {
+    s.eng.forEach((e, i) => {
+      const thrN1 = CJ4_DETENT_N1[s.throttle[i]] ?? 24;
+      if (e.starting) {
+        e.n2 = Math.min(e.n2 + (e.n2 < 20 ? 3 : 2.2) * dt, 52);
+        if (e.runStop && e.n2 > 9) e.itt = approach(e.itt, 620, 90 * dt);
+        else if (e.n2 >= 20) e.n2 = 20;
+        if (e.runStop && e.n2 >= 50) {
+          e.running = true;
+          e.starting = false;
+        }
+        e.n1 = e.n2 * 0.46;
+      } else if (e.running) {
+        if (!e.runStop) {
+          e.running = false;
+        } else {
+          e.n1 = approach(e.n1, thrN1, 8 * dt);
+          e.n2 = approach(e.n2, 50 + (e.n1 - 24) * 0.68, 8 * dt);
+          e.itt = approach(e.itt, 470 + (e.n1 - 24) * 3.6, 40 * dt);
+        }
+      }
+      if (!e.running && !e.starting) {
+        e.n1 = approach(e.n1, 0, 3 * dt);
+        e.n2 = approach(e.n2, 0, 3 * dt);
+        e.itt = approach(e.itt, 15, 12 * dt);
+      }
+    });
+    s.lights.wing = false;
+  },
+  groundSpeed(s, dt, n1) {
+    const f = s.flight;
+    const running = s.eng.some((e) => e.running);
+    const brake = s.parkBrake ? 6 : s.speedbrake ? 3 : 0;
+    const acc = running ? (n1 - 40) * 0.075 : -2;
+    f.ias = clamp(f.ias + (acc > 0 && !s.parkBrake ? acc : Math.min(acc, 0) - brake) * dt, 0, 200);
+    if (f.ias < 1 && !s.parkBrake && n1 < 30) f.ias = 0;
+  },
+  airSpeed(s, dt, n1) {
+    // FLC / TO pitch for speed; otherwise thrust, drag and the descent rate set an equilibrium speed.
+    // The "pilot" also respects 250 kt below 10,000 ft, slows to 200 kt near the destination and holds
+    // the configuration speeds (flaps 15: 180 kt, flaps 35 / glideslope: VAPP).
+    const f = s.flight;
+    const g = s.fgc;
+    const vr = cj4Vspeeds(s as SimState);
+    if (g.vert === 'FLC') f.ias = approach(f.ias, g.spd, 2 * dt);
+    else if (g.vert === 'TO') f.ias = approach(f.ias, (vr.to?.v2 ?? vr.vrRaw + 9) + 20 + (s.flaps === 0 ? 30 : 0), 2 * dt);
+    else {
+      const drag = (s.gear === 'DOWN' ? 25 : 0) + (s.flaps === 15 ? 20 : s.flaps === 35 ? 45 : 0) + (s.speedbrake ? 40 : 0);
+      let target = 100 + (n1 - 30) * 3 - (f.alt / 1000) * 0.8 - drag - f.vs / 9;
+      const dest = s.fms.act.dest ? findAirport(s.fms.act.dest) : undefined;
+      if (f.alt < 10000) target = Math.min(target, 250);
+      if (dest && distanceNm(f, dest) < 30 && f.alt < 10000) target = Math.min(target, 200);
+      if (s.flaps === 15 || g.lat === 'LOC') target = Math.min(target, 180);
+      if (s.flaps === 35 || g.vert === 'GS') target = Math.min(target, vr.app?.vapp ?? 125);
+      f.ias = approach(f.ias, Math.max(target, s.flaps ? 110 : 140), 1.5 * dt);
+    }
+    f.ias = clamp(f.ias, 100, 320);
+  },
+  touchdown() {},
+  preset(d, id: PresetId, r: RouteInfo) {
+    switch (id) {
+      case 'climb':
+        d.flaps = 0;
+        d.throttle = [2, 2];
+        break;
+      case 'cruise':
+        d.flaps = 0;
+        d.throttle = [2, 2];
+        d.fgc.yd = true;
+        d.fgc.spd = 250;
+        break;
+      case 'descent':
+        d.throttle = [1, 1];
+        d.fgc.yd = true;
+        d.fgc.spd = 250;
+        break;
+      case 'approach':
+        d.throttle = [1, 1];
+        d.flaps = 0;
+        d.fgc.yd = true;
+        d.fgc.navSource = 'FMS';
+        break;
+      case 'final':
+        d.flaps = 35;
+        d.throttle = [1, 1];
+        d.fgc.yd = true;
+        d.fgc.navSource = 'LOC1';
+        d.fgc.crs1 = r.ils.course;
+        break;
+      case 'rollout':
+        d.throttle = [0, 0];
+        break;
+    }
+  },
+  tripFuelLb(r) {
+    if (r.handmade) return 3400;
+    return clamp(Math.round((2400 + r.distanceNm * 5) / 100) * 100, 2000, 5800);
+  },
+};

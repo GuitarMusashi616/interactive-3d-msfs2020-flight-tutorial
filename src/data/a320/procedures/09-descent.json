@@ -1,0 +1,99 @@
+{
+  "id": "descent",
+  "title": "Managed descent",
+  "phase": "Arrival",
+  "order": 9,
+  "start": "descent",
+  "summary": "Set the clearance altitude and let the FMGC fly the descent profile to the approach constraints.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A320 practice (iniBuilds A320neo V2 in MSFS); not an official Airbus or iniBuilds procedure. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds documentation and the aircraft checklist as the reference.",
+  "steps": [
+    {
+      "id": "alt",
+      "title": "FCU ALT {cfAlt}",
+      "instruction": "Set the FCU altitude down to {cfAlt} ft.",
+      "targets": [
+        "fcu.alt"
+      ],
+      "expect": {
+        "fgc.altSel": "{cfAlt}"
+      },
+      "detail": "Shift + scroll = 1,000 ft steps.",
+      "why": "The aircraft never descends below the FCU altitude."
+    },
+    {
+      "id": "push",
+      "title": "Push ALT knob",
+      "instruction": "Push the ALT knob (left-click): DES is armed and starts at the top of descent.",
+      "targets": [
+        "fcu.alt"
+      ],
+      "expect": {
+        "fgc.vnav": true
+      },
+      "why": "Managed descent follows the computed path and its constraints."
+    },
+    {
+      "id": "tod",
+      "title": "Top of descent",
+      "kind": "check",
+      "instruction": "At the top of descent the FMA shows THR IDLE | DES.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fgc.vert": "VPTH"
+      },
+      "set": {
+        "flight.lat": "{todLat}",
+        "flight.lon": "{todLon}",
+        "fms.activeLeg": "{todLeg}"
+      },
+      "detail": "A few minutes at cruise first: use ⏱ 8× or 16×.",
+      "why": "The A/THR reduces to idle; pitch follows the path."
+    },
+    {
+      "id": "spd",
+      "title": "Speed check",
+      "kind": "check",
+      "instruction": "Below 10,000 ft the managed speed reduces to 250 kt. If you need to slow down more, use the speed brakes (right-click the lever).",
+      "frame": [
+        "display.pfd1"
+      ],
+      "why": "Speed limit 250 kt below 10,000 ft (example)."
+    },
+    {
+      "id": "ls",
+      "title": "LS pushbutton",
+      "instruction": "Press LS on the EFIS panel: the ILS scales appear on the PFD.",
+      "targets": [
+        "efis.ls"
+      ],
+      "expect": {
+        "fgc.ls": true
+      },
+      "why": "Prepare to monitor the localizer and glideslope."
+    },
+    {
+      "id": "level",
+      "title": "Level at the {iaf} constraint",
+      "kind": "check",
+      "instruction": "The descent levels off at {iafAltText} ft for the {iaf} constraint.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fgc.vert": "ALT",
+        "flight.alt": {
+          "max": "{iafAltMax}"
+        }
+      },
+      "set": {
+        "flight.alt": "{iafAlt}",
+        "fgc.holdAlt": "{iafAlt}",
+        "flight.vs": 0
+      },
+      "detail": "About 6–8 minutes: use ⏱ 8× or 16×.",
+      "why": "Constraints keep you on the published profile."
+    }
+  ]
+}

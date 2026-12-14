@@ -4,30 +4,30 @@
   "phase": "Departure",
   "order": 5,
   "start": "runway",
-  "summary": "Final setup, lined up on runway 04L.",
-  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The KJFK→KBOS flight, the TRNG1 departure, the EX1 airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
+  "summary": "Final setup, lined up on runway {depRwy}.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
   "steps": [
     {
       "id": "alt",
-      "title": "ALT selector 5000",
-      "instruction": "Set the altitude selector to 5000 ft (the initial altitude).",
+      "title": "ALT selector {initAlt}",
+      "instruction": "Set the altitude selector to {initAlt} ft (the initial altitude).",
       "targets": [
         "ap.alt_knob"
       ],
       "expect": {
-        "fgc.altSel": 5000
+        "fgc.altSel": "{initAlt}"
       },
       "why": "Always set the cleared altitude first: it is the target every vertical mode will stop at."
     },
     {
       "id": "hdg",
       "title": "HDG bug to runway heading",
-      "instruction": "Set the heading bug to the runway heading (044): push the HDG knob to sync.",
+      "instruction": "Set the heading bug to the runway heading ({depHdg3}): push the HDG knob to sync.",
       "targets": [
         "hdg_knob"
       ],
       "expect": {
-        "fgc.hdgBug": 44
+        "fgc.hdgBug": "{depHdg}"
       },
       "why": "Gives the autopilot / FD a sensible heading if you need HDG right after takeoff."
     },
@@ -86,7 +86,7 @@
       "id": "final",
       "title": "Lined up",
       "kind": "check",
-      "instruction": "Final check: heading 044 matches the runway, flaps 15, trim T/O, displays normal.",
+      "instruction": "Final check: heading {depHdg3} matches the runway, flaps 15, trim T/O, displays normal.",
       "frame": [
         "display.pfd1",
         "display.mfd1"

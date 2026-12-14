@@ -1,7 +1,9 @@
 /** 2D drawing of the simulated CJ4 displays. Simplified look, driven by the trainer simulation. */
-import { bearingDeg, distanceNm, findAirport, localEN } from '../sim/navdb';
-import { planLegs, renderCdu, type Color, type Seg } from '../sim/fms';
-import { DETENTS, fmsContext, ilsGeometry, vspeeds, type SimState } from '../sim/sim';
+import { bearingDeg, currentRoute, distanceNm, localEN } from '../sim/navdb';
+import { planLegs, type Color, type Seg } from '../sim/fms';
+import { renderAny } from '../sim/cdu';
+import { DETENTS, fmsContext, ilsGeometry, type SimState } from '../sim/sim';
+import { cj4Vspeeds as vspeeds } from '../sim/cj4';
 
 type G = CanvasRenderingContext2D;
 const FONT = '"Roboto Mono", "DejaVu Sans Mono", Consolas, "Courier New", monospace';
@@ -476,7 +478,7 @@ function drawMap(g: G, x0: number, y0: number, w: number, h: number, s: SimState
   const scale = rpx / range;
   const toXY = (p: { lat: number; lon: number }) => {
     const { e, n } = localEN(f, p);
-    const a = rad(-f.hdg);
+    const a = rad(f.hdg); // heading-up: a fix at bearing b is drawn at (b − heading)
     const ex = (e / 1852) * scale,
       ny = (n / 1852) * scale;
     return { x: ox + ex * Math.cos(a) - ny * Math.sin(a), y: oy - (ex * Math.sin(a) + ny * Math.cos(a)) };
@@ -495,8 +497,9 @@ function drawMap(g: G, x0: number, y0: number, w: number, h: number, s: SimState
   text(g, String(range), ox - rpx * 0.6, oy - rpx * 0.82, '#9aa4b0', 15, 'center');
   text(g, String(range / 2), ox - rpx * 0.31, oy - rpx * 0.42, '#9aa4b0', 13, 'center');
   // Airports.
-  for (const id of ['KJFK', 'KBOS']) {
-    const a = findAirport(id)!;
+  const route = currentRoute();
+  for (const a of [route.origin, route.dest]) {
+    const id = a.ident;
     const p = toXY(a);
     g.strokeStyle = COL.C;
     g.beginPath();
@@ -627,7 +630,8 @@ const CDU_COLOR: Record<Color, string> = { w: '#ffffff', g: COL.G, c: COL.C, m: 
 export function drawCdu(g: G, W: number, H: number, s: SimState) {
   g.fillStyle = '#000';
   g.fillRect(0, 0, W, H);
-  const scr = renderCdu(s.fms, fmsContext(s));
+  const scr = renderAny(s.fms, fmsContext(s));
+  const airbus = s.aircraft === 'a320';
   const cols = 24;
   const cw = (W - 20) / cols;
   const lh = H / 14;
@@ -659,8 +663,10 @@ export function drawCdu(g: G, W: number, H: number, s: SimState) {
       put(r.data[side], 2 + i * 2, side, false);
     }
   });
-  g.fillStyle = '#111';
-  g.fillRect(6, 13 * lh, W - 12, lh - 2);
+  if (!airbus) {
+    g.fillStyle = '#111';
+    g.fillRect(6, 13 * lh, W - 12, lh - 2);
+  }
   put(scr.scratch, 13, 'left', false);
   if (scr.exec) {
     g.fillStyle = COL.Y;

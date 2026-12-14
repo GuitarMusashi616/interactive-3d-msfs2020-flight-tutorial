@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { DATA } from '../data/schema';
+import { PROFILES } from '../aircraft';
+import { getSimState } from '../sim/sim';
 
 /**
  * Index of the loaded cockpit model: glTF node name → Object3D, and control id → objects.
@@ -19,10 +21,14 @@ export const registry = {
   /** Bounds of the exterior model (gear down), once it has loaded: frames the outside view. */
   exteriorBox: null as THREE.Box3 | null,
   exteriorRoot: null as THREE.Object3D | null,
+  /** The camera is outside the aircraft this frame (for the sound mix). */
+  outside: false,
 };
 
-/** Controls whose union is the pilot's CDU unit (screen corner keys + bottom row). */
-export const CDU_FRAME = ['cdu.screen', 'cdu.l1', 'cdu.r1', 'cdu.l6', 'cdu.r6', 'cdu.z', 'cdu.exec', 'cdu.idx'];
+/** Controls whose union is the pilot's CDU / MCDU unit (screen corner keys + bottom row). */
+export function cduFrame(): string[] {
+  return PROFILES[getSimState().aircraft].cduFrame;
+}
 
 const _camPos = new THREE.Vector3();
 /** The camera is outside the aircraft (✈ Outside view): no cockpit callouts / target outlines. */

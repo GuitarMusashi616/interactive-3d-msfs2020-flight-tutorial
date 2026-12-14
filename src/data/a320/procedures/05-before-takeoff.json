@@ -1,0 +1,82 @@
+{
+  "id": "before-takeoff",
+  "title": "Before takeoff",
+  "phase": "Departure",
+  "order": 5,
+  "start": "runway",
+  "summary": "Lined up on runway {depRwy}: FCU, exterior lights and the final check.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A320 practice (iniBuilds A320neo V2 in MSFS); not an official Airbus or iniBuilds procedure. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds documentation and the aircraft checklist as the reference.",
+  "steps": [
+    {
+      "id": "alt",
+      "title": "FCU ALT {initAlt}",
+      "instruction": "Set the FCU altitude to {initAlt} ft (scroll the ALT knob).",
+      "targets": [
+        "fcu.alt"
+      ],
+      "expect": {
+        "fgc.altSel": "{initAlt}"
+      },
+      "detail": "Shift + scroll = 1,000 ft steps.",
+      "why": "The initial altitude: the aircraft will level off there unless cleared higher."
+    },
+    {
+      "id": "hdg",
+      "title": "HDG knob: NAV armed",
+      "instruction": "Push the HDG knob (left-click): NAV is armed (blue) for after takeoff.",
+      "targets": [
+        "fcu.hdg"
+      ],
+      "expect": {
+        "fgc.latArmed": "NAV"
+      },
+      "why": "After takeoff the aircraft follows the SID in NAV."
+    },
+    {
+      "id": "strobe",
+      "title": "Strobe ON",
+      "instruction": "Set STROBE to ON (left-click until ON).",
+      "targets": [
+        "lights.strobe"
+      ],
+      "expect": {
+        "ab.strobe": 2
+      },
+      "why": "On when entering the runway."
+    },
+    {
+      "id": "land",
+      "title": "Landing lights ON",
+      "instruction": "Set both LAND switches to ON (left-click twice).",
+      "targets": [
+        "lights.land"
+      ],
+      "expect": {
+        "ab.land": 2
+      },
+      "why": "Visibility on the runway and in the climb."
+    },
+    {
+      "id": "nose",
+      "title": "Nose light T.O",
+      "instruction": "Set the NOSE switch to T.O.",
+      "targets": [
+        "lights.nose"
+      ],
+      "expect": {
+        "ab.nose": 2
+      },
+      "why": "The brighter takeoff light."
+    },
+    {
+      "id": "final",
+      "title": "Final check",
+      "kind": "check",
+      "instruction": "Check: runway heading {depHdg3} on the PFD, V-speeds on the speed tape, flaps 1, spoilers armed, autobrake MAX.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "why": "The last look before thrust."
+    }
+  ]
+}

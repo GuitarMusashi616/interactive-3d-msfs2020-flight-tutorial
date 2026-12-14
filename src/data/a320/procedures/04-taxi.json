@@ -1,0 +1,117 @@
+{
+  "id": "taxi",
+  "title": "Before taxi & taxi",
+  "phase": "Ground",
+  "order": 4,
+  "summary": "Flaps, spoilers and autobrake for takeoff, flight directors and the taxi light, then taxi to runway {depRwy}.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A320 practice (iniBuilds A320neo V2 in MSFS); not an official Airbus or iniBuilds procedure. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds documentation and the aircraft checklist as the reference.",
+  "steps": [
+    {
+      "id": "fd",
+      "title": "Flight directors on",
+      "instruction": "Check FD is on (pushbutton lit) on the EFIS panel; press it if not.",
+      "targets": [
+        "efis.fd"
+      ],
+      "expect": {
+        "fgc.fd": true
+      },
+      "set": {
+        "fgc.lat": "TO",
+        "fgc.vert": "TO"
+      },
+      "why": "The FMA on the PFD shows the takeoff modes once thrust is set."
+    },
+    {
+      "id": "flaps",
+      "title": "Flaps 1",
+      "instruction": "Set the FLAPS lever to 1 (left-click).",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 1
+      },
+      "why": "CONF 1+F as entered on the PERF page."
+    },
+    {
+      "id": "spoilers",
+      "title": "Ground spoilers ARM",
+      "instruction": "Arm the ground spoilers: left-click the SPEED BRAKE lever (it pulls up).",
+      "targets": [
+        "speedbrake"
+      ],
+      "expect": {
+        "ab.spoilerArm": true
+      },
+      "why": "In a rejected takeoff they extend automatically and kill the lift."
+    },
+    {
+      "id": "autobrake",
+      "title": "Autobrake MAX",
+      "instruction": "Press AUTO BRK MAX.",
+      "targets": [
+        "autobrake.max"
+      ],
+      "expect": {
+        "ab.autobrake": 3
+      },
+      "why": "MAX brakes at full power if the takeoff is rejected."
+    },
+    {
+      "id": "probe",
+      "title": "Probe heat",
+      "instruction": "Press PROBE/WINDOW HEAT to ON.",
+      "targets": [
+        "ice.probe"
+      ],
+      "expect": {
+        "pitot.0": true
+      },
+      "why": "Heats the pitot and static probes (automatic with engines running; forced on here)."
+    },
+    {
+      "id": "toconf",
+      "title": "T.O CONFIG test",
+      "instruction": "Press T.O CONFIG on the ECAM control panel.",
+      "targets": [
+        "ecam.to_config"
+      ],
+      "why": "Checks flaps, spoilers, brakes and trim: “T.O CONFIG NORMAL” means ready."
+    },
+    {
+      "id": "nose",
+      "title": "Nose light TAXI",
+      "instruction": "Set the NOSE light switch to TAXI (left-click).",
+      "targets": [
+        "lights.nose"
+      ],
+      "expect": {
+        "ab.nose": 1
+      },
+      "why": "Lights the taxiway in front."
+    },
+    {
+      "id": "brake_off",
+      "title": "Parking brake off",
+      "instruction": "Release the parking brake.",
+      "targets": [
+        "parking_brake"
+      ],
+      "expect": {
+        "parkBrake": false
+      },
+      "why": "The aircraft is ready to move."
+    },
+    {
+      "id": "taxi",
+      "title": "Taxi to {depRwy}",
+      "kind": "check",
+      "instruction": "Taxi to runway {depRwy}: a little thrust to start rolling, then IDLE; ≤ 20 kt straight, ≤ 10 kt in turns. (Simplified: press Next to continue at the runway.)",
+      "frame": [
+        "display.nd1"
+      ],
+      "why": "Steering is done with the tiller, not simulated here."
+    }
+  ]
+}

@@ -4,20 +4,11 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { NODE_TO_CONTROL } from '../data/schema';
 import { useTrainer, yokeNeeded } from '../store';
-import { DETENT_ANIM, getSimState, type SimState } from '../sim/sim';
-import { screenMaterial, SCREEN_IDS } from '../displays/displays';
+import { getSimState, power } from '../sim/sim';
+import { PROFILES } from '../aircraft';
+import { COCKPITS, type CockpitConfig } from './cockpitConfig';
 import { indexModel, registry, resolveNode } from './registry';
-
-const MODEL_URL = '/assets-local/cj4/cockpit.gltf';
-
-/**
- * Stray parts of the interior model placed ~4.5 m ahead of the nose (never seen from the seat, but
- * they float in front of the aircraft in the outside view).
- */
-const STRAY_NODES = new Set(['HANDLING_Yoke_Base', 'HANDLING_YOKE_BASE_1']);
-
-/** Invisible MSFS click-box meshes that must stay raycastable. */
-const HITBOX_NODES = new Set(['HANDLING_Yoke_Hider_1_Add_2', 'HANDLING_Yoke_Hider_2_Add_2']);
+import type { AircraftId } from '../config';
 
 interface MsfsHints {
   invisible?: boolean;
@@ -25,22 +16,23 @@ interface MsfsHints {
   decal?: boolean;
 }
 
-function prepareMaterials(root: THREE.Object3D) {
+const isWindshield = (mat: THREE.Material) =>
+  mat.name === 'WINDSHIELD' || (mat.userData as { ASOBO_material_code?: string }).ASOBO_material_code === 'Windshield';
+
+function prepareMaterials(root: THREE.Object3D, cfg: CockpitConfig) {
   root.traverse((o) => {
     const mesh = o as THREE.Mesh;
-    if (STRAY_NODES.has(o.name)) o.visible = false;
-    if (!mesh.isMesh) return;
-    // Legacy "AS_*" screen meshes overlap the WT_* ones.
-    if (/^AS_(PFD|MFD|FMS)_Screen/.test(mesh.name) || /^AS_(PFD|MFD|FMS)_Screen/.test(mesh.parent?.name ?? '')) {
-      mesh.visible = false;
+    if (cfg.hidden(o.name, o.parent?.name ?? '')) {
+      o.visible = false;
       return;
     }
+    if (!mesh.isMesh) return;
     const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     for (const mat of mats) {
       const hints = (mat.userData?.msfs ?? {}) as MsfsHints;
       if (hints.invisible) {
         // MSFS click-boxes (e.g. the yoke-hider base) stay clickable but are never drawn.
-        if (HITBOX_NODES.has(mesh.name)) mesh.userData.hitbox = true;
+        if (cfg.hitboxNodes.has(mesh.name)) mesh.userData.hitbox = true;
         else mesh.visible = false;
       }
       if (hints.glass) {
@@ -48,7 +40,7 @@ function prepareMaterials(root: THREE.Object3D) {
         mat.depthWrite = false;
         (mat as THREE.MeshStandardMaterial).opacity = Math.min((mat as THREE.MeshStandardMaterial).opacity, 0.18);
       }
-      if (mat.name === 'WINDSHIELD') {
+      if (isWindshield(mat)) {
         mat.transparent = true;
         mat.depthWrite = false;
         (mat as THREE.MeshStandardMaterial).opacity = 0.1;
@@ -61,40 +53,24 @@ function prepareMaterials(root: THREE.Object3D) {
       return;
     }
     const first = mats[0];
-    if (first && SCREEN_IDS[first.name]) mesh.material = screenMaterial(SCREEN_IDS[first.name]);
+    const screen = first ? cfg.screen(mesh, first) : undefined;
+    if (screen === null) mesh.visible = false;
+    else if (screen) mesh.material = screen;
     mesh.userData.originalMaterial = mesh.material;
   });
 }
 
-/**
- * Button lamps: the `*_SEQ1` / `*_SEQ2` decal meshes carry the lit legend in the DECALS emissive map.
- * In MSFS their emissive is driven by the cockpit XML; here it follows the simulator, and a lamp
- * only lights when the battery bus is powered. (The RUN/STOP button: SEQ1 = RUN, SEQ2 = STOP.)
- */
-export const LAMPS: Record<string, (s: SimState) => boolean> = {
-  LIGHTING_Push_Light_Beacon_1_SEQ1: (s) => s.lights.beacon,
-  LIGHTING_Push_Light_Navigation_1_SEQ1: (s) => s.lights.nav,
-  LIGHTING_Push_Light_Taxi_1_SEQ1: (s) => s.lights.taxi,
-  LIGHTING_Push_Light_Logo_1_SEQ1: (s) => s.lights.logo,
-  LIGHTING_Push_Light_Strobe_1_SEQ1: (s) => s.lights.strobe,
-  LIGHTING_Push_Light_Landing_1_SEQ1: (s) => s.lights.landing,
-  LIGHTING_Push_Light_SeatBelt_SEQ1: (s) => s.lights.seatbelt,
-  FUEL_Push_RunStop_1_SEQ1: (s) => s.eng[0].runStop,
-  FUEL_Push_RunStop_2_SEQ1: (s) => s.eng[1].runStop,
-  ENGINE_Push_Starter_1_SEQ1: (s) => s.eng[0].starting,
-  ENGINE_Push_Starter_2_SEQ1: (s) => s.eng[1].starting,
-  ENGINE_Push_Ignition_1_SEQ1: (s) => s.eng[0].ign,
-  ENGINE_Push_Ignition_2_SEQ1: (s) => s.eng[1].ign,
-  DEICE_Push_Pitot_1_SEQ1: (s) => s.pitot[0],
-  DEICE_Push_Pitot_2_SEQ1: (s) => s.pitot[1],
-};
 const LAMP_ON = 2.2;
 
-/** Gives every lamp mesh its own copy of the (shared) decal material, with a white emissive tint. */
-function prepareLamps(root: THREE.Object3D) {
+/**
+ * Button lamps: the `*_SEQ1` / `*_SEQ2` decal meshes carry the lit legend in an emissive map. In
+ * MSFS their emissive is driven by the cockpit XML; here every lamp mesh gets its own copy of the
+ * (shared) material with a white emissive tint whose intensity follows the simulator.
+ */
+function prepareLamps(root: THREE.Object3D, lamps: CockpitConfig['lamps']) {
   const out: { node: string; mat: THREE.MeshStandardMaterial }[] = [];
   root.traverse((o) => {
-    if (!LAMPS[o.name]) return;
+    if (!lamps[o.name]) return;
     o.traverse((m) => {
       const mesh = m as THREE.Mesh;
       if (!mesh.isMesh || Array.isArray(mesh.material)) return;
@@ -122,7 +98,7 @@ function isVisibleChain(o: THREE.Object3D | null): boolean {
 function isGlass(o: THREE.Object3D): boolean {
   const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
   const mat = Array.isArray(m) ? m[0] : m;
-  return !!mat && (!!(mat.userData?.msfs as MsfsHints | undefined)?.glass || mat.name === 'WINDSHIELD');
+  return !!mat && (!!(mat.userData?.msfs as MsfsHints | undefined)?.glass || isWindshield(mat));
 }
 
 /** First visible, non-glass hit (glass over the screens / windshield must not swallow clicks). */
@@ -137,35 +113,9 @@ function describe(obj: THREE.Object3D) {
   return { nodeName: mappedNode ?? nodeName, path, controlId: mappedNode ? NODE_TO_CONTROL.get(mappedNode) : undefined };
 }
 
-/**
- * Model animations driven from the simulation, as fractions of each clip (MSFS anims are 0–100 %
- * of the control's travel). The yokes sit at mid-clip = neutral, which is what CJ4_Cockpit.xml's
- * HANDLING_YOKE_Lever_StickLR / StickForeAft anims show at zero input (ANIM_LENGTH 200, bias 100).
- */
-function animFractions(s: SimState): Record<string, number> {
-  const flapFrac = s.flaps === 0 ? 0 : s.flaps === 15 ? 0.5 : 1;
-  const knob = (v: number, step: number) => ((((v / step) % 36) + 36) % 36) / 36;
-  return {
-    HANDLING_YOKE_Lever_StickLR: 0.5,
-    HANDLING_YOKE_Lever_StickForeAft: 0.5,
-    HANDLING_Lever_Flaps: flapFrac,
-    ENGINE_Lever_Throttle_1: DETENT_ANIM[s.throttle[0]],
-    ENGINE_Lever_Throttle_2: DETENT_ANIM[s.throttle[1]],
-    LANDING_GEAR_Lever_Gear: s.gear === 'DOWN' ? 1 : 0,
-    LANDING_GEAR_Switch_ParkingBrake: s.parkBrake ? 1 : 0,
-    ELECTRICAL_Switch_Battery_Master_1: s.elec.battery === 'ON' ? 0 : s.elec.battery === 'OFF' ? 0.5 : 1,
-    ELECTRICAL_Switch_Avionics_Bus_1: s.elec.avionics ? 0 : 0.5,
-    HANDLING_Lever_Spoilers: s.speedbrake ? 1 : 0,
-    AUTOPILOT_Knob_Heading: knob(s.fgc.hdgBug, 1),
-    AUTOPILOT_Knob_Altitude: knob(s.fgc.altSel, 100),
-    AUTOPILOT_Knob_SpeedMach: knob(s.fgc.spd, 1),
-    AUTOPILOT_Knob_Course_1: knob(s.fgc.crs1, 1),
-    AUTOPILOT_Knob_Baro_1: knob(Math.round(s.fgc.baro * 100), 1),
-  };
-}
-
-export function Cockpit() {
-  const gltf = useGLTF(`${MODEL_URL}?v=${encodeURIComponent(registry.version)}`);
+export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
+  const cfg = COCKPITS[aircraft];
+  const gltf = useGLTF(`${import.meta.env.BASE_URL}assets-local/${PROFILES[aircraft].assets}/cockpit.gltf?v=${encodeURIComponent(registry.version)}`);
   const setModelStatus = useTrainer((s) => s.setModelStatus);
   const click = useTrainer((s) => s.click);
   const wheel = useTrainer((s) => s.wheel);
@@ -174,16 +124,16 @@ export function Cockpit() {
   const wheelStreak = useRef({ id: '', t: 0, n: 0 });
 
   const scene = useMemo(() => {
-    prepareMaterials(gltf.scene);
+    prepareMaterials(gltf.scene, cfg);
     return gltf.scene;
-  }, [gltf.scene]);
-  const lamps = useMemo(() => prepareLamps(scene), [scene]);
+  }, [gltf.scene, cfg]);
+  const lamps = useMemo(() => prepareLamps(scene, cfg.lamps), [scene, cfg]);
 
   // One paused action per driven clip; its time is set from the sim every frame.
   const mixer = useMemo(() => new THREE.AnimationMixer(scene), [scene]);
   const actions = useMemo(() => {
     const out = new Map<string, THREE.AnimationAction>();
-    const wanted = Object.keys(animFractions(getSimState()));
+    const wanted = Object.keys(cfg.anims(getSimState()));
     for (const clip of gltf.animations) {
       if (!wanted.includes(clip.name)) continue;
       const a = mixer.clipAction(clip);
@@ -192,7 +142,7 @@ export function Cockpit() {
       out.set(clip.name, a);
     }
     return out;
-  }, [gltf.animations, mixer]);
+  }, [gltf.animations, mixer, cfg]);
   const shown = useRef(new Map<string, number>());
 
   useEffect(() => {
@@ -205,26 +155,28 @@ export function Cockpit() {
 
   useFrame((_, dt) => {
     const s = getSimState();
-    const goal = animFractions(s);
+    const goal = cfg.anims(s);
     let changed = false;
     for (const [name, a] of actions) {
       const cur = shown.current.get(name);
       const g = goal[name];
       // Levers glide to their new position instead of jumping.
-      const next = cur === undefined ? g : Math.abs(g - cur) < 0.002 ? g : cur + (g - cur) * Math.min(1, dt * 10);
+      const next =
+        cur === undefined || cfg.instant?.has(name) || Math.abs(g - cur) < 0.002 ? g : cur + (g - cur) * Math.min(1, dt * 10);
       if (next !== cur) {
         shown.current.set(name, next);
-        a.time = next * a.getClip().duration;
+        a.time = Math.min(next, 0.9999) * a.getClip().duration;
         changed = true;
       }
     }
     if (changed) mixer.update(0);
-    const powered = s.elec.battery !== 'OFF';
+    const powered = power.lamps(s);
     for (const l of lamps) {
-      const goal = powered && LAMPS[l.node](s) ? LAMP_ON : 0;
+      const goal = powered && cfg.lamps[l.node](s) ? LAMP_ON : 0;
       const cur = l.mat.emissiveIntensity;
       if (cur !== goal) l.mat.emissiveIntensity = Math.abs(goal - cur) < 0.02 ? goal : cur + (goal - cur) * Math.min(1, dt * 18);
     }
+    if (!PROFILES[aircraft].hideableYokes) return;
     const y1 = registry.byName.get('HANDLING_Yoke_Hider_1');
     const y2 = registry.byName.get('HANDLING_Yoke_Hider_2');
     if (y1) y1.visible = !s.yokeHidden[0] || yokeNeeded(useTrainer.getState());

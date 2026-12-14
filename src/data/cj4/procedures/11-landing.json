@@ -5,7 +5,7 @@
   "order": 11,
   "start": "final",
   "summary": "Minimums, disconnect, flare, touchdown, stop.",
-  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The KJFK→KBOS flight, the TRNG1 departure, the EX1 airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
   "steps": [
     {
       "id": "stable",
@@ -32,9 +32,9 @@
         }
       },
       "set": {
-        "flight.lat": 42.3461,
-        "flight.lon": -71.0209,
-        "flight.alt": 240
+        "flight.lat": "{minsLat}",
+        "flight.lon": "{minsLon}",
+        "flight.alt": "{minsAlt}"
       },
       "why": "Decision point for an ILS."
     },
@@ -74,7 +74,7 @@
         "flight.onGround": true
       },
       "set": {
-        "flight.alt": 15,
+        "flight.alt": "{arrElev}",
         "flight.vs": 0,
         "flight.ias": 110
       },

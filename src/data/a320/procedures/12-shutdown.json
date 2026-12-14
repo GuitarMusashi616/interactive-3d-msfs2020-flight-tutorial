@@ -1,0 +1,214 @@
+{
+  "id": "shutdown",
+  "title": "After landing & shutdown",
+  "phase": "After landing",
+  "order": 12,
+  "start": "rollout",
+  "summary": "Clean up after landing, taxi in, engines off and secure the aircraft.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A320 practice (iniBuilds A320neo V2 in MSFS); not an official Airbus or iniBuilds procedure. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds documentation and the aircraft checklist as the reference.",
+  "steps": [
+    {
+      "id": "splrs",
+      "title": "Ground spoilers disarm",
+      "instruction": "Disarm the ground spoilers (left-click the SPEED BRAKE lever).",
+      "targets": [
+        "speedbrake"
+      ],
+      "expect": {
+        "ab.spoilerArm": false
+      },
+      "why": "After-landing flow."
+    },
+    {
+      "id": "flaps",
+      "title": "Flaps 0",
+      "instruction": "Set the FLAPS lever to 0 (right-click until 0).",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 0
+      },
+      "why": "Clean wing for taxi."
+    },
+    {
+      "id": "strobe",
+      "title": "Strobe AUTO",
+      "instruction": "Set STROBE to AUTO (right-click).",
+      "targets": [
+        "lights.strobe"
+      ],
+      "expect": {
+        "ab.strobe": 1
+      },
+      "why": "Strobes off on the ground."
+    },
+    {
+      "id": "land",
+      "title": "Landing lights retract",
+      "instruction": "Set the LAND switches to RETRACT.",
+      "targets": [
+        "lights.land"
+      ],
+      "expect": {
+        "ab.land": 0
+      },
+      "why": "Landing lights are not needed for taxi."
+    },
+    {
+      "id": "nose",
+      "title": "Nose light TAXI",
+      "instruction": "Set the NOSE switch to TAXI.",
+      "targets": [
+        "lights.nose"
+      ],
+      "expect": {
+        "ab.nose": 1
+      },
+      "why": "Taxi light for the taxi in."
+    },
+    {
+      "id": "apu",
+      "title": "APU start",
+      "instruction": "Press APU MASTER SW, then APU START.",
+      "targets": [
+        "apu.master",
+        "apu.start"
+      ],
+      "match": "all",
+      "expect": {
+        "ab.apuStarting": true
+      },
+      "why": "The APU will power the aircraft when the engines stop."
+    },
+    {
+      "id": "taxi",
+      "title": "Taxi to the gate",
+      "kind": "check",
+      "instruction": "Taxi to the gate. (Simplified: press Next at the gate.)",
+      "frame": [
+        "display.nd1"
+      ],
+      "set": {
+        "flight.ias": 0,
+        "ab.apuAvail": true,
+        "ab.apuN": 100,
+        "ab.apuStarting": false
+      },
+      "why": "Taxi slowly and follow the ground controller's instructions."
+    },
+    {
+      "id": "brake",
+      "title": "Parking brake set",
+      "instruction": "Set the parking brake.",
+      "targets": [
+        "parking_brake"
+      ],
+      "expect": {
+        "parkBrake": true
+      },
+      "why": "Holds the aircraft at the gate."
+    },
+    {
+      "id": "m1",
+      "title": "ENG 1 MASTER off",
+      "instruction": "Switch ENG 1 MASTER off.",
+      "targets": [
+        "eng.master1"
+      ],
+      "expect": {
+        "eng.0.runStop": false
+      },
+      "why": "The FADEC cuts the fuel: the engine spools down."
+    },
+    {
+      "id": "m2",
+      "title": "ENG 2 MASTER off",
+      "instruction": "Switch ENG 2 MASTER off.",
+      "targets": [
+        "eng.master2"
+      ],
+      "expect": {
+        "eng.1.runStop": false
+      },
+      "why": "Both engines off."
+    },
+    {
+      "id": "spool",
+      "title": "Engines spool down",
+      "kind": "check",
+      "instruction": "Watch N1 and N2 wind down on the E/WD.",
+      "frame": [
+        "display.ewd"
+      ],
+      "expect": {
+        "eng.0.n2": {
+          "max": 5
+        },
+        "eng.1.n2": {
+          "max": 5
+        }
+      },
+      "set": {
+        "eng.0.n2": 0,
+        "eng.1.n2": 0,
+        "eng.0.n1": 0,
+        "eng.1.n1": 0
+      },
+      "why": "Wait for the engines to stop before the beacon goes off."
+    },
+    {
+      "id": "beacon",
+      "title": "Beacon off",
+      "instruction": "Switch the BEACON off: the ground crew may approach.",
+      "targets": [
+        "lights.beacon"
+      ],
+      "expect": {
+        "lights.beacon": false
+      },
+      "why": "Part of the flow."
+    },
+    {
+      "id": "belts",
+      "title": "Seat belts off",
+      "instruction": "Switch the SEAT BELTS signs off.",
+      "targets": [
+        "lights.seatbelt"
+      ],
+      "expect": {
+        "lights.seatbelt": false
+      },
+      "why": "Passengers may stand up."
+    },
+    {
+      "id": "nose_off",
+      "title": "Nose light off",
+      "instruction": "Set the NOSE switch to OFF.",
+      "targets": [
+        "lights.nose"
+      ],
+      "expect": {
+        "ab.nose": 0
+      },
+      "why": "Not needed at the gate."
+    },
+    {
+      "id": "adirs",
+      "title": "ADIRS off",
+      "instruction": "Turn the three ADIRS selectors to OFF (right-click each).",
+      "targets": [
+        "adirs.1",
+        "adirs.2",
+        "adirs.3"
+      ],
+      "match": "all",
+      "expect": {
+        "ab.adirs.0": 0,
+        "ab.adirs.1": 0,
+        "ab.adirs.2": 0
+      },
+      "why": "End of flight (keep them on for a quick turnaround)."
+    }
+  ]
+}

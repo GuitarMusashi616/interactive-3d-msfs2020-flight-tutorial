@@ -4,6 +4,9 @@ import { currentProcedure, currentStep, highlightActive, useTrainer } from '../s
 import { entryHint } from '../sim/flow';
 import { useSim } from '../sim/sim';
 import { progressLines } from './progress';
+import { PROFILES } from '../aircraft';
+import { useConfig } from '../config';
+import { currentRoute } from '../sim/navdb';
 
 export function SidePanel() {
   const s = useTrainer();
@@ -16,6 +19,11 @@ export function SidePanel() {
   const timeScale = useSim((sim) => sim.timeScale);
   const setTimeScale = useSim((sim) => sim.setTimeScale);
   const yokesHidden = useSim((sim) => sim.yokeHidden[0] && sim.yokeHidden[1]);
+  const aircraft = useSim((sim) => sim.aircraft);
+  useConfig((c) => c.rev); // re-render with the new route after a setup change
+  const profile = PROFILES[aircraft];
+  const route = currentRoute();
+  const openMenu = () => useConfig.getState().setMenuOpen(true);
 
   useEffect(() => {
     listRef.current?.querySelector('.current')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -45,12 +53,22 @@ export function SidePanel() {
     <aside className="panel">
       <header className="panel-head">
         <div>
-          <h1>CJ4 cockpit trainer</h1>
-          <p className="muted small">MSFS 2020 · Citation CJ4 · personal rehearsal</p>
+          <h1>{profile.short} cockpit trainer</h1>
+          <p className="muted small">
+            MSFS 2020 · {profile.title} ·{' '}
+            <button className="link" onClick={openMenu} title="Change the aircraft, route or sound">
+              {route.origin.ident} {route.depRwy.id} → {route.dest.ident} {route.arrRwy.id} · FL{Math.round(route.cruiseAlt / 100)}
+            </button>
+          </p>
         </div>
-        <button className="icon" onClick={s.togglePanel} title="Collapse the panel" aria-label="Collapse the panel">
-          «
-        </button>
+        <div className="head-btns">
+          <button className="icon" onClick={openMenu} title="Aircraft, route and sound settings" aria-label="Open the setup menu">
+            ☰
+          </button>
+          <button className="icon" onClick={s.togglePanel} title="Collapse the panel" aria-label="Collapse the panel">
+            «
+          </button>
+        </div>
       </header>
 
       <select className="picker" value={s.procedureId} onChange={(e) => {
@@ -205,11 +223,13 @@ export function SidePanel() {
             ✈ Outside
           </button>
         )}
-        <button onClick={s.toggleYokes} title="Hide / show both yokes (or click a yoke column in the cockpit)">
-          {yokesHidden ? 'Show yokes' : 'Hide yokes'}
-        </button>
-        <button className={s.cduPopout ? 'on' : ''} onClick={s.toggleCduPopout} title="Pop-out CDU with keyboard entry">
-          CDU ⧉
+        {profile.hideableYokes && (
+          <button onClick={s.toggleYokes} title="Hide / show both yokes (or click a yoke column in the cockpit)">
+            {yokesHidden ? 'Show yokes' : 'Hide yokes'}
+          </button>
+        )}
+        <button className={s.cduPopout ? 'on' : ''} onClick={s.toggleCduPopout} title={`Pop-out ${profile.cduName} with keyboard entry`}>
+          {profile.cduName} ⧉
         </button>
         <label className="speed" title="Simulation speed">
           ⏱

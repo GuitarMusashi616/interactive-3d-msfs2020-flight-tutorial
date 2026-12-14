@@ -1,0 +1,133 @@
+{
+  "id": "climb",
+  "title": "Climb with autothrust & autopilot",
+  "phase": "Departure",
+  "order": 7,
+  "start": "climb",
+  "summary": "Thrust levers to CL, autopilot on, clean up the aircraft and follow the managed climb.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A320 practice (iniBuilds A320neo V2 in MSFS); not an official Airbus or iniBuilds procedure. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds documentation and the aircraft checklist as the reference.",
+  "steps": [
+    {
+      "id": "clb",
+      "title": "Thrust levers CL",
+      "instruction": "Move both thrust levers back to CL (right-click each, once). A/THR becomes active (white): THR CLB on the FMA.",
+      "targets": [
+        "throttle_l",
+        "throttle_r"
+      ],
+      "match": "all",
+      "frame": [
+        "throttle_l",
+        "display.pfd1"
+      ],
+      "expect": {
+        "throttle.0": 2,
+        "throttle.1": 2
+      },
+      "why": "In the CL detent the autothrust controls the thrust for the rest of the flight."
+    },
+    {
+      "id": "ap",
+      "title": "AP 1 on",
+      "instruction": "Press AP1 on the FCU.",
+      "targets": [
+        "fcu.ap1"
+      ],
+      "expect": {
+        "fgc.ap": true
+      },
+      "why": "The autopilot flies the flight director modes: NAV laterally, CLB vertically."
+    },
+    {
+      "id": "gnd_splrs",
+      "title": "Ground spoilers disarm",
+      "instruction": "Disarm the ground spoilers (left-click the SPEED BRAKE lever).",
+      "targets": [
+        "speedbrake"
+      ],
+      "expect": {
+        "ab.spoilerArm": false
+      },
+      "why": "Part of the after-takeoff checklist."
+    },
+    {
+      "id": "flaps0",
+      "title": "Flaps 0 at S speed",
+      "instruction": "Above the S speed on the speed tape, set the FLAPS lever to 0 (right-click).",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 0
+      },
+      "why": "“Flaps zero” — clean configuration."
+    },
+    {
+      "id": "alt",
+      "title": "FCU ALT {crzText}",
+      "instruction": "Set the FCU altitude to {crzAlt} (scroll, Shift = 1,000 ft).",
+      "targets": [
+        "fcu.alt"
+      ],
+      "expect": {
+        "fgc.altSel": "{crzAlt}"
+      },
+      "why": "Cleared to the cruise level."
+    },
+    {
+      "id": "push",
+      "title": "Managed climb",
+      "instruction": "Push the ALT knob (left-click): CLB on the FMA, the managed speed (magenta) 250 kt below 10,000 ft.",
+      "targets": [
+        "fcu.alt"
+      ],
+      "expect": {
+        "fgc.vertManaged": true,
+        "fgc.vert": "FLC"
+      },
+      "why": "Managed = the FMGC chooses; selected (pulled) = you choose."
+    },
+    {
+      "id": "fl100",
+      "title": "Through 10,000 ft",
+      "kind": "check",
+      "instruction": "Climb through 10,000 ft: the managed speed increases.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "flight.alt": {
+          "min": 10000
+        }
+      },
+      "set": {
+        "flight.alt": 10300
+      },
+      "why": "Speed limit 250 kt below 10,000 ft (example: check local rules)."
+    },
+    {
+      "id": "land_off",
+      "title": "Landing lights retract",
+      "instruction": "Set both LAND switches to RETRACT (right-click twice).",
+      "targets": [
+        "lights.land"
+      ],
+      "expect": {
+        "ab.land": 0
+      },
+      "why": "Not needed above 10,000 ft."
+    },
+    {
+      "id": "nose_off",
+      "title": "Nose light off",
+      "instruction": "Set the NOSE switch to OFF.",
+      "targets": [
+        "lights.nose"
+      ],
+      "expect": {
+        "ab.nose": 0
+      },
+      "why": "Same reason."
+    }
+  ]
+}

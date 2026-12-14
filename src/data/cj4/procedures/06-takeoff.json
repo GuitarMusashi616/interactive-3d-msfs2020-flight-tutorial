@@ -5,7 +5,7 @@
   "order": 6,
   "start": "runway",
   "summary": "Throttles to TO, rotate at VR, clean up.",
-  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The KJFK→KBOS flight, the TRNG1 departure, the EX1 airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
   "steps": [
     {
       "id": "to",
@@ -37,7 +37,7 @@
         }
       },
       "set": {
-        "flight.ias": 108
+        "flight.ias": "=vr+1"
       },
       "why": "Rotating early or late changes the takeoff distance and the climb."
     },
@@ -53,7 +53,7 @@
       },
       "set": {
         "flight.vs": 1500,
-        "flight.alt": 60,
+        "flight.alt": "{liftAlt}",
         "flight.pitch": 10
       },
       "why": "Raise the nose smoothly to about 10–12°, following the flight director."
@@ -117,8 +117,8 @@
         }
       },
       "set": {
-        "flight.alt": 1050,
-        "flight.ias": 132
+        "flight.alt": "{accelAlt}",
+        "flight.ias": "=v2+16"
       },
       "why": "Flaps come up only with enough speed and height."
     },

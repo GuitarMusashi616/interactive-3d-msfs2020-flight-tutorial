@@ -1,0 +1,155 @@
+{
+  "id": "approach",
+  "title": "ILS approach",
+  "phase": "Arrival",
+  "order": 10,
+  "start": "approach",
+  "summary": "Arm the approach, capture localizer and glideslope and configure for landing step by step.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A320 practice (iniBuilds A320neo V2 in MSFS); not an official Airbus or iniBuilds procedure. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds documentation and the aircraft checklist as the reference.",
+  "steps": [
+    {
+      "id": "ls",
+      "title": "LS on",
+      "instruction": "Check the LS pushbutton is on (ILS scales on the PFD); press it if not.",
+      "targets": [
+        "efis.ls"
+      ],
+      "expect": {
+        "fgc.ls": true
+      },
+      "why": "The ILS was tuned automatically from the flight plan."
+    },
+    {
+      "id": "appr",
+      "title": "APPR pushbutton",
+      "instruction": "Press APPR on the FCU: LOC and G/S armed (blue) on the FMA.",
+      "targets": [
+        "fcu.appr"
+      ],
+      "expect": {
+        "fgc.appr": true
+      },
+      "why": "APPR arms both the localizer and the glideslope."
+    },
+    {
+      "id": "flaps1",
+      "title": "Flaps 1",
+      "instruction": "At green dot speed, set FLAPS 1 (left-click).",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 1
+      },
+      "why": "Managed speed reduces to S speed."
+    },
+    {
+      "id": "loc",
+      "title": "LOC capture",
+      "kind": "check",
+      "instruction": "Watch LOC* then LOC (green) on the FMA as the localizer is captured.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fgc.lat": "LOC"
+      },
+      "why": "The aircraft turns onto the final approach course."
+    },
+    {
+      "id": "flaps2",
+      "title": "Flaps 2",
+      "instruction": "Set FLAPS 2.",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 2
+      },
+      "why": "Configure early on an ILS: stable by 1,000 ft."
+    },
+    {
+      "id": "gs",
+      "title": "G/S capture",
+      "kind": "check",
+      "instruction": "Watch G/S* then G/S (green): the descent on the glideslope starts.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fgc.vert": "GS"
+      },
+      "why": "Glideslope: about 3°, 700–800 ft/min."
+    },
+    {
+      "id": "gear",
+      "title": "Gear down",
+      "instruction": "Lower the landing gear lever: three green on the gear indicator.",
+      "targets": [
+        "gear_lever"
+      ],
+      "expect": {
+        "gear": "DOWN"
+      },
+      "why": "Gear down at about 2,000 ft above the runway."
+    },
+    {
+      "id": "flaps3",
+      "title": "Flaps 3",
+      "instruction": "Set FLAPS 3.",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 3
+      },
+      "why": "More lift and drag for the slower approach speed."
+    },
+    {
+      "id": "flapsfull",
+      "title": "Flaps FULL",
+      "instruction": "Set FLAPS FULL.",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 4
+      },
+      "why": "Landing configuration: managed speed goes to VAPP."
+    },
+    {
+      "id": "spoilers",
+      "title": "Ground spoilers ARM",
+      "instruction": "Arm the ground spoilers (left-click the SPEED BRAKE lever).",
+      "targets": [
+        "speedbrake"
+      ],
+      "expect": {
+        "ab.spoilerArm": true
+      },
+      "why": "They extend at touchdown and start the autobrake."
+    },
+    {
+      "id": "autobrake",
+      "title": "Autobrake LO",
+      "instruction": "Press AUTO BRK LO.",
+      "targets": [
+        "autobrake.lo"
+      ],
+      "expect": {
+        "ab.autobrake": 1
+      },
+      "why": "LO for a long, dry runway (example)."
+    },
+    {
+      "id": "stable",
+      "title": "Stabilised",
+      "kind": "check",
+      "instruction": "Check: on the localizer and glideslope, flaps FULL, gear down, speed VAPP. “Landing checklist complete.”",
+      "frame": [
+        "display.pfd1"
+      ],
+      "why": "Not stable by 1,000 ft = go around."
+    }
+  ]
+}

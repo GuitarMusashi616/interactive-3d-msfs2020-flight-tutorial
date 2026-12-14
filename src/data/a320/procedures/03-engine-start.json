@@ -1,0 +1,159 @@
+{
+  "id": "engine-start",
+  "title": "Engine start",
+  "phase": "Engine start",
+  "order": 3,
+  "summary": "Automatic start of engine 2 then engine 1 with the ENG MODE selector and the ENG MASTER switches.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A320 practice (iniBuilds A320neo V2 in MSFS); not an official Airbus or iniBuilds procedure. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds documentation and the aircraft checklist as the reference.",
+  "steps": [
+    {
+      "id": "beacon",
+      "title": "Beacon on",
+      "instruction": "Switch the BEACON on.",
+      "targets": [
+        "lights.beacon"
+      ],
+      "expect": {
+        "lights.beacon": true
+      },
+      "why": "The red anti-collision light warns the ground crew: engines are about to start."
+    },
+    {
+      "id": "idle",
+      "title": "Thrust levers IDLE",
+      "kind": "check",
+      "instruction": "Check both thrust levers are at IDLE.",
+      "frame": [
+        "throttle_l"
+      ],
+      "expect": {
+        "throttle.0": 1,
+        "throttle.1": 1
+      },
+      "why": "An engine must never start with thrust set."
+    },
+    {
+      "id": "bleed",
+      "title": "APU bleed on",
+      "kind": "check",
+      "instruction": "Check the APU BLEED is ON (blue): the starters need its air.",
+      "frame": [
+        "apu.bleed"
+      ],
+      "expect": {
+        "ab.apuBleed": true,
+        "ab.apuAvail": true
+      },
+      "why": "No bleed air, no start."
+    },
+    {
+      "id": "mode",
+      "title": "ENG MODE IGN/START",
+      "instruction": "Turn the ENG MODE selector to IGN/START (left-click). The ENG page appears on the lower ECAM.",
+      "targets": [
+        "eng.mode"
+      ],
+      "frame": [
+        "eng.mode",
+        "display.sd"
+      ],
+      "expect": {
+        "ab.engMode": 2
+      },
+      "why": "IGN/START arms the automatic start sequence (FADEC)."
+    },
+    {
+      "id": "m2",
+      "title": "ENG 2 MASTER on",
+      "instruction": "Switch ENG 2 MASTER on.",
+      "targets": [
+        "eng.master2"
+      ],
+      "expect": {
+        "eng.1.runStop": true
+      },
+      "why": "Engine 2 is started first (it powers the yellow hydraulic system used for the parking brake)."
+    },
+    {
+      "id": "w2",
+      "title": "Engine 2 stabilised",
+      "kind": "check",
+      "instruction": "Watch the E/WD: N2 rises, ignition, fuel flow, EGT peak, then N1 ~20 % and N2 ~59 % at idle.",
+      "frame": [
+        "display.ewd"
+      ],
+      "expect": {
+        "eng.1.running": true
+      },
+      "set": {
+        "eng.1.running": true
+      },
+      "detail": "Use ⏱ 4× to speed it up.",
+      "why": "About 40 seconds. Watch EGT: a hot start would be stopped by the FADEC."
+    },
+    {
+      "id": "m1",
+      "title": "ENG 1 MASTER on",
+      "instruction": "Switch ENG 1 MASTER on.",
+      "targets": [
+        "eng.master1"
+      ],
+      "expect": {
+        "eng.0.runStop": true
+      },
+      "why": "Same automatic sequence for engine 1."
+    },
+    {
+      "id": "w1",
+      "title": "Engine 1 stabilised",
+      "kind": "check",
+      "instruction": "Wait for engine 1 to reach idle.",
+      "frame": [
+        "display.ewd"
+      ],
+      "expect": {
+        "eng.0.running": true
+      },
+      "set": {
+        "eng.0.running": true
+      },
+      "why": "Both engines at idle: the engine generators take over the electrics."
+    },
+    {
+      "id": "norm",
+      "title": "ENG MODE NORM",
+      "instruction": "Turn the ENG MODE selector back to NORM (right-click).",
+      "targets": [
+        "eng.mode"
+      ],
+      "expect": {
+        "ab.engMode": 1
+      },
+      "why": "Ends the start sequence and disarms continuous ignition."
+    },
+    {
+      "id": "apu_bleed_off",
+      "title": "APU BLEED off",
+      "instruction": "Press APU BLEED (ON goes out).",
+      "targets": [
+        "apu.bleed"
+      ],
+      "expect": {
+        "ab.apuBleed": false
+      },
+      "why": "The engines now supply the bleed air."
+    },
+    {
+      "id": "apu_off",
+      "title": "APU MASTER off",
+      "instruction": "Press APU MASTER SW to shut the APU down.",
+      "targets": [
+        "apu.master"
+      ],
+      "expect": {
+        "ab.apuMaster": false
+      },
+      "why": "Not needed any more: it cools down and stops by itself."
+    }
+  ]
+}

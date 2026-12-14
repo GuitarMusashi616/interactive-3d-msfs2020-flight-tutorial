@@ -1,24 +1,40 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# Interactive 3D MSFS 2020 flight tutorial: CJ4 cockpit trainer
+# Interactive 3D MSFS 2020 flight tutorial: CJ4 and A320neo cockpit trainer
 
-A personal 3D cockpit rehearsal trainer for the **Cessna Citation CJ4 in Microsoft Flight Simulator 2020**.
-It renders the real CJ4 virtual cockpit from your own MSFS install, then walks you through procedures
-step by step. It highlights each control, says how to operate it in MSFS, and checks that you click the right one.
+A personal 3D cockpit rehearsal trainer for two Microsoft Flight Simulator 2020 aircraft: the
+**Cessna Citation CJ4** and the **Airbus A320neo V2 (iniBuilds)**. It renders the real virtual cockpit
+from your own MSFS install, then walks you through a whole flight step by step, between any two airports
+you pick. It highlights each control, says how to operate it in MSFS, checks that you click the right one,
+and plays synthesized cockpit sounds.
 
 > ⚠️ **Personal use only.** The 3D model and textures come from your local MSFS installation and are
 > converted into `assets-local/`, which is **git-ignored and must never be committed or shared**.
-> The procedures are **examples: verify them in the sim**. They are beginner sim targets, not real-world CJ4 data.
+> The procedures are **examples: verify them in the sim**. They are beginner sim targets, not real-world CJ4
+> or A320 data.
 
 Created in [T3 Code](https://t3.codes).
 
+## Live version (GitHub Pages)
+
+**<https://guitarmusashi616.github.io/interactive-3d-msfs2020-flight-tutorial/>**
+
+The hosted copy is served from the `gh-pages` branch. To update it after changing the code, run
+`npm run deploy-pages` ([`scripts/deploy-pages.mjs`](scripts/deploy-pages.mjs)): it type checks, builds for
+the `/<repo>/` sub-path and force-pushes `dist/` to `gh-pages`. It refuses to deploy if any converted MSFS
+file ends up in `dist/`.
+
+The hosted copy has **no 3D cockpit or exterior models**: they come from your own MSFS install and are never
+published. You can still pick an aircraft and route and read the lessons in the side panel. For the full 3D
+trainer, clone the repository and follow [Setup](#setup).
+
 ## Setup
 
-Requirements: Node.js ≥ 20 (Linux / WSL), and MSFS 2020 installed (default path `/mnt/d/MSFS 2020`).
+Requirements: Node.js ≥ 22 (Linux / WSL), and MSFS 2020 installed (default path `/mnt/d/MSFS 2020`).
 
 ```bash
 npm install
-npm run setup-assets              # builds assets-local/ from /mnt/d/MSFS 2020 (≈6 s)
+npm run setup-assets              # builds assets-local/<aircraft>/ for every installed aircraft (CJ4 ≈6 s, A320 ≈75 s)
 npm run dev                       # http://localhost:5173
 ```
 
@@ -26,19 +42,53 @@ Options for the asset step:
 
 ```bash
 npm run setup-assets -- --msfs "/mnt/e/Games/MSFS 2020"   # or MSFS_ROOT=... npm run setup-assets
-npm run setup-assets -- --lod 1                            # lighter model (LOD00 is the default)
+npm run setup-assets -- --aircraft a320                    # one aircraft only (cj4 | a320 | all)
+npm run setup-assets -- --lod 1                            # lighter cockpit model (LOD00 is the default)
+npm run setup-assets -- --ext-lod 1                        # exterior LOD (CJ4 default 00, A320 default 02)
 npm run setup-assets -- --max-size 2048                    # full-res textures (default 1024)
 npm run setup-assets -- --no-exterior                      # cockpit only (no ✈ Outside view)
 ```
 
-Other scripts: `npm run build` (type check + production build), `npm run typecheck`,
-`npm run check-controls` (checks that every mapped node exists in the converted model, that procedure
-targets, CDU key sequences and state paths are valid; `-- --quiet` prints only problems).
+An aircraft that is not installed is skipped. The A320 needs the base `microsoft-aircraft-a320neo` package;
+the iniBuilds V2 update (`microsoft-aircraft-a320neo-enhanced`) is used on top of it when present.
+
+Other scripts:
+
+- `npm run build`: type check + production build. `npm run typecheck`: types only.
+- `npm run check-controls`: for each aircraft, checks that every mapped node exists in the converted model and
+  that procedure targets, CDU / MCDU key sequences and state paths are valid. `-- --aircraft a320` checks
+  one aircraft; `-- --quiet` prints only problems.
+- `npm run test-procedures`: runs every procedure of both aircraft against the simulation, on several
+  routes, and reports steps that can't be completed.
+- `npm test`: all three of the above.
+- `npm run deploy-pages`: publish the hosted copy to GitHub Pages (see [Live version](#live-version-github-pages)).
+
+## Choosing the aircraft and the flight
+
+The **☰** button (or the route link under the panel title) opens the setup menu. It also opens by itself
+on the first visit.
+
+- **Aircraft**: CJ4 or A320neo. A card is greyed out until `setup-assets` has converted that aircraft.
+- **From / To**: 15 built-in airports (KJFK, KBOS, KLAX, KSFO, KORD, KATL, KDEN, KSEA, KMIA, CYYZ, EGLL, LFPG,
+  EHAM, EDDF, LEMD), with a departure and an arrival runway each ("Auto" picks the one best aligned with
+  the route). The route must be at least 100 NM and within the aircraft's range (CJ4 2,000 NM,
+  A320 3,400 NM).
+- **Cruise level**: from 6,000 ft up to what the route length allows (at most FL450 for the CJ4 and FL390 for
+  the A320).
+- **Sound**: see [Sound](#sound).
+
+**Start flight** reloads the cockpit and restarts the lessons for the new aircraft and route. Your choice is
+saved in the browser.
+
+Every route except KJFK → KBOS is **generated**: the trainer builds a fictional SID, an airway (`EX1`), an
+approach transition fix and an ILS for the chosen runways (see [`src/sim/navdb.ts`](src/sim/navdb.ts)).
+The procedures are templates (`{origin}`, `{sid}`, `{crzAlt}`, `{vr}`…, filled by
+[`src/data/vars.ts`](src/data/vars.ts)), so every lesson works on any route.
 
 ## Using the trainer
 
-The trainer flies one example trip, **KJFK → KBOS**, from cold & dark to shutdown, in 12 procedures
-grouped by phase (picker at the top of the panel):
+The trainer flies the chosen trip (by default **KJFK → KBOS**) from cold & dark to shutdown, in 12
+procedures grouped by phase (picker at the top of the panel). For the CJ4 they are:
 
 | # | Procedure | Starts |
 |---|---|---|
@@ -55,6 +105,23 @@ grouped by phase (picker at the top of the panel):
 | 11 | Landing (minimums, AP off, idle, touchdown, speedbrake) | 3 NM final |
 | 12 | After landing & shutdown | rolling out at KBOS |
 
+For the A320neo, the same 12 phases follow the Airbus flow:
+
+| # | Procedure | Highlights |
+|---|---|---|
+| 1 | Cold & dark → power up | BAT 1/2, EXT PWR, ADIRS to NAV, APU MASTER / START / BLEED, seat belts |
+| 2 | MCDU setup (FMGC) | INIT (FROM/TO, flight number, CRZ FL), F-PLN lateral revisions (runway, SID, airway), INIT B fuel, PERF TAKE OFF (V1 / VR / V2, FLEX) |
+| 3 | Engine start | ENG MODE IGN/START, ENG 2 then ENG 1 MASTER, APU off |
+| 4 | Before taxi & taxi | flight directors, flaps 1, ground spoilers ARM, auto brake MAX, T.O CONFIG, park brake off |
+| 5 | Before takeoff | FCU altitude, NAV armed, strobes, landing lights |
+| 6 | Takeoff | FLX detent, FMA check, rotate, gear up, thrust reduction |
+| 7 | Climb | CL detent, AP 1, flaps 0, FCU altitude, managed climb |
+| 8 | Cruise & arrival setup | ARRIVAL (ILS, VIA), PERF APPR (QNH, minimums, VAPP) |
+| 9 | Managed descent | FCU altitude, push the ALT knob, top of descent |
+| 10 | ILS approach | LS, APPR, LOC / G/S capture, flaps 1–FULL, gear, auto brake |
+| 11 | Landing | minimums, AP off, "RETARD", reverse, 70 kt |
+| 12 | After landing & shutdown | spoilers / flaps up, APU, engines off, park brake, ADIRS off |
+
 Picking a procedure (or a step in the list) **fast-forwards** the aircraft: every earlier step is applied
 in order from cold & dark, then the procedure's start position is set. So the FMS route, V-speeds,
 engines and lights are already as you left them.
@@ -68,7 +135,9 @@ engines and lights are already as you left them.
   display in both modes, with a "Watch: …" callout beside it.
 - **Button lamps follow the aircraft**: the lit legends on the exterior-light, RUN/STOP, START, IGN and
   pitot-heat buttons (the model's `*_SEQ1` / `*_SEQ2` decals) light up when that system is on and the battery
-  is on (RUN on the RUN/STOP button; START while the engine is starting).
+  is on (RUN on the RUN/STOP button; START while the engine is starting). On the A320 the overhead Korry
+  buttons do the same (BAT OFF, EXT PWR AVAIL / ON, GEN FAULT, APU MASTER / AVAIL, APU BLEED, PACK OFF,
+  ADIRS ON BAT), as do the FCU AP1 / A/THR / LOC / APPR bars, AUTO BRK, the gear lights and the ECAM page keys.
 - **Practice mode**: you only get the instruction; press **Hint**, or make 2 wrong clicks, to reveal the target.
 - **Steps are checked against the simulated aircraft**, not just against clicks: "Flaps 15" completes when the
   flaps are at 15, "HDG mode" when the FMA shows HDG, a CDU step when the FMS holds the entry. Steps that
@@ -113,16 +182,16 @@ Right-drag orbits and the wheel dollies. A patch of apron and a soft shadow are 
 ground. Step callouts and target outlines are hidden from outside; **⌂ Seat** or Ctrl+Space gets you back in.
 The exterior is also visible from the cockpit (wings, engines, nose), as in MSFS.
 
-**Yokes** start at the neutral, level pose from the model's own animations (the middle of
+**Yokes** (CJ4) start at the neutral, level pose from the model's own animations (the middle of
 `HANDLING_YOKE_Lever_StickLR` / `StickForeAft`, which is where `CJ4_Cockpit.xml` puts zero input). Click a
 yoke column or its base to hide / show it, as in MSFS (`HANDLING_Yoke_Hider_1/2`, clickable
 `…_Hider_1_Add_2` base). **Hide yokes** in the panel does both. Hiding is never a wrong click, and it stays
 as you set it across steps and procedures. Only on steps that use the yoke (trim, rotate) is the pilot's
 yoke shown, and it disappears again afterwards.
 
-### CDU
+### CDU / MCDU
 
-The pilot's CDU is a working, simplified FMS: pages, line-select keys, a scratchpad, MOD/EXEC.
+The pilot's CDU (CJ4) or MCDU (A320) is a working, simplified FMS: pages, line-select keys, a scratchpad, MOD/EXEC.
 Enter data by clicking the 3D keys, using **CDU ⧉** (pop-out copy, like MSFS), or by clicking the CDU
 screen and typing:
 
@@ -135,17 +204,24 @@ screen and typing:
 | PgUp / PgDn | PREV / NEXT |
 | Esc | leave the CDU |
 
-Pages: INDEX, STATUS, POS INIT, FPLN (origin, destination, origin runway, VIA/TO rows), LEGS (altitude
+On the A320 MCDU, F1–F6 / Shift+F1–F6 are the LSKs too. There is no EXEC key (a temporary flight plan is
+inserted with its LSK). PgUp / PgDn are the ← / → slew keys and Shift+PgUp / PgDn are ↑ / ↓ (scroll).
+
+CJ4 pages: INDEX, STATUS, POS INIT, FPLN (origin, destination, origin runway, VIA/TO rows), LEGS (altitude
 constraints, e.g. `11000A`, `FL240`), DEP/ARR (runways, SIDs, approaches, transitions), PERF menu /
 PERF INIT / TAKEOFF REF / APPROACH REF (with SEND), PROG, TUN (NAV1 / COM1) and DIR.
 
-**Navigation data is a tiny built-in example** ([`src/sim/navdb.ts`](src/sim/navdb.ts)): KJFK, KBOS,
-a few VORs, a fictional SID (`TRNG1`), airway (`EX1`) and approach fixes (`CF04R`, `FF04R`). V-speeds come
-from a made-up formula. None of it is real data.
+A320 MCDU pages: INIT A / INIT B, F-PLN (lateral revision → DEPARTURE / ARRIVAL / AIRWAYS), temporary
+flight plan with INSERT / ERASE, PERF (TAKE OFF, CLB, CRZ, DES, APPR), FUEL PRED, PROG, RAD NAV, DIR TO,
+DATA and MENU.
+
+**Navigation data is a small built-in example** ([`src/sim/navdb.ts`](src/sim/navdb.ts)): 15 airports with
+simplified runways, a few VORs and, for each flight, a generated fictional SID, airway and approach. V-speeds
+come from a made-up formula. None of it is real data.
 
 ### Displays and simulation
 
-The PFDs, MFDs, standby and CDUs are drawn on canvases mapped onto the real screen meshes:
+The screens are drawn on canvases mapped onto the real screen meshes. CJ4:
 
 - **PFD**: flight-mode annunciator (lateral / AP-YD / vertical, active green, armed white, V-prefix with
   VNAV), attitude with FD cue, speed tape with V-speed bugs and speed target, altitude tape with the
@@ -156,25 +232,70 @@ The PFDs, MFDs, standby and CDUs are drawn on canvases mapped onto the real scre
 - Power: BATTERY powers the standby and the pilot's PFD / MFD; AVIONICS powers the right side and the CDUs
   (simplified).
 
-[`src/sim/sim.ts`](src/sim/sim.ts) is a small state model: electrics, lights, engines (start sequence,
+A320neo (the screen meshes are cut-outs of shared texture atlases; the trainer remaps each one to its own canvas):
+
+- **PFD**: FMA (A/THR, vertical, lateral, AP / FD / A/THR status), attitude with FD bars, speed tape with the
+  speed target, VLS strip and V1 / V2, altitude tape with the FCU altitude, VSI, heading tape, ILS LOC / G/S
+  scales, radio altitude.
+- **ND**: ROSE LS / VOR / NAV, ARC and PLAN with range, the route, the ILS course and frequency.
+- **E/WD**: N1, EGT, N2, FF, thrust limit (TOGA / FLX / MCT / CLB), flaps / slats, T.O and LDG memos.
+- **SD**: ENG, BLEED, ELEC, FUEL, APU, DOOR and WHEEL pages (picked automatically by flight phase, or with
+  the ECAM control panel keys); the other keys show a cruise summary.
+- **ISIS**, both **MCDUs**, the **FCU** windows (SPD / HDG / ALT / V/S with managed dots) and baro windows.
+- Power: the batteries, EXT PWR, the APU generator or the engine generators power the screens (simplified);
+  the ADIRS must be aligned (about 45 s here, several minutes in the aircraft) for attitude and the map.
+
+[`src/sim/sim.ts`](src/sim/sim.ts), with [`cj4.ts`](src/sim/cj4.ts) and [`a320.ts`](src/sim/a320.ts),
+is a small state model. CJ4: electrics, lights, engines (start sequence,
 spool, ITT), throttle detents (IDLE / CRU / CLB / TO), flaps, gear, brakes, autopilot modes (ROL, HDG, NAV,
 LOC, TO / PIT, FLC, VS, ALT, ALTS, VPATH, GS; AP, YD, FD, VNAV, APPR, ½ bank, NAV source) and a very simple
 flight model that always follows the flight director. Levers in the cockpit model follow it (flaps at 15 =
 the middle of the flap animation, gear, throttles, switches, knobs).
+
+A320: batteries, external power, APU start (N to 95 %, AVAIL), APU bleed, ADIRS alignment, engine start by ENG
+MODE + MASTER (N2, EGT, FF), thrust levers with the IDLE / CL / FLX-MCT / TOGA detents and reverse, flaps 0–FULL,
+ground spoilers, auto brake, autothrust (SPEED / THR CLB / THR IDLE, "LVR CLB" reminder), managed and selected
+modes (SRS, CLB / OP CLB, DES / OP DES, ALT, ALT*, ALT CRZ, V/S, RWY, NAV, HDG, LOC, G/S, plus the "RETARD"
+reminder) and the FCU push / pull logic. The sidestick, thrust levers, flaps, speed brake, gear and park brake levers, engine
+masters, ADIRS knobs, light switches, FCU knobs and ND knobs follow the state. In the exterior, gear, flaps,
+slats, spoilers, reversers and the engine fans move, and the lights glow.
 
 The **sky** is procedural: a gradient dome with a sun, an fbm cloud layer at about 5,500 ft, fbm terrain
 and both airports (runway with markings, taxiway, apron, hangars, tower). It is rendered into a cube map
 from the pilot's eye only when the aircraft moves, so it costs almost nothing while parked. Terrain and
 airports share one distance-haze curve, so the runway fades into the horizon like the ground around it.
 
+## Sound
+
+All sounds are **synthesized** in the browser with the Web Audio API ([`src/audio/`](src/audio)); no sound
+files are read from MSFS. Audio starts at the first click or key press (browser autoplay rules) and pauses
+while the tab is hidden.
+
+- **Engines**: per-engine roar, turbine whine and fan buzz that follow N1 / N2, panned left / right; the APU.
+- **Airflow and ground**: wind noise rising with airspeed (louder with the gear and speed brakes out), tyre
+  roll and runway-joint thumps, the touchdown thump (harder for a firmer landing).
+- **Cockpit**: avionics fans, igniter ticks, clicks for buttons, switches, knobs, keys and levers, the gear
+  and flap motors.
+- **Alerts**: master caution chime, autopilot disconnect (the A320 cavalry charge, the CJ4 warble), the
+  altitude alert, the seat-belt chime.
+- **Callouts** (speech synthesis): the radio-altitude callouts (A320 2,500 … 10, CJ4 1,000 / 500 / 100 … 10),
+  "hundred above", "minimums" and the A320 "retard".
+- **Trainer**: soft tones for a correct step, a wrong click and a completed procedure.
+
+The setup menu has an on / off switch, a callouts switch, volume sliders (master, engines, cockpit, alerts,
+trainer) and a **Test** button.
+
 ## Asset pipeline (`scripts/setup-assets.mjs`)
 
-It reads from the game folder **read-only** and writes only to `assets-local/cj4/` (git-ignored; the
+It reads from the game folder **read-only** and writes only to `assets-local/<aircraft>/` (git-ignored; the
 script refuses to run if `.gitignore` doesn't list `assets-local/`).
 
-1. Copies `asobo-aircraft-cj4/.../model/CJ4_Cockpit_LOD00.gltf` + `.bin` and the exterior
-   `CJ4_LOD00.gltf` + `.bin` (written as `cockpit.*` and `exterior.*`). The exterior's skinned meshes
-   (ground crew, wires) are dropped.
+1. Copies the cockpit and exterior glTF + `.bin` (written as `cockpit.*` and `exterior.*`):
+   `asobo-aircraft-cj4/.../CJ4_Cockpit_LOD00` and `CJ4_LOD00`; for the A320
+   `microsoft-aircraft-a320neo[-enhanced]/.../model.Interior/A320NEO_INT_LOD00` (cabin seats behind the
+   cockpit are cut off) and `model/A320NEO_EXT_LOD02`. Package overlays are merged: a file in the iniBuilds
+   `-enhanced` package wins over the base one. Skinned meshes (ground crew, wires) are dropped. The A320 wing
+   skin, which is skinned to the wing-flex bones, is kept as a static mesh.
 2. **Un-optimizes the MSFS glTF** (`ASOBO_asset_optimized`). The original isn't standard glTF:
    - primitives share one big index buffer and use `extras.ASOBO_primitive` (`StartIndex`, `PrimitiveCount`,
      `BaseVertexIndex`), so the script re-bases them into per-primitive `uint32` index accessors;
@@ -191,11 +312,14 @@ script refuses to run if `.gitignore` doesn't list `assets-local/`).
 5. Writes `meta.json` (pilot eye from `cameras.cfg`, texture reports, whether the exterior was converted)
    and `node-names.txt` (cockpit nodes).
 
+The app checks for `assets-local/<aircraft>/meta.json` to know which aircraft are available.
+
 Vite serves `assets-local/` at `/assets-local/` in dev/preview only. It is never copied into `dist/`.
 
 ## Adding a control mapping
 
-Control ids map to glTF node names in [`src/data/controls.json`](src/data/controls.json):
+Control ids map to glTF node names in `src/data/<aircraft>/controls.json`
+([CJ4](src/data/cj4/controls.json), [A320](src/data/a320/controls.json)):
 
 ```jsonc
 "ap.appr": {
@@ -207,15 +331,19 @@ Control ids map to glTF node names in [`src/data/controls.json`](src/data/contro
 }
 ```
 
-Find node names with the **Control inspector**, in `assets-local/cj4/node-names.txt`, or in the game's
-`model/CJ4_Cockpit.xml` (`NODE_ID` / `ANIM_NAME` parameters and `<Component Node="…">`). Then run
-`npm run check-controls`.
+Find node names with the **Control inspector**, in `assets-local/<aircraft>/node-names.txt`, or in the
+game's model XML (e.g. `model/CJ4_Cockpit.xml`: `NODE_ID` / `ANIM_NAME` parameters and
+`<Component Node="…">`). Lamps, screens, hidden nodes and lever animations are set per
+aircraft in [`src/scene/cockpitConfig.ts`](src/scene/cockpitConfig.ts). Then run `npm run check-controls`.
 
 ## Adding a procedure step
 
-Procedures are JSON files in [`src/data/procedures/`](src/data/procedures). Every file there is loaded
+Procedures are JSON files in `src/data/<aircraft>/procedures/`
+([CJ4](src/data/cj4/procedures), [A320](src/data/a320/procedures)). Every file there is loaded
 automatically, sorted by `order`, and validated with zod ([`src/data/schema.ts`](src/data/schema.ts)).
-Errors show in the app.
+Errors show in the app. Strings may use route variables such as `{origin}`, `{dest}`, `{depRwy}`, `{sid}`,
+`{airway}`, `{iaf}`, `{crzAlt}`, `{vr}` (see [`src/data/vars.ts`](src/data/vars.ts)); a string that is only
+`"{name}"` with a numeric value becomes a number. Run `npm test` after editing.
 
 ```jsonc
 {
@@ -246,8 +374,9 @@ Three kinds of step:
 
 - `expect` maps a dotted state path to a value, `{ "min": …, "max": … }` (numbers or references such as
   `"vr"`, `"v2+15"`), `{ "in": [ … ] }` or `{ "includes": … }`. Paths: `elec`, `lights`, `eng.0`, `throttle.0`
-  (0 IDLE … 3 TO), `flaps`, `gear`, `fgc` (autopilot), `flight`, `fms`, plus `fmsWork` (the plan being
-  edited, MOD or active), `fmsMod`, `vr`, `v2`.
+  (CJ4: 0 IDLE … 3 TO; A320: the lever position 0 REV … 1 TOGA), `flaps`, `gear`, `fgc` (autopilot),
+  `flight`, `fms`, `ab` (A320 systems: APU, ADIRS, ENG MODE…), plus `fmsWork` (the plan being edited, MOD
+  or active), `fmsMod`, `vr`, `v2`, `vapp`.
 - `match: "all"` needs every target (e.g. both throttles). `set` writes extra state when the step is skipped
   or fast-forwarded (scalar `expect` values are applied automatically).
 - `npm run check-controls` validates targets, key tokens and state paths.
@@ -255,13 +384,18 @@ Three kinds of step:
 ## Project layout
 
 ```
-scripts/setup-assets.mjs    MSFS → assets-local/ converter (personal use)
-scripts/check-controls.mjs  mapping sanity check
-src/data/                   controls.json, procedures/*.json (12 phases), zod schema
-src/sim/                    simulation (sim.ts), FMS / CDU (fms.ts), example nav DB, step ↔ sim glue (flow.ts)
-src/displays/               canvas PFD / MFD / standby / CDU drawn onto the screen meshes
-src/store.ts                zustand trainer state (steps, modes, click checking, fast-forward)
-src/scene/                  R3F scene: cockpit + exterior models and animations, sky, camera rig (walking),
-                            highlight, step callout, dev hook
-src/ui/                     side panel, pop-out CDU, toast / instruction bar, inspector
+scripts/setup-assets.mjs     MSFS → assets-local/<aircraft>/ converter (personal use)
+scripts/check-controls.mjs   mapping sanity check
+scripts/test-procedures.mjs  runs every procedure against the simulation on several routes
+scripts/deploy-pages.mjs     builds the hosted copy (no MSFS assets) and pushes it to gh-pages
+src/config.ts, aircraft.ts   chosen aircraft / route / sound settings; per-aircraft profiles (detents, eye, range)
+src/data/<aircraft>/         controls.json, procedures/*.json (12 phases); schema.ts, vars.ts (route templating)
+src/sim/                     simulation (sim.ts + cj4.ts / a320.ts), FMS (fms.ts), CJ4 CDU (cdu.ts),
+                             A320 MCDU (mcdu.ts), nav DB + route generator (navdb.ts, routeplan.ts)
+src/displays/                canvas screens drawn onto the screen meshes (draw.ts CJ4, drawA320.ts A320)
+src/audio/                   Web Audio engine and the driver that turns sim events into sounds
+src/store.ts                 zustand trainer state (steps, modes, click checking, fast-forward)
+src/scene/                   R3F scene: cockpit + exterior models and animations (cockpitConfig.ts), sky,
+                             camera rig (walking), highlight, step callout, dev hook
+src/ui/                      setup menu, side panel, pop-out CDU / MCDU, toast / instruction bar, inspector
 ```

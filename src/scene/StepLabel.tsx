@@ -7,7 +7,7 @@ import { currentStep, highlightActive, highlightTargets, useTrainer } from '../s
 import { entryHint } from '../sim/flow';
 import { useSim } from '../sim/sim';
 import { progressLines } from '../ui/progress';
-import { cameraOutside, CDU_FRAME, controlBox } from './registry';
+import { cameraOutside, cduFrame, controlBox } from './registry';
 
 /**
  * Step callout: a card holding the instruction and the MSFS "how to" (or the CDU key sequence / a
@@ -41,7 +41,7 @@ function useCalloutSpec(): CalloutSpec | null {
     if (!active || step.kind === 'check') return null;
     if (step.kind === 'cdu') {
       const t = highlightTargets(step, clicked).filter((id) => id !== 'cdu.screen');
-      return { anchor: t[0] ?? 'cdu.screen', avoid: CDU_FRAME, others: [], kind: 'cdu' };
+      return { anchor: t[0] ?? 'cdu.screen', avoid: cduFrame(), others: [], kind: 'cdu' };
     }
     const t = highlightTargets(step, clicked);
     if (!t.length) return null;

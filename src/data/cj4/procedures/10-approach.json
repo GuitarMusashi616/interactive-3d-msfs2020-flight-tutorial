@@ -5,16 +5,16 @@
   "order": 10,
   "start": "approach",
   "summary": "Tune the ILS, LOC1 source, arm APPR, configure on the glideslope.",
-  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The KJFK→KBOS flight, the TRNG1 departure, the EX1 airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
   "steps": [
     {
       "id": "tune",
-      "title": "Tune ILS 110.30",
+      "title": "Tune ILS {ilsFreq}",
       "kind": "cdu",
-      "instruction": "Press TUN, type 110.30, then LSK 2L (NAV1).",
+      "instruction": "Press TUN, type {ilsFreq}, then LSK 2L (NAV1).",
       "keys": [
         "TUN",
-        "110.30",
+        "{ilsFreq}",
         "L2"
       ],
       "targets": [
@@ -22,7 +22,7 @@
         "cdu.l2"
       ],
       "expect": {
-        "fms.nav1": "110.30"
+        "fms.nav1": "{ilsFreq}"
       },
       "why": "The ILS needs its frequency in NAV1 (example frequency: check the chart)."
     },
@@ -115,12 +115,12 @@
     {
       "id": "missed",
       "title": "Missed-approach altitude",
-      "instruction": "Set the ALT selector to the missed-approach altitude (3000 ft in this example).",
+      "instruction": "Set the ALT selector to the missed-approach altitude ({cfAlt} ft in this example).",
       "targets": [
         "ap.alt_knob"
       ],
       "expect": {
-        "fgc.altSel": 3000
+        "fgc.altSel": "{cfAlt}"
       },
       "why": "If you go around, the FD climbs to this altitude."
     },

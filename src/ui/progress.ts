@@ -1,5 +1,6 @@
 import type { Step } from '../data/schema';
-import { DETENTS, derived, getPath, type SimState } from '../sim/sim';
+import { derived, getPath, type SimState } from '../sim/sim';
+import { PROFILES } from '../aircraft';
 
 const LABELS: Record<string, string> = {
   'fgc.altSel': 'ALT SEL',
@@ -16,10 +17,17 @@ const LABELS: Record<string, string> = {
   'flight.alt': 'Altitude',
   'eng.0.n2': 'L N2',
   'eng.1.n2': 'R N2',
+  'ab.apuN': 'APU N',
+  'ab.irsAlign': 'IRS align',
+  'ab.engMode': 'ENG MODE',
+  'ab.ndRange': 'ND range',
 };
 
-function fmt(path: string, v: unknown): string {
-  if (path.startsWith('throttle.') && typeof v === 'number') return DETENTS[v] ?? String(v);
+function fmt(path: string, v: unknown, s: SimState): string {
+  const p = PROFILES[s.aircraft];
+  if (path.startsWith('throttle.') && typeof v === 'number') return p.detents[v] ?? String(v);
+  if (path === 'flaps' && typeof v === 'number') return p.flapLabel(v);
+  if (path === 'ab.irsAlign' && typeof v === 'number') return `${Math.round(v * 100)} %`;
   if (typeof v === 'number') return Number.isInteger(v) ? String(v) : v.toFixed(1);
   return String(v);
 }
@@ -33,10 +41,10 @@ export function progressLines(step: Step | undefined, s: SimState): string[] {
     const label = LABELS[path];
     if (!label) continue;
     const v = getPath(d, path);
-    if (typeof exp === 'number') out.push(`${label}: ${fmt(path, v)} → ${fmt(path, exp)}`);
+    if (typeof exp === 'number') out.push(`${label}: ${fmt(path, v, s)} → ${fmt(path, exp, s)}`);
     else if (exp && typeof exp === 'object' && ('min' in exp || 'max' in exp)) {
       const lim = [exp.min != null ? `≥ ${exp.min}` : '', exp.max != null ? `≤ ${exp.max}` : ''].filter(Boolean).join(' ');
-      out.push(`${label}: ${fmt(path, typeof v === 'number' ? Math.round(v) : v)} (${lim})`);
+      out.push(`${label}: ${fmt(path, typeof v === 'number' && path !== 'ab.irsAlign' ? Math.round(v) : v, s)} (${lim})`);
     }
   }
   return out;

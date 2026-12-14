@@ -62,7 +62,7 @@ export function TargetHighlight() {
   });
   // No glow fill on the target: a cyan fill reads as the button's own lamp being lit (that then
   // "goes out" when clicked). The pulsing screen-space outline carries the highlight, and the real
-  // button lamps (Cockpit LAMPS) follow the simulator.
+  // button lamps (cockpitConfig lamps) follow the simulator.
   useDimming(meshes.length > 0 && !outside);
 
   return (

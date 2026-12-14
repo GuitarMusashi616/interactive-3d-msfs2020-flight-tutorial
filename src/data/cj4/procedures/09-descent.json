@@ -5,17 +5,17 @@
   "order": 9,
   "start": "descent",
   "summary": "Let VNAV fly the descent profile to the approach constraints.",
-  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The KJFK→KBOS flight, the TRNG1 departure, the EX1 airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
   "steps": [
     {
       "id": "alt",
-      "title": "ALT selector 3000",
-      "instruction": "Set the ALT selector down to 3000 ft (lowest altitude you are cleared to).",
+      "title": "ALT selector {cfAlt}",
+      "instruction": "Set the ALT selector down to {cfAlt} ft (lowest altitude you are cleared to).",
       "targets": [
         "ap.alt_knob"
       ],
       "expect": {
-        "fgc.altSel": 3000
+        "fgc.altSel": "{cfAlt}"
       },
       "detail": "Spin the wheel quickly (or hold Shift) for 1,000 ft steps.",
       "why": "VNAV will not descend below the selected altitude: set it lower first."
@@ -44,9 +44,9 @@
         "fgc.vert": "VPTH"
       },
       "set": {
-        "flight.lat": 41.6408,
-        "flight.lon": -72.5478,
-        "fms.activeLeg": 4
+        "flight.lat": "{todLat}",
+        "flight.lon": "{todLon}",
+        "fms.activeLeg": "{todLeg}"
       },
       "detail": "A few minutes at cruise first: use ⏱ 8× or 16×.",
       "why": "VPATH = following the computed 3° descent path to the next constraint."
@@ -78,21 +78,21 @@
     },
     {
       "id": "valt",
-      "title": "Level at the PUT constraint",
+      "title": "Level at the {iaf} constraint",
       "kind": "check",
-      "instruction": "VNAV levels off at 11,000 ft for the PUT constraint (VALT).",
+      "instruction": "VNAV levels off at {iafAltText} ft for the {iaf} constraint (VALT).",
       "frame": [
         "display.pfd1"
       ],
       "expect": {
         "fgc.vert": "ALT",
         "flight.alt": {
-          "max": 11600
+          "max": "{iafAltMax}"
         }
       },
       "set": {
-        "flight.alt": 11000,
-        "fgc.holdAlt": 11000,
+        "flight.alt": "{iafAlt}",
+        "fgc.holdAlt": "{iafAlt}",
         "flight.vs": 0
       },
       "detail": "About 6–7 minutes: use ⏱ 8× or 16×.",

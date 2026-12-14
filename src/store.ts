@@ -1,8 +1,14 @@
 import { create } from 'zustand';
-import { DATA, type Procedure, type Step } from './data/schema';
+import { DATA, loadData, type Procedure, type Step } from './data/schema';
+import { currentAircraft } from './config';
+import { PROFILES } from './aircraft';
 import { CDU_KEYS, type CduKey } from './sim/fms';
 import { applyStep, computeStart } from './sim/flow';
-import { checkExpect, getSimState, RCLICK_CONTROLS, useSim, WHEEL_CONTROLS } from './sim/sim';
+import { checkExpect, getSimState, RCLICK_CONTROLS, syncRoute, useSim, WHEEL_CONTROLS } from './sim/sim';
+
+// The route database and the lesson data for the configured aircraft / route.
+syncRoute();
+loadData(currentAircraft());
 
 export type Mode = 'learn' | 'practice';
 export type CameraMode = 'look' | 'orbit';
@@ -27,7 +33,7 @@ export interface ClickInfo {
 
 /** Node names that look like interactive parts, so a click on them counts as a wrong attempt. */
 const INTERACTIVE_RE = /(push|knob|lever|switch|button|yoke|wheel)/i;
-const YOKE_TARGETS = new Set(['yoke', 'trim_switch']);
+const YOKE_TARGETS = new Set(['yoke', 'trim_switch', 'sidestick']);
 const CDU_KEY_SET = new Set<string>(CDU_KEYS);
 const isYokeHider = (id?: string) => id === 'yoke_hider_l' || id === 'yoke_hider_r';
 const isCduKey = (id?: string) => !!id && id.startsWith('cdu.') && CDU_KEY_SET.has(id.slice(4).toUpperCase());
@@ -90,6 +96,20 @@ interface TrainerState {
   setCduFocused: (v: boolean) => void;
   toggleCduPopout: () => void;
   toggleYokes: () => void;
+}
+
+/** A cockpit control was operated by the user (sound effects listen to this). */
+export interface ControlEvent {
+  id: string;
+  kind: 'click' | 'rclick' | 'wheel';
+}
+const controlListeners = new Set<(e: ControlEvent) => void>();
+export function onControl(fn: (e: ControlEvent) => void): () => void {
+  controlListeners.add(fn);
+  return () => controlListeners.delete(fn);
+}
+function emitControl(e: ControlEvent) {
+  for (const fn of controlListeners) fn(e);
 }
 
 const freshStep = { clickedTargets: [] as string[], wrongClicks: 0, hintRevealed: false };
@@ -221,7 +241,11 @@ export const useTrainer = create<TrainerState>((set, get) => {
       // The CDU screen focuses the CDU for typing; yoke hiding is a view helper. Neither is ever "wrong".
       if (id === 'cdu.screen') {
         set({ cduFocused: true });
-        fb('info', 'CDU focused: type on your keyboard (Backspace = CLR, F1–F6 = left LSKs, Shift+F1–F6 = right LSKs, Enter = EXEC). Esc to leave.');
+        const name = PROFILES[currentAircraft()].cduName;
+        fb(
+          'info',
+          `${name} focused: type on your keyboard (Backspace = CLR, F1–F6 = left LSKs, Shift+F1–F6 = right LSKs${name === 'CDU' ? ', Enter = EXEC' : ', Shift+PgUp/PgDn = ↑/↓'}). Esc to leave.`,
+        );
         return;
       }
       if (s.cduFocused && !isCduKey(id)) set({ cduFocused: false });
@@ -237,6 +261,7 @@ export const useTrainer = create<TrainerState>((set, get) => {
         fb('info', `That's the ${DATA.controls[id].label}: a display, there is nothing to press on it.`);
         return;
       }
+      if (id) emitControl({ id, kind });
       const step = currentStep(s);
       if (!step) {
         // Free play after the procedure: everything works.
@@ -280,6 +305,7 @@ export const useTrainer = create<TrainerState>((set, get) => {
         fb('info', `That's the ${DATA.controls[id].label}.${t.length ? ` This step uses the ${t.join(' / ')}.` : ''}`);
         return;
       }
+      emitControl({ id, kind: 'wheel' });
       run(id, 'wheel', info, dir, fast);
       if (step && !s.clickedTargets.includes(id)) set({ clickedTargets: [...s.clickedTargets, id] });
       get().evaluate();
@@ -361,8 +387,16 @@ export function humanize(nodeName: string): string {
     .toLowerCase();
 }
 
-/** Load the first procedure's start state once the module is imported. */
+/**
+ * (Re)load the trainer for the configured aircraft and route: lesson data, then the current (or
+ * first) procedure's start state. Called at startup and whenever the menu applies a new flight.
+ */
 export function initTrainer() {
-  loadSim(useTrainer.getState().procedureId);
-  useTrainer.setState(entering(useTrainer.getState().procedureId, 0));
+  syncRoute();
+  loadData(currentAircraft());
+  const cur = useTrainer.getState().procedureId;
+  const id = DATA.procedures.some((p) => p.id === cur) ? cur : (DATA.procedures[0]?.id ?? '');
+  useTrainer.setState({ procedureId: id, inspected: null, hovered: null, hoverControl: null, cduFocused: false });
+  loadSim(id);
+  useTrainer.setState((s) => ({ ...entering(id, 0), feedback: null, seatRequest: s.seatRequest + 1 }));
 }

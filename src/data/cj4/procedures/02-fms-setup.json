@@ -4,7 +4,7 @@
   "phase": "Preflight",
   "order": 2,
   "summary": "Program the FMS: position, origin / destination, departure, route, performance and V-speeds.",
-  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The KJFK→KBOS flight, the TRNG1 departure, the EX1 airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
   "steps": [
     {
       "id": "idx",
@@ -72,36 +72,36 @@
     },
     {
       "id": "origin",
-      "title": "Origin KJFK",
+      "title": "Origin {origin}",
       "kind": "cdu",
-      "instruction": "Type KJFK, then press LSK 1L (ORIGIN).",
+      "instruction": "Type {origin}, then press LSK 1L (ORIGIN).",
       "keys": [
-        "KJFK",
+        "{origin}",
         "L1"
       ],
       "targets": [
         "cdu.l1"
       ],
       "expect": {
-        "fmsWork.origin": "KJFK"
+        "fmsWork.origin": "{origin}"
       },
       "detail": "Typo? CLR deletes one character. Click the CDU screen to type with your keyboard instead.",
       "why": "Letters go into the scratchpad (bottom line); a line-select key moves the scratchpad into that field."
     },
     {
       "id": "dest",
-      "title": "Destination KBOS",
+      "title": "Destination {dest}",
       "kind": "cdu",
-      "instruction": "Type KBOS, then press LSK 1R (DEST).",
+      "instruction": "Type {dest}, then press LSK 1R (DEST).",
       "keys": [
-        "KBOS",
+        "{dest}",
         "R1"
       ],
       "targets": [
         "cdu.r1"
       ],
       "expect": {
-        "fmsWork.dest": "KBOS"
+        "fmsWork.dest": "{dest}"
       },
       "why": "The destination closes the plan; the title shows MOD FPLN because the change is not active yet."
     },
@@ -117,7 +117,7 @@
         "cdu.exec"
       ],
       "expect": {
-        "fms.act.dest": "KBOS",
+        "fms.act.dest": "{dest}",
         "fmsMod": false
       },
       "why": "Every FMS change is a MOD (modification) until you press EXEC. Forgetting EXEC is the #1 FMS mistake."
@@ -142,7 +142,7 @@
       "id": "dep",
       "title": "Departure page",
       "kind": "cdu",
-      "instruction": "Press LSK 1L (<DEP) for KJFK departures.",
+      "instruction": "Press LSK 1L (<DEP) for {origin} departures.",
       "keys": [
         "L1"
       ],
@@ -156,25 +156,25 @@
     },
     {
       "id": "rwy",
-      "title": "Runway 04L",
+      "title": "Runway {depRwy}",
       "kind": "cdu",
-      "instruction": "Select RW04L with LSK 1R.",
+      "instruction": "Select RW{depRwy} with LSK {depRwyLskText}.",
       "keys": [
-        "R1"
+        "{depRwyLsk}"
       ],
       "targets": [
-        "cdu.r1"
+        "cdu.{depRwyLskLower}"
       ],
       "expect": {
-        "fmsWork.depRwy": "04L"
+        "fmsWork.depRwy": "{depRwy}"
       },
       "why": "The runway sets the start of the route and the takeoff performance."
     },
     {
       "id": "sid",
-      "title": "SID TRNG1",
+      "title": "SID {sid}",
       "kind": "cdu",
-      "instruction": "Select the TRNG1 departure with LSK 1L.",
+      "instruction": "Select the {sid} departure with LSK 1L.",
       "keys": [
         "L1"
       ],
@@ -182,9 +182,9 @@
         "cdu.l1"
       ],
       "expect": {
-        "fmsWork.sid": "TRNG1"
+        "fmsWork.sid": "{sid}"
       },
-      "why": "A SID (standard instrument departure) is the published path from the runway to the en-route structure. TRNG1 is a fictional example."
+      "why": "A SID (standard instrument departure) is the published path from the runway to the en-route structure. {sid} is a fictional example."
     },
     {
       "id": "exec2",
@@ -198,7 +198,7 @@
         "cdu.exec"
       ],
       "expect": {
-        "fms.act.sid": "TRNG1",
+        "fms.act.sid": "{sid}",
         "fmsMod": false
       },
       "why": "Activates the departure."
@@ -217,39 +217,39 @@
       "expect": {
         "fms.page": "FPLN"
       },
-      "why": "The SID now shows as the first VIA/TO line (TRNG1 → MERIT); the dashed line below is where the route continues."
+      "why": "The SID now shows as the first VIA/TO line ({sid} → {sidEnd}); the dashed line below is where the route continues."
     },
     {
       "id": "via",
-      "title": "Airway EX1",
+      "title": "Airway {airway}",
       "kind": "cdu",
-      "instruction": "Type EX1, then press LSK 5L (VIA).",
+      "instruction": "Type {airway}, then press LSK 5L (VIA).",
       "keys": [
-        "EX1",
+        "{airway}",
         "L5"
       ],
       "targets": [
         "cdu.l5"
       ],
       "expect": {
-        "fmsWork.route.0.via": "EX1"
+        "fmsWork.route.0.via": "{airway}"
       },
-      "why": "VIA is how you get to the next point: an airway or DIRECT. EX1 is a fictional example airway MERIT–HFD–PUT."
+      "why": "VIA is how you get to the next point: an airway or DIRECT. {airway} is a fictional example airway {awyText}."
     },
     {
       "id": "to",
-      "title": "To PUT",
+      "title": "To {iaf}",
       "kind": "cdu",
-      "instruction": "Type PUT, then press LSK 5R (TO).",
+      "instruction": "Type {iaf}, then press LSK 5R (TO).",
       "keys": [
-        "PUT",
+        "{iaf}",
         "R5"
       ],
       "targets": [
         "cdu.r5"
       ],
       "expect": {
-        "fmsWork.route.0.to": "PUT"
+        "fmsWork.route.0.to": "{iaf}"
       },
       "why": "TO is where you leave the airway. The FMS fills in the waypoints in between."
     },
@@ -265,7 +265,7 @@
         "cdu.exec"
       ],
       "expect": {
-        "fms.act.route.0.to": "PUT",
+        "fms.act.route.0.to": "{iaf}",
         "fmsMod": false
       },
       "why": "Activates the route."
@@ -274,7 +274,7 @@
       "id": "legs",
       "title": "Review LEGS",
       "kind": "cdu",
-      "instruction": "Press LEGS and review the waypoints (RW04L, CCC, MERIT, HFD, PUT, KBOS).",
+      "instruction": "Press LEGS and review the waypoints ({legsText}).",
       "keys": [
         "LEGS"
       ],
@@ -320,18 +320,18 @@
     },
     {
       "id": "crz",
-      "title": "Cruise altitude FL240",
+      "title": "Cruise altitude {crzText}",
       "kind": "cdu",
-      "instruction": "Type 240, then press LSK 1R (CRZ ALT).",
+      "instruction": "Type {crzFl}, then press LSK 1R (CRZ ALT).",
       "keys": [
-        "240",
+        "{crzFl}",
         "R1"
       ],
       "targets": [
         "cdu.r1"
       ],
       "expect": {
-        "fms.perf.crzAlt": 24000
+        "fms.perf.crzAlt": "{crzAlt}"
       },
       "why": "The cruise altitude lets the FMS plan the climb and the top of descent."
     },

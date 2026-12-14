@@ -5,17 +5,17 @@
   "order": 7,
   "start": "climb",
   "summary": "Heading, FLC climb, NAV and the autopilot; watch the FMA.",
-  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The KJFK→KBOS flight, the TRNG1 departure, the EX1 airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
   "steps": [
     {
       "id": "hdg_set",
-      "title": "Heading bug 060",
-      "instruction": "ATC: \"fly heading 060\". Scroll the HDG knob to 060.",
+      "title": "Heading bug {vectorHdg3}",
+      "instruction": "ATC: \"fly heading {vectorHdg3}\". Scroll the HDG knob to {vectorHdg3}.",
       "targets": [
         "hdg_knob"
       ],
       "expect": {
-        "fgc.hdgBug": 60
+        "fgc.hdgBug": "{vectorHdg}"
       },
       "why": "Set the bug first, then select the mode."
     },
@@ -33,13 +33,13 @@
     },
     {
       "id": "alt_set",
-      "title": "ALT selector 10000",
-      "instruction": "ATC: \"climb and maintain 10,000\". Set the ALT selector to 10000.",
+      "title": "ALT selector {climbAlt}",
+      "instruction": "ATC: \"climb and maintain {climbAltText}\". Set the ALT selector to {climbAlt}.",
       "targets": [
         "ap.alt_knob"
       ],
       "expect": {
-        "fgc.altSel": 10000
+        "fgc.altSel": "{climbAlt}"
       },
       "why": "The selected altitude is the stop: FLC / VS will capture it (ALTS armed in white)."
     },
@@ -93,21 +93,21 @@
     },
     {
       "id": "level",
-      "title": "Level at 10,000",
+      "title": "Level at {climbAltText}",
       "kind": "check",
-      "instruction": "Watch the FMA: ALTS (capturing) then ALT at 10,000 ft.",
+      "instruction": "Watch the FMA: ALTS (capturing) then ALT at {climbAltText} ft.",
       "frame": [
         "display.pfd1"
       ],
       "expect": {
         "fgc.vert": "ALT",
         "flight.alt": {
-          "min": 9900
+          "min": "{climbAltMin}"
         }
       },
       "set": {
-        "flight.alt": 10000,
-        "fgc.holdAlt": 10000,
+        "flight.alt": "{climbAlt}",
+        "fgc.holdAlt": "{climbAlt}",
         "flight.vs": 0
       },
       "detail": "About 4 minutes of climbing: use the ⏱ selector (8× or 16×).",
@@ -115,13 +115,13 @@
     },
     {
       "id": "alt_fl240",
-      "title": "ALT selector FL240",
-      "instruction": "ATC: \"climb FL240\". Set the ALT selector to 24000.",
+      "title": "ALT selector {crzText}",
+      "instruction": "ATC: \"climb {crzText}\". Set the ALT selector to {crzAlt}.",
       "targets": [
         "ap.alt_knob"
       ],
       "expect": {
-        "fgc.altSel": 24000
+        "fgc.altSel": "{crzAlt}"
       },
       "why": "Set the new altitude first…"
     },

@@ -2,28 +2,173 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { getSimState, type SimState } from '../sim/sim';
+import { getSimState, power, type SimState } from '../sim/sim';
+import { PROFILES } from '../aircraft';
+import type { AircraftId } from '../config';
 import { registry } from './registry';
 
 /**
- * The CJ4 exterior (fuselage, wings, engines, gear, control surfaces) from the MSFS model
- * `CJ4_LOD00.gltf`, converted by `npm run setup-assets`. MSFS shows it around the interior as well
+ * The aircraft exterior (fuselage, wings, engines, gear, control surfaces) from the MSFS model,
+ * converted by `npm run setup-assets`. MSFS shows it around the interior as well
  * (model.cfg `withInterior_showExterior`), and both models share one coordinate frame, so it is
  * simply added to the scene. It is never clickable. Gear, flaps, speedbrakes and the engine fans
  * follow the simulator, and the exterior lights are drawn as glow sprites.
  */
-const EXTERIOR_URL = '/assets-local/cj4/exterior.gltf';
+type LightKind = 'nav_red' | 'nav_green' | 'nav_white' | 'beacon' | 'strobe' | 'landing' | 'taxi';
 
-/** Nodes that are MSFS effects, frost overlays, ground-service props or motion-blur variants. */
-const HIDDEN_RE = /FROST|^FX_|DRONE_COLLISION|^GROUND_|_Turbine_(Slow|Blurred)_/;
+interface ExteriorConfig {
+  /** Nodes / materials that are MSFS effects, frost overlays, ground-service props or blur variants. */
+  hidden: (name: string, parentIsRoot: boolean, materialName: string) => boolean;
+  /** Clip fractions from the simulator (MSFS anims: 0–100 % of travel; surfaces are neutral at 50 %). */
+  anims: (s: SimState) => Record<string, number>;
+  /** Spinning parts: clip → revolutions per second. */
+  spin: (s: SimState) => Record<string, number>;
+  /** Clips that are landing gear (slow travel). */
+  isGear: (clip: string) => boolean;
+  /** Seconds for a gear clip to run from 0 to 1. */
+  gearClipSeconds: number;
+  lights: Record<string, LightKind>;
+}
 
-/** Root-level parts of the (removed) ground marshaller: the two wands. The gear has its own *_ARM02. */
-const MARSHALLER_RE = /^[LR]_ARM\d/;
+/** Wheel revolutions per second for a tyre of the given radius. */
+const wheelRps = (s: SimState, r: number) => ((s.flight.onGround ? s.flight.gs : 0) * 0.5144) / (2 * Math.PI * r);
 
-function prepareExterior(root: THREE.Object3D) {
+const CJ4_EXT: ExteriorConfig = {
+  // The wands of the (removed) ground marshaller are root-level *_ARM nodes; the gear has its own *_ARM02.
+  hidden: (name, atRoot) => /FROST|^FX_|DRONE_COLLISION|^GROUND_|_Turbine_(Slow|Blurred)_/.test(name) || (atRoot && /^[LR]_ARM\d/.test(name)),
+  anims: (s) => {
+    const gear = s.gear === 'DOWN' ? 1 : 0;
+    const spoiler = s.speedbrake ? 1 : 0;
+    return {
+      GEAR_Left: gear,
+      GEAR_Right: gear,
+      GEAR_Center: gear,
+      HANDLING_Flaps_L: s.flaps / 35,
+      HANDLING_Flaps_R: s.flaps / 35,
+      HANDLING_Spoilers_l: spoiler,
+      HANDLING_Spoilers_r: spoiler,
+      HANDLING_Spoilers_Ground: spoiler,
+      HANDLING_Elevator: 0.5,
+      HANDLING_Aileron_L: 0.5,
+      HANDLING_Aileron_R: 0.5,
+      HANDLING_Rudder: 0.5,
+      HANDLING_AileronTrim: 0.5,
+      HANDLING_ElevatorTrim: 0.5,
+      HANDLING_RudderTrim: 0.5,
+      GEAR_Steering: 0.5,
+    };
+  },
+  spin: (s) => {
+    const wheel = wheelRps(s, 0.275);
+    return {
+      ENGINE_Turbine_1: s.eng[0].n1 * 0.06,
+      ENGINE_Turbine_2: s.eng[1].n1 * 0.06,
+      GEAR_Left_Tire: wheel,
+      GEAR_Right_Tire: wheel,
+      GEAR_Center_Tire: wheel * 1.4,
+    };
+  },
+  isGear: (n) => n.startsWith('GEAR_') && !n.endsWith('_Tire') && n !== 'GEAR_Steering',
+  gearClipSeconds: 6,
+  lights: {
+    LIGHT_ASOBO_NavigationLeft_POS: 'nav_red',
+    LIGHT_ASOBO_NavigationRight_POS: 'nav_green',
+    LIGHT_ASOBO_NavigationTail_POS: 'nav_white',
+    LIGHT_ASOBO_BeaconTop_POS: 'beacon',
+    LIGHT_ASOBO_StrobeLeft_POS: 'strobe',
+    LIGHT_ASOBO_StrobeRight_POS: 'strobe',
+    LIGHT_ASOBO_LandingLeft_POS: 'landing',
+    LIGHT_ASOBO_LandingRight_POS: 'landing',
+    LIGHT_ASOBO_TaxiLeft_POS: 'taxi',
+    LIGHT_ASOBO_TaxiRight_POS: 'taxi',
+  },
+};
+
+/** A320 flap / slat surface angles per lever position 0, 1, 2, 3, FULL (1 = slats only on the ground… shown as 1+F). */
+const AB_FLAP = [0, 10, 15, 20, 40];
+const AB_SLAT = [0, 18, 22, 22, 27];
+
+const A320_EXT: ExteriorConfig = {
+  // Also hidden: the skinned outboard slats (+ their decals) and main-gear hydraulic lines, whose
+  // skeletons pose them metres away from the wing / gear in three.js.
+  hidden: (name, _root, mat) =>
+    /Frost|FROST|^GSE_|^GPU_BODY|GPU_CONNECTED|_(Fast|Slow)$|Slat_Outboard_SKINNED|Decal_Slat_Outboard|^MLG_Lines_/.test(name) || mat === 'FROST' || mat === 'Fast' || mat === 'Slow' || mat === 'GSE_CHOCKS_CONES' || mat === 'GPU_GSE',
+  anims: (s) => {
+    // Gear clips: 0 retracted, 0.5 extended, 1 strut fully compressed (weight on wheels ≈ 0.85).
+    const gear = s.gear === 'DOWN' ? (s.flight.onGround ? 0.85 : 0.5) : 0;
+    const f = Math.max(0, Math.min(4, Math.round(s.flaps)));
+    const spoiler = s.ab.spoilersUp ? 1 : s.speedbrake ? 0.5 : 0;
+    const out: Record<string, number> = {
+      Gear_0: gear,
+      Gear_1: gear,
+      Gear_2: gear,
+      Gear_0_Doors: s.gear === 'DOWN' ? 1 : 0,
+      Gear_1_Doors: s.gear === 'DOWN' ? 1 : 0,
+      Gear_2_Doors: s.gear === 'DOWN' ? 1 : 0,
+      // Wing flex: 0.5 = unloaded; drooping a little on the ground, lifting a little in flight.
+      WingFlex_Left: s.flight.onGround ? 0.46 : 0.56,
+      WingFlex_Right: s.flight.onGround ? 0.46 : 0.56,
+      Gear_0_Steer: 0.5,
+      Flaps: AB_FLAP[f] / 40,
+      Slats: AB_SLAT[f] / 27,
+      Aileron_Left: 0.5,
+      Aileron_Right: 0.5,
+      Elevator_Left: 0.5,
+      Elevator_Right: 0.5,
+      Rudder: 0.5,
+      THS: 0.5,
+      ENG1_REV: s.throttle[0] === 0 && s.flight.onGround ? 1 : 0,
+      ENG2_REV: s.throttle[1] === 0 && s.flight.onGround ? 1 : 0,
+      Landing_Light_Left: s.ab.land > 0 ? 1 : 0,
+      Landing_Light_Right: s.ab.land > 0 ? 1 : 0,
+    };
+    for (let i = 1; i <= 5; i++) {
+      // Speed brakes use spoilers 2–4; all five extend as ground spoilers.
+      const v = s.ab.spoilersUp ? 1 : i >= 2 && i <= 4 ? spoiler : 0;
+      out[`Spoiler_${i}L`] = v;
+      out[`Spoiler_${i}R`] = v;
+    }
+    return out;
+  },
+  spin: (s) => {
+    const wheel = wheelRps(s, 0.57);
+    return {
+      ENG1_N1: s.eng[0].n1 * 0.05,
+      ENG2_N1: s.eng[1].n1 * 0.05,
+      ENG1_N2: s.eng[0].n2 * 0.08,
+      ENG2_N2: s.eng[1].n2 * 0.08,
+      Gear_0_Wheels: wheelRps(s, 0.38),
+      Gear_1_Wheels: wheel,
+      Gear_2_Wheels: wheel,
+    };
+  },
+  isGear: (n) => /^Gear_\d(_Doors)?$/.test(n),
+  gearClipSeconds: 12, // half the clip (≈ 6 s) is the extension, the rest the strut compression
+  lights: {
+    LIGHT_NAV_LEFT_1: 'nav_red',
+    LIGHT_NAV_RIGHT_1: 'nav_green',
+    LIGHTS_TAIL_POSITION_LEFT: 'nav_white',
+    LIGHTS_BEACON_TOP: 'beacon',
+    LIGHTS_BEACON_BOTTOM: 'beacon',
+    LIGHT_STROBE_LEFT_OUT: 'strobe',
+    LIGHT_STROBE_RIGHT_OUT: 'strobe',
+    LIGHT_TAIL_STROBE: 'strobe',
+    LIGHT_LANDING_Left: 'landing',
+    LIGHT_LANDING_Right: 'landing',
+    LIGHT_TAXI_FRONT: 'taxi',
+    LIGHT_LANDING_FRONT: 'taxi',
+  },
+};
+
+const EXTERIORS: Record<AircraftId, ExteriorConfig> = { cj4: CJ4_EXT, a320: A320_EXT };
+
+const isWindshield = (name: string) => /^windshield$/i.test(name);
+
+function prepareExterior(root: THREE.Object3D, cfg: ExteriorConfig) {
   root.traverse((o) => {
-    if (HIDDEN_RE.test(o.name) || (o.parent === root && MARSHALLER_RE.test(o.name))) o.visible = false;
     const mesh = o as THREE.Mesh;
+    const firstMat = mesh.isMesh ? (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) : undefined;
+    if (cfg.hidden(o.name, o.parent === root, firstMat?.name ?? '')) o.visible = false;
     if (!mesh.isMesh) return;
     mesh.raycast = () => {}; // clicks go to the cockpit only
     if (mesh.userData.exteriorReady) return;
@@ -32,7 +177,7 @@ function prepareExterior(root: THREE.Object3D) {
     for (const mat of mats as THREE.MeshStandardMaterial[]) {
       const hints = (mat.userData?.msfs ?? {}) as { invisible?: boolean; glass?: boolean; decal?: boolean };
       if (hints.invisible || mat.name === 'COLLISION' || mat.name === 'LOD6') mesh.visible = false;
-      if (mat.name === 'WINDSHIELD') {
+      if (isWindshield(mat.name)) {
         // Tinted from outside; culled from inside so the cockpit's own glass is the only layer.
         mat.transparent = true;
         mat.depthWrite = false;
@@ -53,57 +198,8 @@ function prepareExterior(root: THREE.Object3D) {
   });
 }
 
-/** Clip fractions from the simulator (MSFS anims: 0–100 % of travel; surfaces are neutral at 50 %). */
-function animFractions(s: SimState): Record<string, number> {
-  const gear = s.gear === 'DOWN' ? 1 : 0;
-  const spoiler = s.speedbrake ? 1 : 0;
-  return {
-    GEAR_Left: gear,
-    GEAR_Right: gear,
-    GEAR_Center: gear,
-    HANDLING_Flaps_L: s.flaps / 35,
-    HANDLING_Flaps_R: s.flaps / 35,
-    HANDLING_Spoilers_l: spoiler,
-    HANDLING_Spoilers_r: spoiler,
-    HANDLING_Spoilers_Ground: spoiler,
-    HANDLING_Elevator: 0.5,
-    HANDLING_Aileron_L: 0.5,
-    HANDLING_Aileron_R: 0.5,
-    HANDLING_Rudder: 0.5,
-    HANDLING_AileronTrim: 0.5,
-    HANDLING_ElevatorTrim: 0.5,
-    HANDLING_RudderTrim: 0.5,
-    GEAR_Steering: 0.5,
-  };
-}
-
-/** Spinning parts: clip → revolutions per second from the simulator. */
-function spinRates(s: SimState): Record<string, number> {
-  const wheel = (s.flight.onGround ? s.flight.gs : 0) * 0.5144 / (Math.PI * 0.55); // ~0.55 m tyres
-  return {
-    ENGINE_Turbine_1: s.eng[0].n1 * 0.06,
-    ENGINE_Turbine_2: s.eng[1].n1 * 0.06,
-    GEAR_Left_Tire: wheel,
-    GEAR_Right_Tire: wheel,
-    GEAR_Center_Tire: wheel * 1.4,
-  };
-}
-
 // ---------------------------------------------------------------- exterior lights
 
-type LightKind = 'nav_red' | 'nav_green' | 'nav_white' | 'beacon' | 'strobe' | 'landing' | 'taxi';
-const LIGHTS: Record<string, LightKind> = {
-  LIGHT_ASOBO_NavigationLeft_POS: 'nav_red',
-  LIGHT_ASOBO_NavigationRight_POS: 'nav_green',
-  LIGHT_ASOBO_NavigationTail_POS: 'nav_white',
-  LIGHT_ASOBO_BeaconTop_POS: 'beacon',
-  LIGHT_ASOBO_StrobeLeft_POS: 'strobe',
-  LIGHT_ASOBO_StrobeRight_POS: 'strobe',
-  LIGHT_ASOBO_LandingLeft_POS: 'landing',
-  LIGHT_ASOBO_LandingRight_POS: 'landing',
-  LIGHT_ASOBO_TaxiLeft_POS: 'taxi',
-  LIGHT_ASOBO_TaxiRight_POS: 'taxi',
-};
 const LIGHT_LOOK: Record<LightKind, { color: string; size: number }> = {
   nav_red: { color: '#ff3b30', size: 0.5 },
   nav_green: { color: '#34ff6a', size: 0.5 },
@@ -131,7 +227,7 @@ function glowTexture() {
 }
 
 function lightOn(kind: LightKind, s: SimState, t: number): boolean {
-  if (s.elec.battery === 'OFF') return false;
+  if (!power.lamps(s)) return false;
   switch (kind) {
     case 'nav_red':
     case 'nav_green':
@@ -151,7 +247,7 @@ function lightOn(kind: LightKind, s: SimState, t: number): boolean {
 }
 
 /** Soft blob shadow + a patch of apron under the aircraft, only seen from outside on the ground. */
-function makeGround(center: THREE.Vector3, groundY: number) {
+function makeGround(center: THREE.Vector3, groundY: number, span: number) {
   const g = new THREE.Group();
   const c = document.createElement('canvas');
   c.width = c.height = 256;
@@ -165,7 +261,7 @@ function makeGround(center: THREE.Vector3, groundY: number) {
   const apronTex = new THREE.CanvasTexture(c);
   apronTex.colorSpace = THREE.SRGBColorSpace;
   const apron = new THREE.Mesh(
-    new THREE.CircleGeometry(45, 48),
+    new THREE.CircleGeometry(Math.max(45, span * 2), 48),
     new THREE.MeshBasicMaterial({ map: apronTex, transparent: true, depthWrite: false, toneMapped: false }),
   );
   apron.rotation.x = -Math.PI / 2;
@@ -186,7 +282,7 @@ function makeGround(center: THREE.Vector3, groundY: number) {
     new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(s), transparent: true, depthWrite: false }),
   );
   shadow.rotation.x = -Math.PI / 2;
-  shadow.scale.set(15.5, 15.5, 1); // wingspan ≈ 15.5 m
+  shadow.scale.set(span, span, 1);
   shadow.position.set(center.x, groundY + 0.02, center.z);
   shadow.renderOrder = -1;
   g.add(shadow);
@@ -194,13 +290,15 @@ function makeGround(center: THREE.Vector3, groundY: number) {
   return g;
 }
 
-export function Exterior() {
-  const gltf = useGLTF(`${EXTERIOR_URL}?v=${encodeURIComponent(registry.version)}`);
+export function Exterior({ aircraft }: { aircraft: AircraftId }) {
+  const cfg = EXTERIORS[aircraft];
+  const profile = PROFILES[aircraft];
+  const gltf = useGLTF(`${import.meta.env.BASE_URL}assets-local/${profile.assets}/exterior.gltf?v=${encodeURIComponent(registry.version)}`);
   const camera = useThree((s) => s.camera);
   const scene = useMemo(() => {
-    prepareExterior(gltf.scene);
+    prepareExterior(gltf.scene, cfg);
     return gltf.scene;
-  }, [gltf.scene]);
+  }, [gltf.scene, cfg]);
 
   const mixer = useMemo(() => new THREE.AnimationMixer(scene), [scene]);
   const actions = useMemo(() => {
@@ -218,9 +316,13 @@ export function Exterior() {
 
   // Aircraft bounds (gear down, as loaded) → ground height, centre and the exterior-view framing.
   const bounds = useMemo(() => {
+    // Measured parked (gear down, on the ground) whatever the current lesson.
+    const now = getSimState();
+    const parked = cfg.anims({ ...now, gear: 'DOWN', flight: { ...now.flight, onGround: true } });
     for (const [name, a] of actions) {
-      const f = name.startsWith('GEAR_') && !name.endsWith('_Tire') && name !== 'GEAR_Steering' ? 1 : 0.5;
-      a.time = f * a.getClip().duration;
+      const goal = parked[name];
+      const f = goal === undefined ? 0 : goal;
+      a.time = Math.min(f, 0.9999) * a.getClip().duration;
     }
     mixer.update(0);
     scene.updateMatrixWorld(true);
@@ -230,13 +332,13 @@ export function Exterior() {
       if (m.isMesh && isShown(m)) box.expandByObject(m);
     });
     return box;
-  }, [actions, mixer, scene]);
+  }, [actions, mixer, scene, cfg]);
   useEffect(() => {
     registry.exteriorBox = bounds.clone();
     registry.exteriorRoot = scene;
   }, [bounds, scene]);
 
-  const ground = useMemo(() => makeGround(bounds.getCenter(new THREE.Vector3()), bounds.min.y), [bounds]);
+  const ground = useMemo(() => makeGround(bounds.getCenter(new THREE.Vector3()), bounds.min.y, profile.span), [bounds, profile.span]);
 
   // Created in an effect (not a memo) so a StrictMode re-mount never leaves stale sprites attached.
   const sprites = useRef<{ kind: LightKind; sprite: THREE.Sprite }[]>([]);
@@ -244,7 +346,7 @@ export function Exterior() {
     const tex = glowTexture();
     const out: { kind: LightKind; sprite: THREE.Sprite }[] = [];
     scene.traverse((o) => {
-      const kind = LIGHTS[o.name];
+      const kind = cfg.lights[o.name];
       if (!kind) return;
       const look = LIGHT_LOOK[kind];
       const sprite = new THREE.Sprite(
@@ -253,6 +355,12 @@ export function Exterior() {
       sprite.scale.setScalar(look.size);
       sprite.visible = false;
       sprite.raycast = () => {};
+      // Mesh lights (A320) have their node at the model origin: put the glow on the lens itself.
+      const mesh = o as THREE.Mesh;
+      if (mesh.isMesh) {
+        if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+        mesh.geometry.boundingBox!.getCenter(sprite.position);
+      }
       o.add(sprite);
       out.push({ kind, sprite });
     });
@@ -265,19 +373,19 @@ export function Exterior() {
       tex.dispose();
       sprites.current = [];
     };
-  }, [scene]);
+  }, [scene, cfg]);
 
   const camPos = useRef(new THREE.Vector3()).current;
   useFrame(({ clock }, dt) => {
     const s = getSimState();
-    const goal = animFractions(s);
+    const goal = cfg.anims(s);
     let changed = false;
     for (const [name, g] of Object.entries(goal)) {
       const a = actions.get(name);
       if (!a) continue;
       const cur = shown.current.get(name);
       // Gear legs travel in ~6 s like the real thing; surfaces move quickly.
-      const rate = name.startsWith('GEAR_') ? dt / 6 : dt * 1.5;
+      const rate = cfg.isGear(name) ? dt / cfg.gearClipSeconds : dt * 1.5;
       const next = cur === undefined ? g : Math.abs(g - cur) <= rate ? g : cur + Math.sign(g - cur) * rate;
       if (next !== cur) {
         shown.current.set(name, next);
@@ -285,7 +393,7 @@ export function Exterior() {
         changed = true;
       }
     }
-    for (const [name, rps] of Object.entries(spinRates(s))) {
+    for (const [name, rps] of Object.entries(cfg.spin(s))) {
       const a = actions.get(name);
       if (!a || rps <= 0) continue;
       const phase = ((spin.current.get(name) ?? 0) + rps * dt) % 1;

@@ -4,7 +4,7 @@
   "phase": "Ground",
   "order": 4,
   "summary": "Configure for departure and taxi to the runway.",
-  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The KJFK→KBOS flight, the TRNG1 departure, the EX1 airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
   "steps": [
     {
       "id": "pitot",
@@ -88,9 +88,9 @@
     },
     {
       "id": "taxi",
-      "title": "Taxi to RW04L",
+      "title": "Taxi to RW{depRwy}",
       "kind": "check",
-      "instruction": "Taxi to runway 04L: a little thrust to start rolling, then back to IDLE; ≤ 20 kt straight, ≤ 10 kt in turns.",
+      "instruction": "Taxi to runway {depRwy}: a little thrust to start rolling, then back to IDLE; ≤ 20 kt straight, ≤ 10 kt in turns.",
       "detail": "The taxi itself is not simulated here; the next lesson starts lined up on the runway.",
       "why": "There is no autothrottle and the jet accelerates quickly: taxi with small, short thrust inputs."
     }

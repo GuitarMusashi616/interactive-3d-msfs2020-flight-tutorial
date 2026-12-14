@@ -4,14 +4,14 @@
   "phase": "Enroute",
   "order": 8,
   "start": "cruise",
-  "summary": "Level off at FL240, cruise thrust, then load the arrival and approach speeds.",
-  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The KJFK→KBOS flight, the TRNG1 departure, the EX1 airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
+  "summary": "Level off at {crzText}, cruise thrust, then load the arrival and approach speeds.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (Working Title, MSFS 2020) practice; not an official Cessna or real-world procedure. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
   "steps": [
     {
       "id": "level",
-      "title": "Level off at FL240",
+      "title": "Level off at {crzText}",
       "kind": "check",
-      "instruction": "Watch the FMA: ALTS then ALT at FL240.",
+      "instruction": "Watch the FMA: ALTS then ALT at {crzText}.",
       "frame": [
         "display.pfd1"
       ],
@@ -19,8 +19,8 @@
         "fgc.vert": "ALT"
       },
       "set": {
-        "flight.alt": 24000,
-        "fgc.holdAlt": 24000,
+        "flight.alt": "{crzAlt}",
+        "fgc.holdAlt": "{crzAlt}",
         "flight.vs": 0
       },
       "why": "Level-off happens on its own; your job is to set cruise thrust."
@@ -76,9 +76,9 @@
     },
     {
       "id": "arr",
-      "title": "KBOS arrivals",
+      "title": "{dest} arrivals",
       "kind": "cdu",
-      "instruction": "Press LSK 2R (ARR> for KBOS).",
+      "instruction": "Press LSK 2R (ARR> for {dest}).",
       "keys": [
         "R2"
       ],
@@ -92,9 +92,9 @@
     },
     {
       "id": "ils",
-      "title": "ILS 04R",
+      "title": "{appr}",
       "kind": "cdu",
-      "instruction": "Select ILS 04R with LSK 1R.",
+      "instruction": "Select {appr} with LSK 1R.",
       "keys": [
         "R1"
       ],
@@ -102,15 +102,15 @@
         "cdu.r1"
       ],
       "expect": {
-        "fmsWork.approach": "ILS 04R"
+        "fmsWork.approach": "{appr}"
       },
       "why": "The approach you expect from the ATIS."
     },
     {
       "id": "trans",
-      "title": "Transition PUT",
+      "title": "Transition {iaf}",
       "kind": "cdu",
-      "instruction": "Select the PUT transition with LSK 3L.",
+      "instruction": "Select the {iaf} transition with LSK 3L.",
       "keys": [
         "L3"
       ],
@@ -118,9 +118,9 @@
         "cdu.l3"
       ],
       "expect": {
-        "fmsWork.appTrans": "PUT"
+        "fmsWork.appTrans": "{iaf}"
       },
-      "why": "The transition links your route (ending at PUT) to the approach."
+      "why": "The transition links your route (ending at {iaf}) to the approach."
     },
     {
       "id": "exec",
@@ -134,7 +134,7 @@
         "cdu.exec"
       ],
       "expect": {
-        "fms.act.approach": "ILS 04R",
+        "fms.act.approach": "{appr}",
         "fmsMod": false
       },
       "why": "Activates the arrival."
@@ -143,7 +143,7 @@
       "id": "legs",
       "title": "Check LEGS",
       "kind": "cdu",
-      "instruction": "Press LEGS and check the constraints: PUT 11000A, CF04R 3000A, FF04R 1900.",
+      "instruction": "Press LEGS and check the constraints: {iaf} {iafAlt}A, {cf} {cfAlt}A, {ff} {ffAlt}.",
       "keys": [
         "LEGS"
       ],

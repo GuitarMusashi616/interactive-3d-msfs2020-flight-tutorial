@@ -11,18 +11,24 @@ import { DevHook } from './DevHook';
 import { Sky } from './Sky';
 import { SimDriver } from './SimDriver';
 import { Exterior } from './Exterior';
+import { registry } from './registry';
+import { PROFILES } from '../aircraft';
+import type { AircraftId } from '../config';
 
-function Loader() {
+function Loader({ aircraft }: { aircraft: AircraftId }) {
   const { progress, item } = useProgress();
   return (
     <div className="scene-overlay">
-      <div>Loading CJ4 cockpit… {progress.toFixed(0)}%</div>
+      <div>
+        Loading {PROFILES[aircraft].short} cockpit… {progress.toFixed(0)}%
+      </div>
       <div className="muted small">{item?.split('/').pop()}</div>
     </div>
   );
 }
 
-export function Scene() {
+/** The 3D view of one aircraft; `rev` changes when a new flight is set up (new route scenery). */
+export function Scene({ aircraft, rev }: { aircraft: AircraftId; rev: number }) {
   const status = useTrainer((s) => s.modelStatus);
   const inspector = useTrainer((s) => s.inspector);
   const exterior = useTrainer((s) => s.exteriorAvailable);
@@ -30,7 +36,7 @@ export function Scene() {
     // Right mouse is the look-around button: no browser context menu over the 3D view.
     <div className={`scene ${inspector ? 'inspecting' : ''}`} onContextMenu={(e) => e.preventDefault()}>
       <Canvas
-        camera={{ fov: 55, near: 0.01, far: 200, position: [0.341, 1.391, 3.64] }}
+        camera={{ fov: 55, near: 0.01, far: 200, position: registry.eye.toArray() }}
         gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
         dpr={[1, 2]}
       >
@@ -44,21 +50,21 @@ export function Scene() {
           <Lightformer form="rect" intensity={1.2} position={[6, 2, 2]} rotation-y={-Math.PI / 2} scale={[8, 3, 1]} />
           <Lightformer form="rect" intensity={0.6} position={[0, -3, 3]} rotation-x={Math.PI / 2} scale={[10, 10, 1]} />
         </Environment>
-        <Sky />
+        <Sky key={rev} />
         <SimDriver />
         <Suspense fallback={null}>
-          <Cockpit />
+          <Cockpit aircraft={aircraft} />
           <StepLabel />
           <InspectorHighlight />
         </Suspense>
         {/* Separate boundary: the cockpit appears without waiting for the exterior. */}
-        <Suspense fallback={null}>{exterior && <Exterior />}</Suspense>
+        <Suspense fallback={null}>{exterior && <Exterior aircraft={aircraft} />}</Suspense>
         <TargetHighlight />
         <CameraRig />
         <DevHook />
       </Canvas>
       <StepCallout />
-      {status === 'loading' && <Loader />}
+      {status === 'loading' && <Loader aircraft={aircraft} />}
     </div>
   );
 }

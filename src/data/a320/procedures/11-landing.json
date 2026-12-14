@@ -1,0 +1,126 @@
+{
+  "id": "landing",
+  "title": "Landing",
+  "phase": "Arrival",
+  "order": 11,
+  "start": "final",
+  "summary": "Minimums, autopilot off, “RETARD”, touchdown, reversers and braking.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A320 practice (iniBuilds A320neo V2 in MSFS); not an official Airbus or iniBuilds procedure. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds documentation and the aircraft checklist as the reference.",
+  "steps": [
+    {
+      "id": "mins",
+      "title": "Minimums",
+      "kind": "check",
+      "instruction": "Approaching the decision height: runway in sight? “Continue”.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "flight.agl": {
+          "max": 250
+        }
+      },
+      "set": {
+        "flight.lat": "{minsLat}",
+        "flight.lon": "{minsLon}",
+        "flight.alt": "{minsAlt}"
+      },
+      "why": "Decision point for an ILS."
+    },
+    {
+      "id": "disc",
+      "title": "Autopilot off",
+      "instruction": "Press the red AP disconnect button on the sidestick (cavalry charge).",
+      "targets": [
+        "ap.disc"
+      ],
+      "expect": {
+        "fgc.ap": false
+      },
+      "why": "Most landings are flown by hand from minimums."
+    },
+    {
+      "id": "idle",
+      "title": "“RETARD” — thrust idle",
+      "instruction": "At about 20 ft (“RETARD” callout), pull both thrust levers to IDLE.",
+      "targets": [
+        "throttle_l",
+        "throttle_r"
+      ],
+      "match": "all",
+      "expect": {
+        "throttle.0": 1,
+        "throttle.1": 1
+      },
+      "why": "The A320 does not retard the levers by itself."
+    },
+    {
+      "id": "touch",
+      "title": "Touchdown",
+      "kind": "check",
+      "instruction": "Flare slightly and let the aircraft settle: the ground spoilers deploy, the autobrake starts.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "flight.onGround": true
+      },
+      "set": {
+        "flight.alt": "{arrElev}",
+        "flight.vs": 0,
+        "flight.ias": "=vapp-5",
+        "flight.onGround": true,
+        "ab.spoilersUp": true
+      },
+      "why": "“Spoilers” — ground spoilers extended."
+    },
+    {
+      "id": "rev",
+      "title": "Reverse thrust",
+      "instruction": "Pull both thrust levers to REV (right-click each from IDLE).",
+      "targets": [
+        "throttle_l",
+        "throttle_r"
+      ],
+      "match": "all",
+      "expect": {
+        "throttle.0": 0,
+        "throttle.1": 0
+      },
+      "why": "“Reverse green”: reversers deployed."
+    },
+    {
+      "id": "70kt",
+      "title": "70 knots",
+      "instruction": "At 70 kt bring the levers back to IDLE (left-click each).",
+      "targets": [
+        "throttle_l",
+        "throttle_r"
+      ],
+      "match": "all",
+      "expect": {
+        "throttle.0": 1,
+        "throttle.1": 1
+      },
+      "why": "Reverse idle at low speed (engine ingestion)."
+    },
+    {
+      "id": "stop",
+      "title": "Slow to taxi speed",
+      "kind": "check",
+      "instruction": "Slow down to taxi speed.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "flight.ias": {
+          "max": 40
+        }
+      },
+      "set": {
+        "flight.ias": 30
+      },
+      "why": "Then vacate the runway."
+    }
+  ]
+}

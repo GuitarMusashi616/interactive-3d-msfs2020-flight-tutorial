@@ -5,7 +5,9 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { currentStep, highlightActive, highlightTargets, useTrainer, type CameraMode } from '../store';
 import { WHEEL_CONTROLS } from '../sim/sim';
-import { CDU_FRAME, controlBox, pilotForward, registry } from './registry';
+import { cduFrame, controlBox, pilotForward, registry } from './registry';
+import { PROFILES } from '../aircraft';
+import { getSimState } from '../sim/sim';
 
 const ACTION = CameraControlsImpl.ACTION;
 
@@ -44,9 +46,12 @@ const CDU_VIEW_DIR = new THREE.Vector3(0.08, 0.78, -0.62).normalize();
  * The camera only stops at a limit when moving outward, so a framing outside it (above the CDU)
  * never snaps. Outside the cabin (the exterior view) there are no limits.
  */
-const WALK_MIN = new THREE.Vector3(-0.5, 0.5, -1.85);
-const WALK_MAX = new THREE.Vector3(0.5, 1.55, 3.8);
-const WALK_BOX = new THREE.Box3(WALK_MIN.clone().subScalar(0.05), WALK_MAX.clone().addScalar(0.05));
+function walkLimits() {
+  const w = PROFILES[getSimState().aircraft].walk;
+  const min = new THREE.Vector3(...w.min);
+  const max = new THREE.Vector3(...w.max);
+  return { min, max, box: new THREE.Box3(min.clone().subScalar(0.05), max.clone().addScalar(0.05)) };
+}
 const WALK_SPEED = 1.1; // m/s (Shift: ×2)
 const ARROWS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 const UP = new THREE.Vector3(0, 1, 0);
@@ -111,9 +116,10 @@ function useWalking(ref: React.RefObject<CameraControls | null>) {
     const delta = fwd.multiplyScalar(f * step).addScaledVector(right, r * step);
     const next = pos.clone().add(delta);
     // Inside the cabin: stay inside. Outside (the ✈ Outside view): walk around freely.
-    const inside = WALK_BOX.containsPoint(pos);
+    const walk = walkLimits();
+    const inside = walk.box.containsPoint(pos);
     for (const a of ['x', 'y', 'z'] as const) {
-      if (inside && ((next[a] < WALK_MIN[a] && delta[a] < 0) || (next[a] > WALK_MAX[a] && delta[a] > 0))) next[a] = pos[a];
+      if (inside && ((next[a] < walk.min[a] && delta[a] < 0) || (next[a] > walk.max[a] && delta[a] > 0))) next[a] = pos[a];
     }
     delta.subVectors(next, pos);
     tgt.add(delta);
@@ -175,7 +181,7 @@ export function CameraRig() {
     if (!c || !ready || !step || !(active || checkView)) return;
     const cduView = !step.frame && step.kind === 'cdu';
     // CDU steps frame the whole unit (screen, LSKs, keyboard), whatever key is next.
-    const remaining = step.frame ?? (cduView ? CDU_FRAME : highlightTargets(step, clicked));
+    const remaining = step.frame ?? (cduView ? cduFrame() : highlightTargets(step, clicked));
     if (!remaining.length) return;
     const box = new THREE.Box3();
     for (const t of remaining) {

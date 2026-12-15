@@ -4,6 +4,7 @@ import { DEFAULT_FLIGHT, DEFAULT_SOUND, useConfig, type FlightSettings, type Sou
 import { AIRPORTS, bearingDeg, bestRunway, distanceNm, findAirport, maxCruiseFor } from '../sim/navdb';
 import { audio } from '../audio/engine';
 import { download, sizeMB, useModels } from '../localModels';
+import { useMobile } from '../mobile';
 import { LoadModels } from './LoadModels';
 
 /** Shortest trip the generated SID / airway / approach still fits in. */
@@ -28,6 +29,7 @@ function Slider({ label, value, onChange, disabled }: { label: string; value: nu
 export function SetupMenu({ picker = false }: { picker?: boolean }) {
   const cfg = useConfig();
   const models = useModels();
+  const mobile = useMobile();
   const [f, setF] = useState<FlightSettings>(() => ({ ...cfg.flight }));
   const firstRun = cfg.firstRun;
   const profile = PROFILES[f.aircraft];
@@ -126,7 +128,7 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
         <h1>Choose your aircraft</h1>
         <p>Download a plane, then select it to start the tutorial.</p>
         {cards}
-        <LoadModels />
+        {mobile ? <p className="m-tip">On a phone, start with the CJ4: it is the smaller download and needs much less memory.</p> : <LoadModels />}
       </div>
     </main>
   );

@@ -5,9 +5,11 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { currentStep, highlightActive, highlightTargets, useTrainer, type CameraMode } from '../store';
 import { WHEEL_CONTROLS } from '../sim/sim';
-import { cduFrame, controlBox, pilotForward, registry } from './registry';
+import { cameraOutside, cduFrame, controlBox, pilotForward, registry } from './registry';
 import { PROFILES } from '../aircraft';
 import { getSimState } from '../sim/sim';
+import { insets, walkStick } from '../mobile';
+import { isAdjustable } from '../ui/controlPad';
 
 const ACTION = CameraControlsImpl.ACTION;
 
@@ -16,14 +18,15 @@ const ACTION = CameraControlsImpl.ACTION;
  * the wheel zooms (or dollies in orbit view), and middle-drag pans in orbit view.
  * While the mouse is over a knob / lever that takes the wheel, the wheel goes to that control.
  */
-function applyMode(c: CameraControls, mode: CameraMode, wheelToControl: boolean) {
+function applyMode(c: CameraControls, mode: CameraMode, wheelToControl: boolean, mobile: boolean) {
   c.mouseButtons.left = ACTION.NONE;
   c.mouseButtons.right = ACTION.ROTATE;
   if (mode === 'look') {
     // First-person look-around: the camera orbits a target a millimetre ahead of it, so positive
     // speeds turn the head with the drag (drag right = look right, drag up = look up).
-    c.azimuthRotateSpeed = 0.35;
-    c.polarRotateSpeed = 0.35;
+    // On touch the finger drags the scene instead (drag right = look left), as in maps and panoramas.
+    c.azimuthRotateSpeed = mobile ? -0.45 : 0.35;
+    c.polarRotateSpeed = mobile ? -0.45 : 0.35;
     c.mouseButtons.middle = ACTION.NONE;
     c.mouseButtons.wheel = wheelToControl ? ACTION.NONE : ACTION.ZOOM;
     c.touches.one = ACTION.TOUCH_ROTATE;
@@ -95,10 +98,11 @@ function useWalking(ref: React.RefObject<CameraControls | null>) {
   useFrame((_, dt) => {
     const c = ref.current;
     const k = held.current;
-    if (!c || !k.size) return;
-    const f = (k.has('ArrowUp') ? 1 : 0) - (k.has('ArrowDown') ? 1 : 0);
-    const r = (k.has('ArrowRight') ? 1 : 0) - (k.has('ArrowLeft') ? 1 : 0);
-    if (!f && !r) return;
+    const stick = walkStick;
+    if (!c || !(k.size || stick.x || stick.y || stick.z)) return;
+    const f = (k.has('ArrowUp') ? 1 : 0) - (k.has('ArrowDown') ? 1 : 0) + stick.y;
+    const r = (k.has('ArrowRight') ? 1 : 0) - (k.has('ArrowLeft') ? 1 : 0) + stick.x;
+    if (!f && !r && !stick.z) return;
     c.getPosition(pos);
     c.getTarget(tgt);
     const look = tgt.clone().sub(pos);
@@ -113,11 +117,13 @@ function useWalking(ref: React.RefObject<CameraControls | null>) {
     fwd.normalize();
     const right = new THREE.Vector3().crossVectors(fwd, UP).normalize();
     const step = WALK_SPEED * (fast.current ? 2 : 1) * Math.min(dt, 0.1);
-    const delta = fwd.multiplyScalar(f * step).addScaledVector(right, r * step);
-    const next = pos.clone().add(delta);
-    // Inside the cabin: stay inside. Outside (the ✈ Outside view): walk around freely.
+    const delta = fwd.multiplyScalar(f * step).addScaledVector(right, r * step).addScaledVector(UP, stick.z * step * 0.6);
     const walk = walkLimits();
     const inside = walk.box.containsPoint(pos);
+    // The joystick has no Shift: outside, where distances are long, it simply moves faster.
+    if (!k.size && cameraOutside(c.camera)) delta.multiplyScalar(6);
+    const next = pos.clone().add(delta);
+    // Inside the cabin: stay inside. Outside (the ✈ Outside view): walk around freely.
     for (const a of ['x', 'y', 'z'] as const) {
       if (inside && ((next[a] < walk.min[a] && delta[a] < 0) || (next[a] > walk.max[a] && delta[a] > 0))) next[a] = pos[a];
     }
@@ -127,7 +133,14 @@ function useWalking(ref: React.RefObject<CameraControls | null>) {
   });
 }
 
-export function CameraRig() {
+/** Distance at which something `size` across fits the part of a small screen no panel covers. */
+function fitDistance(camera: THREE.PerspectiveCamera, size: number, part: number) {
+  const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const clear = 1 - (insets.top + insets.bottom) / Math.max(1, window.innerHeight);
+  return (size * part) / (tan * Math.min(Math.max(0.35, clear), camera.aspect));
+}
+
+export function CameraRig({ mobile = false }: { mobile?: boolean }) {
   const ref = useRef<CameraControls>(null);
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const cameraMode = useTrainer((s) => s.cameraMode);
@@ -135,43 +148,60 @@ export function CameraRig() {
   const seatRequest = useTrainer((s) => s.seatRequest);
   const focusRequest = useTrainer((s) => s.focusRequest);
   const exteriorRequest = useTrainer((s) => s.exteriorRequest);
+  const exteriorReady = useTrainer((s) => s.exteriorReady);
+  const exteriorDone = useRef(0);
   const ready = useTrainer((s) => s.modelStatus === 'ready');
   const step = useTrainer(currentStep);
   const active = useTrainer(highlightActive);
   const clicked = useTrainer((s) => s.clickedTargets);
   const wheelToControl = useTrainer((s) => !!s.hoverControl && WHEEL_CONTROLS.has(s.hoverControl));
+  const together = mobile && step?.kind === 'click' && isAdjustable(step.targets[0]);
   useWalking(ref);
 
+  // Zoomed in, the same finger movement should turn the head less.
+  useFrame(() => {
+    const c = ref.current;
+    if (mobile && c && cameraMode === 'look') c.azimuthRotateSpeed = c.polarRotateSpeed = -0.45 / camera.zoom;
+  });
+
   useEffect(() => {
-    if (ref.current) applyMode(ref.current, cameraMode, wheelToControl);
-  }, [cameraMode, wheelToControl]);
+    if (ref.current) applyMode(ref.current, cameraMode, wheelToControl, mobile);
+  }, [cameraMode, wheelToControl, mobile]);
 
   // Back to the pilot eye point (cameras.cfg "Pilot" camera).
   useEffect(() => {
     const c = ref.current;
     if (!c || !ready) return;
+    exteriorDone.current = useTrainer.getState().exteriorRequest; // cancels a pending trip outside
     const eye = registry.eye;
-    const look = eye.clone().add(pilotForward().multiplyScalar(0.001));
+    const forward = pilotForward();
+    if (mobile) {
+      // Small screens: look down a little, or the panels on screen would hide the instruments.
+      const pitch = THREE.MathUtils.degToRad(Math.min(registry.pitchDeg, camera.aspect < 1 ? -14 : -8));
+      forward.set(0, Math.sin(pitch), Math.cos(pitch));
+    }
+    const look = eye.clone().add(forward.multiplyScalar(0.001));
     setCameraMode('look');
     camera.zoom = 1;
     camera.updateProjectionMatrix();
     c.setLookAt(eye.x, eye.y, eye.z, look.x, look.y, look.z, seatRequest > 0);
-  }, [seatRequest, ready, camera, setCameraMode]);
+  }, [seatRequest, ready, camera, setCameraMode, mobile]);
 
   // Outside view: a front-left three-quarter view of the whole aircraft, orbiting its centre.
   useEffect(() => {
     const c = ref.current;
     const box = registry.exteriorBox;
-    if (!c || !ready || !exteriorRequest || !box) return;
+    if (!c || !ready || exteriorRequest === exteriorDone.current || !box) return;
+    exteriorDone.current = exteriorRequest;
     const center = box.getCenter(new THREE.Vector3());
     const span = box.getSize(new THREE.Vector3()).length();
     // +Z forward, +X left: ahead, to the left and a little above.
-    const pos = center.clone().add(new THREE.Vector3(0.75, 0.32, 0.9).normalize().multiplyScalar(span * 1.05));
+    const pos = center.clone().add(new THREE.Vector3(0.75, 0.32, 0.9).normalize().multiplyScalar(mobile ? Math.max(span * 1.05, fitDistance(camera, span, 0.4)) : span * 1.05));
     setCameraMode('orbit');
     camera.zoom = 1;
     camera.updateProjectionMatrix();
     c.setLookAt(pos.x, pos.y, pos.z, center.x, center.y, center.z, true);
-  }, [exteriorRequest, ready, camera, setCameraMode]);
+  }, [exteriorRequest, exteriorReady, ready, camera, setCameraMode, mobile]);
 
   // Glide to frame the current target (learn mode, or after a hint in practice mode).
   useEffect(() => {
@@ -181,7 +211,8 @@ export function CameraRig() {
     if (!c || !ready || !step || !(active || checkView)) return;
     const cduView = !step.frame && step.kind === 'cdu';
     // CDU steps frame the whole unit (screen, LSKs, keyboard), whatever key is next.
-    const remaining = step.frame ?? (cduView ? cduFrame() : highlightTargets(step, clicked));
+    // On touch a pad works both throttles (or all three ADIRS) at once: keep them all in view.
+    const remaining = together ? step.targets : step.frame ?? (cduView ? cduFrame() : highlightTargets(step, clicked));
     if (!remaining.length) return;
     const box = new THREE.Box3();
     for (const t of remaining) {
@@ -198,6 +229,12 @@ export function CameraRig() {
     let dist = cduView ? THREE.MathUtils.clamp(size * 1.9, 0.25, 0.5) : THREE.MathUtils.clamp(size * 3.5, 0.28, 0.75);
     // Displays: lean in just enough to read them; a whole row of displays is seen from the seat.
     if (checkView) dist = Math.min(registry.eye.distanceTo(center), THREE.MathUtils.clamp(size * 1.6, 0.3, 1.2));
+    if (mobile) {
+      // Lean in closer for finger-sized buttons, but keep the whole target clear of the panels.
+      const near = cduView || checkView ? dist : THREE.MathUtils.clamp(size * 3, 0.22, 0.75);
+      const cap = checkView ? registry.eye.distanceTo(center) * 1.15 : 1.2;
+      dist = Math.max(near, Math.min(fitDistance(camera, size, cduView ? 0.5 : 0.6), cap));
+    }
     const pos = center.clone().add(dir.multiplyScalar(dist));
     setCameraMode('orbit');
     camera.zoom = 1;
@@ -205,14 +242,14 @@ export function CameraRig() {
     c.setLookAt(pos.x, pos.y, pos.z, center.x, center.y, center.z, true);
     // Only re-frame when the step / target set changes or a refocus is requested.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, active, ready, focusRequest, step?.kind === 'cdu' ? 0 : clicked.length]);
+  }, [step, active, ready, focusRequest, step?.kind === 'cdu' || together ? 0 : clicked.length]);
 
   return (
     <CameraControls
       ref={ref}
       makeDefault
       minDistance={0.0005}
-      maxDistance={45}
+      maxDistance={mobile ? 90 : 45}
       dollySpeed={0.4}
       smoothTime={0.45}
       draggingSmoothTime={0.08}

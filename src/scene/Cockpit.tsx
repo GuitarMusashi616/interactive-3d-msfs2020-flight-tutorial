@@ -2,12 +2,17 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
-import { NODE_TO_CONTROL } from '../data/schema';
+import { DATA, NODE_TO_CONTROL } from '../data/schema';
 import { useTrainer, yokeNeeded } from '../store';
 import { getSimState, power } from '../sim/sim';
 import { PROFILES } from '../aircraft';
 import { COCKPITS, type CockpitConfig } from './cockpitConfig';
 import { indexModel, registry, resolveNode } from './registry';
+import { compactTextures } from './compactTextures';
+import { nearbyTarget } from './TouchRig';
+import { isAdjustable } from '../ui/controlPad';
+import { buzz, isMobile, useTouch } from '../mobile';
+import { currentStep } from '../store';
 import type { AircraftId } from '../config';
 
 interface MaterialHints {
@@ -115,7 +120,8 @@ function describe(obj: THREE.Object3D) {
 
 export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
   const cfg = COCKPITS[aircraft];
-  const gltf = useGLTF(`${import.meta.env.BASE_URL}assets-local/${PROFILES[aircraft].assets}/cockpit.gltf?v=${encodeURIComponent(registry.version)}`);
+  const mobile = isMobile();
+  const gltf = useGLTF(`${import.meta.env.BASE_URL}assets-local/${PROFILES[aircraft].assets}/cockpit.gltf?v=${encodeURIComponent(registry.version)}`, undefined, undefined, mobile ? compactTextures(aircraft) : undefined);
   const setModelStatus = useTrainer((s) => s.setModelStatus);
   const click = useTrainer((s) => s.click);
   const wheel = useTrainer((s) => s.wheel);
@@ -191,6 +197,36 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
     if (hit) click(describe(hit.object));
   };
 
+  /**
+   * Touch: a tap presses buttons and switches like a click, but a knob or lever is only selected,
+   * which opens its control pad (a finger has no right button or wheel).
+   */
+  const onTap = (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation();
+    if (e.delta > 12) return;
+    const hit = firstSolidHit(e);
+    if (!hit) return;
+    const info = describe(hit.object);
+    if (!info.controlId || info.controlId.startsWith('yoke_hider')) {
+      const r = (e.nativeEvent.target as HTMLElement).getBoundingClientRect();
+      const near = nearbyTarget(e.nativeEvent.clientX - r.left, e.nativeEvent.clientY - r.top, e.camera, r.width, r.height);
+      if (near) Object.assign(info, { controlId: near, nodeName: DATA.controls[near].nodes[0] });
+    }
+    buzz();
+    if (info.controlId === 'cdu.screen') {
+      useTrainer.setState({ cduPopout: true });
+      return;
+    }
+    const step = currentStep(useTrainer.getState());
+    const touch = useTouch.getState();
+    if (isAdjustable(info.controlId) && (!step || step.targets.includes(info.controlId))) {
+      touch.select(info.controlId);
+      return;
+    }
+    touch.select(null);
+    click(info);
+  };
+
   // Right-click without a drag = "move back" on levers (flaps up, throttle back).
   const onContextMenu = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
@@ -226,14 +262,19 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
   return (
     <primitive
       object={scene}
-      onClick={onClick}
-      onPointerMove={onMove}
-      onWheel={onWheel}
-      onContextMenu={onContextMenu}
-      onPointerOut={() => {
-        setHoverControl(null);
-        if (useTrainer.getState().inspector) setHovered(null);
-      }}
+      onClick={mobile ? onTap : onClick}
+      // No hover or wheel on touch, and no ray casts on every finger move.
+      {...(mobile
+        ? {}
+        : {
+            onPointerMove: onMove,
+            onWheel,
+            onContextMenu,
+            onPointerOut: () => {
+              setHoverControl(null);
+              if (useTrainer.getState().inspector) setHovered(null);
+            },
+          })}
     />
   );
 }

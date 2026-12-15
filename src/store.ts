@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { DATA, loadData, type Procedure, type Step } from './data/schema';
 import { currentAircraft } from './config';
+import { isMobile } from './mobile';
 import { PROFILES } from './aircraft';
 import { CDU_KEYS, type CduKey } from './sim/fms';
 import { applyStep, computeStart } from './sim/flow';
@@ -63,6 +64,8 @@ interface TrainerState {
   exteriorRequest: number;
   /** The exterior model was converted (meta.json) and is shown. */
   exteriorAvailable: boolean;
+  /** The exterior model has loaded (on phones it loads at the first trip outside). */
+  exteriorReady: boolean;
   modelStatus: 'loading' | 'ready' | 'missing';
   missingNodes: string[];
 
@@ -153,7 +156,8 @@ export const useTrainer = create<TrainerState>((set, get) => {
   /** Run a cockpit action on the simulator and report its message, if any. */
   const run = (controlId: string, kind: 'click' | 'rclick' | 'wheel', info: ClickInfo, dir?: 1 | -1, fast?: boolean) => {
     const msg = useSim.getState().apply(controlId, kind, { node: info.nodeName, dir, fast });
-    if (msg) fb('info', msg);
+    // Toggles return the value they set: only texts are messages.
+    if (typeof msg === 'string' && msg) fb('info', msg);
     return msg;
   };
 
@@ -193,9 +197,10 @@ export const useTrainer = create<TrainerState>((set, get) => {
     focusRequest: 0,
     exteriorRequest: 0,
     exteriorAvailable: false,
+    exteriorReady: false,
     modelStatus: 'loading',
     missingNodes: [],
-    panelCollapsed: false,
+    panelCollapsed: isMobile(),
     cduFocused: false,
     cduPopout: false,
 
@@ -399,4 +404,11 @@ export function initTrainer() {
   useTrainer.setState({ procedureId: id, inspected: null, hovered: null, hoverControl: null, cduFocused: false });
   loadSim(id);
   useTrainer.setState((s) => ({ ...entering(id, 0), feedback: null, seatRequest: s.seatRequest + 1 }));
+}
+
+export function nextProcedure(id: string) {
+  const i = DATA.procedures.findIndex((p) => p.id === id);
+  const next = DATA.procedures[i + 1];
+  if (next) useTrainer.getState().selectProcedure(next.id);
+  else useTrainer.getState().reset();
 }

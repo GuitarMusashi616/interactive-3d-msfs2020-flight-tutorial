@@ -10,6 +10,8 @@ import { SetupMenu } from './ui/SetupMenu';
 import { AudioDriver } from './audio/AudioDriver';
 import { useConfig, type AircraftId } from './config';
 import { fetchModelMeta } from './localModels';
+import { MobileHud } from './ui/MobileHud';
+import { useMobile } from './mobile';
 
 interface Meta {
   generatedAt: string;
@@ -26,6 +28,8 @@ export function App() {
   const rev = useConfig((s) => s.rev);
   const menuOpen = useConfig((s) => s.menuOpen);
   const firstRun = useConfig((s) => s.firstRun);
+  const mobile = useMobile();
+  useEffect(() => void document.documentElement.classList.toggle('mobile', mobile), [mobile]);
   const [loaded, setLoaded] = useState<AircraftId | null>(null);
 
   // A new flight setup (menu "Start"): reload the procedures, route and simulator.
@@ -47,7 +51,7 @@ export function App() {
         useTrainer.getState().setExteriorAvailable(!!meta.exterior);
         setLoaded(aircraft);
         setAssets('ok');
-        useTrainer.setState((s) => ({ seatRequest: s.seatRequest + 1 }));
+        useTrainer.setState((s) => ({ seatRequest: s.seatRequest + 1, exteriorRequest: 0, exteriorReady: false }));
       })
       .catch(() => { if (!cancelled) { setAssets('missing'); useConfig.setState({ firstRun: true, menuOpen: true }); } });
     return () => {
@@ -66,13 +70,14 @@ export function App() {
     );
 
   return (
-    <div className={`app ${collapsed ? 'panel-collapsed' : ''}`}>
+    <div className={`app ${mobile ? 'app-mobile' : ''} ${collapsed ? 'panel-collapsed' : ''}`}>
+      {mobile && !collapsed && <button className="m-scrim" onClick={() => useTrainer.getState().togglePanel()} aria-label="Close the lesson panel" />}
       <SidePanel />
       <main className="stage">
         {assets === 'ok' && loaded === aircraft && <Scene key={aircraft} aircraft={aircraft} rev={rev} />}
-        <InstructionBar />
+        {mobile ? <MobileHud /> : <InstructionBar />}
         <FeedbackToast />
-        <InspectorPanel />
+        {!mobile && <InspectorPanel />}
         <CduPopout />
       </main>
       {menuOpen && <SetupMenu />}

@@ -90,6 +90,7 @@ export function AudioDriver() {
   useEffect(() => {
     const unlock = () => audio.resume();
     window.addEventListener('pointerdown', unlock, true);
+    window.addEventListener('pointerup', unlock, true); // iOS only accepts the end of a touch
     window.addEventListener('keydown', unlock, true);
     const vis = () => (document.hidden ? audio.suspend() : audio.resume());
     document.addEventListener('visibilitychange', vis);
@@ -140,6 +141,7 @@ export function AudioDriver() {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('pointerdown', unlock, true);
+      window.removeEventListener('pointerup', unlock, true);
       window.removeEventListener('keydown', unlock, true);
       document.removeEventListener('visibilitychange', vis);
       unConfig();

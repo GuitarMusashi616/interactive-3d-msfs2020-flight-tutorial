@@ -12,6 +12,8 @@ import { Sky } from './Sky';
 import { SimDriver } from './SimDriver';
 import { Exterior } from './Exterior';
 import { registry } from './registry';
+import { TouchRig } from './TouchRig';
+import { useMobile } from '../mobile';
 import { PROFILES } from '../aircraft';
 import type { AircraftId } from '../config';
 
@@ -31,14 +33,16 @@ function Loader({ aircraft }: { aircraft: AircraftId }) {
 export function Scene({ aircraft, rev }: { aircraft: AircraftId; rev: number }) {
   const status = useTrainer((s) => s.modelStatus);
   const inspector = useTrainer((s) => s.inspector);
-  const exterior = useTrainer((s) => s.exteriorAvailable);
+  const mobile = useMobile();
+  // Phones load the exterior model only once it is asked for (memory).
+  const exterior = useTrainer((s) => s.exteriorAvailable && (!mobile || s.exteriorRequest > 0));
   return (
     // Right mouse is the look-around button: no browser context menu over the 3D view.
     <div className={`scene ${inspector ? 'inspecting' : ''}`} onContextMenu={(e) => e.preventDefault()}>
       <Canvas
         camera={{ fov: 55, near: 0.01, far: 200, position: registry.eye.toArray() }}
         gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
-        dpr={[1, 2]}
+        dpr={mobile ? [1, 1.75] : [1, 2]}
       >
         <hemisphereLight args={['#dbe9ff', '#3a3530', 0.6]} />
         <directionalLight position={[2, 6, 10]} intensity={1.6} />
@@ -60,10 +64,11 @@ export function Scene({ aircraft, rev }: { aircraft: AircraftId; rev: number }) 
         {/* Separate boundary: the cockpit appears without waiting for the exterior. */}
         <Suspense fallback={null}>{exterior && <Exterior aircraft={aircraft} />}</Suspense>
         <TargetHighlight />
-        <CameraRig />
+        <CameraRig mobile={mobile} />
+        {mobile && <TouchRig />}
         <DevHook />
       </Canvas>
-      <StepCallout />
+      {!mobile && <StepCallout />}
       {status === 'loading' && <Loader aircraft={aircraft} />}
     </div>
   );

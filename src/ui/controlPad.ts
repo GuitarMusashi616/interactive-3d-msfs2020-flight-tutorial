@@ -1,0 +1,119 @@
+/**
+ * What a knob, lever or selector does, for the touch control pad: labels for its directions, its
+ * live value, and which other controls move with it (both throttles, the three ADIRS selectors).
+ * Every action goes through the trainer store exactly like a mouse click / right-click / wheel.
+ */
+import { PROFILES } from '../aircraft';
+import { DATA } from '../data/schema';
+import { getSimState, modelOf, RCLICK_CONTROLS, WHEEL_CONTROLS, type SimState } from '../sim/sim';
+import { useTrainer } from '../store';
+
+type Dir = 1 | -1;
+
+export interface PadSpec {
+  kind: 'knob' | 'lever' | 'selector' | 'buttons';
+  /** Direction buttons: [towards −1, towards +1]. */
+  dirs: [string, string];
+  /** Size of a normal / big step ("100", "1,000"); no big step when absent. */
+  step?: string;
+  big?: string;
+  push?: string;
+  pull?: string;
+  value: (s: SimState, id: string) => string;
+}
+
+/** Operated with more than a plain tap. */
+export const isAdjustable = (id?: string): id is string => !!id && (RCLICK_CONTROLS.has(id) || WHEEL_CONTROLS.has(id));
+
+export function groupOf(id: string): string[] {
+  if (id.startsWith('throttle_')) return ['throttle_l', 'throttle_r'];
+  if (id.startsWith('adirs.')) return ['adirs.1', 'adirs.2', 'adirs.3'];
+  return [id];
+}
+
+const hdg = (v: number) => `${String(Math.round(v)).padStart(3, '0')}°`;
+const fpm = (v: number) => `${v > 0 ? '+' : ''}${v} fpm`;
+const pick = (names: string[], v: number) => names[v] ?? String(v);
+const selector = (names: string[], get: (s: SimState, id: string) => number): PadSpec => ({
+  kind: 'selector',
+  dirs: ['◀', '▶'],
+  value: (s, id) => pick(names, get(s, id)),
+});
+const vertical = (spec: PadSpec): PadSpec => ({ ...spec, kind: 'lever', dirs: ['▼ Down', '▲ Up'] });
+
+const THROTTLE: PadSpec = {
+  kind: 'lever',
+  dirs: ['▼ Back', '▲ Forward'],
+  value: (s, id) => PROFILES[s.aircraft].detents[s.throttle[id === 'throttle_l' ? 0 : 1]],
+};
+const ADIRS = selector(['OFF', 'NAV', 'ATT'], (s, id) => s.ab.adirs[Number(id.slice(-1)) - 1]);
+const ALT: PadSpec = { kind: 'knob', dirs: ['−', '+'], step: '100', big: '1,000', value: (s) => `${s.fgc.altSel.toLocaleString('en-US')} ft` };
+const HDG: PadSpec = { kind: 'knob', dirs: ['−', '+'], step: '1°', big: '10°', value: (s) => hdg(s.fgc.hdgBug) };
+const SPD: PadSpec = { kind: 'knob', dirs: ['−', '+'], step: '1', big: '10', value: (s) => (s.fgc.spdManaged && s.aircraft === 'a320' ? 'managed' : `${s.fgc.spd} kt`) };
+const VS: PadSpec = { kind: 'knob', dirs: ['−', '+'], step: '100', value: (s) => fpm(s.fgc.vsTarget) };
+const BARO: PadSpec = { kind: 'knob', dirs: ['−', '+'], step: '.01', value: (s) => (s.fgc.baroStd ? 'STD' : s.fgc.baro.toFixed(2)) };
+const FCU = { push: 'Push (managed)', pull: 'Pull (selected)' };
+
+const SPECS: Record<string, PadSpec> = {
+  throttle_l: THROTTLE,
+  throttle_r: THROTTLE,
+  flaps_lever: { kind: 'lever', dirs: ['▼ Flaps down', '▲ Flaps up'], value: (s) => PROFILES[s.aircraft].flapLabel(s.flaps) },
+  'elec.battery': { kind: 'lever', dirs: ['▼ Down', '▲ Up'], value: (s) => s.elec.battery },
+  hdg_knob: { ...HDG, push: 'Push (sync to heading)' },
+  'ap.alt_knob': ALT,
+  'ap.speed_knob': SPD,
+  'ap.vs_wheel': VS,
+  'ap.baro_knob': { ...BARO, push: 'Push (STD)' },
+  'ap.crs1_knob': { ...HDG, push: 'Push (centre)', value: (s) => hdg(s.fgc.crs1) },
+  'adirs.1': ADIRS,
+  'adirs.2': ADIRS,
+  'adirs.3': ADIRS,
+  'lights.strobe': vertical(selector(['OFF', 'AUTO', 'ON'], (s) => s.ab.strobe)),
+  'lights.land': vertical(selector(['RETRACT', 'OFF', 'ON'], (s) => s.ab.land)),
+  'lights.nose': vertical(selector(['OFF', 'TAXI', 'T.O'], (s) => s.ab.nose)),
+  'eng.mode': selector(['CRANK', 'NORM', 'IGN/START'], (s) => s.ab.engMode),
+  speedbrake: {
+    kind: 'buttons',
+    dirs: ['', ''],
+    push: 'Arm / disarm spoilers',
+    pull: 'Speed brakes in / out',
+    value: (s) => (s.ab.spoilerArm ? 'ARMED' : s.speedbrake ? 'EXTENDED' : 'RETRACTED'),
+  },
+  'fcu.spd': { ...SPD, ...FCU },
+  'fcu.hdg': { ...HDG, ...FCU },
+  'fcu.alt': { ...ALT, ...FCU },
+  'fcu.vs': { ...VS, push: 'Push (level off)', pull: 'Pull (V/S)' },
+  'efis.nd_mode': selector(['LS', 'VOR', 'NAV', 'ARC', 'PLAN'], (s) => s.ab.ndMode),
+  'efis.nd_range': selector([], (s) => s.ab.ndRange),
+  'efis.baro': { ...BARO, push: 'Push (QNH)', pull: 'Pull (STD)' },
+};
+
+/** Fallback for a control added later without a spec: plain notches, plus its click actions. */
+const PLAIN: PadSpec = { kind: 'selector', dirs: ['−', '+'], push: 'Press', value: () => '' };
+export const padSpec = (id: string): PadSpec => SPECS[id] ?? PLAIN;
+
+const info = (id: string) => {
+  const nodes = DATA.controls[id]?.nodes ?? [];
+  // The A320 knobs have a separate PULL node: use the knob itself, so that a click is a push.
+  return { nodeName: nodes.find((n) => !/PULL/.test(n)) ?? nodes[0] ?? id, controlId: id, path: [] };
+};
+
+/** One notch (or one big step). */
+export function turn(ids: string[], dir: Dir, fast = false) {
+  const act = modelOf(getSimState()).actions;
+  for (const id of ids) {
+    if (act[id]?.wheel) useTrainer.getState().wheel(info(id), dir, fast);
+    else useTrainer.getState().click(info(id), dir === 1 ? 'click' : 'rclick');
+  }
+}
+export const push = (id: string) => useTrainer.getState().click(info(id), 'click');
+export const pull = (id: string) => useTrainer.getState().click(info(id), 'rclick');
+
+/** Touch version of a control's "How:" text. */
+export function touchHow(id: string): string {
+  const p = padSpec(id);
+  if (p.kind === 'buttons') return 'Tap the control, then choose an action on the pad.';
+  if (p.kind === 'knob') return `Tap the knob, then use − / +${p.big ? ' (++ for big steps)' : ''}, spin the dial, or drag up / down on the knob itself.${p.push ? ' Push and pull are on the pad.' : ''}`;
+  if (p.kind === 'lever') return `Tap the lever, then use ${p.dirs[1]} / ${p.dirs[0]}, or drag the lever itself.`;
+  return `Tap the selector, then use ${p.dirs[0]} / ${p.dirs[1]}, or drag up / down on it.`;
+}

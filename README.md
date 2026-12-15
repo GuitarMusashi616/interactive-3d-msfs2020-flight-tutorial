@@ -16,9 +16,9 @@ Created in [T3 Code](https://t3.codes).
 
 **<https://guitarmusashi616.github.io/interactive-3d-msfs2020-flight-tutorial/>**
 
-The hosted copy is served from the `gh-pages` branch. To update it after changing the code, run
-`npm run deploy-pages` ([`scripts/deploy-pages.mjs`](scripts/deploy-pages.mjs)): it type checks, builds for
-the `/<repo>/` sub-path and force-pushes `dist/` to `gh-pages`.
+Every push to `main` redeploys it: the [GitHub Actions workflow](.github/workflows/deploy.yml) runs
+`npm test`, builds for the `/<repo>/` sub-path and publishes `dist/` to GitHub Pages. A failing test or
+build leaves the current site up. You can also start it by hand from the repository's **Actions** tab.
 
 The deployment includes both aircraft folders from `assets-local`. Select a plane to download it.
 The illustration and progress bar fill with color during the download. Select the ready plane to
@@ -58,7 +58,7 @@ Other scripts:
 - `npm run test-procedures`: runs every procedure of both aircraft against the simulation, on several
   routes, and reports steps that can't be completed.
 - `npm test`: all three of the above.
-- `npm run deploy-pages`: publish the hosted copy to GitHub Pages (see [Live version](#live-version-github-pages)).
+- `npm run build:pages`: the hosted build, as the deploy workflow runs it (see [Live version](#live-version-github-pages)).
 
 ## Choosing the aircraft and the flight
 
@@ -156,6 +156,27 @@ engines and lights are already as you left them.
 | Middle-drag | pan (orbit view) |
 
 The browser menu is disabled over the 3D view. **⌂ Seat** returns to the pilot's eye point.
+
+### Phones and tablets
+
+A touch device gets its own layout: the cockpit fills the screen, the current step sits in a small card at
+the bottom (tap its title to fold it), and the lesson list and settings slide in from **☰**. It works in
+portrait and landscape. Add `?ui=mobile` or `?ui=desktop` to the address to force a layout.
+
+| Touch | Effect |
+|---|---|
+| Drag | look around, or orbit after a glide / outside (the scene follows your finger) |
+| Pinch | zoom; in a close-up, a two-finger drag also pans |
+| Tap a button or switch | press it (a tap just beside the step's target counts too) |
+| Tap a knob, lever or selector | opens its **control pad**: − / + (hold to repeat), −− / ++ for big steps, a dial to spin, push / pull; both throttles together or one by one |
+| Drag up / down on the selected knob or lever | turns it directly |
+| **Seat** / **Outside** | back to the pilot's seat / outside view |
+| **Move** | joystick to walk, ▲ ▼ for eye height |
+| **CDU** / **MCDU** | keypad sheet; in Learn mode the next key is outlined |
+| Eye button | hides every panel |
+
+To fit a phone's memory, textures are scaled down while loading and the exterior model loads at the first
+trip outside. The CJ4 is much lighter than the A320.
 
 ### Keyboard: walking
 
@@ -383,7 +404,7 @@ Three kinds of step:
 scripts/setup-assets.mjs     source → assets-local/<aircraft>/ converter 
 scripts/check-controls.mjs   mapping sanity check
 scripts/test-procedures.mjs  runs every procedure against the simulation on several routes
-scripts/deploy-pages.mjs     builds the hosted copy and pushes it to gh-pages
+.github/workflows/deploy.yml tests, builds and deploys to GitHub Pages on every push to main
 src/config.ts, aircraft.ts   chosen aircraft / route / sound settings; per-aircraft profiles (detents, eye, range)
 src/data/<aircraft>/         controls.json, procedures/*.json (12 phases); schema.ts, vars.ts (route templating)
 src/sim/                     simulation (sim.ts + cj4.ts / a320.ts), FMS (fms.ts), CJ4 CDU (cdu.ts),
@@ -393,5 +414,6 @@ src/audio/                   Web Audio engine and the driver that turns sim even
 src/store.ts                 zustand trainer state (steps, modes, click checking, fast-forward)
 src/scene/                   R3F scene: cockpit + exterior models and animations (cockpitConfig.ts), sky,
                              camera rig (walking), highlight, step callout, dev hook
-src/ui/                      setup menu, side panel, pop-out CDU / MCDU, toast / instruction bar, inspector
+src/mobile.ts                touch detection, touch UI state, mouse → touch wording
+src/ui/                      setup menu, phone layout (MobileHud.tsx, controlPad.ts), side panel, pop-out CDU / MCDU, toast / instruction bar, inspector
 ```

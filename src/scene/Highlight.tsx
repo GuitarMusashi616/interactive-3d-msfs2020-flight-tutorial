@@ -4,6 +4,7 @@ import { EffectComposer, Outline } from '@react-three/postprocessing';
 import { BlendFunction, KernelSize } from 'postprocessing';
 import * as THREE from 'three';
 import { currentStep, highlightActive, highlightTargets, useTrainer } from '../store';
+import { isMobile } from '../mobile';
 import { cameraOutside, meshesOf, registry } from './registry';
 
 /**
@@ -66,7 +67,7 @@ export function TargetHighlight() {
   useDimming(meshes.length > 0 && !outside);
 
   return (
-    <EffectComposer multisampling={4} autoClear={false}>
+    <EffectComposer multisampling={isMobile() ? 2 : 4} autoClear={false}>
       <Outline
         selection={outside ? [] : meshes}
         blendFunction={BlendFunction.SCREEN}

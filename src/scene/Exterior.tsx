@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useGLTF } from '@react-three/drei';
+import { isMobile } from '../mobile';
+import { useTrainer } from '../store';
+import { compactTextures } from './compactTextures';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { getSimState, power, type SimState } from '../sim/sim';
@@ -293,7 +296,7 @@ function makeGround(center: THREE.Vector3, groundY: number, span: number) {
 export function Exterior({ aircraft }: { aircraft: AircraftId }) {
   const cfg = EXTERIORS[aircraft];
   const profile = PROFILES[aircraft];
-  const gltf = useGLTF(`${import.meta.env.BASE_URL}assets-local/${profile.assets}/exterior.gltf?v=${encodeURIComponent(registry.version)}`);
+  const gltf = useGLTF(`${import.meta.env.BASE_URL}assets-local/${profile.assets}/exterior.gltf?v=${encodeURIComponent(registry.version)}`, undefined, undefined, isMobile() ? compactTextures(aircraft) : undefined);
   const camera = useThree((s) => s.camera);
   const scene = useMemo(() => {
     prepareExterior(gltf.scene, cfg);
@@ -336,6 +339,7 @@ export function Exterior({ aircraft }: { aircraft: AircraftId }) {
   useEffect(() => {
     registry.exteriorBox = bounds.clone();
     registry.exteriorRoot = scene;
+    useTrainer.setState({ exteriorReady: true });
   }, [bounds, scene]);
 
   const ground = useMemo(() => makeGround(bounds.getCenter(new THREE.Vector3()), bounds.min.y, profile.span), [bounds, profile.span]);

@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { DATA, PHASES } from '../data/schema';
-import { currentProcedure, currentStep, highlightActive, useTrainer } from '../store';
+import { currentProcedure, currentStep, highlightActive, nextProcedure, useTrainer } from '../store';
 import { entryHint } from '../sim/flow';
 import { useSim } from '../sim/sim';
 import { progressLines } from './progress';
 import { PROFILES } from '../aircraft';
 import { useConfig } from '../config';
 import { currentRoute } from '../sim/navdb';
+import { useMobile } from '../mobile';
 
 export function SidePanel() {
   const s = useTrainer();
@@ -23,12 +24,19 @@ export function SidePanel() {
   useConfig((c) => c.rev); // re-render with the new route after a setup change
   const profile = PROFILES[aircraft];
   const route = currentRoute();
-  const openMenu = () => useConfig.getState().setMenuOpen(true);
+  const mobile = useMobile();
+  /** On phones the panel is a drawer: it gets out of the way once something is chosen. */
+  const closeDrawer = () => mobile && useTrainer.setState({ panelCollapsed: true });
+  const openMenu = () => {
+    closeDrawer();
+    useConfig.getState().setMenuOpen(true);
+  };
 
   useEffect(() => {
     listRef.current?.querySelector('.current')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [s.stepIndex, s.procedureId, s.panelCollapsed]);
 
+  if (s.panelCollapsed && mobile) return null;
   if (s.panelCollapsed)
     return (
       <aside className="panel collapsed">
@@ -73,6 +81,7 @@ export function SidePanel() {
 
       <select className="picker" value={s.procedureId} onChange={(e) => {
           s.selectProcedure(e.target.value);
+          closeDrawer();
           e.target.blur(); // so the arrow keys walk instead of changing the procedure
         }} aria-label="Procedure">
         {PHASES.map((ph) => {
@@ -105,7 +114,7 @@ export function SidePanel() {
             </button>
           ))}
         </div>
-        <button className="icon" onClick={s.reset} title="Restart this procedure (resets the aircraft to its start state)" aria-label="Restart procedure">
+        <button className="icon" onClick={() => { s.reset(); closeDrawer(); }} title="Restart this procedure (resets the aircraft to its start state)" aria-label="Restart procedure">
           ↺
         </button>
       </div>
@@ -122,7 +131,7 @@ export function SidePanel() {
           <div className="card-title">✓ {proc.title}: complete</div>
           <p className="small">The cockpit stays live: keep exploring, or pick the next procedure.</p>
           <div className="btns">
-            <button className="primary" onClick={() => nextProcedure(proc.id)}>
+            <button className="primary" onClick={() => { nextProcedure(proc.id); closeDrawer(); }}>
               Next procedure →
             </button>
             {s.mode === 'learn' && <button onClick={() => s.setMode('practice')}>Practice this</button>}
@@ -201,7 +210,7 @@ export function SidePanel() {
           const state = s.completed || i < s.stepIndex ? 'done' : i === s.stepIndex ? 'current' : 'todo';
           return (
             <li key={st.id} className={state}>
-              <button onClick={() => s.goToStep(i)} title={st.instruction}>
+              <button onClick={() => { s.goToStep(i); closeDrawer(); }} title={st.instruction}>
                 <span className="dot">{state === 'done' ? '✓' : i + 1}</span>
                 <span className="st-title">{st.title}</span>
                 {st.kind !== 'click' && <span className="tag">{st.kind === 'cdu' ? 'CDU' : 'check'}</span>}
@@ -215,11 +224,11 @@ export function SidePanel() {
       </p>
 
       <footer className="panel-foot">
-        <button onClick={s.backToSeat} title="Back to the pilot's eye point">
+        <button onClick={() => { s.backToSeat(); closeDrawer(); }} title="Back to the pilot's eye point">
           ⌂ Seat
         </button>
         {s.exteriorAvailable && (
-          <button onClick={s.viewExterior} title="Step outside: orbit around the aircraft (Ctrl+Space or ⌂ Seat to get back in)">
+          <button onClick={() => { s.viewExterior(); closeDrawer(); }} title="Step outside: orbit around the aircraft (Ctrl+Space or ⌂ Seat to get back in)">
             ✈ Outside
           </button>
         )}
@@ -228,7 +237,7 @@ export function SidePanel() {
             {yokesHidden ? 'Show yokes' : 'Hide yokes'}
           </button>
         )}
-        <button className={s.cduPopout ? 'on' : ''} onClick={s.toggleCduPopout} title={`Pop-out ${profile.cduName} with keyboard entry`}>
+        <button className={s.cduPopout ? 'on' : ''} onClick={() => { s.toggleCduPopout(); closeDrawer(); }} title={`Pop-out ${profile.cduName} with keyboard entry`}>
           {profile.cduName} ⧉
         </button>
         <label className="speed" title="Simulation speed">
@@ -250,11 +259,4 @@ export function SidePanel() {
       </footer>
     </aside>
   );
-}
-
-function nextProcedure(id: string) {
-  const i = DATA.procedures.findIndex((p) => p.id === id);
-  const next = DATA.procedures[i + 1];
-  if (next) useTrainer.getState().selectProcedure(next.id);
-  else useTrainer.getState().reset();
 }

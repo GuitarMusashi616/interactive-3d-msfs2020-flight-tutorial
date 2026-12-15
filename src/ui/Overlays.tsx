@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { DATA } from '../data/schema';
 import { currentStep, highlightActive, useTrainer } from '../store';
+import { touchText, useMobile } from '../mobile';
 import { hasCheckCallout } from '../scene/StepLabel';
 
 /** Toast for click feedback (correct / wrong / info). */
 export function FeedbackToast() {
   const fb = useTrainer((s) => s.feedback);
+  const mobile = useMobile();
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     if (!fb) return;
@@ -16,7 +18,7 @@ export function FeedbackToast() {
   if (!fb || !visible) return null;
   return (
     <div className={`toast toast-${fb.kind}`} role="status" aria-live="polite">
-      {fb.text}
+      {mobile ? touchText(fb.text) : fb.text}
     </div>
   );
 }

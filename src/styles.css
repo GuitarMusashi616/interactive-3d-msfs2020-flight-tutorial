@@ -636,6 +636,11 @@ button.on {
 .cdu-key.exec {
   background: #4a4a20;
 }
+.cdu-keys {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
 .cdu-row {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -813,4 +818,603 @@ button.link {
 
 .load-models {
   margin-top: 10px;
+}
+
+/* ───────────── phones and tablets (html.mobile) ───────────── */
+.mobile {
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  -webkit-text-size-adjust: 100%;
+}
+.mobile body {
+  position: fixed;
+  inset: 0;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.mobile button {
+  touch-action: manipulation;
+}
+/* iOS zooms the page when a focused field's text is smaller than 16px. */
+.mobile select {
+  font-size: 16px;
+}
+.app.app-mobile {
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.app-mobile .stage {
+  position: absolute;
+  inset: 0;
+}
+.app-mobile .scene canvas {
+  touch-action: none;
+}
+
+.m-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+.m-hud button,
+.m-hud .m-card,
+.m-stick {
+  pointer-events: auto;
+}
+.m-top {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(8px + var(--safe-t)) calc(10px + var(--safe-r)) 4px calc(10px + var(--safe-l));
+}
+.m-space {
+  flex: 1;
+}
+.m-hud .m-lesson,
+.m-hud .m-round,
+.m-rail button,
+.m-lift button {
+  background: rgba(13, 20, 29, 0.72);
+  border-color: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.m-lesson {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 44px;
+  border-radius: 22px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.m-lesson-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.m-lesson small {
+  color: var(--accent);
+}
+.m-round {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 18px;
+}
+.m-hud button.on {
+  border-color: var(--accent);
+  background: rgba(8, 145, 178, 0.75);
+}
+.m-rail {
+  position: absolute;
+  top: calc(64px + var(--safe-t));
+  right: calc(10px + var(--safe-r));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.m-rail button {
+  width: 56px;
+  height: 50px;
+  padding: 0;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.m-icon {
+  vertical-align: middle;
+}
+.m-rail button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.m-round {
+  display: grid;
+  place-items: center;
+}
+.m-dock {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 calc(8px + var(--safe-r)) calc(8px + var(--safe-b)) calc(8px + var(--safe-l));
+}
+.m-card {
+  background: rgba(13, 20, 29, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  padding: 8px 10px 10px;
+  font-size: 14px;
+}
+.m-card > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.m-step {
+  max-height: 46dvh;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+.m-step.done {
+  border-color: var(--ok);
+}
+.m-step .m-fold {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+}
+.m-fold strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.m-instr {
+  margin: 2px 0 6px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.m-step .progress-line,
+.m-step .waiting,
+.m-step .keys {
+  margin-bottom: 6px;
+}
+.m-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 8px;
+}
+.m-actions button,
+.m-step.compact .primary {
+  min-height: 42px;
+  padding: 0 11px;
+}
+.m-actions .primary {
+  flex: 1 1 auto;
+}
+.m-step .m-info {
+  flex: none;
+  width: 40px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  font: italic 700 16px Georgia, serif;
+}
+
+.m-pad {
+  border-color: var(--accent);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.m-goal {
+  color: #ffe08a;
+  font-size: 12.5px;
+}
+.m-pad .m-x {
+  margin-left: auto;
+  flex: none;
+  width: 40px;
+  height: 36px;
+  padding: 0;
+  font-size: 20px;
+  background: none;
+  border: 0;
+}
+.m-pad-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.m-pad-row button {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 2px 4px;
+  font-size: 16px;
+  font-weight: 700;
+  touch-action: none;
+}
+.m-pad-row button:active {
+  background: var(--accent-2);
+}
+.m-pad-row small {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: #b9c7d6;
+}
+.m-pad.lever .m-pad-row button,
+.m-pad-row button:only-child {
+  font-size: 14px;
+}
+.m-pad-value {
+  flex: 0 0 84px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+.m-pad-value b {
+  color: var(--accent);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.m-pad.knob .m-pad-row {
+  flex-wrap: wrap;
+}
+.m-pad.knob .m-pad-value {
+  flex-basis: 100%;
+}
+.m-pad.knob .m-pad-value b {
+  font-size: 22px;
+}
+.m-dial {
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  touch-action: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.75), transparent 30%, transparent 70%, rgba(0, 0, 0, 0.75)),
+    repeating-linear-gradient(90deg, #5b6878 0 3px, #2b3542 3px 11px);
+  background-attachment: scroll;
+}
+
+.m-walk {
+  position: absolute;
+  left: calc(14px + var(--safe-l));
+  bottom: calc(max(var(--dock), var(--safe-b)) + 14px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.m-stick {
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(13, 20, 29, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  touch-action: none;
+}
+.m-stick div {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: rgba(34, 211, 238, 0.55);
+  border: 1px solid #fff8;
+  pointer-events: none;
+}
+.m-lift {
+  display: grid;
+  gap: 8px;
+}
+.m-lift button {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  touch-action: none;
+}
+
+.m-guide {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: calc(12px + var(--safe-t)) 14px calc(12px + var(--safe-b));
+  background: rgba(5, 8, 12, 0.78);
+  pointer-events: auto;
+}
+.m-guide > div {
+  width: min(460px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+}
+.m-guide h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+.m-guide dl {
+  margin: 0 0 14px;
+}
+.m-guide dl > div {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  padding: 6px 0;
+}
+.m-guide dl span {
+  grid-row: span 2;
+  font-size: 20px;
+}
+.m-guide dt {
+  font-weight: 700;
+  font-size: 14px;
+}
+.m-guide dd {
+  margin: 0;
+  font-size: 13px;
+  color: #b9c7d6;
+}
+.m-guide .primary {
+  width: 100%;
+  min-height: 46px;
+}
+
+/* Lesson drawer: the desktop side panel, sliding over the view. */
+.m-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  border: 0;
+  border-radius: 0;
+  background: rgba(5, 8, 12, 0.6);
+}
+.app-mobile .panel {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 45;
+  width: min(360px, calc(100vw - 48px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(12px + var(--safe-t)) 12px calc(12px + var(--safe-b)) calc(12px + var(--safe-l));
+}
+.app-mobile .panel > * {
+  flex: none;
+}
+.app-mobile .panel .card:not(.done-card),
+.app-mobile .panel-foot .toggle {
+  display: none;
+}
+.app-mobile .panel .steps {
+  overflow: visible;
+}
+.app-mobile .panel .steps li button,
+.app-mobile .panel button,
+.app-mobile .panel select {
+  min-height: 42px;
+}
+.app-mobile .panel button.link {
+  min-height: 0;
+}
+.app-mobile .panel button.icon {
+  min-width: 42px;
+}
+.app-mobile .panel-foot {
+  order: -1;
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 0 0 10px;
+}
+.app-mobile .panel-head {
+  order: -2;
+}
+
+.app-mobile .toast {
+  z-index: 46;
+  top: calc(60px + var(--safe-t));
+  bottom: auto;
+  left: calc(10px + var(--safe-l));
+  right: calc(76px + var(--safe-r));
+  transform: none;
+  max-width: 460px;
+  width: fit-content;
+  font-size: 13px;
+  padding: 8px 12px;
+  pointer-events: none;
+}
+.app-mobile .callout-tag {
+  font-size: 10px;
+}
+
+/* CDU as a bottom sheet with finger-sized keys. */
+.app-mobile .cdu-pop {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  max-width: 560px;
+  margin: 0 auto;
+  border-radius: 16px 16px 0 0;
+  padding: 8px calc(8px + var(--safe-r)) calc(8px + var(--safe-b)) calc(8px + var(--safe-l));
+}
+.app-mobile .cdu-pop-head {
+  gap: 8px;
+}
+.app-mobile .cdu-pop-head > button {
+  flex: none;
+  min-width: 44px;
+  min-height: 40px;
+}
+.cdu-step {
+  flex: 1;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.3;
+}
+.cdu-step .step-no {
+  display: inline-grid;
+}
+.app-mobile .cdu-face {
+  grid-template-columns: 44px 1fr 44px;
+}
+.app-mobile .cdu-screen {
+  display: block;
+}
+.app-mobile .cdu-key {
+  min-height: 37px;
+  font-size: 13px;
+  line-height: 1.05;
+  touch-action: manipulation;
+}
+.app-mobile .cdu-key.fn {
+  font-size: 11px;
+}
+.app-mobile .cdu-key.lsk {
+  height: 13%;
+  min-height: 28px;
+}
+.app-mobile .cdu-key:active {
+  background: var(--accent-2);
+}
+.cdu-key.next {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent), 0 0 12px var(--accent);
+}
+.app-mobile .cdu-help {
+  display: none;
+}
+
+/* Menus */
+.mobile .hangar {
+  padding: calc(20px + var(--safe-t)) calc(16px + var(--safe-r)) calc(20px + var(--safe-b)) calc(16px + var(--safe-l));
+}
+.mobile .hangar .m-tip {
+  margin: 18px 0 0;
+  font-size: 13px;
+}
+.mobile .menu-backdrop {
+  padding: 0;
+}
+.mobile .menu {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  overscroll-behavior: contain;
+  padding: calc(14px + var(--safe-t)) calc(16px + var(--safe-r)) calc(14px + var(--safe-b)) calc(16px + var(--safe-l));
+}
+.mobile .menu select,
+.mobile .menu button:not(.aircraft-card) {
+  min-height: 44px;
+}
+.mobile .menu .slider input {
+  height: 36px;
+}
+.mobile .menu-foot {
+  flex-wrap: wrap;
+}
+
+/* Landscape phones: cards side by side along the bottom, the CDU in two columns. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .m-rail {
+    top: calc(56px + var(--safe-t));
+    flex-direction: column;
+    gap: 6px;
+  }
+  .m-rail button {
+    height: 42px;
+  }
+  .m-dock {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-right: calc(76px + var(--safe-r));
+  }
+  .m-dock > * {
+    flex: 0 1 400px;
+    min-width: 0;
+  }
+  .m-step {
+    max-height: calc(100dvh - 72px);
+  }
+  .m-instr {
+    font-size: 14px;
+  }
+  .m-pad.knob .m-pad-value {
+    flex-basis: 70px;
+  }
+  .m-pad.knob .m-pad-value b {
+    font-size: 16px;
+  }
+  .m-pad {
+    gap: 5px;
+  }
+  .m-pad-row button {
+    min-height: 40px;
+  }
+  .m-dial {
+    height: 32px;
+  }
+  .app-mobile .cdu-pop {
+    max-width: 860px;
+    max-height: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    grid-template-rows: auto 1fr;
+    gap: 6px 10px;
+  }
+  .app-mobile .cdu-pop-head {
+    grid-column: 1 / -1;
+  }
+  .app-mobile .cdu-pop-head > button {
+    min-height: 34px;
+  }
+  .app-mobile .cdu-screen {
+    height: min(58dvh, 290px);
+  }
+  .app-mobile .cdu-keys {
+    gap: 4px;
+  }
+  .app-mobile .cdu-key {
+    min-height: 31px;
+    padding: 0;
+  }
+  .app-mobile .cdu-key.lsk {
+    min-height: 24px;
+  }
 }

@@ -6,6 +6,7 @@ import { DATA, type Step } from '../data/schema';
 import { currentStep, highlightActive, highlightTargets, useTrainer } from '../store';
 import { entryHint } from '../sim/flow';
 import { useSim } from '../sim/sim';
+import { cduControl, useNextCduKey } from '../ui/useNextCduKey';
 import { AlreadySet } from '../ui/AlreadySet';
 import { progressLines } from '../ui/progress';
 import { cameraOutside, cduFrame, controlBox } from './registry';
@@ -36,19 +37,19 @@ function useCalloutSpec(): CalloutSpec | null {
   const active = useTrainer(highlightActive);
   const clicked = useTrainer((s) => s.clickedTargets);
   const ready = useTrainer((s) => s.modelStatus === 'ready');
+  const nextKey = useNextCduKey();
   return useMemo(() => {
     if (!ready || !step) return null;
     if (!active) return null;
     if (hasCheckCallout(step)) return { anchor: step.frame![0], avoid: step.frame!, others: [], kind: 'check' };
     if (step.kind === 'check') return null;
     if (step.kind === 'cdu') {
-      const t = highlightTargets(step, clicked).filter((id) => id !== 'cdu.screen');
-      return { anchor: t[0] ?? 'cdu.screen', avoid: cduFrame(), others: [], kind: 'cdu' };
+      return { anchor: nextKey ? cduControl(nextKey) : 'cdu.screen', avoid: cduFrame(), others: [], kind: 'cdu' };
     }
     const t = highlightTargets(step, clicked);
     if (!t.length) return null;
     return { anchor: t[0], avoid: t, others: t.slice(1), kind: step.kind };
-  }, [ready, step, active, clicked]);
+  }, [ready, step, active, clicked, nextKey]);
 }
 
 /** Screen-space geometry shared between the in-canvas tracker and the DOM card (CSS px, canvas-relative). */
@@ -224,7 +225,10 @@ export function StepCallout() {
         <div className="callout-target">{title}</div>
         <div className="callout-instr">{step.instruction}</div>
         {spec.kind === 'cdu' && step.keys ? (
-          <div className="callout-keys">{entryHint(step.keys)}</div>
+          <>
+            <div className="callout-keys">{entryHint(step.keys)}</div>
+            <div className="callout-instructions">Click the outlined key, or type on your keyboard.</div>
+          </>
         ) : spec.kind !== 'check' ? (
           <div className="callout-instructions">
             <span>How:</span> {step.instructions ?? control.instructions}

@@ -45,6 +45,7 @@
       "title": "Accelerate to VR",
       "kind": "check",
       "instruction": "Keep straight and watch the speed reach VR ({vr} kt).",
+      "view": "outside",
       "frame": [
         "display.pfd1"
       ],
@@ -80,6 +81,7 @@
       "title": "Positive climb",
       "kind": "check",
       "instruction": "Check the vertical speed is positive and the altitude increasing.",
+      "view": "outside",
       "frame": [
         "display.pfd1"
       ],

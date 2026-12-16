@@ -21,6 +21,8 @@ export const registry = {
   /** Bounds of the exterior model (gear down), once it has loaded: frames the outside view. */
   exteriorBox: null as THREE.Box3 | null,
   exteriorRoot: null as THREE.Object3D | null,
+  /** This close-up is taken without the pilot's / copilot's yoke: it would hide the target. */
+  yokeInWay: [false, false] as [boolean, boolean],
   /** The camera is outside the aircraft this frame (for the sound mix). */
   outside: false,
 };

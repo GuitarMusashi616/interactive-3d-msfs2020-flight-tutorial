@@ -1,55 +1,11 @@
 import { useEffect } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { currentStep, useTrainer } from '../store';
 import { buzz, insets, useTouch } from '../mobile';
 import { groupOf, padSpec, turn } from '../ui/controlPad';
-import { controlBox } from './registry';
+import { distTo, screenRect } from './pick';
 
-/** Fingers are blunter than a cursor: a tap this close (px) to the step's target still counts. */
-const TAP_SLOP = 22;
 const GRAB_SLOP = 18;
-
-const v = new THREE.Vector3();
-
-/** Screen rectangle (canvas px) of a control, or null when it is behind the camera. */
-export function screenRect(id: string, camera: THREE.Camera, w: number, h: number) {
-  const box = controlBox(id);
-  if (!box) return null;
-  const r = { l: Infinity, t: Infinity, r: -Infinity, b: -Infinity };
-  for (const x of [box.min.x, box.max.x])
-    for (const y of [box.min.y, box.max.y])
-      for (const z of [box.min.z, box.max.z]) {
-        v.set(x, y, z).project(camera);
-        if (v.z > 1) return null;
-        const px = ((v.x + 1) / 2) * w;
-        const py = ((1 - v.y) / 2) * h;
-        r.l = Math.min(r.l, px);
-        r.r = Math.max(r.r, px);
-        r.t = Math.min(r.t, py);
-        r.b = Math.max(r.b, py);
-      }
-  return r;
-}
-
-const distTo = (r: { l: number; t: number; r: number; b: number }, x: number, y: number) =>
-  Math.hypot(Math.max(r.l - x, 0, x - r.r), Math.max(r.t - y, 0, y - r.b));
-
-/** The step target under (or just beside) a tap that did not land on a control. */
-export function nearbyTarget(x: number, y: number, camera: THREE.Camera, w: number, h: number): string | null {
-  const step = currentStep(useTrainer.getState());
-  let best: string | null = null;
-  let bestD = TAP_SLOP;
-  for (const id of step?.targets ?? []) {
-    const r = screenRect(id, camera, w, h);
-    const d = r ? distTo(r, x, y) : Infinity;
-    if (d < bestD) {
-      bestD = d;
-      best = id;
-    }
-  }
-  return best;
-}
 
 /**
  * Touch-only camera and control handling:

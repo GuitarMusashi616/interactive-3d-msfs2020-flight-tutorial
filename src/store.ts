@@ -4,7 +4,7 @@ import { currentAircraft, useConfig } from './config';
 import { isMobile } from './mobile';
 import { PROFILES } from './aircraft';
 import { CDU_KEYS, type CduKey } from './sim/fms';
-import { applyStep, computeStart } from './sim/flow';
+import { afterCduKey, applyStep, computeStart } from './sim/flow';
 import { checkExpect, getSimState, RCLICK_CONTROLS, syncRoute, useSim, WHEEL_CONTROLS } from './sim/sim';
 
 // The route database and the lesson data for the configured aircraft / route.
@@ -45,6 +45,8 @@ interface TrainerState {
   mode: Mode;
   clickedTargets: string[];
   wrongClicks: number;
+  /** CDU steps: where the current entry starts in the step's key sequence (see nextCduKey). */
+  cduAt: number;
   hintRevealed: boolean;
   completed: boolean;
   /**
@@ -125,7 +127,7 @@ function emitControl(e: ControlEvent) {
   for (const fn of controlListeners) fn(e);
 }
 
-const freshStep = { clickedTargets: [] as string[], wrongClicks: 0, hintRevealed: false };
+const freshStep = { clickedTargets: [] as string[], wrongClicks: 0, cduAt: 0, hintRevealed: false };
 let advanceTimer: ReturnType<typeof setTimeout> | undefined;
 /** Cancel a pending auto-advance (and forget the handle: `evaluate` treats a set handle as pending). */
 function cancelAdvance() {
@@ -304,6 +306,12 @@ export const useTrainer = create<TrainerState>((set, get) => {
         if (id) run(id, kind, info);
         return;
       }
+      // Fast typing: the entry is complete and its step is about to move on. This key is for the next one.
+      if (step.kind === 'cdu' && isCduKey(id) && advanceTimer && !s.entrySatisfied) {
+        get().advance();
+        if (currentStep(get())?.kind === 'cdu') get().click(info, kind);
+        return;
+      }
       const isTarget = !!id && step.targets.includes(id);
       // Already set: clicking it confirms it. Operating it would undo the step (release the brake…).
       if (isTarget && s.entrySatisfied && step.kind === 'click' && kind === 'click') {
@@ -312,6 +320,7 @@ export const useTrainer = create<TrainerState>((set, get) => {
         return;
       }
       if (isTarget || (step.kind === 'cdu' && isCduKey(id))) {
+        if (isCduKey(id)) set({ cduAt: afterCduKey(step, s.cduAt, getSimState().fms.scratch, id!.slice(4).toUpperCase() as CduKey) });
         run(id!, kind, info);
         if (isTarget) {
           const clicked = Array.from(new Set([...s.clickedTargets, id!]));
@@ -378,7 +387,8 @@ export const useTrainer = create<TrainerState>((set, get) => {
         if (now.entrySatisfied && useConfig.getState().menuOpen) return;
         fb('ok', `✓ ${step.title}: ${now.entrySatisfied ? 'already set' : 'done'}.`);
         get().advance();
-      }, s.entrySatisfied ? s.autoMs : 450);
+        // Long enough to see the button light up before the camera leaves it.
+      }, s.entrySatisfied ? s.autoMs : step.kind === 'click' ? 900 : 450);
     },
 
     toggleInspector: () => set((s) => ({ inspector: !s.inspector, inspected: null, hovered: null })),

@@ -30,6 +30,36 @@ export function entryHint(tokens: string[]): string {
     .join(' → ');
 }
 
+const KEY_CHAR = Object.fromEntries(Object.entries(CHAR_KEY).map(([ch, key]) => [key, ch])) as Partial<Record<CduKey, string>>;
+const charOf = (k: CduKey) => KEY_CHAR[k] ?? (k.length === 1 ? k : null);
+
+/**
+ * The next key of a CDU step. `at` is where the current entry starts in the key sequence (everything
+ * before it is done); the rest follows from the scratchpad itself, so typos (→ CLR) and corrections
+ * are always right, whichever way the keys were pressed.
+ */
+export function nextCduKey(step: Step | undefined, at: number, scratch: string): CduKey | null {
+  if (step?.kind !== 'cdu' || !step.keys) return null;
+  const seq = parseKeys(step.keys);
+  const start = at < seq.length ? at : 0;
+  let text = '';
+  let i = start;
+  for (; i < seq.length; i++) {
+    const ch = charOf(seq[i]);
+    if (ch === null) break;
+    text += ch;
+  }
+  if (scratch === text) return seq[i] ?? null;
+  return text.startsWith(scratch) ? seq[start + scratch.length] : 'CLR';
+}
+
+/** `at` after pressing `key`: it moves on once an entry is complete and its function / select key is pressed. */
+export function afterCduKey(step: Step | undefined, at: number, scratch: string, key: CduKey): number {
+  if (step?.kind !== 'cdu' || !step.keys || charOf(key) !== null || key === 'CLR' || nextCduKey(step, at, scratch) !== key) return at;
+  const seq = parseKeys(step.keys);
+  return seq.indexOf(key, at < seq.length ? at : 0) + 1;
+}
+
 /** The state a step leaves behind (used by Skip and when jumping ahead). */
 export function applyStep(s: SimState, step: Step): SimState {
   let next = s;

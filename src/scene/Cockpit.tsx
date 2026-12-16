@@ -2,16 +2,15 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
-import { DATA, NODE_TO_CONTROL } from '../data/schema';
 import { useTrainer, yokeNeeded } from '../store';
 import { getSimState, power } from '../sim/sim';
 import { PROFILES } from '../aircraft';
 import { COCKPITS, type CockpitConfig } from './cockpitConfig';
-import { indexModel, registry, resolveNode } from './registry';
+import { indexModel, registry } from './registry';
 import { compactTextures } from './compactTextures';
 import { animatedNodes, batchStatic, PICK_LAYER, touch } from './staticBatch';
 import { buildPickTrees } from './fastPick';
-import { nearbyTarget } from './TouchRig';
+import { pickControl } from './pick';
 import { isAdjustable } from '../ui/controlPad';
 import { buzz, isMobile, useTouch } from '../mobile';
 import { currentStep } from '../store';
@@ -97,27 +96,10 @@ function prepareLamps(root: THREE.Object3D, lamps: CockpitConfig['lamps']) {
   return out;
 }
 
-function isVisibleChain(o: THREE.Object3D | null): boolean {
-  for (; o; o = o.parent) if (!o.visible) return false;
-  return true;
-}
-
-function isGlass(o: THREE.Object3D): boolean {
-  const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
-  const mat = Array.isArray(m) ? m[0] : m;
-  return !!mat && (!!(mat.userData?.hints as MaterialHints | undefined)?.glass || isWindshield(mat));
-}
-
-/** First visible, non-glass hit (glass over the screens / windshield must not swallow clicks). */
-function firstSolidHit(e: ThreeEvent<PointerEvent | MouseEvent | WheelEvent>) {
-  return e.intersections.find((i) => isVisibleChain(i.object) && !isGlass(i.object));
-}
-
-function describe(obj: THREE.Object3D) {
-  const { nodeName, path } = resolveNode(obj);
-  // Report the mapped node (e.g. AUTOPILOT_Push_Heading) rather than a child like its DECAL mesh.
-  const mappedNode = path.find((n) => NODE_TO_CONTROL.has(n));
-  return { nodeName: mappedNode ?? nodeName, path, controlId: mappedNode ? NODE_TO_CONTROL.get(mappedNode) : undefined };
+/** The control under the pointer (see pick.ts). */
+function pick(e: ThreeEvent<PointerEvent | MouseEvent | WheelEvent>, touch = false) {
+  const r = (e.nativeEvent.target as HTMLElement).getBoundingClientRect();
+  return pickControl(e.intersections, e.nativeEvent.clientX - r.left, e.nativeEvent.clientY - r.top, e.camera, r.width, r.height, touch);
 }
 
 export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
@@ -208,16 +190,16 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
     if (!PROFILES[aircraft].hideableYokes) return;
     const y1 = registry.byName.get('HANDLING_Yoke_Hider_1');
     const y2 = registry.byName.get('HANDLING_Yoke_Hider_2');
-    if (y1) y1.visible = !s.yokeHidden[0] || yokeNeeded(useTrainer.getState());
-    if (y2) y2.visible = !s.yokeHidden[1];
+    if (y1) y1.visible = !(s.yokeHidden[0] || registry.yokeInWay[0]) || yokeNeeded(useTrainer.getState());
+    if (y2) y2.visible = !(s.yokeHidden[1] || registry.yokeInWay[1]);
   });
 
   const onClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
     if (e.nativeEvent.button !== 0) return;
-    if (e.delta > 6) return; // that was a drag (camera), not a click
-    const hit = firstSolidHit(e);
-    if (hit) click(describe(hit.object));
+    if (e.delta > 20) return; // a drag; the left button moves nothing, so a small slip is still a click
+    const info = pick(e);
+    if (info) click(info);
   };
 
   /**
@@ -227,14 +209,8 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
   const onTap = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
     if (e.delta > 12) return;
-    const hit = firstSolidHit(e);
-    if (!hit) return;
-    const info = describe(hit.object);
-    if (!info.controlId || info.controlId.startsWith('yoke_hider')) {
-      const r = (e.nativeEvent.target as HTMLElement).getBoundingClientRect();
-      const near = nearbyTarget(e.nativeEvent.clientX - r.left, e.nativeEvent.clientY - r.top, e.camera, r.width, r.height);
-      if (near) Object.assign(info, { controlId: near, nodeName: DATA.controls[near].nodes[0] });
-    }
+    const info = pick(e, true);
+    if (!info) return;
     buzz();
     if (info.controlId === 'cdu.screen') {
       useTrainer.setState({ cduPopout: true });
@@ -254,24 +230,21 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
   const onContextMenu = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
     if (e.delta > 6) return;
-    const hit = firstSolidHit(e);
-    if (hit) click(describe(hit.object), 'rclick');
+    const info = pick(e);
+    if (info) click(info, 'rclick');
   };
 
   const onMove = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
-    const hit = firstSolidHit(e);
-    const next = hit ? describe(hit.object) : null;
+    const next = pick(e);
     const st = useTrainer.getState();
     if ((next?.controlId ?? null) !== st.hoverControl) setHoverControl(next?.controlId ?? null);
     if (st.inspector && next?.nodeName !== st.hovered?.nodeName) setHovered(next);
   };
 
   const onWheel = (e: ThreeEvent<WheelEvent>) => {
-    const hit = firstSolidHit(e);
-    if (!hit) return;
-    const info = describe(hit.object);
-    if (!info.controlId) return;
+    const info = pick(e);
+    if (!info?.controlId) return;
     e.stopPropagation();
     const now = performance.now();
     const w = wheelStreak.current;

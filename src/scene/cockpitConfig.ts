@@ -7,6 +7,10 @@ import type { AircraftId } from '../config';
 import { A320_SCREENS, SCREEN_IDS, screenMaterial, type ScreenId } from '../displays/displays';
 import { DETENT_ANIM, type SimState } from '../sim/sim';
 
+/** Big controls that stand in front of others: what they cover can be clicked through them. */
+const COVERING = new Set(['yoke', 'yoke_hider_l', 'yoke_hider_r', 'sidestick']);
+export const isCoveringControl = (id: string) => COVERING.has(id);
+
 export interface CockpitConfig {
   /** Nodes that are never shown (stray parts, duplicated screens…). */
   hidden: (name: string, parentName: string) => boolean;
@@ -166,6 +170,11 @@ const A320: CockpitConfig = {
     APU_MASTER_SEQ2: (s) => s.ab.apuMaster,
     APU_START_SEQ1: (s) => s.ab.apuAvail,
     APU_START_SEQ2: (s) => s.ab.apuStarting,
+    PROBE_HEAT_SEQ2: (s) => s.pitot[0],
+    ND_SEL_FD_CPT_SEQ1: (s) => s.fgc.fd,
+    ND_SEL_FD_CPT_SEQ2: (s) => s.fgc.fd,
+    ND_SEL_LS_CPT_SEQ1: (s) => s.fgc.ls,
+    ND_SEL_LS_CPT_SEQ2: (s) => s.fgc.ls,
     APU_BLEED_SEQ2: (s) => s.ab.apuBleed,
     AC_PACK1_SEQ2: (s) => !s.ab.packs[0],
     AC_PACK2_SEQ2: (s) => !s.ab.packs[1],

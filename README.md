@@ -67,8 +67,9 @@ The **☰** button (or the route link under the panel title) opens the setup men
 on the first visit.
 
 - **Aircraft**: CJ4 or A320neo. A card is greyed out until `setup-assets` has converted that aircraft.
-- **From / To**: 15 built-in airports (KJFK, KBOS, KLAX, KSFO, KORD, KATL, KDEN, KSEA, KMIA, CYYZ, EGLL, LFPG,
-  EHAM, EDDF, LEMD), with a departure and an arrival runway each ("Auto" picks the one best aligned with
+- **From / To**: 22 built-in airports (KJFK, KBOS, KLAX, KSFO, KORD, KATL, KDEN, KSEA, KMIA, CYYZ, EGLL, LFPG,
+  EHAM, EDDF, LEMD, and in Alaska PANC Anchorage, PAFA Fairbanks, PAJN Juneau, PAKT Ketchikan, PABE Bethel,
+  PAOM Nome, PABR Utqiagvik), with a departure and an arrival runway each ("Auto" picks the one best aligned with
   the route). The route must be at least 100 NM and within the aircraft's range (CJ4 2,000 NM,
   A320 3,400 NM).
 - **Cruise level**: from 6,000 ft up to what the route length allows (at most FL450 for the CJ4 and FL390 for
@@ -127,8 +128,13 @@ engines and lights are already as you left them.
 - **Learn mode**: the camera glides to each control, which gets a pulsing cyan outline. A callout
   shows the instruction, how to operate it and, for knobs, the live value ("ALT SEL 3000 → 5000").
   The callout is placed beside the target (for CDU steps, beside the whole CDU), so it never covers the
-  key or button you have to press. CDU steps frame the whole CDU from above the pedestal (so the yoke never
-  sits between you and the keys).
+  key or button you have to press. CDU steps frame the whole CDU from above the pedestal.
+- **CDU steps outline the next key** (K, then S, E, A for KSEA), on the 3D CDU and on the pop-out. Click it, or
+  type on your keyboard: both do the same, and the outline moves on.
+- **Yokes get out of the way**: when the camera glides to a control and a yoke would fill the view (the CJ4
+  parking brake), that yoke is hidden until the camera leaves.
+- **The takeoff run** (accelerate to VR, positive climb) is seen from the seat, with the runway ahead and the
+  speed on the PFD below it.
 - **Check steps** that watch a display ("N2 rises", "V-speeds on the PFD", "FMA shows TO / TO") glide to that
   display in Learn mode, with a "Watch: …" callout beside it.
 - **Button lamps follow the aircraft**: the lit legends on the exterior-light, RUN/STOP, START, IGN and
@@ -146,6 +152,8 @@ engines and lights are already as you left them.
   both modes). Click the control to confirm it sooner (that does not operate it), or press **Stay here** to keep
   the step open. The list marks such steps "already set". A step you pick from the list yourself waits for you.
   **Skip** does the step for you.
+- **Clicks don't have to be exact**: a click just beside the outlined control counts, as does one through glass, a
+  panel decal, or a yoke or sidestick in front of it.
 - A **wrong click** names the control you clicked and says where the right one is. It does not operate it.
 - The **"i"** button on the step card shows *why it matters*, the control instructions and the disclaimer.
   The **«** button collapses the panel.
@@ -216,8 +224,8 @@ yoke shown, and it disappears again afterwards.
 ### CDU / MCDU
 
 The pilot's CDU (CJ4) or MCDU (A320) is a working, simplified FMS: pages, line-select keys, a scratchpad, MOD/EXEC.
-Enter data by clicking the 3D keys, using **CDU ⧉** (pop-out copy, like the simulator), or by clicking the CDU
-screen and typing:
+Enter data by clicking the 3D keys, using **CDU ⧉** (pop-out copy, like the simulator), or by typing. During a CDU
+step the keyboard always types on the CDU; at other times click the CDU screen first:
 
 | Keyboard | CDU |
 |---|---|
@@ -239,7 +247,7 @@ A320 MCDU pages: INIT A / INIT B, F-PLN (lateral revision → DEPARTURE / ARRIVA
 flight plan with INSERT / ERASE, PERF (TAKE OFF, CLB, CRZ, DES, APPR), FUEL PRED, PROG, RAD NAV, DIR TO,
 DATA and MENU.
 
-**Navigation data is a small built-in example** ([`src/sim/navdb.ts`](src/sim/navdb.ts)): 15 airports with
+**Navigation data is a small built-in example** ([`src/sim/navdb.ts`](src/sim/navdb.ts)): 22 airports with
 simplified runways, a few VORs and, for each flight, a generated fictional SID, airway and approach. V-speeds
 come from a made-up formula. None of it is real data.
 
@@ -398,6 +406,7 @@ Three kinds of step:
 // or any control.
 { "id": "gs", "kind": "check", "title": "Glideslope capture", "instruction": "Watch GS turn green.",
   "frame": ["display.pfd1"], "expect": { "fgc.vert": "GS" }, "why": "…" }
+// `"view": "outside"` (with `frame`) keeps the camera at the seat, looking ahead with the display at the bottom.
 
 // cdu: an entry on the CDU, validated against the FMS state. Words that are not key names are typed.
 { "id": "origin", "kind": "cdu", "title": "Origin KJFK", "instruction": "Type KJFK, then LSK 1L.",

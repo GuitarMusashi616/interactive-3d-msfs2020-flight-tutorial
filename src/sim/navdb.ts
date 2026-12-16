@@ -215,6 +215,23 @@ export const AIRPORTS: Airport[] = [
     ['14R', '32L', 142, 11483, -1200, -500],
     ['18R', '36L', 180, 13711, 300, 300],
   ]),
+  // Alaska. Two runways (four ends) per airport at most: the FMS departure pages list no more than that.
+  airport('PANC', 'ANCHORAGE INTL', 'Anchorage', 61.1741, -149.9982, 152, [
+    ['07R', '25L', 90, 12400, -500, -700],
+    ['15', '33', 165, 10960, -650, 1150],
+  ]),
+  airport('PAFA', 'FAIRBANKS INTL', 'Fairbanks', 64.8151, -147.8564, 439, [
+    ['02L', '20R', 38, 11800, 0, 0],
+    ['02R', '20L', 38, 6501, 700, -500],
+  ]),
+  airport('PAJN', 'JUNEAU INTL', 'Juneau', 58.355, -134.5763, 25, [['08', '26', 104, 8857]]),
+  airport('PAKT', 'KETCHIKAN INTL', 'Ketchikan', 55.3556, -131.7137, 92, [['11', '29', 130, 7497]]),
+  airport('PABE', 'BETHEL', 'Bethel', 60.7798, -161.838, 131, [['01L', '19R', 21, 6400]]),
+  airport('PAOM', 'NOME', 'Nome', 64.5122, -165.4453, 38, [
+    ['10', '28', 112, 6175, 0, -300],
+    ['03', '21', 39, 6176, 200, 300],
+  ]),
+  airport('PABR', 'WILEY POST UTQIAGVIK', 'Utqiagvik', 71.2854, -156.766, 49, [['08', '26', 90, 7100]]),
 ];
 
 export function findAirport(ident: string): Airport | undefined {

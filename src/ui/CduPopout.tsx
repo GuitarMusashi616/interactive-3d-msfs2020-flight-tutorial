@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { useTrainer } from '../store';
 import { keyFromKeyboard, type CduKey } from '../sim/fms';
 import { getSimState, power, useSim } from '../sim/sim';
 import { PROFILES } from '../aircraft';
 import { drawCdu } from '../displays/draw';
 import { currentStep } from '../store';
-import { entryHint, parseKeys } from '../sim/flow';
+import { entryHint } from '../sim/flow';
+import { useConfig } from '../config';
+import { useNextCduKey } from './useNextCduKey';
 import { touchText, useMobile } from '../mobile';
 
 const CJ4_FN_ROWS: [CduKey, string][][] = [
@@ -59,19 +61,23 @@ const MCDU_NUM: [CduKey, string][] = [...NUM.slice(0, 12), ['DIV', '/'], ['SP', 
 /** LSKs line up with the CDU's data lines (rows 2, 4 … 12 of 14). */
 const lskPos = (i: number): CSSProperties => ({ top: `${((2 * (i + 1) + 0.5) / 14) * 100}%` });
 
-/** Global keyboard → CDU while the CDU is focused (click the 3D CDU screen or the pop-out). */
+/** Global keyboard → CDU: during every CDU step, or while the CDU is focused (click its screen or the pop-out). */
 export function useCduKeyboard() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = useTrainer.getState();
-      if (!t.cduFocused) return;
+      const typing = currentStep(t)?.kind === 'cdu' && t.modelStatus === 'ready' && !t.inspector && !useConfig.getState().menuOpen;
+      if (!t.cduFocused && !typing) return;
       const el = e.target as HTMLElement | null;
       if (el && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
+      // Someone who tabbed to a button presses it with Enter / Space.
+      if (!t.cduFocused && el?.matches('button:focus-visible') && /^( |Enter)$/.test(e.key)) return;
       if (e.key === 'Escape') {
         t.setCduFocused(false);
         return;
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.repeat && e.key !== 'Backspace') return;
       const k = keyFromKeyboard(e, getSimState().aircraft);
       if (!k) return;
       e.preventDefault();
@@ -97,17 +103,7 @@ export function CduPopout() {
   const learn = useTrainer((s) => s.mode === 'learn' || s.hintRevealed);
   const skip = useTrainer((s) => s.skip);
   const stepNo = useTrainer((s) => s.stepIndex + 1);
-  // Phones cover the 3D keys with this sheet, so it marks the next key of the entry itself.
-  const seq = mobile && learn && step?.kind === 'cdu' && step.keys ? parseKeys(step.keys) : [];
-  const [done, setDone] = useState({ i: 0, typos: 0 });
-  useEffect(() => setDone({ i: 0, typos: 0 }), [step]);
-  const nextKey = done.typos ? 'CLR' : seq[done.i];
-  const press = (key: CduKey) => {
-    if (key === seq[done.i] && !done.typos) setDone({ ...done, i: done.i + 1 });
-    else if (key === 'CLR') setDone(done.typos ? { ...done, typos: done.typos - 1 } : { ...done, i: Math.max(0, done.i - 1) });
-    else if (key.length === 1 || ['DOT', 'DIV', 'SP', 'PLUSMINUS'].includes(key)) setDone({ ...done, typos: done.typos + 1 });
-    cduKey(key);
-  };
+  const nextKey = useNextCduKey();
   // The sheet closes by itself when the lesson leaves the CDU.
   const wasCdu = useRef(false);
   useEffect(() => {
@@ -140,7 +136,7 @@ export function CduPopout() {
   if (!open) return null;
   const mcdu = aircraft === 'a320';
   const k = (key: CduKey, label: string, cls = '', style?: CSSProperties) => (
-    <button key={key} className={`cdu-key ${cls} ${key === nextKey ? 'next' : ''}`} style={style} title={key} onMouseDown={(e) => e.preventDefault()} onClick={() => press(key)}>
+    <button key={key} className={`cdu-key ${cls} ${key === nextKey ? 'next' : ''}`} style={style} title={key} onMouseDown={(e) => e.preventDefault()} onClick={() => cduKey(key)}>
       {label}
     </button>
   );
@@ -158,7 +154,7 @@ export function CduPopout() {
           <span className="cdu-step">{profile.cduName}</span>
         ) : (
         <span>
-          {profile.cduName} (captain) {focused ? '· keyboard on' : '· click to type'}
+          {profile.cduName} (captain) {focused ? '· keyboard on' : step?.kind === 'cdu' ? '· keyboard on' : '· click to type'}
         </span>
         )}
         {mobile && step?.kind === 'cdu' && <button onClick={skip}>Skip</button>}

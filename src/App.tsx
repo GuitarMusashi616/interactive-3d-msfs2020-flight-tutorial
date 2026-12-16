@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { initTrainer, useTrainer } from './store';
 import { CduPopout, useCduKeyboard } from './ui/CduPopout';
 import { DATA } from './data/schema';
+import { PROFILES } from './aircraft';
 import { registry } from './scene/registry';
 import { Scene } from './scene/Scene';
 import { SidePanel } from './ui/SidePanel';
@@ -31,6 +32,13 @@ export function App() {
   const mobile = useMobile();
   useEffect(() => void document.documentElement.classList.toggle('mobile', mobile), [mobile]);
   const [loaded, setLoaded] = useState<AircraftId | null>(null);
+
+  // The browser tab shows the aircraft being flown.
+  useEffect(() => {
+    const p = firstRun ? null : PROFILES[aircraft];
+    document.title = p ? `${p.short} cockpit trainer` : 'Cockpit trainer';
+    document.querySelector('link[rel="icon"]')?.setAttribute('href', `${import.meta.env.BASE_URL}${p ? `${aircraft}-icon` : 'icon'}.svg`);
+  }, [aircraft, firstRun]);
 
   // A new flight setup (menu "Start"): reload the procedures, route and simulator.
   useEffect(() => initTrainer(), [rev]);

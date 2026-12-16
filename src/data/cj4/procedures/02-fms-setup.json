@@ -10,7 +10,7 @@
       "id": "idx",
       "title": "INDEX page",
       "kind": "cdu",
-      "instruction": "Press IDX to open the INDEX page.",
+      "instruction": "The CDU starts on the STATUS page. Press IDX to open the INDEX page.",
       "keys": [
         "IDX"
       ],

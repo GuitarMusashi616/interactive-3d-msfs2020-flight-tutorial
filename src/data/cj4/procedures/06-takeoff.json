@@ -28,6 +28,7 @@
       "title": "Accelerate to VR",
       "kind": "check",
       "instruction": "Keep straight and watch the speed reach VR.",
+      "view": "outside",
       "frame": [
         "display.pfd1"
       ],
@@ -63,6 +64,7 @@
       "title": "Positive rate",
       "kind": "check",
       "instruction": "Check a positive climb: vertical speed up, altimeter rising.",
+      "view": "outside",
       "frame": [
         "display.pfd1"
       ],

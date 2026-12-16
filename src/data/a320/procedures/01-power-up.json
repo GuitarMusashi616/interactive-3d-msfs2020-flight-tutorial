@@ -17,7 +17,7 @@
       "expect": {
         "parkBrake": true
       },
-      "detail": "Already set? The step shows Continue.",
+      "detail": "If it is already set, the step checks itself off.",
       "why": "The aircraft must not roll while you work in the cockpit."
     },
     {

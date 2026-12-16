@@ -3,7 +3,7 @@ import { CameraControls } from '@react-three/drei';
 import CameraControlsImpl from 'camera-controls';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { currentStep, highlightActive, highlightTargets, useTrainer, type CameraMode } from '../store';
+import { currentStep, highlightActive, highlightTargets, useTrainer, yokeNeeded, type CameraMode } from '../store';
 import { WHEEL_CONTROLS } from '../sim/sim';
 import { cameraOutside, cduFrame, controlBox, pilotForward, registry } from './registry';
 import { PROFILES } from '../aircraft';
@@ -142,6 +142,61 @@ function glide(c: CameraControls, pos: THREE.Vector3, target: THREE.Vector3, ani
   c.normalizeRotations();
 }
 
+/** Which yokes would fill the view (or cover its middle) from `pos` looking at `target`. */
+function yokesInWay(camera: THREE.PerspectiveCamera, pos: THREE.Vector3, target: THREE.Vector3): [boolean, boolean] {
+  if (!PROFILES[getSimState().aircraft].hideableYokes) return [false, false];
+  const eye = camera.clone();
+  eye.zoom = 1;
+  eye.position.copy(pos);
+  eye.lookAt(target);
+  eye.updateProjectionMatrix();
+  eye.updateMatrixWorld(true);
+  const ray = new THREE.Raycaster();
+  const N = 9;
+  return ([1, 2] as const).map((n) => {
+    const yoke = registry.byName.get(`HANDLING_Yoke_Hider_${n}`);
+    if (!yoke || (n === 1 && yokeNeeded(useTrainer.getState()))) return false;
+    let all = 0;
+    let middle = 0;
+    for (let i = 0; i < N; i++)
+      for (let j = 0; j < N; j++) {
+        const x = (i / (N - 1)) * 1.8 - 0.9;
+        const y = (j / (N - 1)) * 1.8 - 0.9;
+        ray.setFromCamera(new THREE.Vector2(x, y), eye);
+        if (!ray.intersectObject(yoke, true).length) continue;
+        all++;
+        if (Math.abs(x) < 0.3 && Math.abs(y) < 0.3) middle++;
+      }
+    return all > N * N * 0.2 || middle > 1;
+  }) as [boolean, boolean];
+}
+
+/**
+ * From the pilot's eye: straight ahead as far as possible, looking down just enough to keep the
+ * framed display in the lower part of the picture. Returns the viewing direction.
+ */
+function outsideView(camera: THREE.PerspectiveCamera, box: THREE.Box3): THREE.Vector3 {
+  const halfV = THREE.MathUtils.degToRad(camera.fov / 2);
+  const halfH = Math.atan(Math.tan(halfV) * camera.aspect);
+  let low = Infinity;
+  let left = -Infinity;
+  let right = Infinity;
+  for (const x of [box.min.x, box.max.x])
+    for (const y of [box.min.y, box.max.y])
+      for (const z of [box.min.z, box.max.z]) {
+        const d = new THREE.Vector3(x, y, z).sub(registry.eye);
+        low = Math.min(low, Math.atan2(d.y, Math.hypot(d.x, d.z)));
+        const yaw = Math.atan2(d.x, d.z);
+        left = Math.max(left, yaw);
+        right = Math.min(right, yaw);
+      }
+  const covered = insets.bottom / Math.max(1, window.innerHeight);
+  const pitch = Math.min(registry.pitchDeg * THREE.MathUtils.DEG2RAD, low + halfV * (0.94 - 2 * covered));
+  // Turn toward the display only if it would be cut off at the side (+X = left).
+  const yaw = Math.min(Math.max(0, left - halfH * 0.8), right + halfH * 0.8);
+  return new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+}
+
 /** Distance at which something `size` across fits the part of a small screen no panel covers. */
 function fitDistance(camera: THREE.PerspectiveCamera, size: number, part: number) {
   const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -178,6 +233,11 @@ export function CameraRig({ mobile = false }: { mobile?: boolean }) {
   useEffect(() => {
     if (ref.current) applyMode(ref.current, cameraMode, wheelToControl, mobile);
   }, [cameraMode, wheelToControl, mobile]);
+
+  // Yokes left out of a close-up come back with the next first-person view.
+  useEffect(() => {
+    if (cameraMode === 'look') registry.yokeInWay = [false, false];
+  }, [cameraMode]);
 
   // Back to the pilot eye point (cameras.cfg "Pilot" camera).
   useEffect(() => {
@@ -244,6 +304,14 @@ export function CameraRig({ mobile = false }: { mobile?: boolean }) {
       if (b) box.union(b);
     }
     if (box.isEmpty()) return;
+    if (step.view === 'outside') {
+      registry.yokeInWay = [false, false];
+      setCameraMode('look');
+      camera.zoom = 1;
+      camera.updateProjectionMatrix();
+      glide(c, registry.eye, outsideView(camera, box).multiplyScalar(0.001).add(registry.eye));
+      return;
+    }
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3()).length();
     // Approach from the pilot's eye direction, so the view stays familiar ("leaning in").
@@ -263,6 +331,7 @@ export function CameraRig({ mobile = false }: { mobile?: boolean }) {
     setCameraMode('orbit');
     camera.zoom = 1;
     camera.updateProjectionMatrix();
+    registry.yokeInWay = yokesInWay(camera, pos, center);
     glide(c, pos, center);
     // Only re-frame when the step / target set changes or a refocus is requested.
     // eslint-disable-next-line react-hooks/exhaustive-deps

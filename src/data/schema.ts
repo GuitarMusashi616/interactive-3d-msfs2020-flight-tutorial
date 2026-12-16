@@ -62,6 +62,8 @@ export const StepSchema = z
     keys: z.array(z.string()).optional(),
     /** Controls to frame with the camera (defaults to targets). */
     frame: z.array(z.string()).optional(),
+    /** 'outside': seen from the seat, with the `frame` display at the bottom and the runway above it. */
+    view: z.enum(['outside']).optional(),
     detail: z.string().optional(),
     why: z.string().min(1),
     /** Optional override of the control instructions for this step. */

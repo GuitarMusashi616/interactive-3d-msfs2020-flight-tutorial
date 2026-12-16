@@ -4,6 +4,7 @@ import { EffectComposer, Outline } from '@react-three/postprocessing';
 import { BlendFunction, KernelSize } from 'postprocessing';
 import * as THREE from 'three';
 import { currentStep, highlightActive, highlightTargets, useTrainer } from '../store';
+import { cduControl, useNextCduKey } from '../ui/useNextCduKey';
 import { isMobile } from '../mobile';
 import type { OutlineEffect } from 'postprocessing';
 import { cameraOutside, meshesOf, registry } from './registry';
@@ -52,9 +53,10 @@ export function TargetHighlight() {
   const active = useTrainer(highlightActive);
   const clicked = useTrainer((s) => s.clickedTargets);
   const ready = useTrainer((s) => s.modelStatus === 'ready');
+  const nextKey = useNextCduKey();
   const targets = useMemo(
-    () => (active && step ? highlightTargets(step, clicked) : []),
-    [active, step, clicked],
+    () => (nextKey ? [cduControl(nextKey)] : active && step && step.kind !== 'cdu' ? highlightTargets(step, clicked) : []),
+    [active, step, clicked, nextKey],
   );
   const meshes = useMemo(() => (ready ? meshesOf(targets) : []), [targets, ready]);
   // From outside the aircraft the x-ray outline would shine through the fuselage: hide it there.

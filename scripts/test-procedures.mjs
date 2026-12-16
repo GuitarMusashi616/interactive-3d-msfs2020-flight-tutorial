@@ -12,7 +12,7 @@ const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : undefined);
 const verbose = args.includes('--verbose');
 const ROUTES = opt('--route')
   ? [opt('--route').split('-')]
-  : [['KJFK', 'KBOS'], ['EGLL', 'LFPG'], ['KSFO', 'KLAX'], ['KDEN', 'KORD']];
+  : [['KJFK', 'KBOS'], ['EGLL', 'LFPG'], ['KSFO', 'KLAX'], ['KDEN', 'KORD'], ['PANC', 'PAFA']];
 const AIRCRAFT = opt('--aircraft') ? [opt('--aircraft')] : ['cj4', 'a320'];
 
 const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });

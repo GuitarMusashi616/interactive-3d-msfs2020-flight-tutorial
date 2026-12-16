@@ -214,7 +214,7 @@ export const initialAbFms = (): AbFms => ({
 });
 
 export const initialFms = (aircraft: AircraftId = 'cj4'): FmsState => ({
-  page: aircraft === 'a320' ? 'MENU' : 'IDX',
+  page: aircraft === 'a320' ? 'MENU' : 'STATUS',
   pageNum: 1,
   scratch: '',
   msg: null,

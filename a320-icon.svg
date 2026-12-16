@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 -150 540 540">
+ <defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#164975"/><stop offset="1" stop-color="#96d9f5"/></linearGradient>
+ <linearGradient id="body" x2="0" y2="1"><stop stop-color="#edfaff"/><stop offset=".32" stop-color="#fff"/><stop offset=".65" stop-color="#d6e1ed"/><stop offset="1" stop-color="#728ca9"/></linearGradient>
+ <linearGradient id="wing" x2=".3" y2="1"><stop stop-color="#f9ffff"/><stop offset="1" stop-color="#69819c"/></linearGradient>
+ </defs>
+ <path fill="url(#sky)" d="M0 -200H600V440H0Z"/>
+ <circle cx="470" cy="-30" r="120" fill="#fff" opacity=".09"/>
+ <path fill="#fff" opacity=".18" d="M0 205Q30 170 92 189Q118 151 202 199L289 222H0ZM340 228Q384 203 425 209Q510 146 552 187Q581 168 600 173V260H0V242Z"/>
+ <g transform="rotate(5 300 130)">
+ <path fill="url(#wing)" d="M215 137L385 61L406 57L323 134Z"/>
+  <path fill="#3477e6" d="M414 113L492 20H513L506 114Z"/>
+  <path fill="#fff" opacity=".9" d="M444 90L511 39L510 59L430 103Z"/>
+  <path fill="url(#body)" d="M40 139Q42 131 62 123Q84 96 124 96H408L496 98L553 109Q562 113 544 118L424 151Q400 159 371 159H122Q36 157 40 139Z"/>
+  <path fill="#3477e6" d="M62 149Q118 161 320 146Q449 137 506 104L542 111L418 152Q386 162 124 159Q79 157 62 149Z"/>
+  <path fill="#152e47" d="M63 123L78 110H90L85 122ZM89 122L95 110H107L110 118L102 122Z"/>
+  <path fill="url(#wing)" d="M454 115L547 139L565 138L504 110Z"/>
+  <path fill="url(#wing)" d="M212 143L315 136L451 213L432 221L293 179L259 161Z"/>
+  <path fill="#3477e6" d="M431 221L453 214L461 187L454 188Z"/>
+  <path fill="#92abc4" d="M222 144L292 159L262 177H220Z"/>
+  <path fill="url(#body)" stroke="#607a98" d="M199 150Q249 144 280 161L288 172L268 187Q244 195 199 192Z"/>
+  <ellipse cx="199" cy="171" rx="12" ry="21" fill="#183149" stroke="#e8f4ff" stroke-width="4"/>
+  <ellipse cx="199" cy="171" rx="4" ry="7" fill="#748da3"/><rect x="116" y="105" width="13" height="40" rx="4" fill="none" stroke="#879bb2"/><rect x="392" y="105" width="13" height="40" rx="4" fill="none" stroke="#879bb2"/><rect x="140" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="148" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="156" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="164" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="172" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="180" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="188" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="196" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="204" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="212" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="220" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="228" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="236" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="244" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="252" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="260" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="268" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="276" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="284" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="292" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="300" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="308" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="316" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="324" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="332" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="340" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="348" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="356" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="364" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="372" y="113" width="4" height="7" rx="3" fill="#1d3c59"/><rect x="380" y="113" width="4" height="7" rx="3" fill="#1d3c59"/></g></svg>

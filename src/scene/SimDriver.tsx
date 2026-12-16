@@ -5,24 +5,20 @@ import { drawDisplays } from '../displays/displays';
 import { cameraOutside, registry } from './registry';
 
 const TICK = 0.1; // s of sim time per step
-const DRAW = 1 / 12; // display refresh
+const DRAW_HZ = 12; // display refresh
 
-/** Steps the simulation at 10 Hz and redraws the cockpit displays at ~12 Hz. */
+/** Steps the simulation at 10 Hz and redraws each cockpit display at ~12 Hz. */
 export function SimDriver() {
-  const acc = useRef({ tick: 0, draw: 1 });
+  const acc = useRef({ tick: 0 });
   useFrame(({ camera }, dt) => {
     registry.outside = cameraOutside(camera);
     const a = acc.current;
     a.tick += Math.min(dt, 0.5);
-    a.draw += dt;
     while (a.tick >= TICK) {
       a.tick -= TICK;
       useSim.getState().tick(TICK);
     }
-    if (a.draw >= DRAW) {
-      a.draw = 0;
-      drawDisplays(getSimState());
-    }
+    drawDisplays(getSimState(), dt, DRAW_HZ);
   });
   return null;
 }

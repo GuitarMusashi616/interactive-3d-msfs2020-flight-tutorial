@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useGLTF } from '@react-three/drei';
-import { useFrame, type ThreeEvent } from '@react-three/fiber';
+import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { DATA, NODE_TO_CONTROL } from '../data/schema';
 import { useTrainer, yokeNeeded } from '../store';
@@ -9,6 +9,8 @@ import { PROFILES } from '../aircraft';
 import { COCKPITS, type CockpitConfig } from './cockpitConfig';
 import { indexModel, registry, resolveNode } from './registry';
 import { compactTextures } from './compactTextures';
+import { animatedNodes, batchStatic, PICK_LAYER, touch } from './staticBatch';
+import { buildPickTrees } from './fastPick';
 import { nearbyTarget } from './TouchRig';
 import { isAdjustable } from '../ui/controlPad';
 import { buzz, isMobile, useTouch } from '../mobile';
@@ -151,6 +153,24 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
   }, [gltf.animations, mixer, cfg]);
   const shown = useRef(new Map<string, number>());
 
+  // Draw everything that cannot move as a few merged meshes; clicks still hit the original parts.
+  useMemo(() => {
+    const moving = animatedNodes(scene, [...actions.values()].map((a) => a.getClip()));
+    for (const n of cfg.dynamicNodes ?? []) {
+      const o = scene.getObjectByName(n);
+      if (o) moving.add(o);
+    }
+    batchStatic(scene, moving);
+  }, [scene, actions, cfg]);
+  const raycaster = useThree((s) => s.raycaster);
+  useEffect(() => {
+    raycaster.layers.enable(PICK_LAYER);
+    // Parts cut off by the camera's near plane (leaning past the yoke) are not seen: don't click them.
+    raycaster.near = 0.02;
+  }, [raycaster]);
+  // Touch has no hover, so the odd slow ray cast is not worth the memory there.
+  useEffect(() => (mobile ? undefined : buildPickTrees(scene)), [scene, mobile]);
+
   useEffect(() => {
     const names = ((gltf.parser.json as { nodes: { name?: string }[] }).nodes ?? []).map((n) => n.name ?? '');
     const missing = indexModel(scene, names);
@@ -175,7 +195,10 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
         changed = true;
       }
     }
-    if (changed) mixer.update(0);
+    if (changed) {
+      mixer.update(0);
+      touch(scene);
+    }
     const powered = power.lamps(s);
     for (const l of lamps) {
       const goal = powered && cfg.lamps[l.node](s) ? LAMP_ON : 0;

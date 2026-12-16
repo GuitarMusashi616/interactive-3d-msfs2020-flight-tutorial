@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { EffectComposer, Outline } from '@react-three/postprocessing';
 import { BlendFunction, KernelSize } from 'postprocessing';
 import * as THREE from 'three';
 import { currentStep, highlightActive, highlightTargets, useTrainer } from '../store';
 import { isMobile } from '../mobile';
+import type { OutlineEffect } from 'postprocessing';
 import { cameraOutside, meshesOf, registry } from './registry';
 
 /**
@@ -34,6 +35,7 @@ function useGlowOverlay(meshes: THREE.Mesh[], color: string, pulse: boolean, bas
       o.raycast = () => {};
       o.renderOrder = 10;
       m.add(o);
+      o.updateMatrixWorld(true);
       return o;
     });
     return () => overlays.forEach((o) => o.removeFromParent());
@@ -66,13 +68,20 @@ export function TargetHighlight() {
   // button lamps (cockpitConfig lamps) follow the simulator.
   useDimming(meshes.length > 0 && !outside);
 
+  // The effect first draws the whole cockpit again for a depth map, only to give covered edges another
+  // colour. The outline shines through anyway, so that pass is left out: it doubles the draw calls.
+  const outline = useCallback((e: OutlineEffect | null) => {
+    if (e) (e as unknown as { depthPass: { render: () => void } }).depthPass.render = () => {};
+  }, []);
+
   return (
     <EffectComposer multisampling={isMobile() ? 2 : 4} autoClear={false}>
       <Outline
+        ref={outline}
         selection={outside ? [] : meshes}
         blendFunction={BlendFunction.SCREEN}
         visibleEdgeColor={0x22d3ee}
-        hiddenEdgeColor={0x0891b2}
+        hiddenEdgeColor={0x22d3ee}
         edgeStrength={8}
         pulseSpeed={0.6}
         kernelSize={KernelSize.SMALL}

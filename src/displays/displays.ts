@@ -57,6 +57,8 @@ export const A320_SCREENS: Record<string, ScreenId | null> = {
   BATT2_SCREEN: 'bat2',
   CPT_EWD_SCREEN: null,
   FO_EWD_SCREEN: null,
+  CPT_EWD_SCREEN_TFR: null,
+  FO_EWD_SCREEN_TFR: null,
   CPT_PFD_SCREEN_TFR: null,
   CPT_ND_SCREEN_TFR: null,
   FO_PFD_SCREEN_TFR: null,
@@ -73,6 +75,12 @@ export const A320_SCREENS: Record<string, ScreenId | null> = {
   TCAS_SCREEN: 'blank',
   CPT_EFB_SCREEN: 'blank',
   FO_EFB_SCREEN: 'blank',
+};
+
+/** Screens that always show the same picture as another one share its canvas and texture. */
+const SAME_AS: Record<AircraftId, Partial<Record<ScreenId, ScreenId>>> = {
+  cj4: { cdu2: 'cdu1' },
+  a320: { pfd2: 'pfd1', cdu2: 'cdu1', baro2: 'baro1' },
 };
 
 const DEFAULT_SIZES: Partial<Record<ScreenId, [number, number]>> = {
@@ -116,6 +124,7 @@ function make(aircraft: AircraftId, id: ScreenId, size?: [number, number]): Scre
 
 /** The display material for a screen (created on first use, at `size` pixels if given). */
 export function screenMaterial(id: ScreenId, aircraft: AircraftId = 'cj4', size?: [number, number]): THREE.MeshBasicMaterial {
+  id = SAME_AS[aircraft][id] ?? id;
   const key = `${aircraft}:${id}`;
   if (!screens.has(key)) screens.set(key, make(aircraft, id, size));
   return screens.get(key)!.material;
@@ -164,10 +173,19 @@ function drawA320(id: ScreenId, g: CanvasRenderingContext2D, W: number, H: numbe
   }
 }
 
-/** Redraw every display of the current aircraft from the simulation state. */
-export function drawDisplays(s: SimState) {
-  for (const scr of screens.values()) {
-    if (scr.aircraft !== s.aircraft) continue;
+let cursor = 0;
+let owed = 0;
+
+/**
+ * Redraw the displays of the current aircraft from the simulation state, each of them `hz` times a
+ * second. They take turns, so the work is spread over the frames instead of coming in bursts.
+ */
+export function drawDisplays(s: SimState, dt: number, hz: number) {
+  const mine = [...screens.values()].filter((scr) => scr.aircraft === s.aircraft);
+  if (!mine.length) return;
+  owed = Math.min(owed + mine.length * hz * dt, mine.length);
+  for (; owed >= 1; owed--) {
+    const scr = mine[cursor++ % mine.length];
     const { id, ctx, canvas } = scr;
     const on = powered(id, s);
     if (!on) {

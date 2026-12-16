@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { isMobile } from '../mobile';
+import { animatedNodes, batchStatic, touch } from './staticBatch';
 import { useTrainer } from '../store';
 import { compactTextures } from './compactTextures';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -314,6 +315,7 @@ export function Exterior({ aircraft }: { aircraft: AircraftId }) {
     }
     return out;
   }, [gltf.animations, mixer]);
+  useMemo(() => batchStatic(scene, animatedNodes(scene, [...actions.values()].map((a) => a.getClip()))), [scene, actions]);
   const shown = useRef(new Map<string, number>());
   const spin = useRef(new Map<string, number>());
 
@@ -369,6 +371,7 @@ export function Exterior({ aircraft }: { aircraft: AircraftId }) {
       out.push({ kind, sprite });
     });
     sprites.current = out;
+    touch(scene);
     return () => {
       out.forEach((l) => {
         l.sprite.removeFromParent();
@@ -405,7 +408,10 @@ export function Exterior({ aircraft }: { aircraft: AircraftId }) {
       a.time = phase * a.getClip().duration;
       changed = true;
     }
-    if (changed) mixer.update(0);
+    if (changed) {
+      mixer.update(0);
+      touch(scene);
+    }
     const t = clock.elapsedTime;
     for (const l of sprites.current) l.sprite.visible = lightOn(l.kind, s, t);
     // The apron patch is only for views from outside: from the cockpit it would cover the runway.

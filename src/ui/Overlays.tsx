@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { DATA } from '../data/schema';
-import { currentStep, highlightActive, useTrainer } from '../store';
+import { AlreadySet } from './AlreadySet';
+import { currentStep, useTrainer } from '../store';
 import { touchText, useMobile } from '../mobile';
 import { hasCheckCallout } from '../scene/StepLabel';
 
@@ -23,22 +24,22 @@ export function FeedbackToast() {
   );
 }
 
-/** In practice mode (no highlight) the instruction is shown on top of the 3D view. */
+/** In practice mode the instruction is always shown on top of the 3D view: the target may be out of sight. */
 export function InstructionBar() {
   const step = useTrainer(currentStep);
-  const active = useTrainer(highlightActive);
   const mode = useTrainer((s) => s.mode);
   const cameraMode = useTrainer((s) => s.cameraMode);
   if (!step) return null;
   // Check steps that point at a display carry their instruction in the 3D callout instead.
   const checkCallout = hasCheckCallout(step);
-  const showBar = mode === 'practice' && (!active || step.kind === 'check') && !checkCallout;
+  const showBar = mode === 'practice';
   const showCheckBar = mode === 'learn' && step.kind === 'check' && !checkCallout;
   return (
     <>
       {(showBar || showCheckBar) && (
         <div className="instruction-bar">
           <b>{step.title}:</b> {step.instruction}
+          <AlreadySet />
         </div>
       )}
       <div className="hud-hint small">

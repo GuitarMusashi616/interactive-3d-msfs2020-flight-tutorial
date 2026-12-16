@@ -17,7 +17,7 @@
       "expect": {
         "parkBrake": true
       },
-      "detail": "In this scenario it should already be set: if so, just continue.",
+      "detail": "In this scenario it is already set: the step checks itself off. Click the handle to confirm it sooner.",
       "why": "The brakes must hold the jet before anything is powered or started."
     },
     {

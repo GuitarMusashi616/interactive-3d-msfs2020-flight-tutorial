@@ -3,6 +3,7 @@ import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { currentStep, useTrainer } from '../store';
 import { controlBox, registry } from './registry';
+import { PICK_LAYER } from './staticBatch';
 import { DATA } from '../data/schema';
 import { checkExpect, getSimState, useSim } from '../sim/sim';
 import { entryHint, parseKeys } from '../sim/flow';
@@ -32,6 +33,7 @@ export function DevHook() {
       pick(x: number, y: number) {
         const r = gl.domElement.getBoundingClientRect();
         const rc = new THREE.Raycaster();
+        rc.layers.enable(PICK_LAYER);
         rc.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), camera);
         return rc.intersectObject(scene, true).slice(0, 6).map((i) => `${i.object.name}${i.object.visible ? '' : '(H)'} ${i.distance.toFixed(2)}`);
       },
@@ -48,6 +50,7 @@ export function DevHook() {
       /** First cockpit-model hits along a ray (to map the cabin: floor, walls, seats). */
       ray(origin: [number, number, number], dir: [number, number, number]) {
         const rc = new THREE.Raycaster(new THREE.Vector3(...origin), new THREE.Vector3(...dir).normalize());
+        rc.layers.enable(PICK_LAYER);
         return rc
           .intersectObject(registry.root ?? scene, true)
           .filter((i) => i.object.visible)

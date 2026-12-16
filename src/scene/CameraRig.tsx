@@ -133,6 +133,15 @@ function useWalking(ref: React.RefObject<CameraControls | null>) {
   });
 }
 
+/**
+ * Glide to a view, turning the short way round. Looking forward is an azimuth of ±180° here, so two
+ * targets a little left and right of the nose are almost 360° apart as numbers.
+ */
+function glide(c: CameraControls, pos: THREE.Vector3, target: THREE.Vector3, animate = true) {
+  void c.setLookAt(pos.x, pos.y, pos.z, target.x, target.y, target.z, animate);
+  c.normalizeRotations();
+}
+
 /** Distance at which something `size` across fits the part of a small screen no panel covers. */
 function fitDistance(camera: THREE.PerspectiveCamera, size: number, part: number) {
   const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -150,6 +159,8 @@ export function CameraRig({ mobile = false }: { mobile?: boolean }) {
   const exteriorRequest = useTrainer((s) => s.exteriorRequest);
   const exteriorReady = useTrainer((s) => s.exteriorReady);
   const exteriorDone = useRef(0);
+  const focusDone = useRef(focusRequest);
+  const practice = useTrainer((s) => s.mode === 'practice');
   const ready = useTrainer((s) => s.modelStatus === 'ready');
   const step = useTrainer(currentStep);
   const active = useTrainer(highlightActive);
@@ -184,7 +195,7 @@ export function CameraRig({ mobile = false }: { mobile?: boolean }) {
     setCameraMode('look');
     camera.zoom = 1;
     camera.updateProjectionMatrix();
-    c.setLookAt(eye.x, eye.y, eye.z, look.x, look.y, look.z, seatRequest > 0);
+    glide(c, eye, look, seatRequest > 0);
   }, [seatRequest, ready, camera, setCameraMode, mobile]);
 
   // Outside view: a front-left three-quarter view of the whole aircraft, orbiting its centre.
@@ -200,13 +211,26 @@ export function CameraRig({ mobile = false }: { mobile?: boolean }) {
     setCameraMode('orbit');
     camera.zoom = 1;
     camera.updateProjectionMatrix();
-    c.setLookAt(pos.x, pos.y, pos.z, center.x, center.y, center.z, true);
+    glide(c, pos, center);
   }, [exteriorRequest, exteriorReady, ready, camera, setCameraMode, mobile]);
 
-  // Glide to frame the current target (learn mode, or after a hint in practice mode).
+  // Practice: the camera is the user's. A glide left over from learn mode stops, and from a close-up
+  // they look around from where they are, instead of orbiting the previous step's target.
   useEffect(() => {
     const c = ref.current;
-    // Check steps with a `frame` (watch the MFD, the FMA…) glide there in both modes.
+    if (!c || !ready || !practice || cameraOutside(camera) || useTrainer.getState().cameraMode !== 'orbit') return;
+    const pos = c.getPosition(new THREE.Vector3(), false);
+    const dir = c.getTarget(new THREE.Vector3(), false).sub(pos).normalize();
+    setCameraMode('look');
+    glide(c, pos, dir.multiplyScalar(0.001).add(pos), false);
+  }, [practice, step, ready, camera, setCameraMode]);
+
+  // Glide to frame the current target: on every step in learn mode, only when asked in practice mode.
+  useEffect(() => {
+    const c = ref.current;
+    const asked = focusRequest !== focusDone.current;
+    focusDone.current = focusRequest;
+    if (practice && !asked) return;
     const checkView = step?.kind === 'check' && !!step.frame?.length;
     if (!c || !ready || !step || !(active || checkView)) return;
     const cduView = !step.frame && step.kind === 'cdu';
@@ -239,7 +263,7 @@ export function CameraRig({ mobile = false }: { mobile?: boolean }) {
     setCameraMode('orbit');
     camera.zoom = 1;
     camera.updateProjectionMatrix();
-    c.setLookAt(pos.x, pos.y, pos.z, center.x, center.y, center.z, true);
+    glide(c, pos, center);
     // Only re-frame when the step / target set changes or a refocus is requested.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, active, ready, focusRequest, step?.kind === 'cdu' || together ? 0 : clicked.length]);

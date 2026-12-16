@@ -10,6 +10,8 @@ import { DETENT_ANIM, type SimState } from '../sim/sim';
 export interface CockpitConfig {
   /** Nodes that are never shown (stray parts, duplicated screens…). */
   hidden: (name: string, parentName: string) => boolean;
+  /** Nodes shown / hidden or otherwise changed while running (besides the animated ones). */
+  dynamicNodes?: string[];
   /** Invisible click-box meshes that must stay raycastable. */
   hitboxNodes: Set<string>;
   /** Replacement material for a screen mesh (null = hide the mesh, undefined = not a screen). */
@@ -29,6 +31,7 @@ const CJ4_STRAY = new Set(['HANDLING_Yoke_Base', 'HANDLING_YOKE_BASE_1']);
 const CJ4: CockpitConfig = {
   // Stray parts ~4.5 m ahead of the nose; legacy "AS_*" screen meshes overlapping the WT_* ones.
   hidden: (name, parent) => CJ4_STRAY.has(name) || /^AS_(PFD|MFD|FMS)_Screen/.test(name) || /^AS_(PFD|MFD|FMS)_Screen/.test(parent),
+  dynamicNodes: ['HANDLING_Yoke_Hider_1', 'HANDLING_Yoke_Hider_2'],
   hitboxNodes: new Set(['HANDLING_Yoke_Hider_1_Add_2', 'HANDLING_Yoke_Hider_2_Add_2']),
   screen: (_mesh, mat) => (SCREEN_IDS[mat.name] ? screenMaterial(SCREEN_IDS[mat.name], 'cj4') : undefined),
   /** The `*_SEQ1` / `*_SEQ2` decal meshes carry the lit legend (RUN/STOP: SEQ1 = RUN, SEQ2 = STOP). */
@@ -141,7 +144,9 @@ const A320: CockpitConfig = {
   hidden: () => false,
   hitboxNodes: new Set(),
   screen: (mesh, mat) => {
-    const id = A320_SCREENS[mesh.name] ?? A320_SCREENS[mesh.parent?.name ?? ''];
+    // Not `??`: null means "hidden duplicate". Falling through would leave the duplicates visible as
+    // dark glass, exactly in the plane of the real screens, and the two flicker against each other.
+    const id = mesh.name in A320_SCREENS ? A320_SCREENS[mesh.name] : A320_SCREENS[mesh.parent?.name ?? ''];
     if (id === null) return null;
     if (id === undefined && !A320_DISPLAY_MATS.has(mat.name)) return undefined;
     if (id === undefined || id === 'blank') return blankMaterial;

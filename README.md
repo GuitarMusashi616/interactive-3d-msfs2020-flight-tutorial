@@ -129,17 +129,22 @@ engines and lights are already as you left them.
   key or button you have to press. CDU steps frame the whole CDU from above the pedestal (so the yoke never
   sits between you and the keys).
 - **Check steps** that watch a display ("N2 rises", "V-speeds on the PFD", "FMA shows TO / TO") glide to that
-  display in both modes, with a "Watch: …" callout beside it.
+  display in Learn mode, with a "Watch: …" callout beside it.
 - **Button lamps follow the aircraft**: the lit legends on the exterior-light, RUN/STOP, START, IGN and
   pitot-heat buttons (the model's `*_SEQ1` / `*_SEQ2` decals) light up when that system is on and the battery
   is on (RUN on the RUN/STOP button; START while the engine is starting). On the A320 the overhead Korry
   buttons do the same (BAT OFF, EXT PWR AVAIL / ON, GEN FAULT, APU MASTER / AVAIL, APU BLEED, PACK OFF,
   ADIRS ON BAT), as do the FCU AP1 / A/THR / LOC / APPR bars, AUTO BRK, the gear lights and the ECAM page keys.
 - **Practice mode**: you only get the instruction; press **Hint**, or make 2 wrong clicks, to reveal the target.
+  The camera never moves by itself: look around and walk as you like. **Show me** (after a hint) glides to the
+  target, **⌂ Seat** goes back to the pilot's eye point.
 - **Steps are checked against the simulated aircraft**, not just against clicks: "Flaps 15" completes when the
   flaps are at 15, "HDG mode" when the FMA shows HDG, a CDU step when the FMS holds the entry. Steps that
   wait for the aircraft (engine spool-up, altitude capture, glideslope) complete on their own. If the state
-  is already right when a step starts, you get **"Already set: continue"**. **Skip** does the step for you.
+  is already right when a step starts, it shows **"✓ Already set"** and checks itself off after a few seconds (in
+  both modes). Click the control to confirm it sooner (that does not operate it), or press **Stay here** to keep
+  the step open. The list marks such steps "already set". A step you pick from the list yourself waits for you.
+  **Skip** does the step for you.
 - A **wrong click** names the control you clicked and says where the right one is. It does not operate it.
 - The **"i"** button on the step card shows *why it matters*, the control instructions and the disclaimer.
   The **«** button collapses the panel.
@@ -332,6 +337,15 @@ It reads from the game folder **read-only** and writes only to `assets-local/<ai
 The app checks for `assets-local/<aircraft>/meta.json` to know which aircraft are available.
 
 Vite serves `assets-local/` at `/assets-local/` in dev and preview.
+
+## Rendering performance
+
+- Everything that never moves is drawn as merged meshes, one per material and area
+  ([`src/scene/staticBatch.ts`](src/scene/staticBatch.ts)). The original meshes stay in the scene on a layer the
+  camera doesn't draw, for clicks, outlines and framing. A node that is hidden or changed at run time must be
+  animated or listed in `dynamicNodes` in [`cockpitConfig.ts`](src/scene/cockpitConfig.ts).
+- Mouse picking uses bounding volume trees ([`src/scene/fastPick.ts`](src/scene/fastPick.ts)), built while idle.
+- The displays redraw in turns at 12 Hz, and the render resolution steps down if the frame rate stays low.
 
 ## Adding a control mapping
 

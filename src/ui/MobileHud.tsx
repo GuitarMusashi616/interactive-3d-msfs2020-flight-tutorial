@@ -6,6 +6,7 @@ import { useSim } from '../sim/sim';
 import { PROFILES } from '../aircraft';
 import { buzz, insets, touchText, useTouch, walkStick } from '../mobile';
 import { groupOf, isAdjustable, padSpec, pull, push, touchHow, turn } from './controlPad';
+import { AlreadySet, AlreadySetButtons } from './AlreadySet';
 import { progressLines } from './progress';
 import { Icon } from './Icon';
 
@@ -184,11 +185,10 @@ function StepCard() {
   const shown = highlightActive(s);
   const waits = step.kind === 'check' && !!step.expect && !s.entrySatisfied;
   const target = step.targets[0];
+  const hintable = !!(target || step.frame?.length || step.kind === 'cdu');
   const how = step.kind === 'click' && target ? (isAdjustable(target) ? touchHow(target) : touchText(step.instructions ?? DATA.controls[target].instructions)) : null;
   const main = s.entrySatisfied ? (
-    <button className="primary" onClick={s.advance}>
-      ✓ Already set: continue
-    </button>
+    <AlreadySetButtons />
   ) : step.kind === 'check' && !step.expect ? (
     <button className="primary" onClick={s.advance}>
       ✓ Checked
@@ -220,6 +220,7 @@ function StepCard() {
           {step.kind === 'cdu' && step.keys && (shown || s.mode === 'learn') && <div className="keys">{entryHint(step.keys)}</div>}
           {progress && <div className="progress-line">{progress}</div>}
           {waits && <div className="waiting">Waiting for the aircraft…</div>}
+          <AlreadySet />
           {more && (
             <div className="more">
               {how && (
@@ -236,7 +237,7 @@ function StepCard() {
           )}
           <div className="m-actions">
             {main}
-            {s.mode === 'practice' && !shown && step.kind !== 'check' ? (
+            {!hintable ? null : s.mode === 'practice' && !shown ? (
               <button onClick={s.revealHint}>Hint</button>
             ) : (
               <button onClick={s.refocus} aria-label="Show me: point the camera at it again">
@@ -249,7 +250,7 @@ function StepCard() {
                 Speed {timeScale}×
               </button>
             )}
-            <button onClick={s.skip}>Skip</button>
+            {!s.entrySatisfied && <button onClick={s.skip}>Skip</button>}
           </div>
         </>
       )}

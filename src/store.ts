@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { DATA, loadData, type Procedure, type Step } from './data/schema';
-import { currentAircraft } from './config';
+import { currentAircraft, useConfig } from './config';
 import { isMobile } from './mobile';
 import { PROFILES } from './aircraft';
 import { CDU_KEYS, type CduKey } from './sim/fms';
@@ -47,8 +47,16 @@ interface TrainerState {
   wrongClicks: number;
   hintRevealed: boolean;
   completed: boolean;
-  /** The current step's expected state was already true when the step started: offer "Continue". */
+  /**
+   * The current step's expected state was already true when the step started. It is shown as done and
+   * checks itself off after `autoMs` (0: it waits for the user), see `evaluate`.
+   */
   entrySatisfied: boolean;
+  autoMs: number;
+  /** When that countdown started (performance.now(); 0: not yet). */
+  autoSince: number;
+  /** Steps of this procedure that were checked off because they were already set. */
+  alreadySet: string[];
   feedback: Feedback | null;
 
   inspector: boolean;
@@ -81,6 +89,8 @@ interface TrainerState {
   skip: () => void;
   /** Move on without changing the simulation (step done / acknowledged). */
   advance: () => void;
+  /** Stay on a step that is about to check itself off. */
+  holdStep: () => void;
   revealHint: () => void;
   click: (info: ClickInfo, kind?: 'click' | 'rclick') => void;
   wheel: (info: ClickInfo, dir: 1 | -1, fast: boolean) => void;
@@ -127,15 +137,26 @@ function stepAt(procId: string, i: number): Step | undefined {
   return DATA.procedures.find((p) => p.id === procId)?.steps[i];
 }
 
-/** State to merge when (re)entering a step. */
-function entering(procId: string, i: number) {
+/** How long an already completed step stays on screen before it checks itself off. */
+function autoTime(step: Step, mode: Mode): number {
+  // Something to look at, rather than a control to operate: time to read it.
+  if (step.kind === 'check') return 4500;
+  // Learn mode first glides to the control.
+  return mode === 'learn' ? 3500 : 2500;
+}
+
+/** State to merge when (re)entering a step. `auto`: check it off by itself if it is already done. */
+function entering(procId: string, i: number, mode: Mode, auto = true) {
   cancelAdvance();
   const step = stepAt(procId, i);
+  const entrySatisfied = !!step?.expect && checkExpect(getSimState(), step.expect).ok;
   return {
     stepIndex: i,
     ...freshStep,
     completed: false,
-    entrySatisfied: !!step?.expect && checkExpect(getSimState(), step.expect).ok,
+    entrySatisfied,
+    autoSince: 0,
+    autoMs: auto && step && entrySatisfied ? autoTime(step, mode) : 0,
   };
 }
 
@@ -149,6 +170,9 @@ function loadSim(procId: string, stepIndex = 0) {
 export function yokeNeeded(s: Pick<TrainerState, 'procedureId' | 'stepIndex' | 'completed'>): boolean {
   return !!currentStep(s)?.targets.some((t) => YOKE_TARGETS.has(t));
 }
+
+/** Learn mode starts and ends a lesson in the seat. In practice mode only the user moves the camera. */
+const seated = (s: Pick<TrainerState, 'mode' | 'seatRequest'>) => (s.mode === 'learn' ? s.seatRequest + 1 : s.seatRequest);
 
 export const useTrainer = create<TrainerState>((set, get) => {
   const fb = (kind: Feedback['kind'], text: string) => set({ feedback: { kind, text, at: Date.now() } });
@@ -172,11 +196,8 @@ export const useTrainer = create<TrainerState>((set, get) => {
     const name = info.controlId ? DATA.controls[info.controlId].label : humanize(info.nodeName);
     if (info.controlId || INTERACTIVE_RE.test(info.path.join(' '))) {
       const n = s.wrongClicks + 1;
-      set({
-        wrongClicks: n,
-        focusRequest: n === 2 && s.mode === 'practice' ? s.focusRequest + 1 : s.focusRequest,
-      });
-      fb('wrong', `✗ That's the ${name} (${info.nodeName}). ${where}${n >= 2 && s.mode === 'practice' ? ' It is highlighted now.' : ''}`);
+      set({ wrongClicks: n });
+      fb('wrong', `✗ That's the ${name} (${info.nodeName}). ${where}${n >= 2 && s.mode === 'practice' ? ' It is highlighted now (Show me moves the camera there).' : ''}`);
     } else fb('info', `That's cockpit structure (${info.nodeName}), not a control. ${where}`);
   };
 
@@ -187,6 +208,9 @@ export const useTrainer = create<TrainerState>((set, get) => {
     ...freshStep,
     completed: false,
     entrySatisfied: false,
+    autoMs: 0,
+    autoSince: 0,
+    alreadySet: [],
     feedback: null,
     inspector: false,
     inspected: null,
@@ -206,17 +230,18 @@ export const useTrainer = create<TrainerState>((set, get) => {
 
     selectProcedure: (id) => {
       loadSim(id);
-      set((s) => ({ procedureId: id, ...entering(id, 0), feedback: null, seatRequest: s.seatRequest + 1 }));
+      set((s) => ({ procedureId: id, ...entering(id, 0, s.mode), alreadySet: [], feedback: null, seatRequest: seated(s) }));
     },
     setMode: (mode) =>
-      set((s) => ({ mode, ...freshStep, feedback: null, seatRequest: mode === 'practice' ? s.seatRequest + 1 : s.seatRequest })),
+      set({ mode, ...freshStep, feedback: null }),
     reset: () => {
       loadSim(get().procedureId);
-      set((s) => ({ ...entering(s.procedureId, 0), feedback: null, seatRequest: s.seatRequest + 1 }));
+      set((s) => ({ ...entering(s.procedureId, 0, s.mode), alreadySet: [], feedback: null, seatRequest: seated(s), focusRequest: s.mode === 'learn' ? s.focusRequest + 1 : s.focusRequest }));
     },
     goToStep: (i) => {
       loadSim(get().procedureId, i);
-      set((s) => ({ ...entering(s.procedureId, i), feedback: null }));
+      // The user picked this very step: it stays until they move on.
+      set((s) => ({ ...entering(s.procedureId, i, s.mode, false), feedback: null }));
     },
     skip: () => {
       const step = currentStep(get());
@@ -227,12 +252,18 @@ export const useTrainer = create<TrainerState>((set, get) => {
       const proc = currentProcedure(get());
       if (!proc) return;
       const i = get().stepIndex;
+      const step = proc.steps[i];
+      if (get().entrySatisfied) set((s) => ({ alreadySet: [...s.alreadySet, step.id] }));
       if (i >= proc.steps.length - 1) {
         cancelAdvance();
-        set((s) => ({ completed: true, ...freshStep, seatRequest: s.seatRequest + 1 }));
-      } else set((s) => entering(s.procedureId, i + 1));
+        set((s) => ({ completed: true, ...freshStep, entrySatisfied: false, autoMs: 0, seatRequest: seated(s) }));
+      } else set((s) => entering(s.procedureId, i + 1, s.mode));
     },
-    revealHint: () => set((s) => ({ hintRevealed: true, focusRequest: s.focusRequest + 1 })),
+    holdStep: () => {
+      cancelAdvance();
+      set({ autoMs: 0 });
+    },
+    revealHint: () => set({ hintRevealed: true }),
 
     click: (info, kind = 'click') => {
       const s = get();
@@ -274,6 +305,12 @@ export const useTrainer = create<TrainerState>((set, get) => {
         return;
       }
       const isTarget = !!id && step.targets.includes(id);
+      // Already set: clicking it confirms it. Operating it would undo the step (release the brake…).
+      if (isTarget && s.entrySatisfied && step.kind === 'click' && kind === 'click') {
+        fb('ok', `✓ ${step.title}: already set.`);
+        get().advance();
+        return;
+      }
       if (isTarget || (step.kind === 'cdu' && isCduKey(id))) {
         run(id!, kind, info);
         if (isTarget) {
@@ -324,20 +361,24 @@ export const useTrainer = create<TrainerState>((set, get) => {
       if (!step?.expect) return;
       const { ok } = checkExpect(getSimState(), step.expect);
       if (!ok) {
-        if (s.entrySatisfied) set({ entrySatisfied: false });
+        if (s.entrySatisfied) set({ entrySatisfied: false, autoMs: 0 });
         cancelAdvance();
         return;
       }
-      if (s.entrySatisfied || advanceTimer) return;
+      if (advanceTimer) return;
+      // Already done: shown for a moment, then checked off. Not behind the loading screen or the menu.
+      if (s.entrySatisfied && (!s.autoMs || s.modelStatus !== 'ready' || useConfig.getState().menuOpen)) return;
+      if (s.entrySatisfied) set({ autoSince: performance.now() });
       const at = { proc: s.procedureId, i: s.stepIndex };
       advanceTimer = setTimeout(() => {
         advanceTimer = undefined;
         const now = get();
         if (now.procedureId !== at.proc || now.stepIndex !== at.i || now.completed) return;
         if (!checkExpect(getSimState(), step.expect).ok) return;
-        fb('ok', `✓ ${step.title}: done.`);
+        if (now.entrySatisfied && useConfig.getState().menuOpen) return;
+        fb('ok', `✓ ${step.title}: ${now.entrySatisfied ? 'already set' : 'done'}.`);
         get().advance();
-      }, 450);
+      }, s.entrySatisfied ? s.autoMs : 450);
     },
 
     toggleInspector: () => set((s) => ({ inspector: !s.inspector, inspected: null, hovered: null })),
@@ -403,7 +444,7 @@ export function initTrainer() {
   const id = DATA.procedures.some((p) => p.id === cur) ? cur : (DATA.procedures[0]?.id ?? '');
   useTrainer.setState({ procedureId: id, inspected: null, hovered: null, hoverControl: null, cduFocused: false });
   loadSim(id);
-  useTrainer.setState((s) => ({ ...entering(id, 0), feedback: null, seatRequest: s.seatRequest + 1 }));
+  useTrainer.setState((s) => ({ ...entering(id, 0, s.mode), alreadySet: [], feedback: null, seatRequest: s.seatRequest + 1 }));
 }
 
 export function nextProcedure(id: string) {

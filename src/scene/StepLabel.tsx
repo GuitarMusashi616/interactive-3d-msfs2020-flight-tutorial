@@ -6,6 +6,7 @@ import { DATA, type Step } from '../data/schema';
 import { currentStep, highlightActive, highlightTargets, useTrainer } from '../store';
 import { entryHint } from '../sim/flow';
 import { useSim } from '../sim/sim';
+import { AlreadySet } from '../ui/AlreadySet';
 import { progressLines } from '../ui/progress';
 import { cameraOutside, cduFrame, controlBox } from './registry';
 
@@ -27,7 +28,7 @@ interface CalloutSpec {
   kind: Step['kind'];
 }
 
-/** Check steps with a `frame` point at the display (or control) to watch, in both modes. */
+/** Check steps with a `frame` point at the display (or control) to watch. */
 export const hasCheckCallout = (step: Step | undefined) => step?.kind === 'check' && !!step.frame?.length;
 
 function useCalloutSpec(): CalloutSpec | null {
@@ -37,8 +38,9 @@ function useCalloutSpec(): CalloutSpec | null {
   const ready = useTrainer((s) => s.modelStatus === 'ready');
   return useMemo(() => {
     if (!ready || !step) return null;
+    if (!active) return null;
     if (hasCheckCallout(step)) return { anchor: step.frame![0], avoid: step.frame!, others: [], kind: 'check' };
-    if (!active || step.kind === 'check') return null;
+    if (step.kind === 'check') return null;
     if (step.kind === 'cdu') {
       const t = highlightTargets(step, clicked).filter((id) => id !== 'cdu.screen');
       return { anchor: t[0] ?? 'cdu.screen', avoid: cduFrame(), others: [], kind: 'cdu' };
@@ -229,6 +231,7 @@ export function StepCallout() {
           </div>
         ) : null}
         {progress && <div className="callout-progress">{progress}</div>}
+        <AlreadySet />
       </div>
     </div>
   );

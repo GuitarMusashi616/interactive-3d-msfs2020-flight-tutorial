@@ -1,6 +1,6 @@
-import { Suspense } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { Environment, Lightformer, useProgress } from '@react-three/drei';
+import { Environment, Lightformer, PerformanceMonitor, useProgress } from '@react-three/drei';
 import * as THREE from 'three';
 import { useTrainer } from '../store';
 import { CameraRig } from './CameraRig';
@@ -29,6 +29,19 @@ function Loader({ aircraft }: { aircraft: AircraftId }) {
   );
 }
 
+/**
+ * Lowers the render resolution step by step (never below 1 px per CSS px) while the frame rate stays
+ * low. It starts a few seconds after loading, whose hiccups say nothing about the graphics card.
+ */
+function AdaptiveResolution({ onSlow }: { onSlow: () => void }) {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setOn(true), 5000);
+    return () => clearTimeout(t);
+  }, []);
+  return on ? <PerformanceMonitor bounds={() => [45, 60]} onDecline={onSlow} /> : null;
+}
+
 /** The 3D view of one aircraft; `rev` changes when a new flight is set up (new route scenery). */
 export function Scene({ aircraft, rev }: { aircraft: AircraftId; rev: number }) {
   const status = useTrainer((s) => s.modelStatus);
@@ -36,13 +49,15 @@ export function Scene({ aircraft, rev }: { aircraft: AircraftId; rev: number }) 
   const mobile = useMobile();
   // Phones load the exterior model only once it is asked for (memory).
   const exterior = useTrainer((s) => s.exteriorAvailable && (!mobile || s.exteriorRequest > 0));
+  const [maxDpr, setMaxDpr] = useState(mobile ? 1.75 : 2);
   return (
     // Right mouse is the look-around button: no browser context menu over the 3D view.
     <div className={`scene ${inspector ? 'inspecting' : ''}`} onContextMenu={(e) => e.preventDefault()}>
       <Canvas
         camera={{ fov: 55, near: 0.01, far: 200, position: registry.eye.toArray() }}
-        gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
-        dpr={mobile ? [1, 1.75] : [1, 2]}
+        // No antialias here: the post-processing composer multisamples its own buffer.
+        gl={{ antialias: false, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
+        dpr={[1, maxDpr]}
       >
         <hemisphereLight args={['#dbe9ff', '#3a3530', 0.6]} />
         <directionalLight position={[2, 6, 10]} intensity={1.6} />
@@ -67,6 +82,7 @@ export function Scene({ aircraft, rev }: { aircraft: AircraftId; rev: number }) 
         <CameraRig mobile={mobile} />
         {mobile && <TouchRig />}
         <DevHook />
+        {status === 'ready' && <AdaptiveResolution onSlow={() => setMaxDpr((d) => Math.max(1, Math.min(d, window.devicePixelRatio) - 0.25))} />}
       </Canvas>
       {!mobile && <StepCallout />}
       {status === 'loading' && <Loader aircraft={aircraft} />}

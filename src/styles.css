@@ -328,6 +328,39 @@ button.on {
   border-color: var(--ok);
   color: var(--ok);
 }
+.tag.tag-set {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+.tag-set + .tag {
+  margin-left: 0;
+}
+.already {
+  position: relative;
+  margin-top: 4px;
+  padding: 4px 8px 6px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #12361f;
+  color: #7ee787;
+  font-size: 13px;
+  font-weight: 600;
+}
+.already i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--ok);
+  transform-origin: left;
+  animation: already-fill linear both;
+}
+@keyframes already-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
 .tag {
   margin-left: auto;
   flex: none;

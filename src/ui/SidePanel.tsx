@@ -3,6 +3,7 @@ import { DATA, PHASES } from '../data/schema';
 import { currentProcedure, currentStep, highlightActive, nextProcedure, useTrainer } from '../store';
 import { entryHint } from '../sim/flow';
 import { useSim } from '../sim/sim';
+import { AlreadySet, AlreadySetButtons } from './AlreadySet';
 import { progressLines } from './progress';
 import { PROFILES } from '../aircraft';
 import { useConfig } from '../config';
@@ -55,6 +56,8 @@ export function SidePanel() {
   const total = proc.steps.length;
   const done = s.completed ? total : s.stepIndex;
   const control = step?.targets[0] ? DATA.controls[step.targets[0]] : undefined;
+  /** There is something in the cockpit to point at. */
+  const hintable = !!(step?.targets.length || step?.frame?.length || step?.kind === 'cdu');
   const waitsForSim = step?.kind === 'check' && !!step.expect;
 
   return (
@@ -108,7 +111,7 @@ export function SidePanel() {
               aria-checked={s.mode === m}
               className={`seg ${s.mode === m ? 'on' : ''}`}
               onClick={() => s.setMode(m)}
-              title={m === 'learn' ? 'Guided: the target is highlighted' : 'Find each control yourself'}
+              title={m === 'learn' ? 'Guided: the target is highlighted' : 'Find each control yourself: the camera stays where you put it'}
             >
               {m === 'learn' ? 'Learn' : 'Practice'}
             </button>
@@ -139,7 +142,7 @@ export function SidePanel() {
         </section>
       ) : (
         step && (
-          <section className="card">
+          <section className={`card ${s.entrySatisfied ? 'done-card' : ''}`}>
             <div className="card-title">
               <span className="step-no">{s.stepIndex + 1}</span> {step.title}
               <button className={`icon info ${more ? 'on' : ''}`} onClick={() => setMore(!more)} title="More: why it matters and how to operate the control" aria-expanded={more}>
@@ -159,27 +162,31 @@ export function SidePanel() {
             )}
             {progress && <div className="progress-line">{progress}</div>}
             {waitsForSim && !s.entrySatisfied && <div className="waiting">Waiting for the aircraft…</div>}
+            <AlreadySet />
             <div className="btns">
               {s.entrySatisfied ? (
-                <button className="primary" onClick={s.advance} title="Already in the right state">
-                  ✓ Already set: continue
-                </button>
+                <AlreadySetButtons />
               ) : step.kind === 'check' && !step.expect ? (
                 <button className="primary" onClick={s.advance}>
                   ✓ Checked
                 </button>
               ) : s.mode === 'practice' && !showTarget ? (
+                hintable && 
                 <button onClick={s.revealHint}>💡 Hint</button>
               ) : (
-                <button onClick={s.refocus} title="Move the camera to the target again">
-                  ⌖ Show me
+                hintable && (
+                  <button onClick={s.refocus} title="Move the camera to the target">
+                    ⌖ Show me
+                  </button>
+                )
+              )}
+              {!s.entrySatisfied && (
+                <button onClick={s.skip} title="Do this step for me and move on">
+                  Skip ⏭
                 </button>
               )}
-              <button onClick={s.skip} title="Do this step for me and move on">
-                Skip ⏭
-              </button>
             </div>
-            {s.mode === 'practice' && step.kind !== 'check' && !showTarget && (
+            {s.mode === 'practice' && step.kind !== 'check' && !showTarget && !s.entrySatisfied && (
               <p className="small muted">Wrong clicks: {s.wrongClicks}/2 (the target is shown after 2).</p>
             )}
             {more && (
@@ -213,6 +220,7 @@ export function SidePanel() {
               <button onClick={() => { s.goToStep(i); closeDrawer(); }} title={st.instruction}>
                 <span className="dot">{state === 'done' ? '✓' : i + 1}</span>
                 <span className="st-title">{st.title}</span>
+                {state === 'done' && s.alreadySet.includes(st.id) && <span className="tag tag-set">already set</span>}
                 {st.kind !== 'click' && <span className="tag">{st.kind === 'cdu' ? 'CDU' : 'check'}</span>}
               </button>
             </li>

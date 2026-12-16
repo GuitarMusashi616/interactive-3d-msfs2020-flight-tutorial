@@ -3,7 +3,7 @@
  * live value, and which other controls move with it (both throttles, the three ADIRS selectors).
  * Every action goes through the trainer store exactly like a mouse click / right-click / wheel.
  */
-import { PROFILES } from '../aircraft';
+import { leverLabel, PROFILES } from '../aircraft';
 import { DATA } from '../data/schema';
 import { getSimState, modelOf, RCLICK_CONTROLS, WHEEL_CONTROLS, type SimState } from '../sim/sim';
 import { useTrainer } from '../store';
@@ -44,7 +44,7 @@ const vertical = (spec: PadSpec): PadSpec => ({ ...spec, kind: 'lever', dirs: ['
 const THROTTLE: PadSpec = {
   kind: 'lever',
   dirs: ['▼ Back', '▲ Forward'],
-  value: (s, id) => PROFILES[s.aircraft].detents[s.throttle[id === 'throttle_l' ? 0 : 1]],
+  value: (s, id) => leverLabel(s, s.throttle[id === 'throttle_l' ? 0 : 1]),
 };
 const ADIRS = selector(['OFF', 'NAV', 'ATT'], (s, id) => s.ab.adirs[Number(id.slice(-1)) - 1]);
 const ALT: PadSpec = { kind: 'knob', dirs: ['−', '+'], step: '100', big: '1,000', value: (s) => `${s.fgc.altSel.toLocaleString('en-US')} ft` };
@@ -92,15 +92,21 @@ const SPECS: Record<string, PadSpec> = {
 const PLAIN: PadSpec = { kind: 'selector', dirs: ['−', '+'], push: 'Press', value: () => '' };
 export const padSpec = (id: string): PadSpec => SPECS[id] ?? PLAIN;
 
-const info = (id: string) => {
+const info = (id: string, single = false) => {
   const nodes = DATA.controls[id]?.nodes ?? [];
   // The A320 knobs have a separate PULL node: use the knob itself, so that a click is a push.
-  return { nodeName: nodes.find((n) => !/PULL/.test(n)) ?? nodes[0] ?? id, controlId: id, path: [] };
+  return { nodeName: nodes.find((n) => !/PULL/.test(n)) ?? nodes[0] ?? id, controlId: id, path: [], single };
 };
 
 /** One notch (or one big step). */
 export function turn(ids: string[], dir: Dir, fast = false) {
   const act = modelOf(getSimState()).actions;
+  // Both throttles: moving one moves the other.
+  if (ids.length === 2 && ids[0] === 'throttle_l') ids = [ids[0]];
+  else if (ids.length === 1 && ids[0].startsWith('throttle_')) {
+    useTrainer.getState().wheel(info(ids[0], true), dir, fast);
+    return;
+  }
   for (const id of ids) {
     if (act[id]?.wheel) useTrainer.getState().wheel(info(id), dir, fast);
     else useTrainer.getState().click(info(id), dir === 1 ? 'click' : 'rclick');

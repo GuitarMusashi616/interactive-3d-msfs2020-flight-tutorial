@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { DATA } from '../data/schema';
-import { currentProcedure, currentStep, highlightActive, nextProcedure, useTrainer } from '../store';
+import { currentProcedure, currentStep, followingProcedure, highlightActive, nextProcedure, useTrainer } from '../store';
+import { FlightPad, toggleFlightPad, useFlightPad } from './FlightPad';
 import { entryHint } from '../sim/flow';
 import { useSim } from '../sim/sim';
 import { PROFILES } from '../aircraft';
@@ -165,18 +166,20 @@ function StepCard() {
   const timeScale = useSim((sim) => sim.timeScale);
   const setTimeScale = useSim((sim) => sim.setTimeScale);
   const aircraft = useSim((sim) => sim.aircraft);
-  const [more, setMore] = useState(false);
-  useEffect(() => setMore(false), [step]);
-  if (!proc) return null;
+  const more = s.whyOpen;
+  if (!proc || s.mode === 'free') return null;
+  const next = followingProcedure(proc.id);
 
   if (s.completed || !step)
     return (
       <section className="m-card m-step done">
         <strong>✓ {proc.title}: complete</strong>
         <div className="m-actions">
-          <button className="primary" onClick={() => nextProcedure(proc.id)}>
-            Next procedure →
-          </button>
+          {next && (
+            <button className="primary" onClick={() => nextProcedure(proc.id)}>
+              Next: {next.title} →
+            </button>
+          )}
           {s.mode === 'learn' && <button onClick={() => s.setMode('practice')}>Practice this</button>}
         </div>
       </section>
@@ -209,7 +212,7 @@ function StepCard() {
         </button>
         {compact && main}
         {!compact && (
-            <button className={`m-info ${more ? 'on' : ''}`} onClick={() => setMore(!more)} aria-expanded={more} aria-label="More about this step">
+            <button className={`m-info ${more ? 'on' : ''}`} onClick={s.toggleWhy} aria-expanded={more} aria-label="Why this step?">
               i
             </button>
         )}
@@ -230,7 +233,7 @@ function StepCard() {
               )}
               {step.detail && touchText(step.detail) && <p>{touchText(step.detail)}</p>}
               <p>
-                <b>Why it matters:</b> {step.why}
+                <b>Why:</b> {step.why}
               </p>
               <p className="disclaimer">⚠ {proc.disclaimer}</p>
             </div>
@@ -347,6 +350,7 @@ function Guide() {
     ['knob', 'Tap a knob or lever', 'Opens its pad: − / +, push / pull, flaps up / down. Or drag up / down on the knob itself'],
     ['seat', 'Seat', 'Back to the pilot’s seat, from anywhere'],
     ['plane', 'Outside', 'See the aircraft from outside'],
+    ['stick', 'Fly', 'Stick, steering, thrust and brakes: they work at any time'],
     ['move', 'Move', 'Shows a joystick to walk around'],
     ['eye', 'Hide', 'Clears the panels: only the view is left'],
   ];
@@ -382,6 +386,8 @@ export function MobileHud() {
   const cdu = useTrainer((s) => s.cduPopout);
   const aircraft = useSim((s) => s.aircraft);
   const { bare, joystick, guide } = useTouch();
+  const pad = useFlightPad();
+  const free = useTrainer((s) => s.mode === 'free');
   const top = useRef<HTMLElement>(null);
   const dock = useRef<HTMLDivElement>(null);
   const [dockH, setDockH] = useState(0);
@@ -428,8 +434,8 @@ export function MobileHud() {
         {!bare && (
           <button className="m-lesson" onClick={t.togglePanel} aria-label="Open the lesson list and settings">
             <Icon name="menu" size={18} />
-            <span className="m-lesson-title">{proc?.title}</span>
-            <small>{completed ? '✓' : `${stepIndex + 1}/${proc?.steps.length ?? 0}`}</small>
+            <span className="m-lesson-title">{free ? 'Free flight' : proc?.title}</span>
+            <small>{free ? '' : completed ? '✓' : `${stepIndex + 1}/${proc?.steps.length ?? 0}`}</small>
           </button>
         )}
         <span className="m-space" />
@@ -462,6 +468,9 @@ export function MobileHud() {
           <button className={joystick ? 'on' : ''} aria-pressed={joystick} onClick={() => useTouch.setState({ joystick: !joystick })}>
             <Icon name="move" />Move
           </button>
+          <button className={pad ? 'on' : ''} aria-pressed={pad} onClick={() => toggleFlightPad(pad)}>
+            <Icon name="stick" />Fly
+          </button>
           <button onClick={t.toggleCduPopout}>
             <Icon name="keypad" />
             {PROFILES[aircraft].cduName}
@@ -474,6 +483,7 @@ export function MobileHud() {
         <div className="m-dock" ref={dock}>
           <StepCard />
           <ControlPad />
+          {pad && <FlightPad />}
         </div>
       )}
       {guide && ready && <Guide />}

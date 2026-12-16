@@ -44,7 +44,7 @@
         "trim": "TO"
       },
       "detail": "The yoke is shown automatically for this step. The MFD shows T/O when the trim is in the band.",
-      "why": "Wrong trim makes the rotation too heavy or too light."
+      "why": "The trim balances the aircraft for takeoff. With wrong trim the nose is too heavy to lift, or comes up by itself too early."
     },
     {
       "id": "fd",
@@ -72,7 +72,7 @@
       "expect": {
         "lights.taxi": true
       },
-      "why": "Makes you visible while moving on the ground."
+      "why": "It lights the taxiway ahead and tells others that you are moving."
     },
     {
       "id": "brake_off",
@@ -84,15 +84,54 @@
       "expect": {
         "parkBrake": false
       },
-      "why": "You are ready to roll."
+      "why": "The engines run and the aircraft is set for takeoff: you can start to roll."
+    },
+    {
+      "id": "roll",
+      "title": "Start rolling",
+      "kind": "check",
+      "fly": true,
+      "view": "outside",
+      "frame": [
+        "display.pfd1"
+      ],
+      "instruction": "Add thrust in small steps until the aircraft moves, then bring the thrust back to IDLE (keyboard: R more, F less thrust).",
+      "detail": "The flight controls at the bottom left work both throttles. Or hold Shift and scroll over a throttle lever. “Hold: brakes” slows you down.",
+      "expect": {
+        "flight.gs": {
+          "min": 5
+        }
+      },
+      "set": {
+        "parkBrake": false,
+        "flight.ias": 8,
+        "flight.gs": 8
+      },
+      "why": "It takes more thrust to start rolling than to keep rolling. Too much would blow loose things around behind you, and the jet speeds up quickly."
     },
     {
       "id": "taxi",
       "title": "Taxi to RW{depRwy}",
       "kind": "check",
-      "instruction": "Taxi to runway {depRwy}: a little thrust to start rolling, then back to IDLE; ≤ 20 kt straight, ≤ 10 kt in turns.",
-      "detail": "The taxi itself is not simulated here; the next lesson starts lined up on the runway.",
-      "why": "There is no autothrottle and the jet accelerates quickly: taxi with small, short thrust inputs."
+      "instruction": "Steer along the green line to runway {depRwy} and line up on its centreline (keyboard: Q left, E right, B brakes). About 20 kt straight on, 10 kt in turns.",
+      "detail": "Each press turns the nose wheel 10° and it stays there: centre it again after the turn. The map on the flight controls shows the route. Too fast? Thrust to IDLE and hold the brakes. “Skip” takes you to the runway.",
+      "why": "On the ground you steer with the nose wheel, not the yoke. Go slowly in turns: the main wheels sit far behind you and cut the corner.",
+      "fly": true,
+      "view": "outside",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "taxi.linedUp": true
+      },
+      "set": {
+        "parkBrake": false,
+        "flight.lat": "{lineLat}",
+        "flight.lon": "{lineLon}",
+        "flight.hdg": "{lineHdg}",
+        "flight.ias": 0,
+        "flight.gs": 0
+      }
     }
   ]
 }

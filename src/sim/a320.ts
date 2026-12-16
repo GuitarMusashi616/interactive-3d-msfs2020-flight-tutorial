@@ -9,6 +9,7 @@ import { approachOf, planLegs, type FmsState } from './fms';
 import { distanceNm, findAirport, type RouteInfo } from './navdb';
 import { ilsGeometry } from './geo';
 import type { AircraftModel, PresetId } from './model';
+import { acceleration, lerp, nextDetent, stickAction } from './flying';
 import {
   approach,
   clamp,
@@ -75,15 +76,15 @@ export function a320SpeedTarget(s: SimState): number {
 
 const lever = (i: 0 | 1): ControlAction => ({
   click: (s) => {
-    s.throttle[i] = Math.min(s.throttle[i] + 1, TOGA);
+    s.throttle[i] = nextDetent(s.throttle[i], 1, REV, TOGA);
   },
   rclick: (s) => {
     if (s.throttle[i] <= IDLE && !s.flight.onGround) return 'Reverse thrust is only available on the ground.';
-    s.throttle[i] = Math.max(s.throttle[i] - 1, REV);
+    s.throttle[i] = nextDetent(s.throttle[i], -1, REV, TOGA);
   },
   wheel: (s, a) => {
     const min = s.flight.onGround ? REV : IDLE;
-    s.throttle[i] = clamp(s.throttle[i] + (a.dir ?? 1), min, TOGA);
+    s.throttle[i] = a.shift ? clamp(Math.round((s.throttle[i] + (a.dir ?? 1) * 0.1) * 20) / 20, min, TOGA) : nextDetent(s.throttle[i], a.dir ?? 1, min, TOGA);
   },
 });
 
@@ -243,17 +244,7 @@ const ACTIONS: Record<string, ControlAction> = {
   'autobrake.lo': { click: (s) => void (s.ab.autobrake = s.ab.autobrake === 1 ? 0 : 1) },
   'autobrake.med': { click: (s) => void (s.ab.autobrake = s.ab.autobrake === 2 ? 0 : 2) },
   'autobrake.max': { click: (s) => void (s.ab.autobrake = s.ab.autobrake === 3 ? 0 : 3) },
-  sidestick: {
-    click: (s) => {
-      const f = s.flight;
-      if (!f.onGround) return 'The autopilot flies: hands off the sidestick (the red button on it disconnects the AP).';
-      const v = a320Vspeeds(s as SimState);
-      if (f.ias < v.vr - 5) return `Too slow to rotate (${Math.round(f.ias)} kt, VR ${v.vr}).`;
-      f.onGround = false;
-      f.vs = 1200;
-      f.pitch = 12;
-    },
-  },
+  sidestick: stickAction,
   'ap.disc': {
     click: (s) => {
       if (s.fgc.ap) s.ab.apDiscAt = s.t;
@@ -525,12 +516,17 @@ function engines(s: S, dt: number) {
 function commandN1(s: S, lv: number): number {
   const f = s.flight;
   const g = s.fgc;
-  if (lv === REV) return f.onGround ? 72 : IDLE_N1;
-  if (lv === TOGA) return 95;
-  if (lv === FLX) return f.onGround || g.vert === 'TO' ? 88 : 89;
-  if (lv === IDLE) return IDLE_N1;
-  // CL detent.
-  if (f.onGround || g.athr !== 'ACTIVE') return 84;
+  if (lv < IDLE) return f.onGround ? IDLE_N1 + (72 - IDLE_N1) * (IDLE - lv) : IDLE_N1;
+  const flx = f.onGround || g.vert === 'TO' ? 88 : 89;
+  const lever = lerp([[IDLE, IDLE_N1], [CL, 84], [FLX, flx], [TOGA, 95]], lv);
+  if (lv > CL || f.onGround || g.athr !== 'ACTIVE') return lever;
+  // A/THR works below the lever position.
+  return Math.min(autoThrust(s), lv === CL ? 100 : lever);
+}
+
+function autoThrust(s: S): number {
+  const f = s.flight;
+  const g = s.fgc;
   const target = a320SpeedTarget(s as SimState);
   const climbing = (g.vert === 'FLC' && g.altSel > f.alt + 100) || g.vert === 'TO';
   const descending = (g.vert === 'FLC' && g.altSel < f.alt - 100) || g.vert === 'VPTH';
@@ -566,6 +562,9 @@ function systems(s: S, dt: number) {
   else if (!a.adirs.some((m) => m > 0)) a.irsAlign = 0;
 
   engines(s, dt);
+
+  // The ground spoilers (and the autobrake with them) let go when thrust is set to taxi.
+  if (a.spoilersUp && f.onGround && f.gs < 30 && s.throttle.some((t) => t > IDLE)) a.spoilersUp = false;
 
   // Lights.
   s.lights.strobe = a.strobe === 2 || (a.strobe === 1 && !f.onGround);
@@ -639,6 +638,12 @@ function autoSdPage(s: SimState): SimState['ab']['sdPage'] {
 
 // ───────────────────────────── model ─────────────────────────────
 
+/**
+ * Climb rate by altitude (ft/min) at climb thrust and a typical weight: brisk near the ground, about
+ * 1,500 in the mid twenties and a few hundred near the ceiling, as published climb profiles show.
+ */
+const AB_CLIMB: [number, number][] = [[0, 2400], [5000, 2300], [10000, 2100], [15000, 1900], [20000, 1600], [24000, 1400], [30000, 1100], [35000, 750], [39000, 400], [41000, 150]];
+
 export const A320: AircraftModel = {
   id: 'a320',
   actions: ACTIONS,
@@ -650,17 +655,30 @@ export const A320: AircraftModel = {
     return { v1: v.v1, vr: v.vr, v2: v.v2, vapp: v.vapp, toSet: v.toSet, appSet: v.appSet };
   },
   systems,
-  groundSpeed(s, dt, n1) {
+  wheelbase: 12.6,
+  performance: {
+    idleN1: IDLE_N1,
+    climbN1: 86,
+    climb: AB_CLIMB,
+    glideSpeed: 205,
+    glide: 17,
+    extraDrag: (s) => (s.gear === 'DOWN' ? 0.55 : 0) + s.flaps * 0.14 + (s.speedbrake ? 0.8 : 0),
+    minSpeed: (s) => [155, 128, 118, 113, 108][Math.round(s.flaps)] ?? 120,
+    maxSpeed: 350,
+  },
+  climbRate(s, n1) {
     const f = s.flight;
-    const rev = s.throttle.some((t) => t === REV) && s.eng.some((e) => e.running);
-    let acc = s.eng.some((e) => e.running) ? (n1 - 31) * 0.065 : -1.5;
-    if (rev) acc = -(1 + Math.max(0, n1 - IDLE_N1) * 0.06);
-    let brake = s.parkBrake ? 6 : 0;
-    if (s.ab.spoilersUp) brake += 1.5 + (s.ab.autobrake > 0 ? [0, 3, 5, 8][s.ab.autobrake] : 0);
-    const a = acc > 0 && !s.parkBrake ? acc : Math.min(acc, 0) - brake;
-    f.ias = clamp(f.ias + a * dt, 0, 200);
-    if (f.ias < 1 && !rev && n1 < 30) f.ias = 0;
-    if (rev && f.ias < 1) f.ias = 0;
+    const tow = abWeights(s.fms, f.fuelLb).tow ?? 65;
+    const rate = lerp(AB_CLIMB, f.alt) * clamp(65 / tow, 0.8, 1.2) * clamp((n1 - 40) / 44, 0.15, 1.15);
+    // Part of the thrust goes into speed while it accelerates (climb speed, then 250 kt, then 290).
+    return a320SpeedTarget(s as SimState) - f.ias > 6 ? rate * 0.5 : rate;
+  },
+  groundForces(s, n1) {
+    const running = s.eng.some((e) => e.running);
+    const rev = running && s.throttle.some((t) => t < IDLE);
+    const drive = !running ? 0 : rev ? -(0.65 + Math.max(0, n1 - IDLE_N1) * 0.06) : Math.max(0, n1 - IDLE_N1) * 0.062;
+    const brake = s.ab.spoilersUp ? 1.5 + [0, 3, 5, 8][s.ab.autobrake] : 0;
+    return { drive: rev && s.flight.ias < 1 ? 0 : drive, brake };
   },
   airSpeed(s, dt, n1) {
     const f = s.flight;
@@ -671,8 +689,12 @@ export const A320: AircraftModel = {
       // SPEED / THR CLB / THR IDLE: the speed converges on the target (pitch or thrust holds it).
       let t = target;
       if (g.vert === 'TO') t = Math.max(t, Math.min(f.ias, a320Vspeeds(s as SimState).v2 + 25));
-      f.ias = approach(f.ias, t, (s.speedbrake ? 3 : 2) * dt);
-    } else {
+      // A climb steeper than the thrust allows costs speed, whatever the A/THR wants.
+      const spare = pitchForSpeed ? 2 : acceleration(A320, s, 86);
+      if (spare < 0 && f.vs > 0) f.ias += spare * dt;
+      else f.ias = approach(f.ias, t, (t > f.ias ? Math.min(2, spare) : s.speedbrake ? 3 : 2) * dt);
+    } else if (!s.assist) f.ias += acceleration(A320, s, n1) * dt; // free flight: no help with the speed
+    else {
       // Manual thrust: thrust / drag equilibrium, like the CJ4.
       const drag = (s.gear === 'DOWN' ? 30 : 0) + s.flaps * 14 + (s.speedbrake ? 35 : 0);
       const eq = 120 + (n1 - 30) * 3.4 - (f.alt / 1000) * 0.8 - drag - f.vs / 9;

@@ -30,7 +30,7 @@
         "throttle.0": 1,
         "throttle.1": 1
       },
-      "why": "An engine must never start with thrust set."
+      "why": "An engine that starts with thrust set would surge forward as soon as it runs, with people still around the aircraft."
     },
     {
       "id": "bleed",
@@ -44,7 +44,7 @@
         "ab.apuBleed": true,
         "ab.apuAvail": true
       },
-      "why": "No bleed air, no start."
+      "why": "The engine starters are turned by compressed air. It comes from the APU: no bleed air, no start."
     },
     {
       "id": "mode",
@@ -60,7 +60,7 @@
       "expect": {
         "ab.engMode": 2
       },
-      "why": "IGN/START arms the automatic start sequence (FADEC)."
+      "why": "IGN/START arms the automatic start: the engine computer (FADEC) then opens the valves and adds fuel and ignition at the right moment."
     },
     {
       "id": "m2",
@@ -101,7 +101,7 @@
       "expect": {
         "eng.0.runStop": true
       },
-      "why": "Same automatic sequence for engine 1."
+      "why": "The same automatic sequence for engine 1. They start one after the other because the APU has air for only one at a time."
     },
     {
       "id": "w1",
@@ -141,7 +141,7 @@
       "expect": {
         "ab.apuBleed": false
       },
-      "why": "The engines now supply the bleed air."
+      "why": "The engines now supply the air themselves, and the two sources must not feed the same system together."
     },
     {
       "id": "apu_off",

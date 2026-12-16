@@ -44,7 +44,7 @@ export function InstructionBar() {
       )}
       <div className="hud-hint small">
         {cameraMode === 'look'
-          ? 'Seat view: right-drag to look around · arrow keys walk (Shift = faster) · Ctrl+Space back to the seat · scroll to zoom · left-click presses controls'
+          ? 'Right-drag to look around · left-click presses controls · arrow keys walk (Shift = faster) · Ctrl+Space back to the seat · scroll to zoom'
           : 'Orbit view: right-drag to orbit · middle-drag to pan · scroll to dolly · arrow keys walk · Ctrl+Space back to the seat'}
       </div>
     </>

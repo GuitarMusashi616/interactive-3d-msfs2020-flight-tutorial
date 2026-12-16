@@ -28,7 +28,7 @@
     {
       "id": "cru",
       "title": "Throttles to CRU",
-      "instruction": "Pull both throttles back one detent to CRU (right-click each).",
+      "instruction": "Pull both throttles back one detent to CRU (right-click: they move together).",
       "targets": [
         "throttle_l",
         "throttle_r"
@@ -72,7 +72,7 @@
       "expect": {
         "fms.page": "DEPARR"
       },
-      "why": "Load the arrival long before the descent."
+      "why": "VNAV plans the descent backwards from the runway, so the arrival must be loaded long before the descent."
     },
     {
       "id": "arr",
@@ -88,7 +88,7 @@
       "expect": {
         "fms.page": "ARRIVAL"
       },
-      "why": "Approaches are listed on the right."
+      "why": "This page lists what is published for the destination: arrival routes on the left, approaches on the right."
     },
     {
       "id": "ils",
@@ -104,7 +104,7 @@
       "expect": {
         "fmsWork.approach": "{appr}"
       },
-      "why": "The approach you expect from the ATIS."
+      "why": "The airport announces the approach in use on its weather broadcast (ATIS). Loading it also tunes the ILS."
     },
     {
       "id": "trans",
@@ -137,7 +137,7 @@
         "fms.act.approach": "{appr}",
         "fmsMod": false
       },
-      "why": "Activates the arrival."
+      "why": "Until EXEC it is only a draft. Once active, VNAV can work out where the descent begins."
     },
     {
       "id": "legs",
@@ -153,7 +153,7 @@
       "expect": {
         "fms.page": "LEGS"
       },
-      "why": "VNAV descends to meet these altitude constraints."
+      "why": "VNAV descends to meet these altitudes. Check them against the chart: the aircraft does exactly what is written here."
     },
     {
       "id": "perf",
@@ -171,7 +171,7 @@
       "expect": {
         "fms.page": "APPROACH"
       },
-      "why": "Landing speeds for the destination."
+      "why": "The landing speeds depend on the weight and the weather at the destination: they are worked out on this page."
     },
     {
       "id": "oat",
@@ -188,7 +188,7 @@
       "expect": {
         "fms.perf.appOat": 8
       },
-      "why": "Destination weather from the ATIS (example values)."
+      "why": "Warm air is thinner, so temperature changes the landing distance. (Example values from the ATIS.)"
     },
     {
       "id": "wind",
@@ -205,7 +205,7 @@
       "expect": {
         "fms.perf.appWind": "040/08"
       },
-      "why": "Destination wind."
+      "why": "Headwind shortens the landing, tailwind lengthens it. The wind also shows how much crosswind to expect."
     },
     {
       "id": "qnh",
@@ -222,7 +222,7 @@
       "expect": {
         "fms.perf.appQnh": "29.92"
       },
-      "why": "Destination pressure."
+      "why": "The altimeter needs the air pressure at the destination, or it would show a wrong height on the approach."
     },
     {
       "id": "send",

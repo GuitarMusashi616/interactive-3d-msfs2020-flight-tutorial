@@ -64,6 +64,8 @@ export const StepSchema = z
     frame: z.array(z.string()).optional(),
     /** 'outside': seen from the seat, with the `frame` display at the bottom and the runway above it. */
     view: z.enum(['outside']).optional(),
+    /** The pupil steers or flies here: the flight-control pad comes up by itself. */
+    fly: z.boolean().optional(),
     detail: z.string().optional(),
     why: z.string().min(1),
     /** Optional override of the control instructions for this step. */

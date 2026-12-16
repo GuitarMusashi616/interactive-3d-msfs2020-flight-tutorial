@@ -81,7 +81,7 @@
       "expect": {
         "eng.1.runStop": true
       },
-      "why": "Arms the right engine."
+      "why": "RUN opens the fuel supply and lets the engine computer control the start. Nothing turns until you press START."
     },
     {
       "id": "start_r",
@@ -93,7 +93,7 @@
       "expect": {
         "eng.1.starting": true
       },
-      "why": "Starts the right engine."
+      "why": "The electric starter turns the engine; at the right speed the computer adds fuel and ignition by itself."
     },
     {
       "id": "wait_r",
@@ -106,7 +106,7 @@
       "expect": {
         "eng.1.running": true
       },
-      "why": "Both engines at idle and stable before you continue."
+      "why": "Both engines should be at a steady idle before their generators and air supply are loaded."
     },
     {
       "id": "after",

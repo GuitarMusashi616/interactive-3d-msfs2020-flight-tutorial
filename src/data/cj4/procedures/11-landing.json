@@ -16,7 +16,7 @@
         "display.pfd1",
         "display.mfd1"
       ],
-      "why": "Not stable by 1,000 ft above the runway = go around."
+      "why": "Most landing accidents begin with an approach that was too fast or too high. If it is not stable by 1,000 ft above the runway, go around."
     },
     {
       "id": "mins",
@@ -36,7 +36,7 @@
         "flight.lon": "{minsLon}",
         "flight.alt": "{minsAlt}"
       },
-      "why": "Decision point for an ILS."
+      "why": "The decision point of the ILS: see the runway and land, or go around. There is no third choice."
     },
     {
       "id": "disc",
@@ -48,12 +48,12 @@
       "expect": {
         "fgc.ap": false
       },
-      "why": "Land by hand: the autopilot is not certified to land."
+      "why": "The autopilot of the CJ4 is not certified to land the aircraft: the last part is flown by hand."
     },
     {
       "id": "idle",
       "title": "Throttles IDLE",
-      "instruction": "At about 50 ft, both throttles to IDLE.",
+      "instruction": "At about 50 ft, throttles to IDLE.",
       "targets": [
         "throttle_l",
         "throttle_r"
@@ -63,7 +63,7 @@
         "throttle.0": 0,
         "throttle.1": 0
       },
-      "why": "Idle for the flare."
+      "why": "With thrust left on, the aircraft would float along the runway instead of touching down."
     },
     {
       "id": "touch",
@@ -78,7 +78,12 @@
         "flight.vs": 0,
         "flight.ias": 110
       },
-      "why": "A gentle flare, main wheels first."
+      "why": "Raising the nose slows the sink rate, and puts the strong main wheels on the ground before the nose wheel.",
+      "detail": "The trainer flares for you, unless you move the stick yourself: then pull back 10° at about 30 ft.",
+      "view": "outside",
+      "frame": [
+        "display.pfd1"
+      ]
     },
     {
       "id": "spoilers",
@@ -96,7 +101,7 @@
       "id": "stop",
       "title": "Slow down",
       "kind": "check",
-      "instruction": "Brake to taxi speed.",
+      "instruction": "Hold the brakes until you are at taxi speed (keyboard: B).",
       "expect": {
         "flight.ias": {
           "max": 40
@@ -105,7 +110,12 @@
       "set": {
         "flight.ias": 30
       },
-      "why": "Then leave the runway."
+      "why": "You have to be slow before you can turn off: at high speed the nose wheel only skids.",
+      "fly": true,
+      "view": "outside",
+      "frame": [
+        "display.pfd1"
+      ]
     }
   ]
 }

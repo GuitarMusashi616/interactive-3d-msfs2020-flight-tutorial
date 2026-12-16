@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "check-controls": "node scripts/check-controls.mjs",
     "test-procedures": "node scripts/test-procedures.mjs",
-    "test": "npm run typecheck && node scripts/check-controls.mjs --quiet && node scripts/test-procedures.mjs",
+    "test-flying": "node scripts/test-flying.mjs",
+    "test": "npm run typecheck && node scripts/check-controls.mjs --quiet && node scripts/test-procedures.mjs && node scripts/test-flying.mjs",
     "build:pages": "VITE_HOSTED=1 vite build",
     "deploy": "node scripts/deploy.mjs"
   },

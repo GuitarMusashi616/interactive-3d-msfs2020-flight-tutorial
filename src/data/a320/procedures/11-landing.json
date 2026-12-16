@@ -25,7 +25,7 @@
         "flight.lon": "{minsLon}",
         "flight.alt": "{minsAlt}"
       },
-      "why": "Decision point for an ILS."
+      "why": "The decision point of the ILS: see the runway and land, or go around. There is no third choice."
     },
     {
       "id": "disc",
@@ -37,7 +37,7 @@
       "expect": {
         "fgc.ap": false
       },
-      "why": "Most landings are flown by hand from minimums."
+      "why": "Most landings are flown by hand from here. (The A320 can also land itself on suitable runways.)"
     },
     {
       "id": "idle",
@@ -52,7 +52,7 @@
         "throttle.0": 1,
         "throttle.1": 1
       },
-      "why": "The A320 does not retard the levers by itself."
+      "why": "The levers do not move by themselves on an A320. Left in CL, the autothrust would add thrust again on the runway."
     },
     {
       "id": "touch",
@@ -72,12 +72,14 @@
         "flight.onGround": true,
         "ab.spoilersUp": true
       },
-      "why": "“Spoilers” — ground spoilers extended."
+      "why": "Raising the nose a little slows the sink rate. On the ground the spoilers take the lift away, so the brakes can work.",
+      "detail": "The trainer flares for you, unless you move the stick yourself: then pull back 10° at about 30 ft.",
+      "view": "outside"
     },
     {
       "id": "rev",
       "title": "Reverse thrust",
-      "instruction": "Pull both thrust levers to REV (right-click each from IDLE).",
+      "instruction": "Pull both thrust levers to REV (right-click once from IDLE).",
       "targets": [
         "throttle_l",
         "throttle_r"
@@ -87,12 +89,12 @@
         "throttle.0": 0,
         "throttle.1": 0
       },
-      "why": "“Reverse green”: reversers deployed."
+      "why": "The reversers send the fan air forward: they slow you down at high speed, when the wheel brakes are weakest, and keep the brakes cool."
     },
     {
       "id": "70kt",
       "title": "70 knots",
-      "instruction": "At 70 kt bring the levers back to IDLE (left-click each).",
+      "instruction": "At 70 kt bring the levers back to IDLE (left-click once).",
       "targets": [
         "throttle_l",
         "throttle_r"
@@ -102,13 +104,13 @@
         "throttle.0": 1,
         "throttle.1": 1
       },
-      "why": "Reverse idle at low speed (engine ingestion)."
+      "why": "At low speed the reversed air can blow dirt and stones into the engines, so stop using it."
     },
     {
       "id": "stop",
       "title": "Slow to taxi speed",
       "kind": "check",
-      "instruction": "Slow down to taxi speed.",
+      "instruction": "Hold the brakes until you are at taxi speed (keyboard: B).",
       "frame": [
         "display.pfd1"
       ],
@@ -120,7 +122,9 @@
       "set": {
         "flight.ias": 30
       },
-      "why": "Then vacate the runway."
+      "why": "You have to be slow before you can turn off: at high speed the nose wheel only skids.",
+      "fly": true,
+      "view": "outside"
     }
   ]
 }

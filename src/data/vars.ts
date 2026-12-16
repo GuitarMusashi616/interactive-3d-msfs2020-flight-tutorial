@@ -7,6 +7,7 @@ import type { AircraftId } from '../config';
 import { movePoint, type RouteInfo } from '../sim/navdb';
 import { abApproachSpeeds, abTakeoffSpeeds } from '../sim/mcdu';
 import { todPoint } from '../sim/routeplan';
+import { fromRunway, standPosition } from '../sim/taxi';
 
 const r100 = (v: number) => Math.round(v / 100) * 100;
 const r10 = (v: number) => Math.round(v / 10) * 10;
@@ -34,6 +35,9 @@ export function routeVars(r: RouteInfo, aircraft: AircraftId): Vars {
   const app = abApproachSpeeds(tow - (0.3 + r.distanceNm * 0.0052));
   const crzFl = String(Math.round(r.cruiseAlt / 100)).padStart(3, '0');
   void aircraft;
+  const lineUp = fromRunway(r.depRwy, { x: 0, z: 70 });
+  const stand = standPosition(r.arrRwy);
+  const r6 = (v: number) => Math.round(v * 1e6) / 1e6;
   return {
     origin: r.origin.ident,
     dest: r.dest.ident,
@@ -89,6 +93,13 @@ export function routeVars(r: RouteInfo, aircraft: AircraftId): Vars {
     minsLon: Math.round(mins.lon * 1e5) / 1e5,
     minsAlt: Math.round(r.arrRwy.elevFt + 50 + 0.55 * 318),
     legsText: [`RW${r.depRwy.id}`, ...sidLegs, ...r.awyFixes.slice(1), r.dest.ident].join(', '),
+    /** Lined up on the departure runway, and the stand at the destination (Skip on the taxi steps). */
+    lineLat: r6(lineUp.lat),
+    lineLon: r6(lineUp.lon),
+    lineHdg: r.depRwy.hdg,
+    standLat: r6(stand.lat),
+    standLon: r6(stand.lon),
+    standHdg: stand.hdg,
     distNm: Math.round(r.distanceNm),
     // A320 performance examples
     zfw,

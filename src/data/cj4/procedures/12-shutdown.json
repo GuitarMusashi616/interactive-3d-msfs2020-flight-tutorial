@@ -17,7 +17,7 @@
       "expect": {
         "speedbrake": false
       },
-      "why": "Clean up after landing."
+      "why": "It has done its job. Retracted, it is ready for the next takeoff and no longer in anybody's way."
     },
     {
       "id": "flaps",
@@ -29,7 +29,7 @@
       "expect": {
         "flaps": 0
       },
-      "why": "After-landing flow."
+      "why": "The landing is over: put the aircraft back in its taxi state, so nothing can be hit or extend by mistake on the ground."
     },
     {
       "id": "strobe",
@@ -41,7 +41,7 @@
       "expect": {
         "lights.strobe": false
       },
-      "why": "Off the runway."
+      "why": "Strobes mean “on a runway or in flight”. On the taxiway they only dazzle others."
     },
     {
       "id": "landing",
@@ -53,14 +53,30 @@
       "expect": {
         "lights.landing": false
       },
-      "why": "Don't dazzle others on the ground."
+      "why": "They are so bright that they would dazzle other pilots and the ground crew."
     },
     {
       "id": "taxi",
       "title": "Taxi to parking",
       "kind": "check",
-      "instruction": "Taxi to the parking spot (not simulated).",
-      "why": "Taxi light stays on while moving."
+      "instruction": "Follow the green line off the runway to parking and stop on the mark (keyboard: Q / E steer, R / F thrust, B brakes).",
+      "why": "The next aircraft may already be on its approach: leave the runway first, then take your time. Walking pace is right near the stand.",
+      "fly": true,
+      "view": "outside",
+      "frame": [
+        "display.pfd1"
+      ],
+      "detail": "Start to turn when the line begins to curve, and centre the nose wheel after the turn. “Skip” takes you there.",
+      "expect": {
+        "taxi.atStand": true
+      },
+      "set": {
+        "flight.lat": "{standLat}",
+        "flight.lon": "{standLon}",
+        "flight.hdg": "{standHdg}",
+        "flight.ias": 0,
+        "flight.gs": 0
+      }
     },
     {
       "id": "brake",
@@ -72,7 +88,7 @@
       "expect": {
         "parkBrake": true
       },
-      "why": "Hold the aircraft before stopping the engines."
+      "why": "Without the engines there is no hydraulic pressure for the pedals for long: the parking brake has to hold the aircraft first."
     },
     {
       "id": "stop_l",
@@ -84,7 +100,7 @@
       "expect": {
         "eng.0.runStop": false
       },
-      "why": "Shuts off fuel to the left engine."
+      "why": "STOP cuts the fuel, so the left engine winds down. Let it idle for a short while first, so the turbine cools evenly."
     },
     {
       "id": "stop_r",
@@ -96,7 +112,7 @@
       "expect": {
         "eng.1.runStop": false
       },
-      "why": "Shuts off fuel to the right engine."
+      "why": "STOP cuts the fuel, so the right engine winds down as well."
     },
     {
       "id": "spool",
@@ -147,7 +163,7 @@
         "lights.nav": false,
         "lights.taxi": false
       },
-      "why": "Exterior lights off."
+      "why": "The aircraft is parked: no more lights are needed, and they would drain the battery."
     },
     {
       "id": "avionics",
@@ -159,7 +175,7 @@
       "expect": {
         "elec.avionics": false
       },
-      "why": "Avionics off before the battery."
+      "why": "Screens and computers should be shut down before the power goes: voltage swings can damage them."
     },
     {
       "id": "battery",
@@ -171,7 +187,7 @@
       "expect": {
         "elec.battery": "OFF"
       },
-      "why": "Cold and dark again: flight complete."
+      "why": "A battery left on would be empty the next day. The aircraft is cold and dark again: flight complete."
     }
   ]
 }

@@ -247,7 +247,7 @@
         "SKEL_Throttle_1",
         "THR_1_REV"
       ],
-      "instructions": "Left-click: forward one detent (IDLE → CL → FLX/MCT → TOGA). Right-click: back one detent (and from IDLE to REV on the ground). Or scroll over the lever."
+      "instructions": "Both levers move together. Left-click: forward one detent (IDLE → CL → FLX/MCT → TOGA). Right-click: back one detent (and from IDLE to REV on the ground). Or scroll over the lever. Shift + scroll moves in small steps; hold Alt to move only this lever."
     },
     "throttle_r": {
       "label": "Thrust lever 2",
@@ -258,7 +258,7 @@
         "SKEL_Throttle_2",
         "THR_2_REV"
       ],
-      "instructions": "Left-click: forward one detent (IDLE → CL → FLX/MCT → TOGA). Right-click: back one detent (and from IDLE to REV on the ground). Or scroll over the lever."
+      "instructions": "Both levers move together. Left-click: forward one detent (IDLE → CL → FLX/MCT → TOGA). Right-click: back one detent (and from IDLE to REV on the ground). Or scroll over the lever. Shift + scroll moves in small steps; hold Alt to move only this lever."
     },
     "flaps_lever": {
       "label": "FLAPS lever",
@@ -335,7 +335,7 @@
         "CPT_JOY_HELPER_ROLL",
         "CPT_JOY_TRIG"
       ],
-      "instructions": "Click to pull back and rotate (at VR)."
+      "instructions": "Left-click: pull back 10° (nose up). Right-click: push forward 10° (nose down). Scroll: the same; Shift + scroll: bank left / right. The stick stays where you put it. Keyboard: W / S push and pull, A / D bank, Q / E rudder, X centres."
     },
     "ap.disc": {
       "label": "Sidestick AP disconnect button",

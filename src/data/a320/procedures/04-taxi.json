@@ -32,7 +32,7 @@
       "expect": {
         "flaps": 1
       },
-      "why": "CONF 1+F as entered on the PERF page."
+      "why": "Flaps give lift at lower speed for a shorter takeoff. The setting must match what you entered on the PERF page (CONF 1+F)."
     },
     {
       "id": "spoilers",
@@ -89,7 +89,7 @@
       "expect": {
         "ab.nose": 1
       },
-      "why": "Lights the taxiway in front."
+      "why": "It lights the taxiway in front and shows others that you are moving."
     },
     {
       "id": "brake_off",
@@ -101,17 +101,54 @@
       "expect": {
         "parkBrake": false
       },
-      "why": "The aircraft is ready to move."
+      "why": "The aircraft is set for takeoff: you can start to roll."
+    },
+    {
+      "id": "roll",
+      "title": "Start rolling",
+      "kind": "check",
+      "fly": true,
+      "view": "outside",
+      "frame": [
+        "display.pfd1"
+      ],
+      "instruction": "Add thrust in small steps until the aircraft moves, then bring the thrust back to IDLE (keyboard: R more, F less thrust).",
+      "detail": "The flight controls at the bottom left work both throttles. Or hold Shift and scroll over a throttle lever. “Hold: brakes” slows you down.",
+      "expect": {
+        "flight.gs": {
+          "min": 5
+        }
+      },
+      "set": {
+        "parkBrake": false,
+        "flight.ias": 8,
+        "flight.gs": 8
+      },
+      "why": "It takes more thrust to start rolling than to keep rolling. Too much would blow loose things around behind you, and the jet speeds up quickly."
     },
     {
       "id": "taxi",
       "title": "Taxi to {depRwy}",
       "kind": "check",
-      "instruction": "Taxi to runway {depRwy}: a little thrust to start rolling, then IDLE; ≤ 20 kt straight, ≤ 10 kt in turns. (Simplified: press Next to continue at the runway.)",
+      "instruction": "Steer along the green line to runway {depRwy} and line up on its centreline (keyboard: Q left, E right, B brakes). About 20 kt straight on, 10 kt in turns.",
       "frame": [
-        "display.nd1"
+        "display.pfd1"
       ],
-      "why": "Steering is done with the tiller, not simulated here."
+      "why": "The tiller turns the nose wheel. Go slowly in turns: you sit ahead of the nose wheel, and the main wheels far behind cut the corner.",
+      "fly": true,
+      "view": "outside",
+      "detail": "Each press turns the nose wheel 10° and it stays there: centre it again after the turn. The map on the flight controls shows the route. Too fast? Thrust to IDLE and hold the brakes. “Skip” takes you to the runway.",
+      "expect": {
+        "taxi.linedUp": true
+      },
+      "set": {
+        "parkBrake": false,
+        "flight.lat": "{lineLat}",
+        "flight.lon": "{lineLon}",
+        "flight.hdg": "{lineHdg}",
+        "flight.ias": 0,
+        "flight.gs": 0
+      }
     }
   ]
 }

@@ -12,6 +12,27 @@ and plays synthesized cockpit sounds.
 
 Created in [T3 Code](https://t3.codes).
 
+## Run it locally
+
+You need [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 22 or newer. Both aircraft are already in the
+repository (`assets-local/`, about 220 MB), so there is nothing to download in the app and no simulator is needed.
+
+```bash
+git clone https://github.com/guitarmusashi616/interactive-3d-msfs2020-flight-tutorial.git
+cd interactive-3d-msfs2020-flight-tutorial
+npm install
+npm run dev
+```
+
+Open <http://localhost:5173>, pick a plane (it says **Local folder**) and press **Start flight**. Stop the server with
+Ctrl+C.
+
+- To try a branch: `git switch <branch>` before `npm install`.
+- To use it from a phone on the same network: `npm run dev -- --host`, then open the "Network" address it prints.
+- Faster start-up, without the development tools: `npm run build`, then `npm run preview` (<http://localhost:4173>).
+- "No plane found"? Check that `assets-local/cj4/meta.json` and `assets-local/a320/meta.json` exist; `git checkout -- assets-local`
+  brings them back.
+
 ## Live version (GitHub Pages)
 
 **<https://guitarmusashi616.github.io/interactive-3d-msfs2020-flight-tutorial/>**
@@ -21,19 +42,21 @@ It is deployed by hand: commit your changes, then run `npm run deploy`. The scri
 the `gh-pages` branch, which GitHub Pages serves. A failing test or build leaves the current site up. Pushing to
 `main` does not change the site.
 
+On `main` the script replaces the site. On any other branch it publishes a **preview** at
+`…/interactive-3d-msfs2020-flight-tutorial/preview/<branch>/` and leaves the site itself alone.
+
 The deployment includes both aircraft folders from `assets-local`. Select a plane to download it.
 The illustration and progress bar fill with color during the download. Select the ready plane to
 start the tutorial. Your browser reuses cached files on later visits unless site data is cleared
 or evicted. You can also choose **Open assets-local folder** to use files from disk for this visit.
 
-## Setup
+## Rebuilding the aircraft files (optional)
 
-Requirements: Node.js ≥ 22 (Linux / WSL) and a compatible aircraft installation.
+Only needed to convert the models again, for example in another quality. It takes Node.js ≥ 22 (Linux / WSL) and a
+compatible aircraft installation.
 
 ```bash
-npm install
 npm run setup-assets              # builds assets-local/<aircraft>/ for every installed aircraft (CJ4 ≈6 s, A320 ≈75 s)
-npm run dev                       # http://localhost:5173
 ```
 
 Options for the asset step:
@@ -58,7 +81,8 @@ Other scripts:
   one aircraft; `-- --quiet` prints only problems.
 - `npm run test-procedures`: runs every procedure of both aircraft against the simulation, on several
   routes, and reports steps that can't be completed.
-- `npm test`: all three of the above.
+- `npm run test-flying`: flies by hand: taxi out, takeoff, climb, turns, taxi in; prints the climb rates.
+- `npm test`: all of the above.
 - `npm run build:pages`: the hosted build, as `npm run deploy` runs it (see [Live version](#live-version-github-pages)).
 
 ## Choosing the aircraft and the flight
@@ -154,10 +178,45 @@ engines and lights are already as you left them.
   **Skip** does the step for you.
 - **Clicks don't have to be exact**: a click just beside the outlined control counts, as does one through glass, a
   panel decal, or a yoke or sidestick in front of it.
+- **All controls work** (the tick box above the progress bar): operate anything at any time, whatever the step asks for. For
+  example, let the A320 land itself after the ILS lesson and pull the throttles to idle; the steps you have done already check
+  themselves off. The flight controls below always work.
+- **After the last procedure** the aircraft stays as you left it. Nothing restarts.
 - A **wrong click** names the control you clicked and says where the right one is. It does not operate it.
-- The **"i"** button on the step card shows *why it matters*, the control instructions and the disclaimer.
+- **Why?** on the step card or the callout explains why you do the step and how to work the control. The **i** beside each step
+  in the list does the same for that step.
   The **«** button collapses the panel.
 - **⏱** speeds up the simulation (2×–16×) for climbs and descents.
+
+### Flying and taxiing
+
+Press **Fly** for the flight-control pad. It comes up by itself when a step has to be taxied or flown.
+
+| Key | Effect |
+|---|---|
+| S / W | pull / push the stick 10° (Shift: 2°) |
+| A / D | bank left / right 10° (Shift: 2°) |
+| Q / E | rudder left / right 10°; on the ground, nose-wheel steering |
+| X | centre everything: straight and level |
+| R / F | thrust up / down in small steps (Shift: next detent) |
+| B | wheel brakes, while held |
+| Number pad 8 / 2, 4 / 6, 0 / Enter, 5, + / − | the same |
+
+The stick stays where you put it. Pulling 10, 20 or 30° climbs at about 3, 7 or 12°; the bank follows the roll angle. Moving the
+stick disconnects the autopilot. You can also click the yoke or sidestick itself: left-click pulls 10°, right-click pushes,
+the wheel does both and Shift + wheel banks. Letters go to the CDU instead during a CDU step.
+
+**Both throttles move together**, so one lever is enough; hold Alt to move only one. Shift + wheel moves them in small steps.
+
+**Taxi**: add a little thrust until the aircraft rolls, go back to IDLE, and steer along the green line. The pad has a map.
+Keep to about 20 kt on straights and 10 kt in turns; grass slows you down. **Skip** does the taxi for you. In a lesson the
+trainer follows the flight director after takeoff and flares for you, unless you move the stick; **Fly it for me** hands it back.
+
+### Free flight
+
+**Free flight** (beside Learn and Practice) has no steps. Choose a start (cold & dark, ready to taxi, on the runway, in the air,
+final approach), or switch to it during a lesson to carry on from there. Every control works, the aircraft goes where
+you steer it, and you get a word about your landing. The sim has no stall or terrain collision.
 
 ### Mouse
 
@@ -210,8 +269,7 @@ while a form field, such as the procedure picker, has focus.)
 When `setup-assets` has converted the exterior model, **✈ Outside** flies the camera out to a three-quarter
 view of the whole aircraft: the default livery, gear, flaps and speedbrakes, and the engine fans follow the
 simulator, and the nav (red / green / white), beacon, strobe, landing and taxi lights glow when they are on.
-Right-drag orbits and the wheel dollies. A patch of apron and a soft shadow are drawn under the aircraft on the
-ground. Step callouts and target outlines are hidden from outside; **⌂ Seat** or Ctrl+Space gets you back in.
+Right-drag orbits and the wheel dollies. Step callouts and target outlines are hidden from outside; **⌂ Seat** or Ctrl+Space gets you back in.
 The exterior is also visible from the cockpit (wings, engines, nose), in the simulator.
 
 **Yokes** (CJ4) start at the neutral, level pose from the model's own animations (the middle of
@@ -292,10 +350,15 @@ reminder) and the FCU push / pull logic. The sidestick, thrust levers, flaps, sp
 masters, ADIRS knobs, light switches, FCU knobs and ND knobs follow the state. In the exterior, gear, flaps,
 slats, spoilers, reversers and the engine fans move, and the lights glow.
 
-The **sky** is procedural: a gradient dome with a sun, an fbm cloud layer at about 5,500 ft, fbm terrain
-and both airports (runway with markings, taxiway, apron, hangars, tower). It is rendered into a cube map
-from the pilot's eye only when the aircraft moves, so it costs almost nothing while parked. Terrain and
-airports share one distance-haze curve, so the runway fades into the horizon like the ground around it.
+**Climb performance**: the A320 climbs at about 2,100 ft/min at 10,000 ft, 1,400 at FL240 and 750 at FL345, and half of
+that while it accelerates. (It used to climb at a constant 2,300 ft/min.) Cruise levels allow for this.
+
+The **world outside** ([`src/scene/Sky.tsx`](src/scene/Sky.tsx), [`src/scene/world/`](src/scene/world)) is generated: no
+downloads, and not real terrain. It has hills, mountains with snow, rivers, lakes, farmland, forest and towns, layered clouds with
+shadows, and a coast where the real airport has one. The landscape is drier in the American west and wilder in Alaska, and flat
+around the airports. The airports follow the taxi layout in [`src/sim/taxi.ts`](src/sim/taxi.ts), with markings, lights, a
+working PAPI (two white, two red on the 3° path), stands, buildings and trees. It is drawn by a copy of the cockpit camera
+into a texture behind the cockpit, only when the aircraft or the view moves.
 
 ## Sound
 
@@ -406,7 +469,7 @@ Three kinds of step:
 // or any control.
 { "id": "gs", "kind": "check", "title": "Glideslope capture", "instruction": "Watch GS turn green.",
   "frame": ["display.pfd1"], "expect": { "fgc.vert": "GS" }, "why": "…" }
-// `"view": "outside"` (with `frame`) keeps the camera at the seat, looking ahead with the display at the bottom.
+// `"view": "outside"` (with `frame`) keeps the camera at the seat, looking ahead with the display at the bottom. `"fly": true` opens the flight-control pad.
 
 // cdu: an entry on the CDU, validated against the FMS state. Words that are not key names are typed.
 { "id": "origin", "kind": "cdu", "title": "Origin KJFK", "instruction": "Type KJFK, then LSK 1L.",
@@ -428,11 +491,12 @@ Three kinds of step:
 scripts/setup-assets.mjs     source → assets-local/<aircraft>/ converter 
 scripts/check-controls.mjs   mapping sanity check
 scripts/test-procedures.mjs  runs every procedure against the simulation on several routes
+scripts/test-flying.mjs      taxi, takeoff, climb and turns by hand
 scripts/deploy.mjs           tests, builds and publishes to GitHub Pages (npm run deploy)
 src/config.ts, aircraft.ts   chosen aircraft / route / sound settings; per-aircraft profiles (detents, eye, range)
 src/data/<aircraft>/         controls.json, procedures/*.json (12 phases); schema.ts, vars.ts (route templating)
 src/sim/                     simulation (sim.ts + cj4.ts / a320.ts), FMS (fms.ts), CJ4 CDU (cdu.ts),
-                             A320 MCDU (mcdu.ts), nav DB + route generator (navdb.ts, routeplan.ts)
+                             A320 MCDU (mcdu.ts), hand flying and ground handling (flying.ts), taxi layout and route (taxi.ts), nav DB + route generator (navdb.ts, routeplan.ts)
 src/displays/                canvas screens drawn onto the screen meshes (draw.ts CJ4, drawA320.ts A320)
 src/audio/                   Web Audio engine and the driver that turns sim events into sounds
 src/store.ts                 zustand trainer state (steps, modes, click checking, fast-forward)

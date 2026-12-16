@@ -38,7 +38,7 @@ const CDU_KEYS = new Set([
 ]);
 const SECTIONS = new Set([
   'elec', 'lights', 'eng', 'throttle', 'flaps', 'gear', 'parkBrake', 'speedbrake', 'pitot', 'trim', 'fgc', 'flight', 'fms', 'yokeHidden',
-  'ab', 't', 'fmsWork', 'fmsMod', 'legs', 'vr', 'v2', 'vapp', 'powered', 'running',
+  'ab', 't', 'fmsWork', 'fmsMod', 'legs', 'vr', 'v2', 'vapp', 'powered', 'running', 'taxi',
 ]);
 /** Stand-in for a route template variable: LSK names ("…Lower" → "l2"), else typeable text. */
 const expand = (v) => v.replace(/\{([A-Za-z0-9]+)\}/g, (_, name) => (name.endsWith('Lower') ? 'l2' : name.endsWith('Lsk') ? 'L2' : 'X'));

@@ -2,6 +2,7 @@
 import type { AircraftId } from '../config';
 import type { RouteInfo } from './navdb';
 import type { ControlAction, S, SimState } from './state';
+import type { Performance } from './flying';
 
 export interface Vspeeds {
   v1: number;
@@ -27,8 +28,13 @@ export interface AircraftModel {
   vspeeds(s: SimState): Vspeeds;
   /** Engines and aircraft systems, every tick. */
   systems(s: S, dt: number): void;
-  /** Ground speed change for this tick (sets s.flight.ias) for the average N1 of the running engines. */
-  groundSpeed(s: S, dt: number, n1: number): void;
+  performance: Performance;
+  /** Nose wheel to main gear (m): how tightly it turns. */
+  wheelbase: number;
+  /** Climb rate (ft/min) the automatic climb modes fly at this thrust. */
+  climbRate(s: S, n1: number): number;
+  /** On the ground: push (+) or reverse (−) of the engines, and the brakes that work by themselves (kt/s). */
+  groundForces(s: S, n1: number): { drive: number; brake: number };
   /** Airborne speed change for this tick (sets s.flight.ias). */
   airSpeed(s: S, dt: number, n1: number): void;
   /** Called once on touchdown, after the generic code reset the autopilot. */

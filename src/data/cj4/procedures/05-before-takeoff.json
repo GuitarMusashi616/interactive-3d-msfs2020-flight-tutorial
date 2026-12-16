@@ -42,7 +42,7 @@
       "expect": {
         "fms.perf.toSent": true
       },
-      "why": "You need VR to know when to rotate."
+      "why": "V1, VR and V2 appear on the speed tape. Without them you would not know when to raise the nose, or until when you can still stop."
     },
     {
       "id": "fma",
@@ -56,7 +56,7 @@
         "fgc.lat": "TO",
         "fgc.vert": "TO"
       },
-      "why": "Confirms the flight director is in takeoff mode."
+      "why": "TO / TO confirms the flight director will show the takeoff pitch and keep the wings level after liftoff."
     },
     {
       "id": "landing",
@@ -68,7 +68,7 @@
       "expect": {
         "lights.landing": true
       },
-      "why": "See and be seen on the runway."
+      "why": "They light the runway ahead and make you easy to see for other aircraft."
     },
     {
       "id": "strobe",
@@ -80,7 +80,7 @@
       "expect": {
         "lights.strobe": true
       },
-      "why": "Strobes on = entering an active runway."
+      "why": "The bright flashes tell everybody that you are on an active runway."
     },
     {
       "id": "final",
@@ -91,7 +91,7 @@
         "display.pfd1",
         "display.mfd1"
       ],
-      "why": "Last chance to catch a wrong runway or configuration."
+      "why": "The last chance to catch a wrong runway, flap setting or trim, while stopping costs nothing."
     }
   ]
 }

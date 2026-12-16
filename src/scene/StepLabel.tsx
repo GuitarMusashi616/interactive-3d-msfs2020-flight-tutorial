@@ -168,6 +168,7 @@ export function StepCallout() {
   const step = useTrainer(currentStep);
   const spec = useCalloutSpec();
   const progress = useSim((s) => progressLines(step, s).join(' · '));
+  const why = useTrainer((s) => s.whyOpen);
   const cardRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<SVGLineElement>(null);
   const dotRef = useRef<SVGCircleElement>(null);
@@ -180,7 +181,8 @@ export function StepCallout() {
       const card = cardRef.current;
       const svg = svgRef.current;
       if (!card || !svg) return;
-      const show = geom.visible;
+      // The flight-control pad carries the text of the steps that are flown.
+      const show = geom.visible && !currentStep(useTrainer.getState())?.fly;
       card.style.visibility = show ? 'visible' : 'hidden';
       svg.style.visibility = show ? 'visible' : 'hidden';
       if (!show) return;
@@ -222,7 +224,12 @@ export function StepCallout() {
         <circle ref={dotRef} r="4" />
       </svg>
       <div ref={cardRef} className="callout-card" style={{ visibility: 'hidden' }}>
-        <div className="callout-target">{title}</div>
+        <div className="callout-target">
+          <span>{title}</span>
+          <button className={why ? 'on' : ''} onClick={useTrainer.getState().toggleWhy} aria-expanded={why}>
+            Why?
+          </button>
+        </div>
         <div className="callout-instr">{step.instruction}</div>
         {spec.kind === 'cdu' && step.keys ? (
           <>
@@ -235,6 +242,7 @@ export function StepCallout() {
           </div>
         ) : null}
         {progress && <div className="callout-progress">{progress}</div>}
+        {why && <div className="callout-why">{step.why}</div>}
         <AlreadySet />
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { CameraControls } from '@react-three/drei';
 import CameraControlsImpl from 'camera-controls';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -175,7 +175,7 @@ function yokesInWay(camera: THREE.PerspectiveCamera, pos: THREE.Vector3, target:
  * From the pilot's eye: straight ahead as far as possible, looking down just enough to keep the
  * framed display in the lower part of the picture. Returns the viewing direction.
  */
-function outsideView(camera: THREE.PerspectiveCamera, box: THREE.Box3): THREE.Vector3 {
+function outsideView(camera: THREE.PerspectiveCamera, box: THREE.Box3, coveredPx: number): THREE.Vector3 {
   const halfV = THREE.MathUtils.degToRad(camera.fov / 2);
   const halfH = Math.atan(Math.tan(halfV) * camera.aspect);
   let low = Infinity;
@@ -190,7 +190,7 @@ function outsideView(camera: THREE.PerspectiveCamera, box: THREE.Box3): THREE.Ve
         left = Math.max(left, yaw);
         right = Math.min(right, yaw);
       }
-  const covered = insets.bottom / Math.max(1, window.innerHeight);
+  const covered = coveredPx / Math.max(1, window.innerHeight);
   const pitch = Math.min(registry.pitchDeg * THREE.MathUtils.DEG2RAD, low + halfV * (0.94 - 2 * covered));
   // Turn toward the display only if it would be cut off at the side (+X = left).
   const yaw = Math.min(Math.max(0, left - halfH * 0.8), right + halfH * 0.8);
@@ -202,6 +202,15 @@ function fitDistance(camera: THREE.PerspectiveCamera, size: number, part: number
   const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const clear = 1 - (insets.top + insets.bottom) / Math.max(1, window.innerHeight);
   return (size * part) / (tan * Math.min(Math.max(0.35, clear), camera.aspect));
+}
+
+function targetBox(ids: string[]): THREE.Box3 {
+  const box = new THREE.Box3();
+  for (const t of ids) {
+    const b = controlBox(t);
+    if (b) box.union(b);
+  }
+  return box;
 }
 
 export function CameraRig({ mobile = false }: { mobile?: boolean }) {
@@ -221,7 +230,13 @@ export function CameraRig({ mobile = false }: { mobile?: boolean }) {
   const active = useTrainer(highlightActive);
   const clicked = useTrainer((s) => s.clickedTargets);
   const wheelToControl = useTrainer((s) => !!s.hoverControl && WHEEL_CONTROLS.has(s.hoverControl));
-  const together = mobile && step?.kind === 'click' && isAdjustable(step.targets[0]);
+  // Controls side by side (both throttles, the ADIRS selectors, two buttons) are framed together, so
+  // the view stays still while one after the other is operated.
+  const together = useMemo(() => {
+    if (!ready || step?.kind !== 'click' || step.targets.length < 2) return false;
+    if (mobile && isAdjustable(step.targets[0])) return true;
+    return targetBox(step.targets).getSize(new THREE.Vector3()).length() < 0.45;
+  }, [step, ready, mobile]);
   useWalking(ref);
 
   // Zoomed in, the same finger movement should turn the head less.
@@ -295,21 +310,22 @@ export function CameraRig({ mobile = false }: { mobile?: boolean }) {
     if (!c || !ready || !step || !(active || checkView)) return;
     const cduView = !step.frame && step.kind === 'cdu';
     // CDU steps frame the whole unit (screen, LSKs, keyboard), whatever key is next.
-    // On touch a pad works both throttles (or all three ADIRS) at once: keep them all in view.
     const remaining = together ? step.targets : step.frame ?? (cduView ? cduFrame() : highlightTargets(step, clicked));
     if (!remaining.length) return;
-    const box = new THREE.Box3();
-    for (const t of remaining) {
-      const b = controlBox(t);
-      if (b) box.union(b);
-    }
+    const box = targetBox(remaining);
     if (box.isEmpty()) return;
     if (step.view === 'outside') {
       registry.yokeInWay = [false, false];
       setCameraMode('look');
       camera.zoom = 1;
       camera.updateProjectionMatrix();
-      glide(c, registry.eye, outsideView(camera, box).multiplyScalar(0.001).add(registry.eye));
+      if (mobile && step.fly) {
+        // The panels cover the instruments: keep the way ahead in the clear part.
+        const pitch = THREE.MathUtils.degToRad(camera.aspect < 1 ? -12 : -5);
+        glide(c, registry.eye, new THREE.Vector3(0, Math.sin(pitch), Math.cos(pitch)).multiplyScalar(0.001).add(registry.eye));
+        return;
+      }
+      glide(c, registry.eye, outsideView(camera, box, mobile ? insets.bottom : step.fly ? 230 : 0).multiplyScalar(0.001).add(registry.eye));
       return;
     }
     const center = box.getCenter(new THREE.Vector3());

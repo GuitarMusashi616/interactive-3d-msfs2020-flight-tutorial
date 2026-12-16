@@ -5,6 +5,7 @@
 import { approachOf, approachSpeeds, planLegs, takeoffSpeeds, weights, type FmsState } from './fms';
 import { bearingDeg, distanceNm, findAirport, type RouteInfo } from './navdb';
 import type { AircraftModel, PresetId } from './model';
+import { acceleration, nextDetent, stickAction } from './flying';
 import {
   approach,
   clamp,
@@ -20,6 +21,11 @@ import {
 } from './state';
 
 export const CJ4_DETENT_N1 = [24, 85, 90, 95];
+/** N1 for a lever position; between two detents it changes evenly. */
+export function leverN1(v: number) {
+  const i = Math.min(Math.floor(v), 2);
+  return CJ4_DETENT_N1[i] + (CJ4_DETENT_N1[i + 1] - CJ4_DETENT_N1[i]) * (v - i);
+}
 const FLAP_STEPS = [0, 15, 35] as const;
 
 export function cj4Vspeeds(s: SimState) {
@@ -33,13 +39,13 @@ export function cj4Vspeeds(s: SimState) {
 
 const throttle = (i: 0 | 1): ControlAction => ({
   click: (s) => {
-    s.throttle[i] = Math.min(s.throttle[i] + 1, 3);
+    s.throttle[i] = nextDetent(s.throttle[i], 1, 0, 3);
   },
   rclick: (s) => {
-    s.throttle[i] = Math.max(s.throttle[i] - 1, 0);
+    s.throttle[i] = nextDetent(s.throttle[i], -1, 0, 3);
   },
   wheel: (s, a) => {
-    s.throttle[i] = clamp(s.throttle[i] + (a.dir ?? 1), 0, 3);
+    s.throttle[i] = a.shift ? clamp(Math.round((s.throttle[i] + (a.dir ?? 1) * 0.1) * 20) / 20, 0, 3) : nextDetent(s.throttle[i], a.dir ?? 1, 0, 3);
   },
 });
 
@@ -104,18 +110,7 @@ const ACTIONS: Record<string, ControlAction> = {
       s.trim = 'TO';
     },
   },
-  yoke: {
-    click: (s) => {
-      const f = s.flight;
-      if (!f.onGround) return;
-      const v = cj4Vspeeds(s as SimState);
-      const vr = v.to?.vr ?? v.vrRaw;
-      if (f.ias < vr - 5) return `Too slow to rotate (${Math.round(f.ias)} kt, VR ${vr}).`;
-      f.onGround = false;
-      f.vs = 1500;
-      f.pitch = 10;
-    },
-  },
+  yoke: stickAction,
   yoke_hider_l: { click: (s) => void (s.yokeHidden[0] = !s.yokeHidden[0]) },
   yoke_hider_r: { click: (s) => void (s.yokeHidden[1] = !s.yokeHidden[1]) },
   'ap.fd1': {
@@ -283,7 +278,7 @@ export const CJ4: AircraftModel = {
   },
   systems(s, dt) {
     s.eng.forEach((e, i) => {
-      const thrN1 = CJ4_DETENT_N1[s.throttle[i]] ?? 24;
+      const thrN1 = leverN1(s.throttle[i]);
       if (e.starting) {
         e.n2 = Math.min(e.n2 + (e.n2 < 20 ? 3 : 2.2) * dt, 52);
         if (e.runStop && e.n2 > 9) e.itt = approach(e.itt, 620, 90 * dt);
@@ -310,13 +305,21 @@ export const CJ4: AircraftModel = {
     });
     s.lights.wing = false;
   },
-  groundSpeed(s, dt, n1) {
-    const f = s.flight;
+  wheelbase: 6.7,
+  performance: {
+    idleN1: 24,
+    climbN1: 90,
+    climb: [[0, 3400], [10000, 3000], [20000, 2300], [30000, 1500], [40000, 700], [45000, 250]],
+    glideSpeed: 160,
+    glide: 14,
+    extraDrag: (s) => (s.gear === 'DOWN' ? 0.45 : 0) + (s.flaps === 15 ? 0.2 : s.flaps === 35 ? 0.6 : 0) + (s.speedbrake ? 0.8 : 0),
+    minSpeed: (s) => (s.flaps === 0 ? 108 : s.flaps === 15 ? 97 : 88),
+    maxSpeed: 305,
+  },
+  climbRate: (s, n1) => clamp((n1 - 60) * 90, 300, 3500) - (s.flight.alt > 25000 ? 1200 : 0),
+  groundForces(s, n1) {
     const running = s.eng.some((e) => e.running);
-    const brake = s.parkBrake ? 6 : s.speedbrake ? 3 : 0;
-    const acc = running ? (n1 - 40) * 0.075 : -2;
-    f.ias = clamp(f.ias + (acc > 0 && !s.parkBrake ? acc : Math.min(acc, 0) - brake) * dt, 0, 200);
-    if (f.ias < 1 && !s.parkBrake && n1 < 30) f.ias = 0;
+    return { drive: running ? Math.max(0, n1 - 24) * 0.066 : 0, brake: s.speedbrake && s.flight.ias > 20 ? 3 : 0 };
   },
   airSpeed(s, dt, n1) {
     // FLC / TO pitch for speed; otherwise thrust, drag and the descent rate set an equilibrium speed.
@@ -326,6 +329,7 @@ export const CJ4: AircraftModel = {
     const g = s.fgc;
     const vr = cj4Vspeeds(s as SimState);
     if (g.vert === 'FLC') f.ias = approach(f.ias, g.spd, 2 * dt);
+    else if (!s.assist && g.vert !== 'TO') f.ias += acceleration(CJ4, s, n1) * dt; // free flight: no help with the speed
     else if (g.vert === 'TO') f.ias = approach(f.ias, (vr.to?.v2 ?? vr.vrRaw + 9) + 20 + (s.flaps === 0 ? 30 : 0), 2 * dt);
     else {
       const drag = (s.gear === 'DOWN' ? 25 : 0) + (s.flaps === 15 ? 20 : s.flaps === 35 ? 45 : 0) + (s.speedbrake ? 40 : 0);

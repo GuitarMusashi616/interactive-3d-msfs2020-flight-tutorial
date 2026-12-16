@@ -52,14 +52,14 @@ const CJ4_EXT: ExteriorConfig = {
       HANDLING_Spoilers_l: spoiler,
       HANDLING_Spoilers_r: spoiler,
       HANDLING_Spoilers_Ground: spoiler,
-      HANDLING_Elevator: 0.5,
-      HANDLING_Aileron_L: 0.5,
-      HANDLING_Aileron_R: 0.5,
-      HANDLING_Rudder: 0.5,
+      HANDLING_Elevator: 0.5 + s.input.pitch / 80,
+      HANDLING_Aileron_L: 0.5 - s.input.roll / 80,
+      HANDLING_Aileron_R: 0.5 + s.input.roll / 80,
+      HANDLING_Rudder: 0.5 + s.input.yaw / 130,
       HANDLING_AileronTrim: 0.5,
       HANDLING_ElevatorTrim: 0.5,
       HANDLING_RudderTrim: 0.5,
-      GEAR_Steering: 0.5,
+      GEAR_Steering: 0.5 + s.input.yaw / 130,
     };
   },
   spin: (s) => {
@@ -112,17 +112,17 @@ const A320_EXT: ExteriorConfig = {
       // Wing flex: 0.5 = unloaded; drooping a little on the ground, lifting a little in flight.
       WingFlex_Left: s.flight.onGround ? 0.46 : 0.56,
       WingFlex_Right: s.flight.onGround ? 0.46 : 0.56,
-      Gear_0_Steer: 0.5,
+      Gear_0_Steer: 0.5 + s.input.yaw / 150,
       Flaps: AB_FLAP[f] / 40,
       Slats: AB_SLAT[f] / 27,
-      Aileron_Left: 0.5,
-      Aileron_Right: 0.5,
-      Elevator_Left: 0.5,
-      Elevator_Right: 0.5,
-      Rudder: 0.5,
+      Aileron_Left: 0.5 - s.input.roll / 80,
+      Aileron_Right: 0.5 + s.input.roll / 80,
+      Elevator_Left: 0.5 + s.input.pitch / 80,
+      Elevator_Right: 0.5 + s.input.pitch / 80,
+      Rudder: 0.5 + s.input.yaw / 130,
       THS: 0.5,
-      ENG1_REV: s.throttle[0] === 0 && s.flight.onGround ? 1 : 0,
-      ENG2_REV: s.throttle[1] === 0 && s.flight.onGround ? 1 : 0,
+      ENG1_REV: s.throttle[0] < 1 && s.flight.onGround ? 1 : 0,
+      ENG2_REV: s.throttle[1] < 1 && s.flight.onGround ? 1 : 0,
       Landing_Light_Left: s.ab.land > 0 ? 1 : 0,
       Landing_Light_Right: s.ab.land > 0 ? 1 : 0,
     };
@@ -250,29 +250,9 @@ function lightOn(kind: LightKind, s: SimState, t: number): boolean {
   }
 }
 
-/** Soft blob shadow + a patch of apron under the aircraft, only seen from outside on the ground. */
+/** Soft shadow under the aircraft, only seen from outside on the ground. */
 function makeGround(center: THREE.Vector3, groundY: number, span: number) {
   const g = new THREE.Group();
-  const c = document.createElement('canvas');
-  c.width = c.height = 256;
-  const ctx = c.getContext('2d')!;
-  const grad = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
-  grad.addColorStop(0, 'rgba(120,122,124,1)');
-  grad.addColorStop(0.6, 'rgba(120,122,124,0.95)');
-  grad.addColorStop(1, 'rgba(120,122,124,0)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 256, 256);
-  const apronTex = new THREE.CanvasTexture(c);
-  apronTex.colorSpace = THREE.SRGBColorSpace;
-  const apron = new THREE.Mesh(
-    new THREE.CircleGeometry(Math.max(45, span * 2), 48),
-    new THREE.MeshBasicMaterial({ map: apronTex, transparent: true, depthWrite: false, toneMapped: false }),
-  );
-  apron.rotation.x = -Math.PI / 2;
-  apron.position.set(center.x, groundY, center.z);
-  apron.renderOrder = -2;
-  g.add(apron);
-
   const s = document.createElement('canvas');
   s.width = s.height = 128;
   const sctx = s.getContext('2d')!;

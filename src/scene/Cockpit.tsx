@@ -199,7 +199,7 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
     if (e.nativeEvent.button !== 0) return;
     if (e.delta > 20) return; // a drag; the left button moves nothing, so a small slip is still a click
     const info = pick(e);
-    if (info) click(info);
+    if (info) click({ ...info, single: e.nativeEvent.altKey });
   };
 
   /**
@@ -231,7 +231,7 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
     e.stopPropagation();
     if (e.delta > 6) return;
     const info = pick(e);
-    if (info) click(info, 'rclick');
+    if (info) click({ ...info, single: e.nativeEvent.altKey }, 'rclick');
   };
 
   const onMove = (e: ThreeEvent<PointerEvent>) => {
@@ -252,7 +252,8 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
     w.id = info.controlId;
     w.t = now;
     const n = e.nativeEvent;
-    wheel(info, n.deltaY < 0 ? 1 : -1, n.shiftKey || w.n >= 4);
+    // With Shift some browsers scroll sideways.
+    wheel({ ...info, single: n.altKey, shift: n.shiftKey }, (n.deltaY || n.deltaX) < 0 ? 1 : -1, n.shiftKey || w.n >= 4);
   };
 
   return (

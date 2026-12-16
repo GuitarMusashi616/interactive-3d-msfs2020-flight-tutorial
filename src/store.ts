@@ -6,12 +6,16 @@ import { PROFILES } from './aircraft';
 import { CDU_KEYS, type CduKey } from './sim/fms';
 import { afterCduKey, applyStep, computeStart } from './sim/flow';
 import { checkExpect, getSimState, RCLICK_CONTROLS, syncRoute, useSim, WHEEL_CONTROLS } from './sim/sim';
+import { onDepartureRunway } from './sim/flying';
+import { nearestAirport } from './sim/geo';
+import { currentRoute } from './sim/navdb';
 
 // The route database and the lesson data for the configured aircraft / route.
 syncRoute();
 loadData(currentAircraft());
 
-export type Mode = 'learn' | 'practice';
+/** 'free': no lesson, every control works and nobody helps with the flying. */
+export type Mode = 'learn' | 'practice' | 'free';
 export type CameraMode = 'look' | 'orbit';
 
 export interface Feedback {
@@ -30,7 +34,38 @@ export interface ClickInfo {
   nodeName: string;
   controlId?: string;
   path: string[];
+  /** Only this throttle (Alt + click, or one lever on the touch pad): normally both move together. */
+  single?: boolean;
+  shift?: boolean;
 }
+
+/** Where a free flight can start. */
+export type FreeStart = 'cold' | 'ready' | 'runway' | 'cruise' | 'final';
+export const FREE_STARTS: { id: FreeStart; label: string; hint: string }[] = [
+  { id: 'cold', label: 'Cold & dark', hint: 'At the stand, everything off' },
+  { id: 'ready', label: 'Ready to taxi', hint: 'At the stand, engines running' },
+  { id: 'runway', label: 'On the runway', hint: 'Lined up for takeoff' },
+  { id: 'cruise', label: 'In the air', hint: 'Near cruise level, autopilot on' },
+  { id: 'final', label: 'Final approach', hint: '3 NM out, autopilot on' },
+];
+const FREE_LESSON: Record<FreeStart, string> = { cold: 'power-up', ready: 'taxi', runway: 'takeoff', cruise: 'cruise', final: 'landing' };
+
+const OPEN_KEY = 'cockpit-trainer-open-controls';
+const PAD_KEY = 'cockpit-trainer-flight-pad';
+const readFlag = (key: string) => {
+  try {
+    return localStorage.getItem(key) === '1';
+  } catch {
+    return false;
+  }
+};
+const saveFlag = (key: string, v: boolean) => {
+  try {
+    localStorage.setItem(key, v ? '1' : '0');
+  } catch {
+    /* storage blocked: it lasts for this visit */
+  }
+};
 
 /** Node names that look like interactive parts, so a click on them counts as a wrong attempt. */
 const INTERACTIVE_RE = /(push|knob|lever|switch|button|yoke|wheel)/i;
@@ -82,6 +117,22 @@ interface TrainerState {
   panelCollapsed: boolean;
   cduFocused: boolean;
   cduPopout: boolean;
+
+  /** Lessons: controls that the current step does not ask for work too. */
+  openControls: boolean;
+  /** The flight-control pad (stick, rudder, thrust, brakes) is on screen. */
+  flightPad: boolean;
+  /** The "why" of the steps is unfolded. */
+  whyOpen: boolean;
+  /** The pad was closed on this step (which had opened it). */
+  padClosedFor: string | null;
+
+  toggleOpenControls: () => void;
+  toggleFlightPad: () => void;
+  toggleWhy: () => void;
+  /** Flight controls from the keyboard and the pad: they work at any time, whatever the step. */
+  fly: (action: string, dir?: 1 | -1, value?: number) => void;
+  startFree: (from: FreeStart) => void;
 
   selectProcedure: (id: string) => void;
   setMode: (m: Mode) => void;
@@ -165,11 +216,24 @@ function entering(procId: string, i: number, mode: Mode, auto = true) {
 function loadSim(procId: string, stepIndex = 0) {
   const proc = DATA.procedures.find((p) => p.id === procId);
   // Hidden yokes are a view preference: they stay hidden across steps and procedures.
-  if (proc) useSim.getState().replace({ ...computeStart(proc, stepIndex), yokeHidden: getSimState().yokeHidden });
+  if (proc) useSim.getState().replace({ ...computeStart(proc, stepIndex), yokeHidden: getSimState().yokeHidden, assist: true });
+}
+
+const isThrottle = (id?: string) => id === 'throttle_l' || id === 'throttle_r';
+
+/** Can the next lesson go on from here, instead of putting the aircraft at its start position? */
+function canContinue(proc: Procedure): boolean {
+  const s = getSimState();
+  if (!s.eng.every((e) => e.running)) return false;
+  if (proc.start === 'runway') return s.flight.airport === currentRoute().origin.ident && onDepartureRunway(s);
+  // On the glideslope, or already landed by the autopilot.
+  if (proc.start === 'final') return nearestAirport(s.flight.lat, s.flight.lon) === currentRoute().dest && (s.flight.onGround ? s.taxi.arrived : s.fgc.vert === 'GS');
+  if (proc.start === 'rollout') return s.flight.onGround && s.taxi.arrived && s.flight.ias < 60 && nearestAirport(s.flight.lat, s.flight.lon) === currentRoute().dest;
+  return false;
 }
 
 /** The current step uses the pilot's yoke (trim switch, rotate): it is shown even if hidden. */
-export function yokeNeeded(s: Pick<TrainerState, 'procedureId' | 'stepIndex' | 'completed'>): boolean {
+export function yokeNeeded(s: Pick<TrainerState, 'procedureId' | 'stepIndex' | 'completed' | 'mode'>): boolean {
   return !!currentStep(s)?.targets.some((t) => YOKE_TARGETS.has(t));
 }
 
@@ -181,7 +245,13 @@ export const useTrainer = create<TrainerState>((set, get) => {
 
   /** Run a cockpit action on the simulator and report its message, if any. */
   const run = (controlId: string, kind: 'click' | 'rclick' | 'wheel', info: ClickInfo, dir?: 1 | -1, fast?: boolean) => {
-    const msg = useSim.getState().apply(controlId, kind, { node: info.nodeName, dir, fast });
+    const input = { node: info.nodeName, dir, fast, shift: info.shift };
+    let msg = useSim.getState().apply(controlId, kind, input);
+    // One hand moves both throttles, as a pilot does.
+    if (isThrottle(controlId) && !info.single) {
+      const t = getSimState().throttle;
+      msg = useSim.getState().apply('fly.throttle', 'click', { node: '', value: t[controlId === 'throttle_l' ? 0 : 1] }) ?? msg;
+    }
     // Toggles return the value they set: only texts are messages.
     if (typeof msg === 'string' && msg) fb('info', msg);
     return msg;
@@ -229,13 +299,58 @@ export const useTrainer = create<TrainerState>((set, get) => {
     panelCollapsed: isMobile(),
     cduFocused: false,
     cduPopout: false,
+    openControls: readFlag(OPEN_KEY),
+    flightPad: readFlag(PAD_KEY),
+    whyOpen: false,
+    padClosedFor: null,
+
+    toggleOpenControls: () => {
+      const on = !get().openControls;
+      saveFlag(OPEN_KEY, on);
+      set({ openControls: on });
+      fb('info', on ? 'All controls are live: you can operate anything, whatever the step asks for.' : 'Only the controls of the current step work. The flight controls always do.');
+    },
+    toggleFlightPad: () => {
+      const on = !get().flightPad;
+      saveFlag(PAD_KEY, on);
+      set({ flightPad: on });
+    },
+    toggleWhy: () => set((s) => ({ whyOpen: !s.whyOpen })),
+    fly: (action, dir, value) => {
+      const msg = useSim.getState().apply(`fly.${action}`, dir ? 'wheel' : 'click', { node: '', dir, value });
+      if (action === 'detent') emitControl({ id: 'throttle_l', kind: 'click' });
+      if (typeof msg === 'string' && msg) fb('info', msg);
+      get().evaluate();
+    },
+    startFree: (from) => {
+      set({ mode: 'free' });
+      cancelAdvance();
+      loadSim(FREE_LESSON[from]);
+      useSim.getState().replace({ ...getSimState(), assist: false });
+      if (useSim.getState().timeScale !== 1) useSim.getState().setTimeScale(1);
+      set((s) => ({ mode: 'free', ...freshStep, completed: false, entrySatisfied: false, autoMs: 0, feedback: null, flightPad: true, cduFocused: false, seatRequest: s.seatRequest + 1 }));
+    },
 
     selectProcedure: (id) => {
       loadSim(id);
-      set((s) => ({ procedureId: id, ...entering(id, 0, s.mode), alreadySet: [], feedback: null, seatRequest: seated(s) }));
+      set((s) => ({ ...(s.mode === 'free' ? { mode: 'learn' as const } : {}), procedureId: id, ...entering(id, 0, s.mode), alreadySet: [], feedback: null, seatRequest: seated(s) }));
     },
-    setMode: (mode) =>
-      set({ mode, ...freshStep, feedback: null }),
+    setMode: (mode) => {
+      const was = get().mode;
+      if (mode === was) return;
+      if (mode === 'free') {
+        // Carry on from here, with the aircraft as it is.
+        set({ mode });
+        cancelAdvance();
+        useSim.getState().replace({ ...getSimState(), assist: false });
+        set({ ...freshStep, feedback: null, entrySatisfied: false, autoMs: 0, flightPad: true });
+        return;
+      }
+      set({ mode, ...freshStep, feedback: null, cduFocused: false, flightPad: was === 'free' ? readFlag(PAD_KEY) : get().flightPad });
+      // Back to the lesson: the aircraft goes back to where that step begins.
+      if (was === 'free' && !get().completed) get().goToStep(get().stepIndex);
+      else if (was === 'free') useSim.getState().replace({ ...getSimState(), assist: true });
+    },
     reset: () => {
       loadSim(get().procedureId);
       set((s) => ({ ...entering(s.procedureId, 0, s.mode), alreadySet: [], feedback: null, seatRequest: seated(s), focusRequest: s.mode === 'learn' ? s.focusRequest + 1 : s.focusRequest }));
@@ -312,7 +427,7 @@ export const useTrainer = create<TrainerState>((set, get) => {
         if (currentStep(get())?.kind === 'cdu') get().click(info, kind);
         return;
       }
-      const isTarget = !!id && step.targets.includes(id);
+      const isTarget = !!id && (step.targets.includes(id) || (isThrottle(id) && step.targets.some(isThrottle)));
       // Already set: clicking it confirms it. Operating it would undo the step (release the brake…).
       if (isTarget && s.entrySatisfied && step.kind === 'click' && kind === 'click') {
         fb('ok', `✓ ${step.title}: already set.`);
@@ -323,7 +438,8 @@ export const useTrainer = create<TrainerState>((set, get) => {
         if (isCduKey(id)) set({ cduAt: afterCduKey(step, s.cduAt, getSimState().fms.scratch, id!.slice(4).toUpperCase() as CduKey) });
         run(id!, kind, info);
         if (isTarget) {
-          const clicked = Array.from(new Set([...s.clickedTargets, id!]));
+          const both = isThrottle(id) && !info.single ? step.targets.filter(isThrottle) : [];
+          const clicked = Array.from(new Set([...s.clickedTargets, id!, ...both]));
           set({ clickedTargets: clicked });
           if (step.kind === 'click' && !step.expect && kind === 'click') {
             const remaining = step.targets.filter((t) => !clicked.includes(t));
@@ -339,6 +455,11 @@ export const useTrainer = create<TrainerState>((set, get) => {
         get().evaluate();
         return;
       }
+      if (id && s.openControls) {
+        run(id, kind, info);
+        get().evaluate();
+        return;
+      }
       if (step.kind === 'check' && !id) {
         fb('info', 'This is a check step: nothing to click.');
         return;
@@ -351,14 +472,14 @@ export const useTrainer = create<TrainerState>((set, get) => {
       const id = info.controlId;
       if (s.inspector || !id || !WHEEL_CONTROLS.has(id)) return;
       const step = currentStep(s);
-      if (step && !step.targets.includes(id)) {
+      if (step && !step.targets.includes(id) && !s.openControls) {
         const t = step.targets.map((x) => DATA.controls[x]?.label).filter(Boolean);
         fb('info', `That's the ${DATA.controls[id].label}.${t.length ? ` This step uses the ${t.join(' / ')}.` : ''}`);
         return;
       }
       emitControl({ id, kind: 'wheel' });
       run(id, 'wheel', info, dir, fast);
-      if (step && !s.clickedTargets.includes(id)) set({ clickedTargets: [...s.clickedTargets, id] });
+      if (step?.targets.includes(id) && !s.clickedTargets.includes(id)) set({ clickedTargets: [...s.clickedTargets, id, ...(isThrottle(id) && !info.single ? step.targets.filter((t) => isThrottle(t) && t !== id) : [])] });
       get().evaluate();
     },
 
@@ -414,17 +535,27 @@ export const useTrainer = create<TrainerState>((set, get) => {
 // Steps that wait for the aircraft (engine spool-up, altitude capture…) complete from the sim tick.
 useSim.subscribe(() => useTrainer.getState().evaluate());
 
+// Flying by hand deserves a word about the landing.
+useSim.subscribe((s, p) => {
+  const l = s.landing;
+  if (!l || l === p.landing || useTrainer.getState().mode !== 'free') return;
+  const rate = -l.vs;
+  const how = !l.gear ? 'The gear was still up!' : rate < 200 ? 'Very smooth.' : rate < 400 ? 'A good landing.' : rate < 700 ? 'Firm: raise the nose a little earlier.' : 'Too hard: start the flare at about 30 ft.';
+  useTrainer.setState({ feedback: { kind: l.gear && rate < 700 ? 'ok' : 'info', text: `Touchdown at ${rate} ft/min. ${how}`, at: Date.now() } });
+});
+
 export function currentProcedure(s: Pick<TrainerState, 'procedureId'>): Procedure | undefined {
   return DATA.procedures.find((p) => p.id === s.procedureId);
 }
 
-export function currentStep(s: Pick<TrainerState, 'procedureId' | 'stepIndex' | 'completed'>): Step | undefined {
-  if (s.completed) return undefined;
+export function currentStep(s: Pick<TrainerState, 'procedureId' | 'stepIndex' | 'completed' | 'mode'>): Step | undefined {
+  if (s.completed || s.mode === 'free') return undefined;
   return currentProcedure(s)?.steps[s.stepIndex];
 }
 
 /** Whether the current target should be shown (highlight + label + camera move). */
 export function highlightActive(s: Pick<TrainerState, 'mode' | 'hintRevealed' | 'wrongClicks'>): boolean {
+  if (s.mode === 'free') return false;
   return s.mode === 'learn' || s.hintRevealed || s.wrongClicks >= 2;
 }
 
@@ -432,7 +563,8 @@ export function highlightActive(s: Pick<TrainerState, 'mode' | 'hintRevealed' | 
 export function highlightTargets(step: Step | undefined, clicked: string[]): string[] {
   if (!step) return [];
   if (step.kind === 'cdu' && !step.targets.length) return ['cdu.screen'];
-  return step.targets.filter((t) => !clicked.includes(t) || step.kind === 'cdu');
+  // The throttles stay marked until they are where they should be (that can take several clicks).
+  return step.targets.filter((t) => !clicked.includes(t) || step.kind === 'cdu' || (isThrottle(t) && !!step.expect));
 }
 
 export function humanize(nodeName: string): string {
@@ -457,9 +589,16 @@ export function initTrainer() {
   useTrainer.setState((s) => ({ ...entering(id, 0, s.mode), alreadySet: [], feedback: null, seatRequest: s.seatRequest + 1 }));
 }
 
+/** The lesson after this one; undefined at the end of the flight. */
+export const followingProcedure = (id: string): Procedure | undefined => DATA.procedures[DATA.procedures.findIndex((p) => p.id === id) + 1];
+
+/** Go on with the next lesson. Nothing after the last one: the aircraft stays as it is. */
 export function nextProcedure(id: string) {
-  const i = DATA.procedures.findIndex((p) => p.id === id);
-  const next = DATA.procedures[i + 1];
-  if (next) useTrainer.getState().selectProcedure(next.id);
-  else useTrainer.getState().reset();
+  const next = followingProcedure(id);
+  if (!next) return;
+  if (!canContinue(next)) {
+    useTrainer.getState().selectProcedure(next.id);
+    return;
+  }
+  useTrainer.setState((s) => ({ procedureId: next.id, ...entering(next.id, 0, s.mode), alreadySet: [], feedback: null, seatRequest: seated(s) }));
 }

@@ -17,7 +17,7 @@
       "expect": {
         "ab.spoilerArm": false
       },
-      "why": "After-landing flow."
+      "why": "The landing is over: put the aircraft back in its taxi state, so nothing can be hit or extend by mistake on the ground."
     },
     {
       "id": "flaps",
@@ -29,7 +29,7 @@
       "expect": {
         "flaps": 0
       },
-      "why": "Clean wing for taxi."
+      "why": "Retracted flaps cannot be hit by vehicles or stones at the gate."
     },
     {
       "id": "strobe",
@@ -41,7 +41,7 @@
       "expect": {
         "ab.strobe": 1
       },
-      "why": "Strobes off on the ground."
+      "why": "Strobes mean “on a runway or in flight”. In AUTO they go off on the ground and no longer dazzle others."
     },
     {
       "id": "land",
@@ -53,7 +53,7 @@
       "expect": {
         "ab.land": 0
       },
-      "why": "Landing lights are not needed for taxi."
+      "why": "They are so bright that they would dazzle other pilots and the ground crew."
     },
     {
       "id": "nose",
@@ -65,7 +65,7 @@
       "expect": {
         "ab.nose": 1
       },
-      "why": "Taxi light for the taxi in."
+      "why": "The smaller taxi light is enough for the way to the gate."
     },
     {
       "id": "apu",
@@ -85,17 +85,27 @@
       "id": "taxi",
       "title": "Taxi to the gate",
       "kind": "check",
-      "instruction": "Taxi to the gate. (Simplified: press Next at the gate.)",
+      "instruction": "Follow the green line off the runway to the gate and stop on the mark (keyboard: Q / E steer, R / F thrust, B brakes).",
       "frame": [
-        "display.nd1"
+        "display.pfd1"
       ],
       "set": {
         "flight.ias": 0,
         "ab.apuAvail": true,
         "ab.apuN": 100,
-        "ab.apuStarting": false
+        "ab.apuStarting": false,
+        "flight.lat": "{standLat}",
+        "flight.lon": "{standLon}",
+        "flight.hdg": "{standHdg}",
+        "flight.gs": 0
       },
-      "why": "Taxi slowly and follow the ground controller's instructions."
+      "why": "The next aircraft may already be on its approach: leave the runway first, then take your time. Walking pace is right near the stand.",
+      "fly": true,
+      "view": "outside",
+      "detail": "Start to turn when the line begins to curve, and centre the nose wheel after the turn. “Skip” takes you there.",
+      "expect": {
+        "taxi.atStand": true
+      }
     },
     {
       "id": "brake",
@@ -107,7 +117,7 @@
       "expect": {
         "parkBrake": true
       },
-      "why": "Holds the aircraft at the gate."
+      "why": "It holds the aircraft at the gate before the engines, and with them the hydraulic pumps, stop."
     },
     {
       "id": "m1",
@@ -131,7 +141,7 @@
       "expect": {
         "eng.1.runStop": false
       },
-      "why": "Both engines off."
+      "why": "The right engine also feeds its generator: the APU has taken over, so the lights stay on when it stops."
     },
     {
       "id": "spool",
@@ -167,7 +177,7 @@
       "expect": {
         "lights.beacon": false
       },
-      "why": "Part of the flow."
+      "why": "The red beacon means “engines running, keep away”. Off, it tells the ground crew that they may come close."
     },
     {
       "id": "belts",
@@ -179,7 +189,7 @@
       "expect": {
         "lights.seatbelt": false
       },
-      "why": "Passengers may stand up."
+      "why": "The aircraft is parked and will not move again: the passengers may stand up."
     },
     {
       "id": "nose_off",
@@ -191,7 +201,7 @@
       "expect": {
         "ab.nose": 0
       },
-      "why": "Not needed at the gate."
+      "why": "It would shine straight at the people working in front of the aircraft."
     },
     {
       "id": "adirs",
@@ -208,7 +218,7 @@
         "ab.adirs.1": 0,
         "ab.adirs.2": 0
       },
-      "why": "End of flight (keep them on for a quick turnaround)."
+      "why": "The navigation gyros are not needed while parked. (For a quick turnaround you would leave them on: they take minutes to align.)"
     }
   ]
 }

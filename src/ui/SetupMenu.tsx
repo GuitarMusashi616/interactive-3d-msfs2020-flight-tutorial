@@ -126,7 +126,7 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
       <div>
         <div className="trainer-name">Cockpit trainer</div>
         <h1>Choose your aircraft</h1>
-        <p>Download a plane, then select it to start the tutorial.</p>
+        <p>{AIRCRAFT_IDS.some((id) => models[id].status === 'local') ? 'Select a plane to start the tutorial.' : 'Download a plane, then select it to start the tutorial.'}</p>
         {cards}
         {mobile ? <p className="m-tip">On a phone, start with the CJ4: it is the smaller download and needs much less memory.</p> : <LoadModels />}
       </div>

@@ -2,7 +2,8 @@
 import { bearingDeg, currentRoute, distanceNm, localEN } from '../sim/navdb';
 import { planLegs, type Color, type Seg } from '../sim/fms';
 import { renderAny } from '../sim/cdu';
-import { DETENTS, fmsContext, ilsGeometry, type SimState } from '../sim/sim';
+import { leverLabel } from '../aircraft';
+import { fmsContext, ilsGeometry, type SimState } from '../sim/sim';
 import { cj4Vspeeds as vspeeds } from '../sim/cj4';
 
 type G = CanvasRenderingContext2D;
@@ -425,8 +426,8 @@ export function drawMfd(g: G, W: number, H: number, s: SimState) {
   const [e1, e2] = s.eng;
   gauge(g, 135, 90, 56, e1.n1 / 105, e1.n1.toFixed(1), 'N1 %');
   gauge(g, 405, 90, 56, e2.n1 / 105, e2.n1.toFixed(1), 'N1 %');
-  text(g, DETENTS[s.throttle[0]], 135, 160, COL.C, 15, 'center');
-  text(g, DETENTS[s.throttle[1]], 405, 160, COL.C, 15, 'center');
+  text(g, leverLabel(s, s.throttle[0]), 135, 160, COL.C, 15, 'center');
+  text(g, leverLabel(s, s.throttle[1]), 405, 160, COL.C, 15, 'center');
   const row = (label: string, a: string, b: string, y: number, ca = COL.G, cb = COL.G) => {
     text(g, a, 205, y, ca, 18, 'right');
     text(g, label, W / 2, y, '#fff', 15, 'center');

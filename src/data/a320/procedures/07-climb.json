@@ -10,7 +10,7 @@
     {
       "id": "clb",
       "title": "Thrust levers CL",
-      "instruction": "Move both thrust levers back to CL (right-click each, once). A/THR becomes active (white): THR CLB on the FMA.",
+      "instruction": "Move both thrust levers back to CL (right-click once: they move together). A/THR becomes active (white): THR CLB on the FMA.",
       "targets": [
         "throttle_l",
         "throttle_r"
@@ -48,7 +48,7 @@
       "expect": {
         "ab.spoilerArm": false
       },
-      "why": "Part of the after-takeoff checklist."
+      "why": "They are only needed on the ground. Disarmed, they cannot extend by mistake in the air."
     },
     {
       "id": "flaps0",
@@ -60,7 +60,7 @@
       "expect": {
         "flaps": 0
       },
-      "why": "“Flaps zero” — clean configuration."
+      "why": "The wings now give enough lift without flaps. Flaps left out cost fuel and have a maximum speed."
     },
     {
       "id": "alt",
@@ -72,7 +72,7 @@
       "expect": {
         "fgc.altSel": "{crzAlt}"
       },
-      "why": "Cleared to the cruise level."
+      "why": "The aircraft never climbs above the altitude set here, so each new clearance starts with this knob."
     },
     {
       "id": "push",
@@ -115,7 +115,7 @@
       "expect": {
         "ab.land": 0
       },
-      "why": "Not needed above 10,000 ft."
+      "why": "Above 10,000 ft there are few small aircraft and birds to warn. Retracted, the lights also cause no drag."
     },
     {
       "id": "nose_off",
@@ -127,7 +127,7 @@
       "expect": {
         "ab.nose": 0
       },
-      "why": "Same reason."
+      "why": "The nose light sits on the landing gear, which is already up: it lights nothing in flight."
     }
   ]
 }

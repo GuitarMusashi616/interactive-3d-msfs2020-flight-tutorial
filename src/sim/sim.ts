@@ -13,6 +13,8 @@ import { pressAny } from './cdu';
 import { CJ4 } from './cj4';
 import { A320 } from './a320';
 import { ilsGeometry, nearestAirport } from './geo';
+import { byHand, FLY_ACTIONS, handFly, roll, trackArrival } from './flying';
+import { runwayM, taxiDerived } from './taxi';
 import { cruiseStart, descentStart, gatePosition, standardLegs } from './routeplan';
 import type { AircraftModel, PresetId } from './model';
 import {
@@ -113,7 +115,7 @@ export const useSim = create<SimStore>((set, get) => ({
       return;
     }
     const cur = stateOf(get());
-    const act = modelOf(cur).actions[controlId]?.[kind];
+    const act = (modelOf(cur).actions[controlId] ?? FLY_ACTIONS[controlId])?.[kind];
     if (!act) return;
     let msg: string | void = undefined;
     const next = produce(cur, (d) => {
@@ -164,12 +166,15 @@ function step(s: S, dt: number) {
   const ils = ilsGeometry(s as SimState);
 
   if (f.onGround) {
-    model.groundSpeed(s, dt, n1);
-    f.vs = 0;
-    f.pitch = 0;
-    f.roll = 0;
-    f.gs = f.ias;
+    const { drive, brake } = model.groundForces(s, n1);
+    roll(model, s, dt, drive, brake);
+    trackArrival(s);
   } else {
+    if (g.ap) {
+      s.manual = false;
+      Object.assign(s.input, { pitch: 0, roll: 0 });
+    }
+    const hand = byHand(s);
     // Lateral.
     let targetHdg = f.hdg;
     if (g.lat === 'HDG') targetHdg = g.hdgBug;
@@ -189,12 +194,12 @@ function step(s: S, dt: number) {
     if (g.lat === 'TO') targetHdg = f.hdg;
     const turnRate = g.bank ? 1.5 : 3;
     const dh = angleDiff(f.hdg, targetHdg);
-    f.hdg = (f.hdg + clamp(dh, -turnRate * dt, turnRate * dt) + 360) % 360;
-    f.roll = approach(f.roll, clamp(dh * 2.5, g.bank ? -15 : -27, g.bank ? 15 : 27), 10 * dt);
+    if (!hand) f.hdg = (f.hdg + clamp(dh, -turnRate * dt, turnRate * dt) + 360) % 360;
+    if (!hand) f.roll = approach(f.roll, clamp(dh * 2.5, g.bank ? -15 : -27, g.bank ? 15 : 27), 10 * dt);
 
     // Vertical.
     let vsTarget = f.vs;
-    const climbVs = clamp((n1 - 60) * 90, 300, 3500) - (f.alt > 25000 ? 1200 : 0);
+    const climbVs = model.climbRate(s, n1);
     let vnavTarget: number | null = null;
     let pathAlt: number | null = null;
     if (g.vnav) {
@@ -240,6 +245,7 @@ function step(s: S, dt: number) {
         break;
       case 'GS':
         if (ils) vsTarget = -f.gs * 5.3 + clamp((ils.gsAlt - f.alt) * 3, -600, 600);
+        if (f.agl < 45) vsTarget = -Math.max(160, f.agl * 14); // flare
         break;
     }
     // Altitude capture (selected, or the VNAV constraint).
@@ -258,10 +264,12 @@ function step(s: S, dt: number) {
       g.vertArmed.unshift('ALTS');
     if (g.vnav && g.vert === 'ALT' && vnavTarget != null && vnavTarget < f.alt - 300) g.vertArmed.unshift('VPTH');
 
-    f.vs = approach(f.vs, vsTarget, 1200 * dt);
+    if (hand) handFly(model, s, dt, n1);
+    else {
+      f.vs = approach(f.vs, vsTarget, 1200 * dt);
+      model.airSpeed(s, dt, n1);
+    }
     f.alt += (f.vs / 60) * dt;
-
-    model.airSpeed(s, dt, n1);
     f.gs = f.ias * (1 + (f.alt / 1000) * 0.017);
     f.pitch = approach(f.pitch, (Math.atan2(f.vs / 60, f.gs * 1.6878) * 180) / Math.PI + 2.5, 6 * dt);
 
@@ -270,6 +278,10 @@ function step(s: S, dt: number) {
     if (f.alt <= field.elevFt + 2 && f.vs <= 0) {
       f.onGround = true;
       f.alt = field.elevFt;
+      s.landing = { vs: Math.round(f.vs), gear: s.gear === 'DOWN' };
+      s.taxi = { arrived: true, slow: false, from: 0 };
+      s.manual = false;
+      Object.assign(s.input, { pitch: 0, roll: 0, yaw: 0 });
       f.vs = 0;
       if (g.ap) s.ab.apDiscAt = s.t;
       g.ap = false;
@@ -309,6 +321,7 @@ export function derived(s: SimState) {
     vapp: v.vapp,
     powered: { left: power.left(s), avionics: power.avionics(s) },
     running: s.eng.filter((e) => e.running).length,
+    taxi: { ...s.taxi, ...taxiDerived(s) },
   };
 }
 
@@ -411,7 +424,7 @@ export function applyPatch(s: SimState, expect: Record<string, Expectation> | un
 
 /** Derived / read-only paths that a patch must not write. */
 function isWritable(path: string) {
-  return !/^(fmsWork|fmsMod|legs|vr|v2|vapp|powered|running)\b/.test(path) && !/^flight\.(agl)$/.test(path);
+  return !/^(fmsWork|fmsMod|legs|vr|v2|vapp|powered|running|taxi)\b/.test(path) && !/^flight\.(agl)$/.test(path);
 }
 
 export function replayCdu(s: SimState, keys: CduKey[]): SimState {
@@ -438,6 +451,9 @@ export function applyPreset(s: SimState, id: PresetId): SimState {
       d.ab.spoilersUp = false;
     };
     const g = d.fgc;
+    d.manual = false;
+    d.input = { pitch: 0, roll: 0, yaw: 0, brake: 0 };
+    d.taxi = { arrived: id === 'rollout', slow: false, from: 0 };
     switch (id) {
       case 'gate': {
         const p = gatePosition(r);
@@ -496,7 +512,7 @@ export function applyPreset(s: SimState, id: PresetId): SimState {
         break;
       }
       case 'rollout': {
-        const p = movePoint(arr, arr.hdg, 1.1);
+        const p = movePoint(arr, arr.hdg, Math.min(1.1, (runwayM(arr) * 0.6) / 1852));
         Object.assign(f, p, { alt: r.dest.elevFt, ias: 25, hdg: arr.hdg, onGround: true, vs: 0, pitch: 0, roll: 0 });
         d.gear = 'DOWN';
         Object.assign(g, { ap: false, lat: 'ROL', vert: 'PIT', appr: false, latArmed: null, vertArmed: [] });

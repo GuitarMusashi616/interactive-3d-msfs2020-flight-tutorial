@@ -1,6 +1,6 @@
 import type { Step } from '../data/schema';
 import { derived, getPath, type SimState } from '../sim/sim';
-import { PROFILES } from '../aircraft';
+import { leverLabel, PROFILES } from '../aircraft';
 
 const LABELS: Record<string, string> = {
   'fgc.altSel': 'ALT SEL',
@@ -13,6 +13,7 @@ const LABELS: Record<string, string> = {
   'throttle.1': 'R throttle',
   flaps: 'Flaps',
   'flight.ias': 'Speed',
+  'flight.gs': 'Ground speed',
   'flight.agl': 'Height',
   'flight.alt': 'Altitude',
   'eng.0.n2': 'L N2',
@@ -25,7 +26,7 @@ const LABELS: Record<string, string> = {
 
 function fmt(path: string, v: unknown, s: SimState): string {
   const p = PROFILES[s.aircraft];
-  if (path.startsWith('throttle.') && typeof v === 'number') return p.detents[v] ?? String(v);
+  if (path.startsWith('throttle.') && typeof v === 'number') return leverLabel(s, v);
   if (path === 'flaps' && typeof v === 'number') return p.flapLabel(v);
   if (path === 'ab.irsAlign' && typeof v === 'number') return `${Math.round(v * 100)} %`;
   if (typeof v === 'number') return Number.isInteger(v) ? String(v) : v.toFixed(1);
@@ -37,6 +38,8 @@ export function progressLines(step: Step | undefined, s: SimState): string[] {
   if (!step?.expect) return [];
   const d = derived(s);
   const out: string[] = [];
+  if (('taxi.linedUp' in step.expect || 'taxi.atStand' in step.expect) && s.flight.onGround)
+    out.push(`${d.taxi.toGo} m to go · ${Math.round(s.flight.gs)} kt${d.taxi.onPavement ? '' : ' · off the taxiway!'}`);
   for (const [path, exp] of Object.entries(step.expect)) {
     const label = LABELS[path];
     if (!label) continue;

@@ -10,7 +10,7 @@
     {
       "id": "flx",
       "title": "Thrust levers FLX",
-      "instruction": "Move both thrust levers to FLX/MCT (left-click 2×). The FMA shows MAN FLX {flex}, SRS, RWY, A/THR armed (blue).",
+      "instruction": "Move both thrust levers to FLX/MCT (left-click either lever twice: they move together). The FMA shows MAN FLX {flex}, SRS, RWY, A/THR armed (blue).",
       "targets": [
         "throttle_l",
         "throttle_r"
@@ -57,12 +57,13 @@
       "set": {
         "flight.ias": "=vr+1"
       },
-      "why": "“100 knots”, “V1”, “Rotate”."
+      "why": "The crew calls “100 knots” (both speed displays agree), “V1” (from now on you take off, whatever happens) and “Rotate”.",
+      "fly": true
     },
     {
       "id": "rotate",
       "title": "Rotate",
-      "instruction": "At VR, pull the sidestick back (click it).",
+      "instruction": "At VR, pull the sidestick back 10° (click it once).",
       "targets": [
         "sidestick"
       ],
@@ -74,7 +75,13 @@
         "flight.alt": "{liftAlt}",
         "flight.pitch": 12
       },
-      "why": "Rotate smoothly to about 15° nose up, following the flight director."
+      "why": "Rotate smoothly to about 15° nose up, following the flight director. Too early and the aircraft does not fly yet; too fast a pull and the tail hits the runway.",
+      "fly": true,
+      "view": "outside",
+      "frame": [
+        "display.pfd1"
+      ],
+      "detail": "Each click, or press of the S key, pulls 10° more; right-click or W pushes. After liftoff the trainer follows the flight director, unless you move the stick again: then you fly."
     },
     {
       "id": "posrate",
@@ -93,7 +100,7 @@
           "min": 50
         }
       },
-      "why": "“Positive climb” — then “gear up”."
+      "why": "If the aircraft sinks back, you want the wheels to be there. So first “positive climb”, then “gear up”."
     },
     {
       "id": "gear",
@@ -105,7 +112,7 @@
       "expect": {
         "gear": "UP"
       },
-      "why": "Less drag for the climb."
+      "why": "The wheels cause a lot of drag: without them the aircraft climbs much better, above all if an engine fails."
     },
     {
       "id": "thrred",

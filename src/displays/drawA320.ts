@@ -55,7 +55,7 @@ export function fmaA320(s: SimState) {
   let thrColor = C.G;
   let thrBox = false;
   if (lv === TOGA) [thr, thrColor, thrBox] = ['MAN TOGA', C.W, true];
-  else if (lv === FLX) [thr, thrColor, thrBox] = [f.onGround || g.vert === 'TO' ? `MAN FLX ${s.fms.ab.flex ?? ''}` : 'MAN MCT', C.W, true];
+  else if (lv >= FLX) [thr, thrColor, thrBox] = [f.onGround || g.vert === 'TO' ? `MAN FLX ${s.fms.ab.flex ?? ''}` : 'MAN MCT', C.W, true];
   else if (g.athr === 'ACTIVE') {
     const climbing = (g.vert === 'FLC' && g.altSel > f.alt + 100) || g.vert === 'TO';
     const desc = (g.vert === 'FLC' && g.altSel < f.alt - 100) || g.vert === 'VPTH';

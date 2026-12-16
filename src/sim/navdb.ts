@@ -326,7 +326,7 @@ export interface RouteRequest {
 
 /** Highest sensible cruise altitude for a trip (room to climb at ~380 ft/NM and descend at ~318 ft/NM). */
 export function maxCruiseFor(distNm: number, ceiling: number): number {
-  const fit = Math.floor(((distNm - 50) / (1 / 380 + 1 / 318)) / 1000) * 1000;
+  const fit = Math.floor(((distNm - 20) / (1 / 380 + 1 / 318)) / 1000) * 1000;
   return Math.max(6000, Math.min(ceiling, fit));
 }
 

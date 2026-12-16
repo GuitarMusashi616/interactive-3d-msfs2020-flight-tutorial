@@ -16,9 +16,10 @@ Created in [T3 Code](https://t3.codes).
 
 **<https://guitarmusashi616.github.io/interactive-3d-msfs2020-flight-tutorial/>**
 
-Every push to `main` redeploys it: the [GitHub Actions workflow](.github/workflows/deploy.yml) runs
-`npm test`, builds for the `/<repo>/` sub-path and publishes `dist/` to GitHub Pages. A failing test or
-build leaves the current site up. You can also start it by hand from the repository's **Actions** tab.
+It is deployed by hand: commit your changes, then run `npm run deploy`. The script
+([`scripts/deploy.mjs`](scripts/deploy.mjs)) runs `npm test`, builds for the `/<repo>/` sub-path and pushes `dist/` to
+the `gh-pages` branch, which GitHub Pages serves. A failing test or build leaves the current site up. Pushing to
+`main` does not change the site.
 
 The deployment includes both aircraft folders from `assets-local`. Select a plane to download it.
 The illustration and progress bar fill with color during the download. Select the ready plane to
@@ -58,7 +59,7 @@ Other scripts:
 - `npm run test-procedures`: runs every procedure of both aircraft against the simulation, on several
   routes, and reports steps that can't be completed.
 - `npm test`: all three of the above.
-- `npm run build:pages`: the hosted build, as the deploy workflow runs it (see [Live version](#live-version-github-pages)).
+- `npm run build:pages`: the hosted build, as `npm run deploy` runs it (see [Live version](#live-version-github-pages)).
 
 ## Choosing the aircraft and the flight
 
@@ -418,7 +419,7 @@ Three kinds of step:
 scripts/setup-assets.mjs     source → assets-local/<aircraft>/ converter 
 scripts/check-controls.mjs   mapping sanity check
 scripts/test-procedures.mjs  runs every procedure against the simulation on several routes
-.github/workflows/deploy.yml tests, builds and deploys to GitHub Pages on every push to main
+scripts/deploy.mjs           tests, builds and publishes to GitHub Pages (npm run deploy)
 src/config.ts, aircraft.ts   chosen aircraft / route / sound settings; per-aircraft profiles (detents, eye, range)
 src/data/<aircraft>/         controls.json, procedures/*.json (12 phases); schema.ts, vars.ts (route templating)
 src/sim/                     simulation (sim.ts + cj4.ts / a320.ts), FMS (fms.ts), CJ4 CDU (cdu.ts),

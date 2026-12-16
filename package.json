@@ -13,7 +13,8 @@
     "check-controls": "node scripts/check-controls.mjs",
     "test-procedures": "node scripts/test-procedures.mjs",
     "test": "npm run typecheck && node scripts/check-controls.mjs --quiet && node scripts/test-procedures.mjs",
-    "build:pages": "VITE_HOSTED=1 vite build"
+    "build:pages": "VITE_HOSTED=1 vite build",
+    "deploy": "node scripts/deploy.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

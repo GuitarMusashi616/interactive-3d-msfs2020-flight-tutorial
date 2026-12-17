@@ -138,7 +138,7 @@
       "expect": {
         "fms.page": "DEPARTURE"
       },
-      "why": "Runways, SIDs and transitions for the origin."
+      "why": "The FMS needs to know which runway you use and which departure route you fly from it. Both are chosen on this page."
     },
     {
       "id": "rwy",
@@ -170,7 +170,7 @@
       "expect": {
         "fmsWork.sid": "{sid}"
       },
-      "why": "{sid} is a fictional example SID ending at {sidEnd}."
+      "why": "A SID is the published route out of the airport: it keeps you clear of terrain and other traffic. {sid} is a fictional example that ends at {sidEnd}."
     },
     {
       "id": "insert1",
@@ -206,7 +206,7 @@
         "fms.page": "LATREV",
         "fms.ab.latRev": "{sidEnd}"
       },
-      "why": "The route continues from the last SID waypoint."
+      "why": "The route continues from the last waypoint of the departure, so that is where you insert the airway."
     },
     {
       "id": "airways",
@@ -239,7 +239,7 @@
       "expect": {
         "fms.ab.awyVia": "{airway}"
       },
-      "why": "{airway} is a fictional example airway {awyText}."
+      "why": "Airways are the motorways of the sky: one name enters a whole row of waypoints. {airway} is a fictional example ({awyText})."
     },
     {
       "id": "to",
@@ -256,7 +256,7 @@
       "expect": {
         "fmsWork.route.0.to": "{iaf}"
       },
-      "why": "The FMGC adds every airway waypoint up to {iaf}."
+      "why": "You only give the point where you leave the airway: the computer adds every waypoint up to {iaf} by itself."
     },
     {
       "id": "insert2",
@@ -291,7 +291,7 @@
       "expect": {
         "fms.page": "INITB"
       },
-      "why": "INIT B holds the weights and fuel."
+      "why": "The computer needs the weight and fuel to work out speeds, climb performance, fuel use and the top of descent."
     },
     {
       "id": "zfw",
@@ -341,7 +341,7 @@
       "expect": {
         "fms.page": "PERFTO"
       },
-      "why": "Takeoff speeds, flaps and FLEX temperature."
+      "why": "The PERF page holds the takeoff speeds, the flap setting and the FLEX temperature. Without them the PFD shows no V-speeds and FLEX thrust is not available."
     },
     {
       "id": "v1",
@@ -375,7 +375,7 @@
       "expect": {
         "fms.ab.vr": "{vr}"
       },
-      "why": "Rotation speed."
+      "why": "VR is the speed at which you raise the nose. Earlier, the wings cannot lift the aircraft yet; later, you waste runway."
     },
     {
       "id": "v2",
@@ -392,7 +392,7 @@
       "expect": {
         "fms.ab.v2": "{v2}"
       },
-      "why": "Takeoff safety speed: SRS flies V2 + 10 after liftoff."
+      "why": "V2 is the speed at which the aircraft still climbs safely on one engine. The flight director (SRS) aims for V2 + 10 after liftoff."
     },
     {
       "id": "flaps",
@@ -409,7 +409,7 @@
       "expect": {
         "fms.ab.toConf": 1
       },
-      "why": "Takeoff flaps CONF 1+F and the trim setting (example)."
+      "why": "The computer compares this with the real lever position and the trim, and warns you if they differ at takeoff."
     },
     {
       "id": "flex",
@@ -436,7 +436,7 @@
       "frame": [
         "cdu.screen"
       ],
-      "why": "A complete MCDU is part of the before-start checklist."
+      "why": "Last check for typing mistakes: wrong weights or speeds here are one of the classic causes of takeoff accidents."
     }
   ]
 }

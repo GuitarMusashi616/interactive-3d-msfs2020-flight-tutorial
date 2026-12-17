@@ -20,7 +20,7 @@
       "expect": {
         "fms.page": "IDX"
       },
-      "why": "The INDEX page is the CDU's menu of setup pages."
+      "why": "The INDEX page is the menu of the CDU: all the setup pages for the flight start here."
     },
     {
       "id": "posinit",
@@ -136,7 +136,7 @@
       "expect": {
         "fms.page": "DEPARR"
       },
-      "why": "Departures, arrivals and approaches are chosen here."
+      "why": "Published departures, arrivals and approaches are chosen from lists here, so you don't type their waypoints one by one."
     },
     {
       "id": "dep",
@@ -152,7 +152,7 @@
       "expect": {
         "fms.page": "DEPART"
       },
-      "why": "The DEPART page lists runways (right) and SIDs (left)."
+      "why": "The FMS needs the runway (right column) and the departure route, or SID (left column), to draw your first miles."
     },
     {
       "id": "rwy",
@@ -201,7 +201,7 @@
         "fms.act.sid": "{sid}",
         "fmsMod": false
       },
-      "why": "Activates the departure."
+      "why": "Changes are only a draft until you press EXEC: it gives you a last chance to check them on the map. EXEC makes the departure active."
     },
     {
       "id": "fpln2",
@@ -268,7 +268,7 @@
         "fms.act.route.0.to": "{iaf}",
         "fmsMod": false
       },
-      "why": "Activates the route."
+      "why": "Changes are only a draft until you press EXEC. It makes the route active, so the autopilot will follow it."
     },
     {
       "id": "legs",
@@ -316,7 +316,7 @@
       "expect": {
         "fms.page": "PERFINIT"
       },
-      "why": "Weights and cruise altitude."
+      "why": "With the weights and the cruise altitude the FMS can work out speeds, fuel and the top of descent."
     },
     {
       "id": "crz",
@@ -383,7 +383,7 @@
       "expect": {
         "fms.page": "TAKEOFF"
       },
-      "why": "Takeoff conditions for the V-speed calculation."
+      "why": "The takeoff speeds depend on temperature, wind and runway: this page collects them for the V-speed calculation."
     },
     {
       "id": "oat",

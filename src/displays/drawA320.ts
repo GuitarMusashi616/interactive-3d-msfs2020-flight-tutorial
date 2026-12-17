@@ -55,13 +55,14 @@ export function fmaA320(s: SimState) {
   let thrColor = C.G;
   let thrBox = false;
   if (lv === TOGA) [thr, thrColor, thrBox] = ['MAN TOGA', C.W, true];
-  else if (lv === FLX) [thr, thrColor, thrBox] = [f.onGround || g.vert === 'TO' ? `MAN FLX ${s.fms.ab.flex ?? ''}` : 'MAN MCT', C.W, true];
+  else if (lv >= FLX) [thr, thrColor, thrBox] = [f.onGround || g.vert === 'TO' ? `MAN FLX ${s.fms.ab.flex ?? ''}` : 'MAN MCT', C.W, true];
   else if (g.athr === 'ACTIVE') {
     const climbing = (g.vert === 'FLC' && g.altSel > f.alt + 100) || g.vert === 'TO';
     const desc = (g.vert === 'FLC' && g.altSel < f.alt - 100) || g.vert === 'VPTH';
-    thr = climbing ? 'THR CLB' : desc ? 'THR IDLE' : 'SPEED';
+    // Levers below CL: they limit the thrust.
+    thr = lv < CL && !desc ? 'THR LVR' : climbing ? 'THR CLB' : desc ? 'THR IDLE' : 'SPEED';
   }
-  const lvrClb = g.athr === 'ARMED' && !f.onGround && f.agl > 1300 && lv > CL;
+  const lvrClb = !f.onGround && f.agl > 1300 && ((g.athr === 'ARMED' && lv > CL) || (g.athr === 'ACTIVE' && lv < CL));
   // Column 2: vertical.
   let vert = '';
   if (fd) {
@@ -442,10 +443,11 @@ export function drawAbNd(g: G, W: number, H: number, s: SimState, fo = false) {
     text(g, a.ident, p.x + 12, p.y + 14, C.W, 18);
   }
   // Flight plan: green, active leg white, temporary yellow.
+  const direct = s.fms.direct && s.fms.direct.ident === to?.ident ? s.fms.direct : null;
   const drawPlan = (ls: typeof legs, color: string, activeIdx: number | null, dashed = false) => {
     g.setLineDash(dashed ? [10, 8] : []);
     for (let i = 1; i < ls.length; i++) {
-      const a = toXY(ls[i - 1]),
+      const a = toXY(activeIdx === i && direct ? direct : ls[i - 1]),
         b = toXY(ls[i]);
       line(g, [[a.x, a.y], [b.x, b.y]], activeIdx === i ? C.W : color, 3);
     }

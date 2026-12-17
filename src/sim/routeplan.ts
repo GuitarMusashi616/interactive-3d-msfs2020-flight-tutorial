@@ -3,7 +3,8 @@
  * the gate, the top of descent. Used by the scenario presets and by procedure templating.
  */
 import { emptyPlan, planLegs, type Leg, type Plan } from './fms';
-import { bearingDeg, distanceNm, findFix, interpolate, movePoint, type RouteInfo } from './navdb';
+import { standPosition } from './taxi';
+import { bearingDeg, distanceNm, findFix, interpolate, type RouteInfo } from './navdb';
 
 /** The plan the FMS lessons build: runway, SID, airway to the IAF, ILS via the IAF transition. */
 export function standardPlan(r: RouteInfo): Plan {
@@ -23,13 +24,9 @@ export function standardLegs(r: RouteInfo): Leg[] {
   return planLegs(standardPlan(r));
 }
 
-/** Parking position: beside the departure runway (the original KJFK spot for the handmade route). */
+/** Parking position: the stand beside the departure runway. */
 export function gatePosition(r: RouteInfo): { lat: number; lon: number; hdg: number } {
-  if (r.handmade) return { lat: 40.629, lon: -73.7735, hdg: 44 };
-  const rw = r.depRwy;
-  const along = movePoint(rw, rw.hdg, (rw.lengthFt * 0.3) / 6076);
-  const p = movePoint(along, rw.hdg + 90, 0.17);
-  return { ...p, hdg: rw.hdg };
+  return standPosition(r.depRwy);
 }
 
 /**
@@ -59,9 +56,9 @@ export function todPoint(r: RouteInfo) {
   return pointBefore(standardLegs(r), r.iaf, nm);
 }
 
-/** Where the "descent" lesson starts: ~20 NM before the top of descent, level at cruise. */
-export function descentStart(r: RouteInfo) {
-  const nm = (r.cruiseAlt - r.iafAlt) / 318 + 22;
+/** Level at cruise before the top of descent: ~20 NM for the lesson. */
+export function descentStart(r: RouteInfo, before = 22) {
+  const nm = (r.cruiseAlt - r.iafAlt) / 318 + before;
   return pointBefore(standardLegs(r), r.iaf, nm);
 }
 

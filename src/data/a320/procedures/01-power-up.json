@@ -42,7 +42,7 @@
       "expect": {
         "ab.bat.1": true
       },
-      "why": "Both batteries are needed for the APU start."
+      "why": "The APU starter draws a lot of current. With both batteries on, the voltage stays high enough for the start and the emergency systems keep a reserve."
     },
     {
       "id": "ext",
@@ -68,7 +68,7 @@
       "expect": {
         "powered.left": true
       },
-      "why": "Everything electrical now runs from ground power."
+      "why": "Everything electrical now runs from ground power, so you can work as long as you like without draining the batteries."
     },
     {
       "id": "adirs",
@@ -144,7 +144,7 @@
         "ab.apuN": 100,
         "ab.apuStarting": false
       },
-      "why": "About 30 seconds (shortened here)."
+      "why": "The APU is a small jet engine in the tail: it needs about 30 seconds to reach full speed (shortened here). Only then can it supply electricity and air."
     },
     {
       "id": "apu_bleed",
@@ -168,7 +168,7 @@
       "expect": {
         "ab.extOn": false
       },
-      "why": "The ground crew can disconnect the power cart."
+      "why": "The APU generator takes over, so the ground crew can disconnect the power cart before you push back."
     },
     {
       "id": "align",
@@ -196,7 +196,7 @@
       "expect": {
         "lights.seatbelt": true
       },
-      "why": "Passengers are boarding."
+      "why": "Passengers are boarding and the aircraft will soon move: everybody has to be strapped in by then."
     }
   ]
 }

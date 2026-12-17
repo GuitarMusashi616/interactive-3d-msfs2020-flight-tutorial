@@ -10,7 +10,7 @@
     {
       "id": "to",
       "title": "Throttles to TO",
-      "instruction": "Advance BOTH throttles to the TO detent.",
+      "instruction": "Advance the throttles to the TO detent.",
       "targets": [
         "throttle_l",
         "throttle_r"
@@ -20,7 +20,7 @@
         "throttle.0": 3,
         "throttle.1": 3
       },
-      "detail": "Three left-clicks per lever (IDLE → CRU → CLB → TO), or scroll up.",
+      "detail": "Three left-clicks on either lever (IDLE → CRU → CLB → TO), or scroll up. Both levers move together (hold Alt to move only one).",
       "why": "Full takeoff thrust. There is NO autothrottle: you set it."
     },
     {
@@ -40,12 +40,13 @@
       "set": {
         "flight.ias": "=vr+1"
       },
-      "why": "Rotating early or late changes the takeoff distance and the climb."
+      "why": "Rotating early or late changes the takeoff distance and the climb.",
+      "fly": true
     },
     {
       "id": "rotate",
       "title": "Rotate",
-      "instruction": "At VR, pull back on the yoke (click the yoke).",
+      "instruction": "At VR, pull the yoke back 10° (click it once).",
       "targets": [
         "yoke"
       ],
@@ -57,7 +58,13 @@
         "flight.alt": "{liftAlt}",
         "flight.pitch": 10
       },
-      "why": "Raise the nose smoothly to about 10–12°, following the flight director."
+      "why": "Raise the nose smoothly to about 10–12°, following the flight director. Too early and the aircraft does not fly yet; too fast a pull and the tail hits the runway.",
+      "fly": true,
+      "view": "outside",
+      "frame": [
+        "display.pfd1"
+      ],
+      "detail": "Each click, or press of the S key, pulls 10° more; right-click or W pushes. After liftoff the trainer follows the flight director, unless you move the stick again: then you fly."
     },
     {
       "id": "posrate",
@@ -76,7 +83,7 @@
           "min": 50
         }
       },
-      "why": "Only raise the gear once you are sure you are climbing."
+      "why": "If the aircraft sinks back onto the runway, you want the wheels to be there. Raise the gear only once you are sure you climb."
     },
     {
       "id": "gear",
@@ -88,7 +95,7 @@
       "expect": {
         "gear": "UP"
       },
-      "why": "Reduces drag for the climb."
+      "why": "The wheels cause a lot of drag: without them the aircraft climbs much better, above all if an engine fails."
     },
     {
       "id": "yd",
@@ -122,7 +129,7 @@
         "flight.alt": "{accelAlt}",
         "flight.ias": "=v2+16"
       },
-      "why": "Flaps come up only with enough speed and height."
+      "why": "Without flaps the wings need more speed to carry the aircraft, so get speed and height first."
     },
     {
       "id": "flaps",
@@ -134,12 +141,12 @@
       "expect": {
         "flaps": 0
       },
-      "why": "Clean wing for the climb."
+      "why": "Flaps cost speed and fuel. Now that you are fast enough, the clean wing climbs better."
     },
     {
       "id": "clb",
       "title": "Throttles to CLB",
-      "instruction": "Pull both throttles back one detent to CLB (right-click each once).",
+      "instruction": "Pull both throttles back one detent to CLB (right-click once: they move together).",
       "targets": [
         "throttle_l",
         "throttle_r"

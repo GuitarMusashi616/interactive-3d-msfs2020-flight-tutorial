@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { DATA, PHASES } from '../data/schema';
-import { currentProcedure, currentStep, highlightActive, nextProcedure, useTrainer } from '../store';
+import { currentProcedure, currentStep, followingProcedure, highlightActive, nextProcedure, useTrainer } from '../store';
+import { FreeFlightCard } from './FreeFlight';
+import { toggleFlightPad, useFlightPad } from './FlightPad';
 import { entryHint } from '../sim/flow';
 import { useSim } from '../sim/sim';
+import { MapControls, SpeedControl } from './SimControls';
 import { AlreadySet, AlreadySetButtons } from './AlreadySet';
 import { progressLines } from './progress';
 import { PROFILES } from '../aircraft';
@@ -16,10 +19,12 @@ export function SidePanel() {
   const step = currentStep(s);
   const showTarget = highlightActive(s);
   const listRef = useRef<HTMLOListElement>(null);
-  const [more, setMore] = useState(false);
+  const more = s.whyOpen;
+  /** A step of the list whose explanation is unfolded. */
+  const [explained, setExplained] = useState<string | null>(null);
+  const pad = useFlightPad();
+  const free = s.mode === 'free';
   const progress = useSim((sim) => progressLines(step, sim).join(' · '));
-  const timeScale = useSim((sim) => sim.timeScale);
-  const setTimeScale = useSim((sim) => sim.setTimeScale);
   const yokesHidden = useSim((sim) => sim.yokeHidden[0] && sim.yokeHidden[1]);
   const aircraft = useSim((sim) => sim.aircraft);
   useConfig((c) => c.rev); // re-render with the new route after a setup change
@@ -46,13 +51,14 @@ export function SidePanel() {
         </button>
         {proc && (
           <div className="collapsed-step" title={step?.instruction}>
-            {s.completed ? '✓' : `${s.stepIndex + 1}/${proc.steps.length}`}
+            {free ? 'Free flight' : s.completed ? '✓' : `${s.stepIndex + 1}/${proc.steps.length}`}
           </div>
         )}
       </aside>
     );
 
   if (!proc) return <aside className="panel">No procedures found.</aside>;
+  const next = followingProcedure(proc.id);
   const total = proc.steps.length;
   const done = s.completed ? total : s.stepIndex;
   const control = step?.targets[0] ? DATA.controls[step.targets[0]] : undefined;
@@ -104,24 +110,29 @@ export function SidePanel() {
 
       <div className="row-2">
         <div className="seg-group" role="radiogroup" aria-label="Mode">
-          {(['learn', 'practice'] as const).map((m) => (
+          {(['learn', 'practice', 'free'] as const).map((m) => (
             <button
               key={m}
               role="radio"
               aria-checked={s.mode === m}
               className={`seg ${s.mode === m ? 'on' : ''}`}
               onClick={() => s.setMode(m)}
-              title={m === 'learn' ? 'Guided: the target is highlighted' : 'Find each control yourself: the camera stays where you put it'}
+              title={m === 'learn' ? 'Guided: the target is highlighted' : m === 'practice' ? 'Find each control yourself: the camera stays where you put it' : 'No lesson: fly and operate the aircraft as you like'}
             >
-              {m === 'learn' ? 'Learn' : 'Practice'}
+              {m === 'learn' ? 'Learn' : m === 'practice' ? 'Practice' : 'Free flight'}
             </button>
           ))}
         </div>
-        <button className="icon" onClick={() => { s.reset(); closeDrawer(); }} title="Restart this procedure (resets the aircraft to its start state)" aria-label="Restart procedure">
+        {!free && <button className="icon" onClick={() => { s.reset(); closeDrawer(); }} title="Restart this procedure (resets the aircraft to its start state)" aria-label="Restart procedure">
           ↺
-        </button>
+        </button>}
       </div>
 
+      {free && <FreeFlightCard onPick={closeDrawer} mobile={mobile} />}
+      {!free && (<>
+      <label className="toggle live" title="Operate any control, even if it is not the one this step asks for">
+        <input type="checkbox" checked={s.openControls} onChange={s.toggleOpenControls} /> All controls work, not just this step's
+      </label>
       <div className="progress" aria-label={`${done} of ${total} steps done`}>
         <div className="progress-bar" style={{ width: `${(done / total) * 100}%` }} />
         <span>
@@ -132,21 +143,27 @@ export function SidePanel() {
       {s.completed ? (
         <section className="card done-card">
           <div className="card-title">✓ {proc.title}: complete</div>
-          <p className="small">The cockpit stays live: keep exploring, or pick the next procedure.</p>
+          <p className="small">
+            {next ? 'The cockpit stays live: keep exploring, or go on with the next procedure.' : 'That was the whole flight. The aircraft stays as you left it, and every control still works.'}
+          </p>
           <div className="btns">
-            <button className="primary" onClick={() => { nextProcedure(proc.id); closeDrawer(); }}>
-              Next procedure →
-            </button>
+            {next ? (
+              <button className="primary" onClick={() => { nextProcedure(proc.id); closeDrawer(); }}>
+                Next: {next.title} →
+              </button>
+            ) : (
+              <button onClick={openMenu}>Plan another flight</button>
+            )}
             {s.mode === 'learn' && <button onClick={() => s.setMode('practice')}>Practice this</button>}
           </div>
         </section>
       ) : (
         step && (
-          <section className={`card ${s.entrySatisfied ? 'done-card' : ''}`}>
+          <section className={`card step-card ${s.entrySatisfied ? 'done-card' : ''}`}>
             <div className="card-title">
               <span className="step-no">{s.stepIndex + 1}</span> {step.title}
-              <button className={`icon info ${more ? 'on' : ''}`} onClick={() => setMore(!more)} title="More: why it matters and how to operate the control" aria-expanded={more}>
-                i
+              <button className={`why ${more ? 'on' : ''}`} onClick={s.toggleWhy} title="Why you do this step, and how to operate the control" aria-expanded={more}>
+                <i>i</i> Why?
               </button>
             </div>
             <p className="instruction">{step.instruction}</p>
@@ -191,6 +208,9 @@ export function SidePanel() {
             )}
             {more && (
               <div className="more">
+                <p>
+                  <b>Why:</b> {step.why}
+                </p>
                 {step.detail && <p>{step.detail}</p>}
                 {(step.instructions || control) && step.kind !== 'cdu' && (
                   <p className="instructions">
@@ -202,10 +222,6 @@ export function SidePanel() {
                     <b>CDU:</b> click the keys on the 3D CDU, use the pop-out CDU, or click the CDU screen and type on your keyboard.
                   </p>
                 )}
-                <p>
-                  <b>Why it matters:</b> {step.why}
-                </p>
-                <p className="disclaimer">⚠ {proc.disclaimer}</p>
               </div>
             )}
           </section>
@@ -221,8 +237,12 @@ export function SidePanel() {
                 <span className="dot">{state === 'done' ? '✓' : i + 1}</span>
                 <span className="st-title">{st.title}</span>
                 {state === 'done' && s.alreadySet.includes(st.id) && <span className="tag tag-set">already set</span>}
-                {st.kind !== 'click' && <span className="tag">{st.kind === 'cdu' ? 'CDU' : 'check'}</span>}
+                {st.kind !== 'click' && <span className="tag">{st.kind === 'cdu' ? 'CDU' : st.fly ? 'fly' : 'check'}</span>}
               </button>
+              <button className={`st-why ${explained === st.id ? 'on' : ''}`} onClick={() => setExplained(explained === st.id ? null : st.id)} aria-expanded={explained === st.id} aria-label={`Why: ${st.title}`} title="Why this step?">
+                i
+              </button>
+              {explained === st.id && <p className="st-explain">{st.why}</p>}
             </li>
           );
         })}
@@ -230,6 +250,7 @@ export function SidePanel() {
       <p className="example-badge" title={proc.disclaimer}>
         EXAMPLE PROCEDURE · verify in sim
       </p>
+      </>)}
 
       <footer className="panel-foot">
         <button onClick={() => { s.backToSeat(); closeDrawer(); }} title="Back to the pilot's eye point">
@@ -248,19 +269,11 @@ export function SidePanel() {
         <button className={s.cduPopout ? 'on' : ''} onClick={() => { s.toggleCduPopout(); closeDrawer(); }} title={`Pop-out ${profile.cduName} with keyboard entry`}>
           {profile.cduName} ⧉
         </button>
-        <label className="speed" title="Simulation speed">
-          ⏱
-          <select value={timeScale} onChange={(e) => {
-            setTimeScale(Number(e.target.value));
-            e.target.blur();
-          }}>
-            {[1, 2, 4, 8, 16].map((n) => (
-              <option key={n} value={n}>
-                {n}×
-              </option>
-            ))}
-          </select>
-        </label>
+        <button className={pad ? 'on' : ''} onClick={() => { toggleFlightPad(pad); closeDrawer(); }} title="Stick, rudder, thrust and brakes (they work in every mode)">
+          Fly
+        </button>
+        <SpeedControl />
+        <MapControls />
         <label className="toggle" title="Developer tool: show node names under the mouse">
           <input type="checkbox" checked={s.inspector} onChange={s.toggleInspector} /> Inspector
         </label>

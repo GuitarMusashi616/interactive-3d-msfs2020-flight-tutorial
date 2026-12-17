@@ -2,6 +2,7 @@
 import type { AircraftId } from '../config';
 import type { RouteInfo } from './navdb';
 import type { ControlAction, S, SimState } from './state';
+import type { Performance } from './flying';
 
 export interface Vspeeds {
   v1: number;
@@ -13,7 +14,7 @@ export interface Vspeeds {
   appSet: boolean;
 }
 
-export type PresetId = 'gate' | 'runway' | 'climb' | 'cruise' | 'descent' | 'approach' | 'final' | 'rollout';
+export type PresetId = 'gate' | 'runway' | 'climb' | 'cruise' | 'descent' | 'tod' | 'approach' | 'final' | 'rollout';
 
 export interface AircraftModel {
   id: AircraftId;
@@ -27,10 +28,15 @@ export interface AircraftModel {
   vspeeds(s: SimState): Vspeeds;
   /** Engines and aircraft systems, every tick. */
   systems(s: S, dt: number): void;
-  /** Ground speed change for this tick (sets s.flight.ias) for the average N1 of the running engines. */
-  groundSpeed(s: S, dt: number, n1: number): void;
-  /** Airborne speed change for this tick (sets s.flight.ias). */
-  airSpeed(s: S, dt: number, n1: number): void;
+  performance: Performance;
+  /** Nose wheel to main gear (m): how tightly it turns. */
+  wheelbase: number;
+  /** Speed (kt) the climb, descent and takeoff modes hold with the pitch. */
+  pitchSpeed(s: S): number;
+  /** On the ground: push (+) or reverse (−) of the engines, and the brakes that work by themselves (kt/s). */
+  groundForces(s: S, n1: number): { drive: number; brake: number };
+  /** Lessons only: the trainer keeps the speed within these limits (kt). The thrust sets it in between. */
+  speedLimits(s: S): [min: number, max: number];
   /** Called once on touchdown, after the generic code reset the autopilot. */
   touchdown(s: S): void;
   /** Aircraft-specific state for a scenario preset (after the generic code placed the aircraft). */

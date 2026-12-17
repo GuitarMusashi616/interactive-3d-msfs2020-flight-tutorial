@@ -30,7 +30,7 @@
       "expect": {
         "fgc.latArmed": "NAV"
       },
-      "why": "After takeoff the aircraft follows the SID in NAV."
+      "why": "With NAV armed, the aircraft follows the departure route by itself shortly after takeoff."
     },
     {
       "id": "strobe",
@@ -42,7 +42,7 @@
       "expect": {
         "ab.strobe": 2
       },
-      "why": "On when entering the runway."
+      "why": "The bright white flashes show everybody that you are on the runway. They stay on for the whole flight."
     },
     {
       "id": "land",
@@ -54,7 +54,7 @@
       "expect": {
         "ab.land": 2
       },
-      "why": "Visibility on the runway and in the climb."
+      "why": "They light the runway and make you easy to see for other aircraft and birds during the climb."
     },
     {
       "id": "nose",
@@ -66,7 +66,7 @@
       "expect": {
         "ab.nose": 2
       },
-      "why": "The brighter takeoff light."
+      "why": "The T.O position adds the brighter takeoff light to the taxi light, for the runway ahead."
     },
     {
       "id": "final",
@@ -76,7 +76,7 @@
       "frame": [
         "display.pfd1"
       ],
-      "why": "The last look before thrust."
+      "why": "The last look before you set thrust: from now on everything happens quickly."
     }
   ]
 }

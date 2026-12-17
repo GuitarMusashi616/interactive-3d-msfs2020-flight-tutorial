@@ -13,6 +13,7 @@ import { useConfig, type AircraftId } from './config';
 import { fetchModelMeta } from './localModels';
 import { MobileHud } from './ui/MobileHud';
 import { useMobile } from './mobile';
+import { FlightPad, useFlightKeys, useFlightPad } from './ui/FlightPad';
 
 interface Meta {
   generatedAt: string;
@@ -25,6 +26,8 @@ export function App() {
   const [assets, setAssets] = useState<'checking' | 'ok' | 'missing'>('checking');
   const collapsed = useTrainer((s) => s.panelCollapsed);
   useCduKeyboard();
+  useFlightKeys();
+  const pad = useFlightPad();
   const aircraft = useConfig((s) => s.flight.aircraft);
   const rev = useConfig((s) => s.rev);
   const menuOpen = useConfig((s) => s.menuOpen);
@@ -81,9 +84,10 @@ export function App() {
     <div className={`app ${mobile ? 'app-mobile' : ''} ${collapsed ? 'panel-collapsed' : ''}`}>
       {mobile && !collapsed && <button className="m-scrim" onClick={() => useTrainer.getState().togglePanel()} aria-label="Close the lesson panel" />}
       <SidePanel />
-      <main className="stage">
+      <main className={`stage ${pad && !mobile ? 'with-pad' : ''}`}>
         {assets === 'ok' && loaded === aircraft && <Scene key={aircraft} aircraft={aircraft} rev={rev} />}
         {mobile ? <MobileHud /> : <InstructionBar />}
+        {!mobile && pad && <FlightPad />}
         <FeedbackToast />
         {!mobile && <InspectorPanel />}
         <CduPopout />

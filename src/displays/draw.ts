@@ -1,9 +1,11 @@
 /** 2D drawing of the simulated CJ4 displays. Simplified look, driven by the trainer simulation. */
-import { bearingDeg, currentRoute, distanceNm, localEN } from '../sim/navdb';
+import { AIRPORTS, currentRoute, distanceNm, localEN } from '../sim/navdb';
+import { activeLeg, trackOf } from '../sim/lnav';
 import { planLegs, type Color, type Seg } from '../sim/fms';
 import { renderAny } from '../sim/cdu';
-import { DETENTS, fmsContext, ilsGeometry, type SimState } from '../sim/sim';
-import { cj4Vspeeds as vspeeds } from '../sim/cj4';
+import { leverLabel } from '../aircraft';
+import { fmsContext, ilsGeometry, type SimState } from '../sim/sim';
+import { cj4Vspeeds as vspeeds, MAP_FORMATS, mapRange } from '../sim/cj4';
 
 type G = CanvasRenderingContext2D;
 const FONT = '"Roboto Mono", "DejaVu Sans Mono", Consolas, "Courier New", monospace';
@@ -321,22 +323,19 @@ export function drawPfd(g: G, W: number, H: number, s: SimState, copilot: boolea
   g.fillRect(-9, -R - 6, 18, 9);
   g.restore();
   // Course pointer + deviation.
-  const legs = planLegs(s.fms.act);
-  const to = legs[Math.max(s.fms.activeLeg, legs.length > 1 ? 1 : 0)];
-  const from = legs[Math.max(0, s.fms.activeLeg - 1)];
+  const leg = activeLeg(s.fms);
   let crs: number | null = null;
   let dev = 0;
   let navColor = COL.M;
   let srcLabel = 'FMS1';
   let wpLabel = '';
   if (s.fgc.navSource === 'FMS') {
-    if (to && from && to !== from) {
-      crs = bearingDeg(from, to);
-      const brg = bearingDeg(from, f);
-      const dFrom = distanceNm(from, f);
-      dev = Math.max(-2.5, Math.min(2.5, -dFrom * Math.sin(rad(brg - crs)))); // 1 NM per dot; needle toward the course
-      wpLabel = `${to.ident}  ${distanceNm(f, to).toFixed(1)} NM`;
-    } else if (to) wpLabel = to.ident;
+    if (leg?.from) {
+      const k = trackOf(f, leg);
+      crs = k.course;
+      dev = Math.max(-2.5, Math.min(2.5, k.xtk)); // 1 NM per dot; needle toward the course
+      wpLabel = `${leg.direct ? 'DIR ' : ''}${leg.to.ident}  ${distanceNm(f, leg.to).toFixed(1)} NM`;
+    } else if (leg) wpLabel = leg.to.ident;
   } else {
     navColor = COL.G;
     srcLabel = 'LOC1';
@@ -423,10 +422,10 @@ export function drawMfd(g: G, W: number, H: number, s: SimState) {
   g.fillRect(0, 0, W, H);
   // Engine indications (EIS).
   const [e1, e2] = s.eng;
-  gauge(g, 135, 90, 56, e1.n1 / 105, e1.n1.toFixed(1), 'N1 %');
-  gauge(g, 405, 90, 56, e2.n1 / 105, e2.n1.toFixed(1), 'N1 %');
-  text(g, DETENTS[s.throttle[0]], 135, 160, COL.C, 15, 'center');
-  text(g, DETENTS[s.throttle[1]], 405, 160, COL.C, 15, 'center');
+  gauge(g, 88, 90, 56, e1.n1 / 105, e1.n1.toFixed(1), 'N1 %');
+  gauge(g, 452, 90, 56, e2.n1 / 105, e2.n1.toFixed(1), 'N1 %');
+  text(g, leverLabel(s, s.throttle[0]), 88, 160, COL.C, 15, 'center');
+  text(g, leverLabel(s, s.throttle[1]), 452, 160, COL.C, 15, 'center');
   const row = (label: string, a: string, b: string, y: number, ca = COL.G, cb = COL.G) => {
     text(g, a, 205, y, ca, 18, 'right');
     text(g, label, W / 2, y, '#fff', 15, 'center');
@@ -467,60 +466,81 @@ function drawMap(g: G, x0: number, y0: number, w: number, h: number, s: SimState
   g.clip();
   g.fillStyle = '#04070b';
   g.fillRect(x0, y0, w, h);
-  const legs = planLegs(s.fms.act);
-  const active = legs[Math.max(s.fms.activeLeg, legs.length > 1 ? 1 : 0)];
-  const nextD = active ? distanceNm(f, active) : 10;
-  const ranges = [5, 10, 25, 50, 100, 200];
-  const range = f.onGround && nextD < 5 ? 5 : ranges.find((r) => r >= nextD * 1.25) ?? 200;
+  const leg = activeLeg(s.fms);
+  const legs = leg?.legs ?? [];
+  const nextD = leg ? distanceNm(f, leg.to) : 0;
+  const range = mapRange(s);
+  const format = MAP_FORMATS[s.map.format] ?? 'ARC';
+  const arc = format === 'ARC';
+  const plan = format === 'PLAN';
   const ox = x0 + w / 2,
-    oy = y0 + h - 40,
-    rpx = h - 70;
+    oy = arc ? y0 + h - 40 : y0 + h / 2 + 14,
+    rpx = arc ? h - 70 : h / 2 - 42;
   const scale = rpx / range;
+  const centre = plan && leg ? leg.to : f;
+  const up = plan ? 0 : f.hdg; // heading-up: a fix at bearing b is drawn at (b − heading)
   const toXY = (p: { lat: number; lon: number }) => {
-    const { e, n } = localEN(f, p);
-    const a = rad(f.hdg); // heading-up: a fix at bearing b is drawn at (b − heading)
+    const { e, n } = localEN(centre, p);
+    const a = rad(up);
     const ex = (e / 1852) * scale,
       ny = (n / 1852) * scale;
     return { x: ox + ex * Math.cos(a) - ny * Math.sin(a), y: oy - (ex * Math.sin(a) + ny * Math.cos(a)) };
   };
-  // Range arcs.
+  // Range arcs or rings, with the compass.
   g.strokeStyle = '#3c4652';
   g.lineWidth = 2;
   g.beginPath();
-  g.arc(ox, oy, rpx, Math.PI * 1.15, Math.PI * 1.85);
+  if (arc) g.arc(ox, oy, rpx, Math.PI * 1.15, Math.PI * 1.85);
+  else g.arc(ox, oy, rpx, 0, Math.PI * 2);
   g.stroke();
   g.setLineDash([6, 8]);
   g.beginPath();
-  g.arc(ox, oy, rpx / 2, Math.PI * 1.1, Math.PI * 1.9);
+  if (arc) g.arc(ox, oy, rpx / 2, Math.PI * 1.1, Math.PI * 1.9);
+  else g.arc(ox, oy, rpx / 2, 0, Math.PI * 2);
   g.stroke();
   g.setLineDash([]);
-  text(g, String(range), ox - rpx * 0.6, oy - rpx * 0.82, '#9aa4b0', 15, 'center');
-  text(g, String(range / 2), ox - rpx * 0.31, oy - rpx * 0.42, '#9aa4b0', 13, 'center');
-  // Airports.
-  const route = currentRoute();
-  for (const a of [route.origin, route.dest]) {
-    const id = a.ident;
-    const p = toXY(a);
-    g.strokeStyle = COL.C;
+  for (let a = 0; a < 360; a += 10) {
+    const rel = ((a - up + 540) % 360) - 180;
+    if (arc && Math.abs(rel) > 60) continue;
+    const [sx, sy] = [Math.sin(rad(rel)), -Math.cos(rad(rel))];
+    const l = a % 30 ? 6 : 11;
     g.beginPath();
-    g.arc(p.x, p.y, 7, 0, Math.PI * 2);
+    g.moveTo(ox + sx * rpx, oy + sy * rpx);
+    g.lineTo(ox + sx * (rpx - l), oy + sy * (rpx - l));
     g.stroke();
-    text(g, id, p.x + 10, p.y + 12, COL.C, 14);
+    if (a % 30 === 0) text(g, a % 90 ? String(a / 10) : 'NESW'[a / 90], ox + sx * (rpx - 22), oy + sy * (rpx - 22), '#c3ccd6', 14, 'center');
   }
-  // Route.
-  for (let i = 1; i < legs.length; i++) {
-    const a = toXY(legs[i - 1]),
-      b = toXY(legs[i]);
-    g.strokeStyle = legs[i] === active ? COL.M : '#fff';
-    g.lineWidth = legs[i] === active ? 3 : 2;
+  text(g, String(range), ox - rpx * (arc ? 0.6 : 0.74), oy - rpx * (arc ? 0.82 : 0.74), COL.C, 16, 'center');
+  text(g, String(range / 2), ox - rpx * (arc ? 0.31 : 0.4), oy - rpx * (arc ? 0.42 : 0.4), '#9aa4b0', 13, 'center');
+  // Airports.
+  if (s.map.airports) {
+    const route = currentRoute();
+    for (const a of AIRPORTS) {
+      const own = a === route.origin || a === route.dest;
+      if (!own && (range > 100 || distanceNm(centre, a) > range * 1.5)) continue;
+      const p = toXY(a);
+      const c = own ? COL.C : '#3b8ea0';
+      g.strokeStyle = c;
+      g.beginPath();
+      g.arc(p.x, p.y, own ? 7 : 5, 0, Math.PI * 2);
+      g.stroke();
+      text(g, a.ident, p.x + 10, p.y + 12, c, own ? 14 : 12);
+    }
+  }
+  // Route; a DIRECT TO starts where it was pressed.
+  const line = (a: { x: number; y: number }, b: { x: number; y: number }, active: boolean) => {
+    g.strokeStyle = active ? COL.M : '#fff';
+    g.lineWidth = active ? 3 : 2;
     g.beginPath();
     g.moveTo(a.x, a.y);
     g.lineTo(b.x, b.y);
     g.stroke();
-  }
+  };
+  for (let i = 1; i < legs.length; i++) if (i !== leg!.index) line(toXY(legs[i - 1]), toXY(legs[i]), false);
+  if (leg?.from) line(toXY(leg.from), toXY(leg.to), true);
   for (const l of legs) {
     const p = toXY(l);
-    const c = l === active ? COL.M : '#fff';
+    const c = l === leg!.to ? COL.M : '#fff';
     g.fillStyle = c;
     g.beginPath();
     g.moveTo(p.x, p.y - 6);
@@ -530,19 +550,26 @@ function drawMap(g: G, x0: number, y0: number, w: number, h: number, s: SimState
     g.closePath();
     g.fill();
     text(g, l.ident, p.x + 9, p.y - 10, c, 14);
+    if (s.map.data && l.alt) text(g, `${l.alt.ft}${l.alt.kind === '@' ? '' : l.alt.kind}`, p.x + 9, p.y + 6, COL.C, 12);
   }
   // Own ship.
+  const me = toXY(f);
+  g.save();
+  g.translate(me.x, me.y);
+  g.rotate(rad(f.hdg - up));
   g.fillStyle = '#fff';
   g.beginPath();
-  g.moveTo(ox, oy - 16);
-  g.lineTo(ox - 10, oy + 10);
-  g.lineTo(ox, oy + 4);
-  g.lineTo(ox + 10, oy + 10);
+  g.moveTo(0, -16);
+  g.lineTo(-10, 10);
+  g.lineTo(0, 4);
+  g.lineTo(10, 10);
   g.closePath();
   g.fill();
-  text(g, `HDG UP  ${String(Math.round(f.hdg) % 360).padStart(3, '0')}°`, x0 + 10, y0 + 16, '#fff', 14);
+  g.restore();
+  text(g, plan ? 'PLAN  NORTH UP' : `${format}  HDG ${String(Math.round(f.hdg) % 360 || 360).padStart(3, '0')}°`, x0 + 10, y0 + 16, '#fff', 14);
+  text(g, `RANGE ${range}${s.map.range ? '' : ' AUTO'}`, x0 + 10, y0 + 36, COL.C, 14);
   text(g, 'EXAMPLE NAV DATA', x0 + w - 10, y0 + 16, COL.Y, 12, 'right');
-  if (active) text(g, `${active.ident} ${nextD.toFixed(1)} NM`, x0 + w - 10, y0 + 36, COL.M, 15, 'right');
+  if (leg) text(g, `${leg.direct ? 'DIR ' : ''}${leg.to.ident} ${nextD.toFixed(1)} NM`, x0 + w - 10, y0 + 36, COL.M, 15, 'right');
   g.restore();
 }
 

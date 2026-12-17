@@ -17,7 +17,7 @@
       "expect": {
         "fgc.hdgBug": "{vectorHdg}"
       },
-      "why": "Set the bug first, then select the mode."
+      "why": "The bug is the heading the autopilot will turn to. Set it first: otherwise it turns to the old value as soon as you select the mode."
     },
     {
       "id": "hdg_mode",
@@ -29,7 +29,7 @@
       "expect": {
         "fgc.lat": "HDG"
       },
-      "why": "HDG steers to the heading bug."
+      "why": "HDG steers to the heading bug: the simplest way to follow a heading from air traffic control."
     },
     {
       "id": "alt_set",
@@ -89,7 +89,7 @@
       "expect": {
         "fgc.lat": "NAV"
       },
-      "why": "NAV follows the magenta FMS route (NAV source FMS1)."
+      "why": "NAV follows the magenta route from the FMS, so you no longer have to turn at each waypoint yourself."
     },
     {
       "id": "level",
@@ -123,7 +123,7 @@
       "expect": {
         "fgc.altSel": "{crzAlt}"
       },
-      "why": "Set the new altitude first…"
+      "why": "The climb stops at the altitude set here. Set it first: without a higher target the next climb mode would have nothing to climb to."
     },
     {
       "id": "flc2",
@@ -135,7 +135,7 @@
       "expect": {
         "fgc.vert": "FLC"
       },
-      "why": "…then choose the climb mode."
+      "why": "FLC holds your speed with the pitch while the engines give climb thrust, so the aircraft cannot become too slow in the climb."
     },
     {
       "id": "spd250",
@@ -147,7 +147,7 @@
       "expect": {
         "fgc.spd": 250
       },
-      "why": "Faster climb speed above 10,000 ft."
+      "why": "Above 10,000 ft the 250 kt limit no longer applies, and jets climb more efficiently at a higher speed."
     }
   ]
 }

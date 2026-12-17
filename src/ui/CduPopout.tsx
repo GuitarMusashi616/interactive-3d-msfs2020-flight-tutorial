@@ -61,13 +61,18 @@ const MCDU_NUM: [CduKey, string][] = [...NUM.slice(0, 12), ['DIV', '/'], ['SP', 
 /** LSKs line up with the CDU's data lines (rows 2, 4 … 12 of 14). */
 const lskPos = (i: number): CSSProperties => ({ top: `${((2 * (i + 1) + 0.5) / 14) * 100}%` });
 
+/** Are key presses going to the CDU? (Then they don't fly the aircraft.) */
+export function cduKeyboardOn(): boolean {
+  const t = useTrainer.getState();
+  return t.cduFocused || (currentStep(t)?.kind === 'cdu' && t.modelStatus === 'ready' && !t.inspector && !useConfig.getState().menuOpen);
+}
+
 /** Global keyboard → CDU: during every CDU step, or while the CDU is focused (click its screen or the pop-out). */
 export function useCduKeyboard() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = useTrainer.getState();
-      const typing = currentStep(t)?.kind === 'cdu' && t.modelStatus === 'ready' && !t.inspector && !useConfig.getState().menuOpen;
-      if (!t.cduFocused && !typing) return;
+      if (!cduKeyboardOn()) return;
       const el = e.target as HTMLElement | null;
       if (el && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
       // Someone who tabbed to a button presses it with Enter / Space.

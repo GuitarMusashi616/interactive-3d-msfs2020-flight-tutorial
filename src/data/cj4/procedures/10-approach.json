@@ -61,7 +61,7 @@
       "expect": {
         "fgc.lat": "LOC"
       },
-      "why": "Green = active, white = armed."
+      "why": "The localizer is a radio beam along the runway centreline. Green LOC means the autopilot has it and follows it (white = still waiting)."
     },
     {
       "id": "flaps15",
@@ -73,7 +73,7 @@
       "expect": {
         "flaps": 15
       },
-      "why": "First stage of slowing down for landing."
+      "why": "Flaps give lift at lower speed, so you can slow down step by step instead of all at once."
     },
     {
       "id": "gs",
@@ -86,7 +86,7 @@
       "expect": {
         "fgc.vert": "GS"
       },
-      "why": "The autopilot now flies down the 3° glide path."
+      "why": "The autopilot now follows the radio beam down at 3° to the touchdown zone of the runway."
     },
     {
       "id": "gear",
@@ -98,7 +98,7 @@
       "expect": {
         "gear": "DOWN"
       },
-      "why": "Gear down at glideslope capture."
+      "why": "The gear is needed for landing, and its drag keeps the speed from rising as the nose goes down on the glideslope."
     },
     {
       "id": "flaps35",
@@ -110,7 +110,7 @@
       "expect": {
         "flaps": 35
       },
-      "why": "Landing flaps."
+      "why": "Full flaps allow the slowest approach speed and so the shortest landing."
     },
     {
       "id": "missed",
@@ -122,7 +122,7 @@
       "expect": {
         "fgc.altSel": "{cfAlt}"
       },
-      "why": "If you go around, the FD climbs to this altitude."
+      "why": "If you cannot land, you climb straight away. With the altitude already set, there is one thing less to do in a busy moment."
     },
     {
       "id": "speed",

@@ -76,3 +76,11 @@ export const PROFILES: Record<AircraftId, AircraftProfile> = {
 };
 
 export const AIRCRAFT_IDS = Object.keys(PROFILES) as AircraftId[];
+
+/** "CLB", or "CRU +40 %" between two detents. */
+export function leverLabel(s: { aircraft: AircraftId }, v: number): string {
+  const names = PROFILES[s.aircraft].detents;
+  const i = Math.floor(v + 0.001);
+  const part = Math.round((v - i) * 100);
+  return part > 0 ? `${names[i]} +${part} %` : names[i];
+}

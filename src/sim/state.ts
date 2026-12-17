@@ -113,6 +113,8 @@ export interface AbSystems {
   masterCaution: boolean;
   /** Seconds since the AP was disconnected by the pilot (cavalry charge plays ~1.5 s). */
   apDiscAt: number;
+  /** VR now, for messages (either aircraft; 0 before the first tick). */
+  vrNow: number;
 }
 
 export interface SimState {
@@ -122,7 +124,7 @@ export interface SimState {
   ab: AbSystems;
   lights: { beacon: boolean; nav: boolean; taxi: boolean; logo: boolean; strobe: boolean; landing: boolean; seatbelt: boolean; wing: boolean };
   eng: [Engine, Engine];
-  /** Throttle detent index per lever (see the aircraft profile's detents). */
+  /** Throttle detent index per lever (see the aircraft profile's detents); fractions are between detents. */
   throttle: [number, number];
   /** Flap lever position (CJ4: 0 / 15 / 35 degrees; A320: 0..4 = 0, 1, 2, 3, FULL). */
   flaps: number;
@@ -135,6 +137,18 @@ export interface SimState {
   flight: Flight;
   fms: FmsState;
   yokeHidden: [boolean, boolean];
+  /** CJ4 MFD map: range in NM (0: automatic), format, what is shown on it. */
+  map: { range: number; format: number; airports: boolean; data: boolean };
+  /** Flight controls, in degrees: stick / yoke (+ back, + right), rudder and nose wheel (+ right); brake 0..1. */
+  input: { pitch: number; roll: number; yaw: number; brake: number };
+  /** The pilot moved the stick in flight: the trainer no longer follows the flight director for them. */
+  manual: boolean;
+  /** Lessons: with the autopilot off, the trainer follows the flight director until the stick is moved. */
+  assist: boolean;
+  /** Set after a landing: the taxi route leads to the stand, from `from` metres along the runway. */
+  taxi: { arrived: boolean; slow: boolean; from: number };
+  /** The last touchdown (ft/min, gear down). */
+  landing: { vs: number; gear: boolean } | null;
   /** Bumped on every user-caused change, so the trainer can tell user changes from ticks. */
   userRev: number;
   /** Simulated seconds since the flight was loaded (sound / blink timing). */
@@ -170,6 +184,7 @@ export function initialAb(): AbSystems {
     retarded: false,
     masterCaution: false,
     apDiscAt: -99,
+    vrNow: 0,
   };
 }
 
@@ -230,6 +245,12 @@ export function baseState(aircraft: AircraftId, fms: FmsState = initialFms(aircr
     },
     fms,
     yokeHidden: [false, false],
+    map: { range: 0, format: 0, airports: true, data: true },
+    input: { pitch: 0, roll: 0, yaw: 0, brake: 0 },
+    manual: false,
+    assist: true,
+    taxi: { arrived: false, slow: false, from: 0 },
+    landing: null,
     userRev: 0,
     t: 0,
   };
@@ -243,6 +264,9 @@ export interface ActionInput {
   node: string;
   dir?: 1 | -1;
   fast?: boolean;
+  shift?: boolean;
+  /** Size of the move, or the new position (flight-control pad and keyboard). */
+  value?: number;
 }
 export interface ControlAction {
   click?: (s: S, a: ActionInput) => string | void;

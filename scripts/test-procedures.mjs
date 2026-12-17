@@ -50,6 +50,8 @@ function tryAction(s, step) {
     st.getState().apply(id, 'click', { node: control(id).nodes[0] });
     st.getState().tick(0.05);
   }
+  // Pulling the stick takes a moment to lift the nose.
+  if (targets.some((t) => t === 'yoke' || t === 'sidestick')) for (let i = 0; i < 60 && !ok(); i++) st.getState().tick(0.1);
   if (ok()) return { ok: true, state: sim.getSimState(), how: targets.map((t) => `${t}:click`).join(' ') };
   st.getState().replace(s);
   // Per target: click / rclick / wheel until this target's part of the expectation (or all) holds.
@@ -118,7 +120,7 @@ for (const aircraft of AIRCRAFT) {
           else {
             let t = s;
             let ok = false;
-            for (let k = 0; k < 120 && !ok; k++) {
+            for (let k = 0; k < 260 && !ok; k++) {
               t = tick(t, 5);
               ok = sim.checkExpect(t, step.expect).ok;
             }

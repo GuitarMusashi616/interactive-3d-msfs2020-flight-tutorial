@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import type { AircraftId } from '../config';
 import { A320_SCREENS, SCREEN_IDS, screenMaterial, type ScreenId } from '../displays/displays';
+import { MAP_RANGES, mapRange } from '../sim/cj4';
 import { DETENT_ANIM, type SimState } from '../sim/sim';
 
 /** Big controls that stand in front of others: what they cover can be clicked through them. */
@@ -26,6 +27,11 @@ export interface CockpitConfig {
   instant?: Set<string>;
 }
 
+/** Value for a lever between two detents. */
+const between = (at: readonly number[], v: number) => {
+  const i = Math.min(Math.floor(v), at.length - 2);
+  return at[i] + (at[i + 1] - at[i]) * (v - i);
+};
 const knob = (v: number, step: number, detents = 36) => ((((v / step) % detents) + detents) % detents) / detents;
 
 // ---------------------------------------------------------------- CJ4
@@ -61,11 +67,12 @@ const CJ4: CockpitConfig = {
    * StickForeAft anims show at zero input (ANIM_LENGTH 200, bias 100).
    */
   anims: (s) => ({
-    HANDLING_YOKE_Lever_StickLR: 0.5,
-    HANDLING_YOKE_Lever_StickForeAft: 0.5,
+    HANDLING_YOKE_Lever_StickLR: 0.5 + s.input.roll / 80,
+    HANDLING_YOKE_Lever_StickForeAft: 0.5 + s.input.pitch / 80,
+    HANDLING_RudderPedals: 0.5 + s.input.yaw / 130,
     HANDLING_Lever_Flaps: s.flaps === 0 ? 0 : s.flaps === 15 ? 0.5 : 1,
-    ENGINE_Lever_Throttle_1: DETENT_ANIM[s.throttle[0]] ?? 0,
-    ENGINE_Lever_Throttle_2: DETENT_ANIM[s.throttle[1]] ?? 0,
+    ENGINE_Lever_Throttle_1: between(DETENT_ANIM, s.throttle[0]),
+    ENGINE_Lever_Throttle_2: between(DETENT_ANIM, s.throttle[1]),
     LANDING_GEAR_Lever_Gear: s.gear === 'DOWN' ? 1 : 0,
     LANDING_GEAR_Switch_ParkingBrake: s.parkBrake ? 1 : 0,
     ELECTRICAL_Switch_Battery_Master_1: s.elec.battery === 'ON' ? 0 : s.elec.battery === 'OFF' ? 0.5 : 1,
@@ -76,8 +83,9 @@ const CJ4: CockpitConfig = {
     AUTOPILOT_Knob_SpeedMach: knob(s.fgc.spd, 1),
     AUTOPILOT_Knob_Course_1: knob(s.fgc.crs1, 1),
     AUTOPILOT_Knob_Baro_1: knob(Math.round(s.fgc.baro * 100), 1),
+    MFD_Knob_Range_1: knob(MAP_RANGES.indexOf(mapRange(s)), 1, 12),
   }),
-  instant: new Set(['AUTOPILOT_Knob_Heading', 'AUTOPILOT_Knob_Altitude', 'AUTOPILOT_Knob_SpeedMach', 'AUTOPILOT_Knob_Course_1', 'AUTOPILOT_Knob_Baro_1']),
+  instant: new Set(['MFD_Knob_Range_1', 'AUTOPILOT_Knob_Heading', 'AUTOPILOT_Knob_Altitude', 'AUTOPILOT_Knob_SpeedMach', 'AUTOPILOT_Knob_Course_1', 'AUTOPILOT_Knob_Baro_1']),
 };
 
 // ---------------------------------------------------------------- A320
@@ -141,7 +149,7 @@ const ndMode = (s: SimState) => s.ab.ndMode / 4;
 const ndRange = (s: SimState) => Math.max(0, [10, 20, 40, 80, 160, 320].indexOf(s.ab.ndRange)) / 5;
 /** Throttle travel: TLA −20° (full reverse) … 0 IDLE … 25 CL … 35 FLX/MCT … 45 TOGA over the clip. */
 const TLA = [-20, 0, 25, 35, 45];
-const thr = (d: number) => ((TLA[d] ?? 0) + 20) / 65;
+const thr = (d: number) => (between(TLA, d) + 20) / 65;
 const recently = (s: SimState, t: number, secs: number) => t > 0 && s.t - t < secs;
 
 const A320: CockpitConfig = {
@@ -203,8 +211,9 @@ const A320: CockpitConfig = {
     ),
   },
   anims: (s) => ({
-    SIDE_STICK_PITCH_CPT: 0.5,
-    SIDE_STICK_ROLL_CPT: 0.5,
+    SIDE_STICK_PITCH_CPT: 0.5 + s.input.pitch / 70,
+    SIDE_STICK_ROLL_CPT: 0.5 + s.input.roll / 70,
+    TILLERS: 0.5 + (s.flight.onGround ? s.input.yaw / 130 : 0),
     THR_1: thr(s.throttle[0]),
     THR_2: thr(s.throttle[1]),
     FLAPS: s.flaps / 4,

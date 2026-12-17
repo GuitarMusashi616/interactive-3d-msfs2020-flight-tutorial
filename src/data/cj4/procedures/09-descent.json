@@ -54,7 +54,7 @@
     {
       "id": "idle",
       "title": "Throttles to IDLE",
-      "instruction": "Pull both throttles back to IDLE (right-click each).",
+      "instruction": "Pull both throttles back to IDLE (right-click: they move together).",
       "targets": [
         "throttle_l",
         "throttle_r"
@@ -96,7 +96,7 @@
         "flight.vs": 0
       },
       "detail": "About 6–7 minutes: use ⏱ 8× or 16×.",
-      "why": "Constraints keep you on the published profile."
+      "why": "Altitude constraints keep you above terrain and clear of other traffic. Being level here also puts you below the glideslope, where you want to intercept it."
     }
   ]
 }

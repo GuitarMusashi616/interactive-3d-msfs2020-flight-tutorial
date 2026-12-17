@@ -18,7 +18,7 @@
         "fgc.altSel": "{cfAlt}"
       },
       "detail": "Shift + scroll = 1,000 ft steps.",
-      "why": "The aircraft never descends below the FCU altitude."
+      "why": "Like the climb, the descent stops at this altitude: set it first, and the aircraft cannot descend lower than you are cleared."
     },
     {
       "id": "push",
@@ -49,7 +49,7 @@
         "fms.activeLeg": "{todLeg}"
       },
       "detail": "A few minutes at cruise first: use ⏱ 8× or 16×.",
-      "why": "The A/THR reduces to idle; pitch follows the path."
+      "why": "From here the aircraft can glide down to the approach with the engines at idle, which uses the least fuel. Pitch follows the path."
     },
     {
       "id": "spd",
@@ -59,7 +59,7 @@
       "frame": [
         "display.pfd1"
       ],
-      "why": "Speed limit 250 kt below 10,000 ft (example)."
+      "why": "Below 10,000 ft the limit is usually 250 kt: there is more traffic and birds are a danger."
     },
     {
       "id": "ls",
@@ -71,7 +71,7 @@
       "expect": {
         "fgc.ls": true
       },
-      "why": "Prepare to monitor the localizer and glideslope."
+      "why": "LS shows the localizer and glideslope scales on the PFD, so you can see how well the aircraft is lined up with the runway."
     },
     {
       "id": "level",
@@ -93,7 +93,7 @@
         "flight.vs": 0
       },
       "detail": "About 6–8 minutes: use ⏱ 8× or 16×.",
-      "why": "Constraints keep you on the published profile."
+      "why": "Altitude constraints keep you above terrain and clear of other traffic. Being level here also puts you below the glideslope, where you want to intercept it."
     }
   ]
 }

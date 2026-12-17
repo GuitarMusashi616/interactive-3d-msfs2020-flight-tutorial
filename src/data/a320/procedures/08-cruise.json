@@ -24,7 +24,7 @@
         "flight.vs": 0,
         "fms.ab.phase": "CRUISE"
       },
-      "why": "Managed speed changes to the cruise Mach / speed."
+      "why": "The aircraft levels off by itself and the managed speed changes to the economical cruise Mach number."
     },
     {
       "id": "fpln",
@@ -40,7 +40,7 @@
       "expect": {
         "fms.page": "AFPLN"
       },
-      "why": "Prepare the arrival well before the top of descent."
+      "why": "The descent is planned backwards from the runway. The computer can only do this if the arrival is entered well before the top of descent."
     },
     {
       "id": "dest",
@@ -73,7 +73,7 @@
       "expect": {
         "fms.page": "ARRIVALA"
       },
-      "why": "Approaches, VIAs (transitions) and STARs for {dest}."
+      "why": "This page lists the approaches, transitions (VIAs) and arrival routes (STARs) published for {dest}."
     },
     {
       "id": "appr",
@@ -158,7 +158,7 @@
       "expect": {
         "fms.ab.apprQnh": "{qnh}"
       },
-      "why": "Destination QNH from the ATIS (example)."
+      "why": "The altimeter needs the air pressure at the destination: a wrong value by 10 hPa puts you about 280 ft too high or too low. (Example value.)"
     },
     {
       "id": "dh",
@@ -175,7 +175,7 @@
       "expect": {
         "fms.ab.dh": "{dh}"
       },
-      "why": "Decision height for the ILS (example)."
+      "why": "At this height above the runway you must see the runway, or go around. The aircraft calls it out. (Example value.)"
     },
     {
       "id": "vapp",
@@ -185,7 +185,7 @@
       "frame": [
         "cdu.screen"
       ],
-      "why": "VAPP = VLS + 5 kt (calm wind)."
+      "why": "VAPP is the speed you fly on final approach: the lowest safe speed (VLS) plus 5 kt reserve in calm wind."
     }
   ]
 }

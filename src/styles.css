@@ -485,6 +485,31 @@ kbd {
   gap: 3px;
   font-size: 13px;
 }
+.speed input {
+  width: 50px;
+  padding: 3px 5px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+}
+.app-mobile .speed input {
+  min-height: 42px;
+  font-size: 16px;
+}
+.map-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+}
+.map-controls b {
+  min-width: 48px;
+  text-align: center;
+  font-weight: 600;
+}
 .speed select {
   background: var(--panel-2);
   border: 1px solid var(--line);

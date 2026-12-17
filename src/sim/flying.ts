@@ -40,6 +40,9 @@ export interface Performance {
   climbN1: number;
   /** Climb rate (ft/min) at climb thrust, clean, at its climb speed, by altitude. */
   climb: [number, number][];
+  climbSpeed: (alt: number) => number;
+  /** Heavier or lighter than usual: factor on the climb rate. */
+  climbFactor?: (s: S) => number;
   /** Best-glide speed (kt) and lift / drag ratio there. */
   glideSpeed: number;
   glide: number;
@@ -50,25 +53,51 @@ export interface Performance {
   maxSpeed: number;
 }
 
-/** Sink rate (ft/min) of the aircraft with no thrust. */
-function sink(p: Performance, s: S): number {
-  const v = Math.max(60, s.flight.ias);
+/** Sink rate (ft/min) at a speed with no thrust. */
+function sink(p: Performance, v: number, extra: number): number {
   const r = v / p.glideSpeed;
-  return ((v * FPM_PER_KT) / p.glide) * (0.5 * (r * r + 1 / (r * r)) + p.extraDrag(s));
+  return ((v * FPM_PER_KT) / p.glide) * (0.5 * (r * r + 1 / (r * r)) + extra);
+}
+const drag = (p: Performance, s: S) => sink(p, Math.max(60, s.flight.ias), p.extraDrag(s));
+/** What climb thrust is worth (ft/min), drag not counted. */
+function climbThrust(p: Performance, s: S): number {
+  const alt = s.flight.alt;
+  return lerp(p.climb, alt) * (p.climbFactor?.(s) ?? 1) + sink(p, p.climbSpeed(alt), 0);
 }
 
 /** Climb rate (ft/min) this thrust can hold at the present speed; negative when it cannot hold level flight. */
 export function climbCapability(model: AircraftModel, s: S, n1: number): number {
   const p = model.performance;
-  const drag = sink(p, s);
-  const thrust = clamp((n1 - p.idleN1) / (p.climbN1 - p.idleN1), 0, 1.15) ** 1.25;
-  const clean = (p.glideSpeed * FPM_PER_KT) / p.glide;
-  return (lerp(p.climb, s.flight.alt) + clean * 1.1) * thrust - drag;
+  return climbThrust(p, s) * clamp((n1 - p.idleN1) / (p.climbN1 - p.idleN1), 0, 1.15) ** 2 - drag(p, s);
 }
+
+/** The N1 that holds this climb rate (ft/min) at the present speed. */
+export function thrustFor(model: AircraftModel, s: S, vs: number): number {
+  const p = model.performance;
+  return p.idleN1 + (p.climbN1 - p.idleN1) * Math.sqrt(clamp((vs + drag(p, s)) / climbThrust(p, s), 0, 1.15));
+}
+
+/** ft/min that cost one knot per second. */
+const perKnot = (s: S) => (FPM_PER_KT * Math.max(80, s.flight.gs)) / 19.05;
 
 /** Speed change (kt/s) when climbing at `vs` with this thrust. */
 export function acceleration(model: AircraftModel, s: S, n1: number, vs = s.flight.vs): number {
-  return clamp((19.05 * (climbCapability(model, s, n1) - vs)) / (FPM_PER_KT * Math.max(80, s.flight.gs)), -5, 4);
+  return clamp((climbCapability(model, s, n1) - vs) / perKnot(s), -5, 4);
+}
+
+/**
+ * The modes that hold a speed with the pitch (FLC, CLB, SRS): the thrust decides how fast it climbs or
+ * descends. Too little of it and the climb stops, rather than the speed being held by magic.
+ */
+export function speedOnPitch(model: AircraftModel, s: S, n1: number, speed: number, up: boolean): number {
+  const can = climbCapability(model, s, n1);
+  const vs = can - clamp((speed - s.flight.ias) * 0.2, -1.5, 1.2) * perKnot(s);
+  return up ? clamp(vs, Math.max(0, can) * 0.25, 6000) : clamp(vs, -6000, -300);
+}
+
+/** Autothrust: the N1 that brings the aircraft to a speed and keeps it there. */
+export function thrustForSpeed(model: AircraftModel, s: S, speed: number): number {
+  return thrustFor(model, s, s.flight.vs + clamp((speed - s.flight.ias) * 0.15, -1.5, 1.2) * perKnot(s));
 }
 
 /** The pilot flies: the autopilot is off, and nobody follows the flight director for them. */
@@ -123,11 +152,13 @@ function stick(s: S, axis: 'pitch' | 'roll', amount: number): string | void {
   return msg;
 }
 
-/** Pulling / pushing on the yoke or sidestick itself. Right-click or scroll down pushes; Shift + scroll banks. */
+/**
+ * Pulling / pushing on the yoke or sidestick itself; right-click pushes. The mouse wheel does nothing
+ * here on purpose: it zooms, and the yoke fills so much of the view that it was moved by accident.
+ */
 export const stickAction: ControlAction = {
   click: (s) => stick(s, 'pitch', STICK_STEP),
   rclick: (s) => stick(s, 'pitch', -STICK_STEP),
-  wheel: (s, a) => (a.shift ? stick(s, 'roll', (a.dir ?? 1) * STICK_STEP) : stick(s, 'pitch', -(a.dir ?? 1) * STICK_STEP)),
 };
 
 /** Throttle / thrust levers: a click moves one detent, fine moves stop in between. */

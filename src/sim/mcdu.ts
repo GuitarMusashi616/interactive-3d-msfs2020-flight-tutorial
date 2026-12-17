@@ -7,11 +7,13 @@
 import { produce, type Draft } from 'immer';
 import { APPROACHES, AIRWAYS, SIDS, bearingDeg, distanceNm, findAirport, findFix, formatLatLon } from './navdb';
 import {
+  activatePlan,
   approachOf,
   emptyPlan,
   planDistance,
   planLegs,
   sidOf,
+  startDirect,
   workingPlan,
   type AltConstraint,
   type CduKey,
@@ -64,8 +66,11 @@ export function abManagedSpeed(f: FmsState, alt: number, flaps: number, v2: numb
     return Math.max(vapp, 210);
   }
   if (alt < 10000) return 250;
-  return p === 'DESCENT' ? 290 : 290;
+  return climbSpeedA320(alt);
 }
+
+/** 250 kt below 10,000 ft, then 290 kt, and less in thin air (about Mach 0.78). */
+export const climbSpeedA320 = (alt: number) => Math.round(alt < 10000 ? 250 : Math.min(290, 290 - (alt - 29000) * 0.0043));
 
 // ───────────────────────────── helpers ─────────────────────────────
 
@@ -127,7 +132,7 @@ export function abFplnRows(plan: Plan): FplnRowA[] {
 
 // ───────────────────────────── LSK handling ─────────────────────────────
 
-function lsk(f: D, side: 'L' | 'R', n: number, _ctx: FmsContext) {
+function lsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
   const s = f.scratch;
   const clr = s === 'CLR';
   const plan = workingPlan(f as FmsState);
@@ -146,6 +151,7 @@ function lsk(f: D, side: 'L' | 'R', n: number, _ctx: FmsContext) {
         f.act = { ...emptyPlan(), origin: m[1], dest: m[2] };
         f.mod = null;
         f.activeLeg = 0;
+        f.direct = null;
         return;
       }
       if (side === 'L' && n === 3) {
@@ -195,7 +201,7 @@ function lsk(f: D, side: 'L' | 'R', n: number, _ctx: FmsContext) {
       return;
     }
     case 'AFPLN':
-      return fplnLsk(f, side, n);
+      return fplnLsk(f, side, n, ctx);
     case 'LATREV': {
       if (n === 6 && side === 'L') return go(f, 'AFPLN');
       if (ab.latRevKind === 'origin' && side === 'L' && n === 1) {
@@ -229,7 +235,7 @@ function lsk(f: D, side: 'L' | 'R', n: number, _ctx: FmsContext) {
           if (f.mod) f.mod = null;
           return go(f, 'AFPLN');
         }
-        if (f.mod) return insertTmpy(f);
+        if (f.mod) return insertTmpy(f, ctx);
         return;
       }
       if (side !== 'L' || n < 2) return;
@@ -268,7 +274,7 @@ function lsk(f: D, side: 'L' | 'R', n: number, _ctx: FmsContext) {
           if (f.mod) f.mod = null;
           return go(f, 'AFPLN');
         }
-        if (f.mod) return insertTmpy(f);
+        if (f.mod) return insertTmpy(f, ctx);
         return;
       }
       if (side !== 'L' || n < 2) return;
@@ -301,7 +307,7 @@ function lsk(f: D, side: 'L' | 'R', n: number, _ctx: FmsContext) {
           f.mod = null;
           return go(f, 'AFPLN');
         }
-        if (f.mod) return insertTmpy(f);
+        if (f.mod) return insertTmpy(f, ctx);
         return;
       }
       if (n !== 1) return;
@@ -415,7 +421,7 @@ function lsk(f: D, side: 'L' | 'R', n: number, _ctx: FmsContext) {
     }
     case 'ADIR': {
       const legs = planLegs(f.act);
-      if (n === 6 && side === 'R' && f.pendingDirect != null) return insertTmpy(f);
+      if (n === 6 && side === 'R' && f.pendingDirect != null) return insertTmpy(f, ctx);
       if (n === 6 && side === 'L') {
         f.pendingDirect = null;
         return go(f, 'AFPLN');
@@ -439,19 +445,9 @@ function lsk(f: D, side: 'L' | 'R', n: number, _ctx: FmsContext) {
   }
 }
 
-function insertTmpy(f: D) {
-  if (f.pendingDirect != null) {
-    f.activeLeg = f.pendingDirect;
-    f.pendingDirect = null;
-    go(f, 'AFPLN');
-    return;
-  }
-  if (f.mod) {
-    f.act = f.mod;
-    f.mod = null;
-    const n = planLegs(f.act as Plan).length;
-    if (f.activeLeg >= n) f.activeLeg = Math.max(0, n - 1);
-  }
+function insertTmpy(f: D, ctx: FmsContext) {
+  if (f.pendingDirect != null) startDirect(f, ctx);
+  else activatePlan(f);
   go(f, 'AFPLN');
 }
 
@@ -461,14 +457,14 @@ export function fplnStart(f: FmsState, rows: FplnRowA[]): number {
   return Math.max(0, from) + f.ab.scroll;
 }
 
-function fplnLsk(f: D, side: 'L' | 'R', n: number) {
+function fplnLsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
   const plan = workingPlan(f as FmsState);
   if (n === 6) {
     if (f.mod && side === 'L') {
       f.mod = null;
       return;
     }
-    if (f.mod && side === 'R') return insertTmpy(f);
+    if (f.mod && side === 'R') return insertTmpy(f, ctx);
     if (side === 'L' && plan.dest) {
       // The DEST line: lateral revision at the destination (arrival).
       f.ab.latRev = plan.dest;

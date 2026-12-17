@@ -7,13 +7,14 @@
 import { create } from 'zustand';
 import { produce } from 'immer';
 import { currentAircraft, getFlight, type AircraftId } from '../config';
-import { bearingDeg, distanceNm, findFix, movePoint, setRoute, type RouteInfo } from './navdb';
+import { distanceNm, findFix, movePoint, setRoute, type RouteInfo } from './navdb';
 import { CDU_KEYS, planLegs, workingPlan, type CduKey, type FmsContext, type FmsState } from './fms';
 import { pressAny } from './cdu';
 import { CJ4 } from './cj4';
 import { A320 } from './a320';
 import { ilsGeometry, nearestAirport } from './geo';
-import { byHand, FLY_ACTIONS, handFly, roll, trackArrival } from './flying';
+import { acceleration, byHand, FLY_ACTIONS, handFly, roll, speedOnPitch, trackArrival } from './flying';
+import { activeLegs, navHeading, sequence } from './lnav';
 import { runwayM, taxiDerived } from './taxi';
 import { cruiseStart, descentStart, gatePosition, standardLegs } from './routeplan';
 import type { AircraftModel, PresetId } from './model';
@@ -57,6 +58,8 @@ export function initialSim(aircraft: AircraftId = currentAircraft()): SimState {
 
 // ───────────────────────────── power ─────────────────────────────
 
+export const MAX_TIME_SCALE = 1000;
+
 export const power = {
   batt: (s: SimState) => modelOf(s).powerLamps(s),
   /** Pilot-side displays (+ standby). */
@@ -92,7 +95,7 @@ interface SimStore extends SimState {
   timeScale: number;
   paused: boolean;
   apply: (controlId: string, kind: 'click' | 'rclick' | 'wheel', input: ActionInput) => string | void;
-  cdu: (key: CduKey) => void;
+  cdu: (key: CduKey) => string | void;
   replace: (s: SimState) => void;
   tick: (dt: number) => void;
   setTimeScale: (n: number) => void;
@@ -111,7 +114,7 @@ export const useSim = create<SimStore>((set, get) => ({
   paused: false,
   apply: (controlId, kind, input) => {
     if (controlId.startsWith('cdu.')) {
-      if (kind === 'click' && CDU_KEYS.includes(cduKeyOf(controlId))) get().cdu(cduKeyOf(controlId));
+      if (kind === 'click' && CDU_KEYS.includes(cduKeyOf(controlId))) return get().cdu(cduKeyOf(controlId));
       return;
     }
     const cur = stateOf(get());
@@ -127,15 +130,27 @@ export const useSim = create<SimStore>((set, get) => ({
   },
   cdu: (key) => {
     const s = stateOf(get());
-    set({ fms: pressAny(s.fms, key, fmsContext(s)), userRev: s.userRev + 1 });
+    const fms = pressAny(s.fms, key, fmsContext(s));
+    set({ fms, userRev: s.userRev + 1 });
+    if (!fms.direct || fms.direct === s.fms.direct || s.flight.onGround) return;
+    // DIRECT TO: the Airbus goes there by itself; in the CJ4 it is up to the NAV mode.
+    const to = fms.direct.ident;
+    if (s.fgc.lat === 'NAV') return `Direct to ${to}.`;
+    if (s.aircraft !== 'a320') return `Direct to ${to}: press NAV on the autopilot panel to fly there.`;
+    set({ fgc: { ...s.fgc, fd: true, lat: 'NAV', latArmed: s.fgc.latArmed === 'NAV' ? null : s.fgc.latArmed } });
+    return `Direct to ${to}: NAV is engaged.`;
   },
   replace: (s) => set({ ...s }),
   tick: (dt) => {
     if (get().paused) return;
-    const next = produce(stateOf(get()), (d) => step(d, dt * get().timeScale));
-    set(next);
+    const total = dt * get().timeScale;
+    // Fast time is flown in short steps, or the turns and level-offs would overshoot.
+    const n = Math.ceil(total / Math.max(0.1, Math.min(0.5, total / 100)) - 1e-6);
+    set(produce(stateOf(get()), (d) => {
+      for (let i = 0; i < n; i++) step(d, total / n);
+    }));
   },
-  setTimeScale: (timeScale) => set({ timeScale }),
+  setTimeScale: (n) => set({ timeScale: clamp(Math.round(n) || 1, 1, MAX_TIME_SCALE) }),
 }));
 
 export const getSimState = () => stateOf(useSim.getState());
@@ -162,7 +177,7 @@ function step(s: S, dt: number) {
     g.vertArmed = [];
   }
 
-  const legs = planLegs(s.fms.act as FmsState['act']);
+  const legs = activeLegs(s.fms as FmsState);
   const ils = ilsGeometry(s as SimState);
 
   if (f.onGround) {
@@ -176,30 +191,26 @@ function step(s: S, dt: number) {
     }
     const hand = byHand(s);
     // Lateral.
+    const bank = g.bank ? 15 : 25;
     let targetHdg = f.hdg;
+    sequence(s, legs, bank);
     if (g.lat === 'HDG') targetHdg = g.hdgBug;
-    if (g.lat === 'NAV') {
-      if (s.fms.activeLeg < 1 && legs.length > 1) s.fms.activeLeg = 1;
-      const to = legs[s.fms.activeLeg];
-      if (to) {
-        targetHdg = bearingDeg(f, to);
-        if (distanceNm(f, to) < Math.max(0.6, f.gs / 300) && s.fms.activeLeg < legs.length - 1) s.fms.activeLeg++;
-      }
-    }
+    if (g.lat === 'NAV') targetHdg = navHeading(s, legs) ?? f.hdg;
     if (g.latArmed === 'LOC' && ils && Math.abs(ils.xtkNm) < 1.2 && ils.d < 25) {
       g.lat = 'LOC';
       g.latArmed = null;
     }
     if (g.lat === 'LOC' && ils) targetHdg = ils.course + clamp(ils.xtkNm * 35, -30, 30);
     if (g.lat === 'TO') targetHdg = f.hdg;
-    const turnRate = g.bank ? 1.5 : 3;
-    const dh = angleDiff(f.hdg, targetHdg);
-    if (!hand) f.hdg = (f.hdg + clamp(dh, -turnRate * dt, turnRate * dt) + 360) % 360;
-    if (!hand) f.roll = approach(f.roll, clamp(dh * 2.5, g.bank ? -15 : -27, g.bank ? 15 : 27), 10 * dt);
+    if (!hand) {
+      // Bank for the heading, and the bank turns the aircraft.
+      const want = clamp(angleDiff(f.hdg, targetHdg) * clamp(f.gs / 130, 1, 3.5), -bank, bank);
+      f.roll = approach(f.roll, want, 10 * dt);
+      f.hdg = (f.hdg + ((1091 * Math.tan((f.roll * Math.PI) / 180)) / Math.max(80, f.gs)) * dt + 360) % 360;
+    }
 
     // Vertical.
     let vsTarget = f.vs;
-    const climbVs = model.climbRate(s, n1);
     let vnavTarget: number | null = null;
     let pathAlt: number | null = null;
     if (g.vnav) {
@@ -222,7 +233,7 @@ function step(s: S, dt: number) {
     }
     switch (g.vert) {
       case 'TO':
-        vsTarget = s.aircraft === 'a320' ? 2000 : 2200;
+        vsTarget = clamp(speedOnPitch(model, s, n1, model.pitchSpeed(s), true), 0, 3600);
         break;
       case 'PIT':
         vsTarget = f.vs;
@@ -235,7 +246,7 @@ function step(s: S, dt: number) {
         if (Math.abs(f.alt - g.altSel) < 30) setVert(s, 'ALT');
         break;
       case 'FLC':
-        vsTarget = g.altSel > f.alt + 50 ? climbVs : g.altSel < f.alt - 50 ? -clamp((94 - n1) * 45, 800, 3000) : 0;
+        vsTarget = Math.abs(g.altSel - f.alt) > 50 ? speedOnPitch(model, s, n1, model.pitchSpeed(s), g.altSel > f.alt) : 0;
         break;
       case 'VS':
         vsTarget = g.vsTarget;
@@ -266,8 +277,17 @@ function step(s: S, dt: number) {
 
     if (hand) handFly(model, s, dt, n1);
     else {
+      // Too slow: the nose drops, whatever the mode asks for.
+      const slow = model.performance.minSpeed(s) - f.ias;
+      if (slow > 0 && f.agl > 50) vsTarget = Math.min(vsTarget, -slow * 80);
       f.vs = approach(f.vs, vsTarget, 1200 * dt);
-      model.airSpeed(s, dt, n1);
+      const was = f.ias;
+      f.ias = clamp(was + acceleration(model, s, n1) * dt, 60, model.performance.maxSpeed);
+      if (s.assist) {
+        const [min, max] = model.speedLimits(s);
+        if (f.ias > max) f.ias = Math.max(max, Math.min(f.ias, was - 2 * dt));
+        if (f.ias < min) f.ias = Math.min(min, Math.max(f.ias, was + 1.5 * dt));
+      }
     }
     f.alt += (f.vs / 60) * dt;
     f.gs = f.ias * (1 + (f.alt / 1000) * 0.017);
@@ -452,6 +472,7 @@ export function applyPreset(s: SimState, id: PresetId): SimState {
     };
     const g = d.fgc;
     d.manual = false;
+    d.fms.direct = null;
     d.input = { pitch: 0, roll: 0, yaw: 0, brake: 0 };
     d.taxi = { arrived: id === 'rollout', slow: false, from: 0 };
     switch (id) {
@@ -481,9 +502,10 @@ export function applyPreset(s: SimState, id: PresetId): SimState {
         d.fms.activeLeg = legIndex(r.awyFixes[1] ?? r.iaf);
         break;
       }
-      case 'descent': {
+      case 'descent':
+      case 'tod': {
         // Level at cruise, some way before the top of descent for the IAF constraint.
-        const p = descentStart(r);
+        const p = descentStart(r, id === 'tod' ? 8 : 22);
         Object.assign(f, { lat: p.lat, lon: p.lon });
         airborne(r.cruiseAlt, d.aircraft === 'a320' ? 280 : 250, p.hdg);
         Object.assign(g, { fd: true, ap: true, lat: 'NAV', vert: 'ALT', holdAlt: r.cruiseAlt, altSel: r.cruiseAlt, latArmed: null });

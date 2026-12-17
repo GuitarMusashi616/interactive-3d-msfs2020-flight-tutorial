@@ -335,7 +335,7 @@
         "CPT_JOY_HELPER_ROLL",
         "CPT_JOY_TRIG"
       ],
-      "instructions": "Left-click: pull back 10° (nose up). Right-click: push forward 10° (nose down). Scroll: the same; Shift + scroll: bank left / right. The stick stays where you put it. Keyboard: W / S push and pull, A / D bank, Q / E rudder, X centres."
+      "instructions": "Left-click: pull back 10° (nose up). Right-click: push forward 10° (nose down). It stays where you put it, and the mouse wheel does not move it. Keyboard: W / S push and pull, A / D bank, Q / E rudder, X centres."
     },
     "ap.disc": {
       "label": "Sidestick AP disconnect button",

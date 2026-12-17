@@ -5,7 +5,8 @@
 import { approachOf, approachSpeeds, planLegs, takeoffSpeeds, weights, type FmsState } from './fms';
 import { bearingDeg, distanceNm, findAirport, type RouteInfo } from './navdb';
 import type { AircraftModel, PresetId } from './model';
-import { acceleration, nextDetent, stickAction } from './flying';
+import { activeLeg, navMessage } from './lnav';
+import { nextDetent, stickAction, thrustFor } from './flying';
 import {
   approach,
   clamp,
@@ -19,6 +20,21 @@ import {
   type S,
   type SimState,
 } from './state';
+
+export const MAP_RANGES = [5, 10, 25, 50, 100, 200, 300];
+export const MAP_FORMATS = ['ARC', 'ROSE', 'PLAN'] as const;
+/** Range of the MFD map (NM): the one selected, or one that shows the next waypoint. */
+export function mapRange(s: SimState): number {
+  if (s.map.range) return s.map.range;
+  const to = activeLeg(s.fms)?.to;
+  const d = to ? distanceNm(s.flight, to) : 10;
+  return s.flight.onGround && d < 5 ? 5 : (MAP_RANGES.find((r) => r >= d * 1.25) ?? 300);
+}
+const zoom = (s: S, dir: number) => {
+  const i = MAP_RANGES.indexOf(mapRange(s as SimState));
+  s.map.range = MAP_RANGES[clamp(i + dir, 0, MAP_RANGES.length - 1)];
+};
+const overlay = (k: 'airports' | 'data'): ControlAction => ({ click: (s) => void (s.map[k] = !s.map[k]) });
 
 export const CJ4_DETENT_N1 = [24, 85, 90, 95];
 /** N1 for a lever position; between two detents it changes evenly. */
@@ -145,6 +161,7 @@ const ACTIONS: Record<string, ControlAction> = {
       }
       if (planLegs(s.fms.act as FmsState['act']).length < 2) return 'No active flight plan: NAV has nothing to follow.';
       setLat(s, 'NAV');
+      return navMessage(s);
     },
   },
   'ap.alt_knob': {
@@ -239,6 +256,21 @@ const ACTIONS: Record<string, ControlAction> = {
       s.fgc.crs1 = wrap360(s.fgc.crs1 + (a.dir ?? 1) * (a.fast ? 10 : 1));
     },
   },
+  // MFD map
+  'dcp.range': {
+    click: (s) => void (s.map.range = 0),
+    wheel: (s, a) => zoom(s, a.dir ?? 1),
+  },
+  'ccp.zoom': {
+    click: (s) => zoom(s, -1),
+    rclick: (s) => zoom(s, 1),
+    wheel: (s, a) => zoom(s, -(a.dir ?? 1)),
+  },
+  'dcp.frmt': { click: (s) => void (s.map.format = (s.map.format + 1) % MAP_FORMATS.length) },
+  'ccp.navdata': overlay('airports'),
+  'ccp.database': overlay('data'),
+  'dcp.radar': { click: () => 'There is no weather in this trainer, so the radar has nothing to show. Use the RANGE knob and FRMT for the map.' },
+  'dcp.terrwx': { click: () => 'TERR/WX: terrain and weather are not simulated on the map. Use the RANGE knob and FRMT for the map.' },
   'dcp.nav': {
     click: (s) => {
       s.fgc.navSource = s.fgc.navSource === 'FMS' ? 'LOC1' : 'FMS';
@@ -257,6 +289,15 @@ const ACTIONS: Record<string, ControlAction> = {
     },
   },
 };
+
+/** Puts the throttles where they hold the present speed at this climb rate. */
+function trim(s: S, vs: number) {
+  const n1 = thrustFor(CJ4, s, vs);
+  let v = 0;
+  while (v < 3 && leverN1(v) < n1) v = Math.round((v + 0.05) * 20) / 20;
+  s.throttle = [v, v];
+  for (const e of s.eng) if (e.running) e.n1 = leverN1(v);
+}
 
 export const CJ4: AircraftModel = {
   id: 'cj4',
@@ -310,38 +351,33 @@ export const CJ4: AircraftModel = {
     idleN1: 24,
     climbN1: 90,
     climb: [[0, 3400], [10000, 3000], [20000, 2300], [30000, 1500], [40000, 700], [45000, 250]],
+    climbSpeed: (alt) => Math.min(230, 230 - (alt - 30000) * 0.003),
     glideSpeed: 160,
     glide: 14,
     extraDrag: (s) => (s.gear === 'DOWN' ? 0.45 : 0) + (s.flaps === 15 ? 0.2 : s.flaps === 35 ? 0.6 : 0) + (s.speedbrake ? 0.8 : 0),
     minSpeed: (s) => (s.flaps === 0 ? 108 : s.flaps === 15 ? 97 : 88),
     maxSpeed: 305,
   },
-  climbRate: (s, n1) => clamp((n1 - 60) * 90, 300, 3500) - (s.flight.alt > 25000 ? 1200 : 0),
+  pitchSpeed(s) {
+    if (s.fgc.vert !== 'TO') return s.fgc.spd;
+    const v = cj4Vspeeds(s as SimState);
+    return (v.to?.v2 ?? v.vrRaw + 9) + 20 + (s.flaps === 0 ? 30 : 0);
+  },
   groundForces(s, n1) {
     const running = s.eng.some((e) => e.running);
     return { drive: running ? Math.max(0, n1 - 24) * 0.066 : 0, brake: s.speedbrake && s.flight.ias > 20 ? 3 : 0 };
   },
-  airSpeed(s, dt, n1) {
-    // FLC / TO pitch for speed; otherwise thrust, drag and the descent rate set an equilibrium speed.
-    // The "pilot" also respects 250 kt below 10,000 ft, slows to 200 kt near the destination and holds
-    // the configuration speeds (flaps 15: 180 kt, flaps 35 / glideslope: VAPP).
+  speedLimits(s) {
+    // There is no autothrottle. In a lesson somebody still minds the limits: 250 kt below 10,000 ft,
+    // 200 kt near the destination, flap speeds, and VAPP on the glideslope.
     const f = s.flight;
-    const g = s.fgc;
-    const vr = cj4Vspeeds(s as SimState);
-    if (g.vert === 'FLC') f.ias = approach(f.ias, g.spd, 2 * dt);
-    else if (!s.assist && g.vert !== 'TO') f.ias += acceleration(CJ4, s, n1) * dt; // free flight: no help with the speed
-    else if (g.vert === 'TO') f.ias = approach(f.ias, (vr.to?.v2 ?? vr.vrRaw + 9) + 20 + (s.flaps === 0 ? 30 : 0), 2 * dt);
-    else {
-      const drag = (s.gear === 'DOWN' ? 25 : 0) + (s.flaps === 15 ? 20 : s.flaps === 35 ? 45 : 0) + (s.speedbrake ? 40 : 0);
-      let target = 100 + (n1 - 30) * 3 - (f.alt / 1000) * 0.8 - drag - f.vs / 9;
-      const dest = s.fms.act.dest ? findAirport(s.fms.act.dest) : undefined;
-      if (f.alt < 10000) target = Math.min(target, 250);
-      if (dest && distanceNm(f, dest) < 30 && f.alt < 10000) target = Math.min(target, 200);
-      if (s.flaps === 15 || g.lat === 'LOC') target = Math.min(target, 180);
-      if (s.flaps === 35 || g.vert === 'GS') target = Math.min(target, vr.app?.vapp ?? 125);
-      f.ias = approach(f.ias, Math.max(target, s.flaps ? 110 : 140), 1.5 * dt);
-    }
-    f.ias = clamp(f.ias, 100, 320);
+    const dest = s.fms.act.dest ? findAirport(s.fms.act.dest) : undefined;
+    const min = s.flaps ? 110 : 140;
+    let max = f.alt < 10000 ? 250 : 305;
+    if (dest && distanceNm(f, dest) < 30 && f.alt < 10000) max = 200;
+    if (s.flaps === 15 || s.fgc.lat === 'LOC') max = Math.min(max, 180);
+    if (s.flaps === 35 || s.fgc.vert === 'GS') max = Math.min(max, cj4Vspeeds(s as SimState).app?.vapp ?? 125);
+    return [min, Math.max(min, max)];
   },
   touchdown() {},
   preset(d, id: PresetId, r: RouteInfo) {
@@ -361,6 +397,11 @@ export const CJ4: AircraftModel = {
         d.fgc.yd = true;
         d.fgc.spd = 250;
         break;
+      case 'tod':
+        trim(d, 0);
+        d.fgc.yd = true;
+        d.fgc.spd = 250;
+        break;
       case 'approach':
         d.throttle = [1, 1];
         d.flaps = 0;
@@ -369,7 +410,7 @@ export const CJ4: AircraftModel = {
         break;
       case 'final':
         d.flaps = 35;
-        d.throttle = [1, 1];
+        trim(d, -640);
         d.fgc.yd = true;
         d.fgc.navSource = 'LOC1';
         d.fgc.crs1 = r.ils.course;

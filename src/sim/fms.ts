@@ -143,6 +143,8 @@ export interface FmsState {
   pendingDirect: number | null;
   /** Index of the active ("TO") leg in the active legs. */
   activeLeg: number;
+  /** DIRECT TO: where it was started, until its waypoint is passed. */
+  direct: { lat: number; lon: number; ident: string } | null;
   perf: Perf;
   nav1: string;
   com1: string;
@@ -224,6 +226,7 @@ export const initialFms = (aircraft: AircraftId = 'cj4'): FmsState => ({
   mod: null,
   pendingDirect: null,
   activeLeg: 0,
+  direct: null,
   perf: {
     bow: 10280,
     crzAlt: null,
@@ -365,6 +368,7 @@ function take(f: D): string {
 function pageCount(f: FmsState): number {
   if (f.page === 'FPLN') return 1 + Math.ceil(Math.max(0, fplnRows(workingPlan(f)).length - 2) / 5);
   if (f.page === 'LEGS') return Math.max(1, Math.ceil(Math.max(1, planLegs(workingPlan(f)).length - f.activeLeg) / 5));
+  if (f.page === 'DIR') return Math.max(1, Math.ceil((planLegs(f.act).length - f.activeLeg) / 5));
   if (f.page === 'IDX') return 2;
   return 1;
 }
@@ -459,6 +463,8 @@ function handleLsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
         f.scratch = leg.ident;
         return;
       }
+      // A later waypoint of the plan put on the first line: fly straight to it.
+      if (idx === f.activeLeg && !f.mod) return directTo(f, s);
       return fail(f, 'NOT AVAILABLE');
     }
     case 'DEPARR': {
@@ -602,12 +608,39 @@ function handleLsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
       return;
     case 'DIR': {
       const legs = planLegs(f.act);
-      const idx = f.activeLeg + (n - 1);
-      if (n === 6 || !legs[idx]) return;
-      f.pendingDirect = idx;
+      if (n === 6) return;
+      if (s) return directTo(f, s);
+      const idx = f.activeLeg + (f.pageNum - 1) * 5 + (n - 1);
+      if (legs[idx]) f.pendingDirect = idx;
       return;
     }
   }
+}
+
+function directTo(f: D, ident: string) {
+  const i = planLegs(f.act as Plan).findIndex((l, k) => k >= f.activeLeg && l.ident === ident);
+  if (i < 0) return fail(f, findFix(ident) ? 'NOT IN FPLN' : 'NOT IN DATA BASE');
+  take(f);
+  f.pendingDirect = i;
+}
+
+/** Start the pending DIRECT TO from the present position. */
+export function startDirect(f: D, ctx: FmsContext) {
+  const leg = planLegs(f.act as Plan)[f.pendingDirect!];
+  f.activeLeg = f.pendingDirect!;
+  f.pendingDirect = null;
+  f.direct = leg ? { lat: ctx.lat, lon: ctx.lon, ident: leg.ident } : null;
+}
+
+/** Make the modified plan active, still flying to the same waypoint. */
+export function activatePlan(f: D) {
+  if (!f.mod) return;
+  const to = planLegs(f.act as Plan)[f.activeLeg]?.ident;
+  f.act = f.mod;
+  f.mod = null;
+  const legs = planLegs(f.act as Plan);
+  const same = f.activeLeg > 0 ? legs.findIndex((l) => l.ident === to) : -1;
+  f.activeLeg = same > 0 ? same : Math.min(f.activeLeg, Math.max(0, legs.length - 1));
 }
 
 function fplnLsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
@@ -756,18 +789,12 @@ export function pressKey(state: FmsState, key: CduKey, ctx: FmsContext): FmsStat
       }
       case 'EXEC':
         if (f.pendingDirect != null) {
-          f.activeLeg = f.pendingDirect;
-          f.pendingDirect = null;
+          startDirect(f, ctx);
           f.page = 'LEGS';
           f.pageNum = 1;
           return;
         }
-        if (f.mod) {
-          f.act = f.mod;
-          f.mod = null;
-          const n = planLegs(f.act as Plan).length;
-          if (f.activeLeg >= n) f.activeLeg = Math.max(0, n - 1);
-        }
+        activatePlan(f);
         return;
       default:
         f.msg = 'NOT SIMULATED';
@@ -1050,14 +1077,16 @@ export function renderCdu(f: FmsState, ctx: FmsContext): CduScreen {
       set(6, 'left', [sg('-------------------------', 'w', true)], [sg('<INDEX')]);
       break;
     case 'DIR': {
-      title = { center: [sg('DIRECT TO')], right: pageTag(1, 1) };
+      title = { center: [sg('DIRECT TO')], right: pageTag() };
       const legs = planLegs(f.act);
       for (let k = 0; k < 5; k++) {
-        const leg = legs[f.activeLeg + k];
+        const i = f.activeLeg + (f.pageNum - 1) * 5 + k;
+        const leg = legs[i];
         if (!leg) continue;
-        const sel = f.pendingDirect === f.activeLeg + k;
+        const sel = f.pendingDirect === i;
         set(k + 1, 'left', k === 0 ? [sg('WAYPOINTS', 'w', true)] : null, [sg(`<${leg.ident}${sel ? '  <SEL>' : ''}`, sel ? 'g' : 'w')]);
       }
+      if (f.pendingDirect != null) set(6, 'center', null, [sg('PRESS EXEC TO GO DIRECT', 'y', true)]);
       break;
     }
   }

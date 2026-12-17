@@ -4,12 +4,13 @@
  * pull = selected), autothrust with thrust-lever detents, spoilers / autobrake, ECAM pages.
  * Deliberately simplified; all numbers are approximate EXAMPLE values, not A320 data.
  */
-import { abApproachSpeeds, abManagedSpeed, abTakeoffSpeeds, abWeights } from './mcdu';
+import { abApproachSpeeds, abManagedSpeed, abTakeoffSpeeds, abWeights, climbSpeedA320 } from './mcdu';
 import { approachOf, planLegs, type FmsState } from './fms';
 import { distanceNm, findAirport, type RouteInfo } from './navdb';
 import { ilsGeometry } from './geo';
+import { navMessage } from './lnav';
 import type { AircraftModel, PresetId } from './model';
-import { acceleration, lerp, nextDetent, stickAction } from './flying';
+import { lerp, nextDetent, stickAction, thrustForSpeed } from './flying';
 import {
   approach,
   clamp,
@@ -280,6 +281,7 @@ const ACTIONS: Record<string, ControlAction> = {
       else {
         s.fgc.lat = 'NAV';
         if (s.fgc.latArmed === 'NAV') s.fgc.latArmed = null;
+        return navMessage(s);
       }
     },
     (s) => {
@@ -343,7 +345,7 @@ const ACTIONS: Record<string, ControlAction> = {
         s.fgc.athr = 'OFF';
         return;
       }
-      s.fgc.athr = !s.flight.onGround && s.throttle.every((t) => t <= CL && t >= IDLE) ? 'ACTIVE' : 'ARMED';
+      s.fgc.athr = !s.flight.onGround && s.throttle.every((t) => t <= CL && t > IDLE) ? 'ACTIVE' : 'ARMED';
     },
   },
   'fcu.loc': {
@@ -512,30 +514,23 @@ function engines(s: S, dt: number) {
   void f;
 }
 
-/** N1 the FADEC commands for a lever position (autothrust in the CL detent). */
+/** N1 the FADEC commands for a lever position. With the autothrust active the levers are its upper limit. */
 function commandN1(s: S, lv: number): number {
   const f = s.flight;
   const g = s.fgc;
   if (lv < IDLE) return f.onGround ? IDLE_N1 + (72 - IDLE_N1) * (IDLE - lv) : IDLE_N1;
   const flx = f.onGround || g.vert === 'TO' ? 88 : 89;
-  const lever = lerp([[IDLE, IDLE_N1], [CL, 84], [FLX, flx], [TOGA, 95]], lv);
+  const lever = lerp([[IDLE, IDLE_N1], [CL, 86], [FLX, flx], [TOGA, 95]], lv);
   if (lv > CL || f.onGround || g.athr !== 'ACTIVE') return lever;
-  // A/THR works below the lever position.
-  return Math.min(autoThrust(s), lv === CL ? 100 : lever);
+  return Math.min(autoThrust(s), lever);
 }
 
 function autoThrust(s: S): number {
   const f = s.flight;
   const g = s.fgc;
-  const target = a320SpeedTarget(s as SimState);
-  const climbing = (g.vert === 'FLC' && g.altSel > f.alt + 100) || g.vert === 'TO';
-  const descending = (g.vert === 'FLC' && g.altSel < f.alt - 100) || g.vert === 'VPTH';
-  if (climbing) return 86 - (f.alt > 25000 ? 2 : 0);
-  if (descending && f.ias >= target - 5) return IDLE_N1 + 3;
-  // SPEED mode: thrust for level flight / glide path at the target speed.
-  const drag = (s.gear === 'DOWN' ? 9 : 0) + s.flaps * 3.5 + (s.speedbrake ? 6 : 0);
-  const base = 42 + f.alt / 1000 * 0.95 + (target - 210) * 0.12 + drag + f.vs / 250;
-  return clamp(base + (target - f.ias) * 1.5, IDLE_N1 + 2, 90);
+  if ((g.vert === 'FLC' && g.altSel > f.alt + 100) || g.vert === 'TO') return 86; // THR CLB
+  if (g.vert === 'FLC' && g.altSel < f.alt - 100) return IDLE_N1; // THR IDLE
+  return thrustForSpeed(A320, s, a320SpeedTarget(s as SimState));
 }
 
 function systems(s: S, dt: number) {
@@ -587,6 +582,8 @@ function systems(s: S, dt: number) {
   } else {
     if (g.athr === 'ARMED' && s.throttle.every((t) => t === CL)) g.athr = 'ACTIVE';
     if (g.athr === 'ACTIVE' && lv > CL) g.athr = 'ARMED';
+    // Both levers at IDLE switch the autothrust off.
+    if (g.athr === 'ACTIVE' && lv <= IDLE) g.athr = 'OFF';
     // RWY → NAV after liftoff, SRS → CLB at the acceleration altitude.
     if (g.lat === 'TO' && f.agl > 30 && g.latArmed === 'NAV') {
       g.lat = 'NAV';
@@ -660,18 +657,18 @@ export const A320: AircraftModel = {
     idleN1: IDLE_N1,
     climbN1: 86,
     climb: AB_CLIMB,
+    climbSpeed: climbSpeedA320,
+    climbFactor: (s) => clamp(65 / (abWeights(s.fms as FmsState, s.flight.fuelLb).tow ?? 65), 0.8, 1.2),
     glideSpeed: 205,
     glide: 17,
     extraDrag: (s) => (s.gear === 'DOWN' ? 0.55 : 0) + s.flaps * 0.14 + (s.speedbrake ? 0.8 : 0),
     minSpeed: (s) => [155, 128, 118, 113, 108][Math.round(s.flaps)] ?? 120,
     maxSpeed: 350,
   },
-  climbRate(s, n1) {
-    const f = s.flight;
-    const tow = abWeights(s.fms, f.fuelLb).tow ?? 65;
-    const rate = lerp(AB_CLIMB, f.alt) * clamp(65 / tow, 0.8, 1.2) * clamp((n1 - 40) / 44, 0.15, 1.15);
-    // Part of the thrust goes into speed while it accelerates (climb speed, then 250 kt, then 290).
-    return a320SpeedTarget(s as SimState) - f.ias > 6 ? rate * 0.5 : rate;
+  pitchSpeed(s) {
+    const v = a320SpeedTarget(s as SimState);
+    // SRS keeps a speed that is already higher, up to V2 + 25.
+    return s.fgc.vert === 'TO' ? Math.max(v, Math.min(s.flight.ias, a320Vspeeds(s as SimState).v2 + 25)) : v;
   },
   groundForces(s, n1) {
     const running = s.eng.some((e) => e.running);
@@ -680,28 +677,7 @@ export const A320: AircraftModel = {
     const brake = s.ab.spoilersUp ? 1.5 + [0, 3, 5, 8][s.ab.autobrake] : 0;
     return { drive: rev && s.flight.ias < 1 ? 0 : drive, brake };
   },
-  airSpeed(s, dt, n1) {
-    const f = s.flight;
-    const g = s.fgc;
-    const target = a320SpeedTarget(s as SimState);
-    const pitchForSpeed = g.vert === 'TO' || g.vert === 'FLC';
-    if (g.athr === 'ACTIVE' || pitchForSpeed) {
-      // SPEED / THR CLB / THR IDLE: the speed converges on the target (pitch or thrust holds it).
-      let t = target;
-      if (g.vert === 'TO') t = Math.max(t, Math.min(f.ias, a320Vspeeds(s as SimState).v2 + 25));
-      // A climb steeper than the thrust allows costs speed, whatever the A/THR wants.
-      const spare = pitchForSpeed ? 2 : acceleration(A320, s, 86);
-      if (spare < 0 && f.vs > 0) f.ias += spare * dt;
-      else f.ias = approach(f.ias, t, (t > f.ias ? Math.min(2, spare) : s.speedbrake ? 3 : 2) * dt);
-    } else if (!s.assist) f.ias += acceleration(A320, s, n1) * dt; // free flight: no help with the speed
-    else {
-      // Manual thrust: thrust / drag equilibrium, like the CJ4.
-      const drag = (s.gear === 'DOWN' ? 30 : 0) + s.flaps * 14 + (s.speedbrake ? 35 : 0);
-      const eq = 120 + (n1 - 30) * 3.4 - (f.alt / 1000) * 0.8 - drag - f.vs / 9;
-      f.ias = approach(f.ias, Math.max(eq, 120), 1.5 * dt);
-    }
-    f.ias = clamp(f.ias, 110, 340);
-  },
+  speedLimits: (s) => [A320.performance.minSpeed(s) + 10, 350],
   touchdown(s) {
     if (s.ab.spoilerArm) s.ab.spoilersUp = true;
     s.fgc.athr = 'OFF';
@@ -739,6 +715,7 @@ export const A320: AircraftModel = {
         d.ab.spoilerArm = false;
         break;
       case 'descent':
+      case 'tod':
         d.throttle = [CL, CL];
         Object.assign(g, { athr: 'ACTIVE', spdManaged: true, vnav: false, vertManaged: false });
         d.fms.ab.phase = 'CRUISE';

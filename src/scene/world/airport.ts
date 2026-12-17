@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import type { Airport, Runway } from '../../sim/navdb';
 import { APRON, connectors, RWY_WIDTH, rounded, runwayM, STAND_X, standPoint, TWY_WIDTH, TWY_X, type P } from '../../sim/taxi';
+import { parkedPlane } from './planes';
 import { designatorTexture, rng } from './textures';
 import { FOG, type Landscape } from './terrain';
 
@@ -334,39 +335,18 @@ function dress(local: THREE.Group, len: number, stand: P, ap: Airport, dry: (p: 
   wood.renderOrder = 10;
   local.add(wood);
 
-  // Parked airliners on the other stands.
-  const white = new THREE.MeshLambertMaterial({ color: '#eef0f2' });
-  const wing = new THREE.MeshLambertMaterial({ color: '#b9c0c7' });
+  // Parked aircraft on the other stands: airliners, and business jets side by side.
+  const park = (kind: 'airliner' | 'jet', livery: number, x: number, z: number) => {
+    const plane = parkedPlane(kind, livery);
+    plane.rotation.y = Math.PI;
+    plane.position.set(x, 0, z);
+    plane.children.forEach((o, i) => (o.renderOrder = i ? 10 : 9)); // its shadow first
+    local.add(plane);
+  };
   for (const i of [-2, 1, 2, 3, 4]) {
     const z = stand.z + i * 75;
     if (z < z0 + 45 || z > z1 - 25 || Math.abs(z - stand.z) < 70) continue;
-    const plane = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.CapsuleGeometry(1.95, 31, 6, 14), white);
-    body.rotation.x = Math.PI / 2;
-    body.position.y = 3.6;
-    const tail = new THREE.MeshLambertMaterial({ color: ['#2c5fa8', '#b3402f', '#2f7d5b', '#d08a1e'][(i + 8) % 4] });
-    const panel = (pts: [number, number][], y: number, t: number, m: THREE.Material, up = false) => {
-      const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([a, b]) => new THREE.Vector2(a, b))), { depth: t, bevelEnabled: false });
-      if (up) g.rotateY(-Math.PI / 2);
-      else g.rotateX(Math.PI / 2);
-      const q = new THREE.Mesh(g, m);
-      q.position.y = y;
-      plane.add(q);
-    };
-    // Nose toward +z; shapes are drawn as (across, along).
-    panel([[0, 4], [17, -5], [17, -6.8], [0, -3], [-17, -6.8], [-17, -5]], 3.2, 0.5, wing);
-    panel([[0, -13], [6, -16.5], [6, -18], [0, -16.8], [-6, -18], [-6, -16.5]], 4.6, 0.3, wing);
-    panel([[-11.5, 4.8], [-16, 11.6], [-18.2, 11.6], [-17, 4.8]], 0, 0.35, tail, true);
-    for (const x of [-5.7, 5.7]) {
-      const e = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 0.95, 4, 14), wing);
-      e.rotation.x = Math.PI / 2;
-      e.position.set(x, 1.9, 2.2);
-      plane.add(e);
-    }
-    plane.add(body);
-    plane.rotation.y = Math.PI;
-    plane.position.set(STAND_X, 0, z - 14);
-    plane.traverse((o) => (o.renderOrder = 10));
-    local.add(plane);
+    if (i === 1) for (const k of [-1, 0, 1]) park('jet', k + 1, STAND_X + k * 21, z - 8);
+    else park('airliner', i + 2, STAND_X, z - 33);
   }
 }

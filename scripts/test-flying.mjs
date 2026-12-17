@@ -14,6 +14,8 @@ const { useSim, getSimState, syncRoute, derived, modelOf } = await load('/src/si
 const flow = await load('/src/sim/flow.ts');
 const schema = await load('/src/data/schema.ts');
 const taxi = await load('/src/sim/taxi.ts');
+const lnav = await load('/src/sim/lnav.ts');
+const navdb = await load('/src/sim/navdb.ts');
 
 let problems = 0;
 const check = (ok, text) => {
@@ -131,6 +133,111 @@ for (const aircraft of ['cj4', 'a320']) {
   });
   console.log(`  climb from ${Math.round(5431 + 1500)} ft: ${Object.entries(marks).map(([a, v]) => `FL${a / 100} ${v}`).join(', ')}`);
   if (aircraft === 'a320') check(t / 60 > 14 && t / 60 < 28, `A320 to FL345 in ${(t / 60).toFixed(1)} min`);
+
+  // ── The thrust sets the speed ──
+  config.useConfig.setState({ flight: { ...config.DEFAULT_FLIGHT, aircraft } });
+  syncRoute();
+  schema.loadData(aircraft);
+  const a320 = aircraft === 'a320';
+  const act = (id, kind = 'click', dir) => sim().apply(id, kind, { node: '', dir });
+  const fgc = (p) => useSim.setState((s) => ({ fgc: { ...s.fgc, ...p } }));
+  const level = (throttle, patch = {}) => {
+    start('cruise', { assist: false });
+    useSim.setState((s) => ({ flight: { ...s.flight, alt: 20000, ias: 250, vs: 0 } }));
+    fgc({ vert: 'ALT', holdAlt: 20000, altSel: 20000, vnav: false, ...patch });
+    fly('throttle', null, throttle);
+    run(240);
+    return getSimState().flight.ias;
+  };
+  if (!a320) {
+    const [lo, hi] = [level(0.5), level(1)];
+    check(hi > lo + 25, `level flight: more thrust, more speed (${Math.round(lo)} → ${Math.round(hi)} kt), whatever the speed knob says`);
+  } else {
+    const held = level(2, { spdManaged: false, spd: 270 });
+    check(Math.abs(held - 270) < 3, `A/THR with the levers in CL holds the selected speed (${Math.round(held)} kt)`);
+    const lim = level(1.3, { spdManaged: false, spd: 270 });
+    check(lim < 255, `levers below CL limit the A/THR (${Math.round(lim)} kt of 270)`);
+    level(1);
+    check(getSimState().fgc.athr === 'OFF', 'levers at IDLE switch the A/THR off');
+  }
+  start('cruise', { assist: false });
+  fly('throttle', null, a320 ? 1 : 0);
+  fgc({ altSel: 35000, vert: 'FLC' });
+  run(60);
+  check(getSimState().flight.vs < 50, `no climb with idle thrust (${Math.round(getSimState().flight.vs)} ft/min at ${Math.round(getSimState().flight.ias)} kt)`);
+
+  // ── NAV ──
+  for (const [origin, dest] of [['KJFK', 'KBOS'], ['KDEN', 'KORD'], ['PAOM', 'PANC'], ['KSFO', 'KLAX']]) for (const scale of [1, 100]) {
+    const d = navdb.distanceNm(navdb.findAirport(origin), navdb.findAirport(dest));
+    config.useConfig.setState({ flight: { aircraft, origin, dest, depRwy: '', arrRwy: '', cruiseAlt: Math.min(30000, navdb.maxCruiseFor(d, 39000)) } });
+    syncRoute();
+    schema.loadData(aircraft);
+    const full = flow.computeStart(schema.DATA.procedures.find((p) => p.id === 'descent')).fms.act;
+    start('climb');
+    if (a320) fly('throttle', null, 2);
+    useSim.setState((s) => ({ flaps: 0, fms: { ...s.fms, act: full }, fgc: { ...s.fgc, ap: true, altSel: 15000, vert: 'FLC', spd: 250, lat: 'NAV', vnav: false } }));
+    useSim.setState({ timeScale: scale });
+    const legs = lnav.activeLegs(getSimState().fms);
+    let off = 0, since = 0, last = -1, seen = 0;
+    run(a320 || d < 900 ? 20000 / scale : 25000 / scale, (s) => {
+      const leg = lnav.activeLeg(s.fms);
+      if (leg.index !== last) { last = leg.index; since = s.t; seen++; }
+      // After a turn the aircraft may need a minute and a half to settle.
+      if (s.t - since > 90) off = Math.max(off, Math.abs(lnav.trackOf(s.flight, leg).xtk));
+      return leg.index === legs.length - 1 && lnav.trackOf(s.flight, leg).toGo < 1;
+    });
+    useSim.setState({ timeScale: 1 });
+    check(last === legs.length - 1 && seen === legs.length - 1, `${origin}-${dest} ×${scale}: NAV flies every leg (${seen} of ${legs.length - 1})`);
+    check(off < 0.3, `… and stays on the route (at most ${off.toFixed(2)} NM off)`);
+  }
+  // Capture from far off the route, heading away from it.
+  config.useConfig.setState({ flight: { ...config.DEFAULT_FLIGHT, aircraft } });
+  syncRoute();
+  schema.loadData(aircraft);
+  start('cruise');
+  const leg0 = lnav.activeLeg(getSimState().fms);
+  const c0 = lnav.trackOf(getSimState().flight, leg0).course;
+  useSim.setState((s) => ({ flight: { ...s.flight, ...navdb.movePoint(s.flight, c0 + 90, 6), hdg: (c0 + 120) % 360 } }));
+  fgc({ lat: 'HDG' });
+  act(a320 ? 'fcu.hdg' : 'ap.nav');
+  run(420);
+  const x = lnav.trackOf(getSimState().flight, lnav.activeLeg(getSimState().fms)).xtk;
+  check(Math.abs(x) < 0.2, `NAV captures the route from 6 NM away (${x.toFixed(2)} NM off after 7 min)`);
+
+  // Direct to.
+  start('cruise');
+  const legs = lnav.activeLegs(getSimState().fms);
+  const target = legs[getSimState().fms.activeLeg + 1];
+  fgc({ lat: a320 ? 'HDG' : 'NAV' });
+  for (const k of a320 ? ['DIR', 'L3', 'R6'] : ['DIR', 'L2', 'EXEC']) sim().cdu(k);
+  check(getSimState().fgc.lat === 'NAV' && lnav.activeLeg(getSimState().fms).to.ident === target.ident, `DIR: ${target.ident} is the active waypoint`);
+  run(40);
+  const f1 = getSimState().flight;
+  const err = Math.abs(((navdb.bearingDeg(f1, target) - f1.hdg + 540) % 360) - 180);
+  check(err < 2, `flies straight to ${target.ident} (${err.toFixed(1)}° off the bearing)`);
+
+  // ── Free flight: the last two starts, hands off ──
+  const trainer = (await load('/src/store.ts')).useTrainer;
+  trainer.getState().startFree('descent');
+  const t0 = getSimState();
+  const iaf = lnav.activeLegs(t0.fms).find((l, i) => i >= t0.fms.activeLeg && l.alt && l.src !== 'sid');
+  check(!t0.flight.onGround && t0.flight.alt === navdb.currentRoute().cruiseAlt && t0.fgc.ap, `top of descent: level at ${t0.flight.alt} ft`);
+  fgc({ altSel: iaf.alt.ft });
+  act(a320 ? 'fcu.alt' : 'ap.vnav');
+  let fast = 0;
+  const wait = run(300, (s) => { fast = Math.max(fast, Math.abs(s.flight.ias - t0.flight.ias)); return s.fgc.vert === 'VPTH'; });
+  check(wait != null && fast < 15, `the descent starts after ${wait?.toFixed(0)} s (speed within ${fast.toFixed(0)} kt)`);
+  if (!a320) fly('throttle', null, 0);
+  const down = run(1500, (s) => s.fgc.vert === 'ALT' && s.flight.alt < iaf.alt.ft + 100);
+  const e = getSimState().flight;
+  check(down != null, `levels off at ${Math.round(e.alt)} ft for ${iaf.ident} (${Math.round(e.ias)} kt)`);
+  trainer.getState().startFree('final');
+  const v0 = getSimState().flight.ias;
+  let dv = 0;
+  const landed = run(200, (s) => { if (!s.flight.onGround && s.flight.agl > 100) dv = Math.max(dv, Math.abs(s.flight.ias - v0)); return s.flight.onGround; });
+  const l1 = getSimState().landing;
+  check(landed != null && l1.vs > -400, `final approach: lands by itself at ${l1?.vs} ft/min`);
+  check(dv < 15, `… at a steady speed (within ${dv.toFixed(0)} kt of ${Math.round(v0)})`);
 }
 await server.close();
 console.log(`${problems} problem(s).`);

@@ -137,6 +137,8 @@ export interface SimState {
   flight: Flight;
   fms: FmsState;
   yokeHidden: [boolean, boolean];
+  /** CJ4 MFD map: range in NM (0: automatic), format, what is shown on it. */
+  map: { range: number; format: number; airports: boolean; data: boolean };
   /** Flight controls, in degrees: stick / yoke (+ back, + right), rudder and nose wheel (+ right); brake 0..1. */
   input: { pitch: number; roll: number; yaw: number; brake: number };
   /** The pilot moved the stick in flight: the trainer no longer follows the flight director for them. */
@@ -243,6 +245,7 @@ export function baseState(aircraft: AircraftId, fms: FmsState = initialFms(aircr
     },
     fms,
     yokeHidden: [false, false],
+    map: { range: 0, format: 0, airports: true, data: true },
     input: { pitch: 0, roll: 0, yaw: 0, brake: 0 },
     manual: false,
     assist: true,

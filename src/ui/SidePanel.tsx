@@ -5,6 +5,7 @@ import { FreeFlightCard } from './FreeFlight';
 import { toggleFlightPad, useFlightPad } from './FlightPad';
 import { entryHint } from '../sim/flow';
 import { useSim } from '../sim/sim';
+import { MapControls, SpeedControl } from './SimControls';
 import { AlreadySet, AlreadySetButtons } from './AlreadySet';
 import { progressLines } from './progress';
 import { PROFILES } from '../aircraft';
@@ -24,8 +25,6 @@ export function SidePanel() {
   const pad = useFlightPad();
   const free = s.mode === 'free';
   const progress = useSim((sim) => progressLines(step, sim).join(' · '));
-  const timeScale = useSim((sim) => sim.timeScale);
-  const setTimeScale = useSim((sim) => sim.setTimeScale);
   const yokesHidden = useSim((sim) => sim.yokeHidden[0] && sim.yokeHidden[1]);
   const aircraft = useSim((sim) => sim.aircraft);
   useConfig((c) => c.rev); // re-render with the new route after a setup change
@@ -273,19 +272,8 @@ export function SidePanel() {
         <button className={pad ? 'on' : ''} onClick={() => { toggleFlightPad(pad); closeDrawer(); }} title="Stick, rudder, thrust and brakes (they work in every mode)">
           Fly
         </button>
-        <label className="speed" title="Simulation speed">
-          ⏱
-          <select value={timeScale} onChange={(e) => {
-            setTimeScale(Number(e.target.value));
-            e.target.blur();
-          }}>
-            {[1, 2, 4, 8, 16].map((n) => (
-              <option key={n} value={n}>
-                {n}×
-              </option>
-            ))}
-          </select>
-        </label>
+        <SpeedControl />
+        <MapControls />
         <label className="toggle" title="Developer tool: show node names under the mouse">
           <input type="checkbox" checked={s.inspector} onChange={s.toggleInspector} /> Inspector
         </label>

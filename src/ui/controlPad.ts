@@ -6,6 +6,7 @@
 import { leverLabel, PROFILES } from '../aircraft';
 import { DATA } from '../data/schema';
 import { getSimState, modelOf, RCLICK_CONTROLS, WHEEL_CONTROLS, type SimState } from '../sim/sim';
+import { mapRange } from '../sim/cj4';
 import { useTrainer } from '../store';
 
 type Dir = 1 | -1;
@@ -83,6 +84,8 @@ const SPECS: Record<string, PadSpec> = {
   'fcu.hdg': { ...HDG, ...FCU },
   'fcu.alt': { ...ALT, ...FCU },
   'fcu.vs': { ...VS, push: 'Push (level off)', pull: 'Pull (V/S)' },
+  'dcp.range': { kind: 'knob', dirs: ['− Closer', '+ Further'], push: 'Push (automatic range)', value: (s) => `${mapRange(s)} NM${s.map.range ? '' : ' (auto)'}` },
+  'ccp.zoom': { kind: 'knob', dirs: ['− Out', '+ In'], value: (s) => `${mapRange(s)} NM` },
   'efis.nd_mode': selector(['LS', 'VOR', 'NAV', 'ARC', 'PLAN'], (s) => s.ab.ndMode),
   'efis.nd_range': selector([], (s) => s.ab.ndRange),
   'efis.baro': { ...BARO, push: 'Push (QNH)', pull: 'Pull (STD)' },

@@ -5,7 +5,7 @@ import { isMobile } from './mobile';
 import { PROFILES } from './aircraft';
 import { CDU_KEYS, type CduKey } from './sim/fms';
 import { afterCduKey, applyStep, computeStart } from './sim/flow';
-import { checkExpect, getSimState, RCLICK_CONTROLS, syncRoute, useSim, WHEEL_CONTROLS } from './sim/sim';
+import { applyPreset, checkExpect, getSimState, RCLICK_CONTROLS, syncRoute, useSim, WHEEL_CONTROLS } from './sim/sim';
 import { onDepartureRunway } from './sim/flying';
 import { nearestAirport } from './sim/geo';
 import { currentRoute } from './sim/navdb';
@@ -40,15 +40,16 @@ export interface ClickInfo {
 }
 
 /** Where a free flight can start. */
-export type FreeStart = 'cold' | 'ready' | 'runway' | 'cruise' | 'final';
+export type FreeStart = 'cold' | 'ready' | 'runway' | 'cruise' | 'descent' | 'final';
 export const FREE_STARTS: { id: FreeStart; label: string; hint: string }[] = [
   { id: 'cold', label: 'Cold & dark', hint: 'At the stand, everything off' },
   { id: 'ready', label: 'Ready to taxi', hint: 'At the stand, engines running' },
   { id: 'runway', label: 'On the runway', hint: 'Lined up for takeoff' },
   { id: 'cruise', label: 'In the air', hint: 'Near cruise level, autopilot on' },
+  { id: 'descent', label: 'Top of descent', hint: 'At cruise level, about to start down' },
   { id: 'final', label: 'Final approach', hint: '3 NM out, autopilot on' },
 ];
-const FREE_LESSON: Record<FreeStart, string> = { cold: 'power-up', ready: 'taxi', runway: 'takeoff', cruise: 'cruise', final: 'landing' };
+const FREE_LESSON: Record<FreeStart, string> = { cold: 'power-up', ready: 'taxi', runway: 'takeoff', cruise: 'cruise', descent: 'descent', final: 'landing' };
 
 const OPEN_KEY = 'cockpit-trainer-open-controls';
 const PAD_KEY = 'cockpit-trainer-flight-pad';
@@ -72,6 +73,8 @@ const INTERACTIVE_RE = /(push|knob|lever|switch|button|yoke|wheel)/i;
 const YOKE_TARGETS = new Set(['yoke', 'trim_switch', 'sidestick']);
 const CDU_KEY_SET = new Set<string>(CDU_KEYS);
 const isYokeHider = (id?: string) => id === 'yoke_hider_l' || id === 'yoke_hider_r';
+const MAP_CONTROLS = new Set(['dcp.range', 'dcp.frmt', 'dcp.radar', 'dcp.terrwx', 'ccp.zoom', 'ccp.navdata', 'ccp.database', 'efis.nd_mode', 'efis.nd_range']);
+const isMapControl = (id?: string) => !!id && MAP_CONTROLS.has(id);
 const isCduKey = (id?: string) => !!id && id.startsWith('cdu.') && CDU_KEY_SET.has(id.slice(4).toUpperCase());
 
 interface TrainerState {
@@ -326,6 +329,7 @@ export const useTrainer = create<TrainerState>((set, get) => {
       set({ mode: 'free' });
       cancelAdvance();
       loadSim(FREE_LESSON[from]);
+      if (from === 'descent') useSim.getState().replace(applyPreset(getSimState(), 'tod'));
       useSim.getState().replace({ ...getSimState(), assist: false });
       if (useSim.getState().timeScale !== 1) useSim.getState().setTimeScale(1);
       set((s) => ({ mode: 'free', ...freshStep, completed: false, entrySatisfied: false, autoMs: 0, feedback: null, flightPad: true, cduFocused: false, seatRequest: s.seatRequest + 1 }));
@@ -416,7 +420,8 @@ export const useTrainer = create<TrainerState>((set, get) => {
       }
       if (id) emitControl({ id, kind });
       const step = currentStep(s);
-      if (!step) {
+      // The map can be set up at any time, also without a lesson.
+      if (!step || (isMapControl(id) && !step.targets.includes(id!))) {
         // Free play after the procedure: everything works.
         if (id) run(id, kind, info);
         return;
@@ -472,7 +477,7 @@ export const useTrainer = create<TrainerState>((set, get) => {
       const id = info.controlId;
       if (s.inspector || !id || !WHEEL_CONTROLS.has(id)) return;
       const step = currentStep(s);
-      if (step && !step.targets.includes(id) && !s.openControls) {
+      if (step && !step.targets.includes(id) && !s.openControls && !isMapControl(id)) {
         const t = step.targets.map((x) => DATA.controls[x]?.label).filter(Boolean);
         fb('info', `That's the ${DATA.controls[id].label}.${t.length ? ` This step uses the ${t.join(' / ')}.` : ''}`);
         return;

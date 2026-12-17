@@ -56,9 +56,9 @@ export function todPoint(r: RouteInfo) {
   return pointBefore(standardLegs(r), r.iaf, nm);
 }
 
-/** Where the "descent" lesson starts: ~20 NM before the top of descent, level at cruise. */
-export function descentStart(r: RouteInfo) {
-  const nm = (r.cruiseAlt - r.iafAlt) / 318 + 22;
+/** Level at cruise before the top of descent: ~20 NM for the lesson. */
+export function descentStart(r: RouteInfo, before = 22) {
+  const nm = (r.cruiseAlt - r.iafAlt) / 318 + before;
   return pointBefore(standardLegs(r), r.iaf, nm);
 }
 

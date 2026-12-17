@@ -186,7 +186,8 @@ engines and lights are already as you left them.
 - **Why?** on the step card or the callout explains why you do the step and how to work the control. The **i** beside each step
   in the list does the same for that step.
   The **«** button collapses the panel.
-- **⏱** speeds up the simulation (2×–16×) for climbs and descents.
+- **⏱** speeds up the simulation (2×–16×) for climbs and descents. Choose **---** to type any speed up to 1000×.
+- **Map / ND** changes the range and format of the map display (the same as the knobs in the cockpit).
 
 ### Flying and taxiing
 
@@ -203,8 +204,8 @@ Press **Fly** for the flight-control pad. It comes up by itself when a step has 
 | Number pad 8 / 2, 4 / 6, 0 / Enter, 5, + / − | the same |
 
 The stick stays where you put it. Pulling 10, 20 or 30° climbs at about 3, 7 or 12°; the bank follows the roll angle. Moving the
-stick disconnects the autopilot. You can also click the yoke or sidestick itself: left-click pulls 10°, right-click pushes,
-the wheel does both and Shift + wheel banks. Letters go to the CDU instead during a CDU step.
+stick disconnects the autopilot. You can also click the yoke or sidestick itself: left-click pulls 10°, right-click pushes.
+The mouse wheel does not move it. Letters go to the CDU instead during a CDU step.
 
 **Both throttles move together**, so one lever is enough; hold Alt to move only one. Shift + wheel moves them in small steps.
 
@@ -212,10 +213,19 @@ the wheel does both and Shift + wheel banks. Letters go to the CDU instead durin
 Keep to about 20 kt on straights and 10 kt in turns; grass slows you down. **Skip** does the taxi for you. In a lesson the
 trainer follows the flight director after takeoff and flares for you, unless you move the stick; **Fly it for me** hands it back.
 
+**Thrust sets the speed.** In the CJ4 there is no autothrottle: FLC holds the selected speed with the pitch, so the thrust
+decides how fast it climbs or descends, and in level flight the speed follows the throttles. The A320 has autothrust: with the
+levers in CL it holds the FCU (or managed) speed. Below CL the levers limit it, and at IDLE they switch it off. In a CJ4 *lesson*
+the trainer also keeps you under the usual limits (250 kt below 10,000 ft, flap speeds, VAPP); free flight does not.
+
+**NAV** joins the route from wherever you are (at up to 45°), flies from waypoint to waypoint and starts each turn early enough
+to roll out on the next leg. **Direct to**: CJ4 `DIR`, the waypoint's line key, `EXEC`, then NAV; A320 `DIR`, the waypoint's line
+key, `INSERT` (NAV engages by itself).
+
 ### Free flight
 
 **Free flight** (beside Learn and Practice) has no steps. Choose a start (cold & dark, ready to taxi, on the runway, in the air,
-final approach), or switch to it during a lesson to carry on from there. Every control works, the aircraft goes where
+top of descent, final approach), or switch to it during a lesson to carry on from there. Every control works, the aircraft goes where
 you steer it, and you get a word about your landing. The sim has no stall or terrain collision.
 
 ### Mouse
@@ -317,8 +327,9 @@ The screens are drawn on canvases mapped onto the real screen meshes. CJ4:
   VNAV), attitude with FD cue, speed tape with V-speed bugs and speed target, altitude tape with the
   selected altitude, VSI, HSI with heading bug, FMS (magenta) or LOC1 (green) course and deviation,
   glideslope, radio altitude.
-- **MFD 1**: engine indications (N1, N2, ITT, fuel, throttle detent), flaps / gear / trim, heading-up map
-  with the route. **MFD 2**: a systems / flight-plan summary page (trainer-specific).
+- **MFD 1**: engine indications (N1, N2, ITT, fuel, throttle detent), flaps / gear / trim, and the map with the
+  route: ARC, ROSE or PLAN (FRMT on the display control panel), 5 to 300 NM (RANGE knob, or ZOOM on the pedestal; push RANGE
+  for automatic), airports and altitudes on or off (NAV DATA, DATA BASE). No weather or terrain. **MFD 2**: a systems / flight-plan summary page (trainer-specific).
 - Power: BATTERY powers the standby and the pilot's PFD / MFD; AVIONICS powers the right side and the CDUs
   (simplified).
 

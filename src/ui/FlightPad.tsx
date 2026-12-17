@@ -3,7 +3,8 @@ import { leverLabel, PROFILES } from '../aircraft';
 import { useConfig } from '../config';
 import { useMobile } from '../mobile';
 import { byHand, STEER_MAX, STICK_MAX } from '../sim/flying';
-import { useSim } from '../sim/sim';
+import { useSim, type SimState } from '../sim/sim';
+import { a320SpeedTarget, CL } from '../sim/a320';
 import { APRON, connectors, RWY_WIDTH, standPoint, taxiInfo, TWY_WIDTH, TWY_X } from '../sim/taxi';
 import { currentStep, useTrainer } from '../store';
 import { cduKeyboardOn } from './CduPopout';
@@ -143,6 +144,13 @@ function StickDot({ pitch, roll }: { pitch: number; roll: number }) {
 
 const deg = (v: number, plus: string, minus: string) => (v ? `${Math.abs(v)}° ${v > 0 ? plus : minus}` : 'centred');
 
+/** Who sets the speed now. */
+function thrustNote(s: SimState): string {
+  if (s.aircraft !== 'a320' || s.flight.onGround || s.fgc.athr !== 'ACTIVE') return 'your thrust sets the speed';
+  const lever = Math.max(...s.throttle);
+  return lever < CL ? 'A/THR limited by the levers' : `A/THR holds ${a320SpeedTarget(s)} kt`;
+}
+
 export function FlightPad() {
   const s = useSim();
   const free = useTrainer((t) => t.mode === 'free');
@@ -251,7 +259,7 @@ export function FlightPad() {
             <b>{Math.round((s.eng[0].n1 + s.eng[1].n1) / 2)}%<small>N1</small></b>
             <Repeat label="A little less thrust" onFire={() => fly('thrust', -1, 0.1)}>−{key('F')}</Repeat>
           </div>
-          <small>{leverLabel(s, lever)}</small>
+          <small>{leverLabel(s, lever)} · {thrustNote(s)}</small>
         </div>
       </div>
     </section>

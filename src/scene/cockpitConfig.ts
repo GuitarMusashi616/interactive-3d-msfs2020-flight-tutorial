@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import type { AircraftId } from '../config';
 import { A320_SCREENS, SCREEN_IDS, screenMaterial, type ScreenId } from '../displays/displays';
+import { MAP_RANGES, mapRange } from '../sim/cj4';
 import { DETENT_ANIM, type SimState } from '../sim/sim';
 
 /** Big controls that stand in front of others: what they cover can be clicked through them. */
@@ -82,8 +83,9 @@ const CJ4: CockpitConfig = {
     AUTOPILOT_Knob_SpeedMach: knob(s.fgc.spd, 1),
     AUTOPILOT_Knob_Course_1: knob(s.fgc.crs1, 1),
     AUTOPILOT_Knob_Baro_1: knob(Math.round(s.fgc.baro * 100), 1),
+    MFD_Knob_Range_1: knob(MAP_RANGES.indexOf(mapRange(s)), 1, 12),
   }),
-  instant: new Set(['AUTOPILOT_Knob_Heading', 'AUTOPILOT_Knob_Altitude', 'AUTOPILOT_Knob_SpeedMach', 'AUTOPILOT_Knob_Course_1', 'AUTOPILOT_Knob_Baro_1']),
+  instant: new Set(['MFD_Knob_Range_1', 'AUTOPILOT_Knob_Heading', 'AUTOPILOT_Knob_Altitude', 'AUTOPILOT_Knob_SpeedMach', 'AUTOPILOT_Knob_Course_1', 'AUTOPILOT_Knob_Baro_1']),
 };
 
 // ---------------------------------------------------------------- A320

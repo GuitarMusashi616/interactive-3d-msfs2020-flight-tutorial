@@ -6,6 +6,7 @@ import { entryHint } from '../sim/flow';
 import { useSim } from '../sim/sim';
 import { PROFILES } from '../aircraft';
 import { buzz, insets, touchText, useTouch, walkStick } from '../mobile';
+import { SpeedControl } from './SimControls';
 import { groupOf, isAdjustable, padSpec, pull, push, touchHow, turn } from './controlPad';
 import { AlreadySet, AlreadySetButtons } from './AlreadySet';
 import { progressLines } from './progress';
@@ -163,8 +164,6 @@ function StepCard() {
   const squeeze = padOpen && window.innerHeight > window.innerWidth;
   const compact = squeeze ? !peek : folded;
   const progress = useSim((sim) => progressLines(step, sim).join(' · '));
-  const timeScale = useSim((sim) => sim.timeScale);
-  const setTimeScale = useSim((sim) => sim.setTimeScale);
   const aircraft = useSim((sim) => sim.aircraft);
   const more = s.whyOpen;
   if (!proc || s.mode === 'free') return null;
@@ -248,11 +247,7 @@ function StepCard() {
                 {!main && ' Show me'}
               </button>
             )}
-            {waits && (
-              <button onClick={() => setTimeScale(timeScale >= 16 ? 1 : timeScale * 2)} aria-label={`Simulation speed ${timeScale} times`}>
-                Speed {timeScale}×
-              </button>
-            )}
+            {waits && <SpeedControl />}
             {!s.entrySatisfied && <button onClick={s.skip}>Skip</button>}
           </div>
         </>

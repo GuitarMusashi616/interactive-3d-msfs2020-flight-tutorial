@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { MAX_TIME_SCALE, useSim } from '../sim/sim';
 import { MAP_FORMATS, mapRange } from '../sim/cj4';
 import { push, turn } from './controlPad';
+import { isAirbus } from '../config';
 
 const SPEEDS = [1, 2, 4, 8, 16];
 
@@ -72,7 +73,7 @@ export function SpeedControl() {
 
 /** The map display's knobs, as buttons: range and format. */
 export function MapControls() {
-  const a320 = useSim((s) => s.aircraft === 'a320');
+  const a320 = useSim((s) => isAirbus(s.aircraft));
   const range = useSim((s) => (a320 ? s.ab.ndRange : mapRange(s)));
   const auto = useSim((s) => !a320 && !s.map.range);
   const format = useSim((s) => (a320 ? (['LS', 'VOR', 'NAV', 'ARC', 'PLAN'][s.ab.ndMode] ?? '') : MAP_FORMATS[s.map.format]));

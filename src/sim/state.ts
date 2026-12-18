@@ -6,6 +6,8 @@
 import type { Draft } from 'immer';
 import type { AircraftId } from '../config';
 import { initialFms, type FmsState } from './fms';
+import { isAirbus } from '../config';
+import { PROFILES } from '../aircraft';
 
 export type BattPos = 'OFF' | 'ON' | 'EMER';
 
@@ -73,7 +75,8 @@ export interface Flight {
 
 /** Airbus systems (only used by the A320; harmless defaults for the CJ4). */
 export interface AbSystems {
-  bat: [boolean, boolean];
+  /** BAT 1, BAT 2 (A380: also BAT ESS and APU BAT). */
+  bat: boolean[];
   /** Ground power is connected at the gate (EXT PWR AVAIL). */
   extAvail: boolean;
   extOn: boolean;
@@ -93,8 +96,10 @@ export interface AbSystems {
   spoilerArm: boolean;
   /** Ground spoilers deployed (after touchdown with spoilers armed). */
   spoilersUp: boolean;
-  /** 0 OFF, 1 LO, 2 MED, 3 MAX. */
+  /** A320 pushbuttons: 0 OFF, 1 LO, 2 MED, 3 MAX. A380 selector: 0 DISARM, 1 BTV, 2 LO, 3 2, 4 3, 5 HI. */
   autobrake: number;
+  /** A380: RTO (rejected takeoff) autobrake armed. */
+  rtoArm: boolean;
   /** STROBE 0 OFF, 1 AUTO, 2 ON. */
   strobe: number;
   /** NOSE light 0 OFF, 1 TAXI, 2 T.O. */
@@ -123,8 +128,12 @@ export interface SimState {
   elec: { battery: BattPos; avionics: boolean };
   ab: AbSystems;
   lights: { beacon: boolean; nav: boolean; taxi: boolean; logo: boolean; strobe: boolean; landing: boolean; seatbelt: boolean; wing: boolean };
-  eng: [Engine, Engine];
-  /** Throttle detent index per lever (see the aircraft profile's detents); fractions are between detents. */
+  /** One per engine (two, or four for the A380). */
+  eng: Engine[];
+  /**
+   * Throttle detent index per lever (see the aircraft profile's detents); fractions are between detents.
+   * The A380's four levers move in pairs: [0] = levers 1 + 2, [1] = levers 3 + 4 (see leverOf).
+   */
   throttle: [number, number];
   /** Flap lever position (CJ4: 0 / 15 / 35 degrees; A320: 0..4 = 0, 1, 2, 3, FULL). */
   flaps: number;
@@ -155,11 +164,17 @@ export interface SimState {
   t: number;
 }
 
+/** The throttle that drives engine `i` (the A380 has four engines on two lever pairs). */
+export const leverOf = (s: { eng: unknown[]; throttle: [number, number] }, i: number) => s.throttle[s.eng.length === 4 ? (i < 2 ? 0 : 1) : i];
+
+/** Mean N1 of the engines (0 for an engine that is not running). */
+export const meanN1 = (s: { eng: Engine[] }) => s.eng.reduce((t, e) => t + (e.running ? e.n1 : 0), 0) / s.eng.length;
+
 export const engine = (): Engine => ({ runStop: false, starting: false, running: false, ign: false, n1: 0, n2: 0, itt: 15 });
 
-export function initialAb(): AbSystems {
+export function initialAb(batteries = 2): AbSystems {
   return {
-    bat: [false, false],
+    bat: Array.from({ length: batteries }, () => false),
     extAvail: true,
     extOn: false,
     apuMaster: false,
@@ -174,6 +189,7 @@ export function initialAb(): AbSystems {
     spoilerArm: false,
     spoilersUp: false,
     autobrake: 0,
+    rtoArm: false,
     strobe: 0,
     nose: 0,
     land: 0,
@@ -192,10 +208,10 @@ export function baseState(aircraft: AircraftId, fms: FmsState = initialFms(aircr
   return {
     aircraft,
     elec: { battery: 'OFF', avionics: false },
-    ab: initialAb(),
+    ab: initialAb(aircraft === 'a380' ? 4 : 2),
     lights: { beacon: false, nav: false, taxi: false, logo: false, strobe: false, landing: false, seatbelt: false, wing: false },
-    eng: [engine(), engine()],
-    throttle: aircraft === 'a320' ? [1, 1] : [0, 0],
+    eng: Array.from({ length: PROFILES[aircraft].engines }, engine),
+    throttle: isAirbus(aircraft) ? [1, 1] : [0, 0],
     flaps: 0,
     gear: 'DOWN',
     parkBrake: true,
@@ -208,7 +224,7 @@ export function baseState(aircraft: AircraftId, fms: FmsState = initialFms(aircr
       yd: false,
       hdgBug: 0,
       // The A320 FCU powers up at 100 ft; the CJ4 preselector starts at 0.
-      altSel: aircraft === 'a320' ? 100 : 0,
+      altSel: isAirbus(aircraft) ? 100 : 0,
       spd: 200,
       vsTarget: 0,
       crs1: 0,
@@ -224,7 +240,7 @@ export function baseState(aircraft: AircraftId, fms: FmsState = initialFms(aircr
       bank: false,
       navSource: 'FMS',
       athr: 'OFF',
-      spdManaged: aircraft === 'a320',
+      spdManaged: isAirbus(aircraft),
       vertManaged: false,
       ls: false,
     },

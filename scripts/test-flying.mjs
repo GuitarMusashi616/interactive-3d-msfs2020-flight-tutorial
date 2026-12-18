@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Flies both aircraft by hand through the flight-control actions (the same ones the keyboard, the pad and
+ * Flies every aircraft by hand through the flight-control actions (the same ones the keyboard, the pad and
  * the cockpit use): taxi to the runway, takeoff, climb, turn, level off, taxi in. Also checks climb rates.
- *   node scripts/test-flying.mjs [--verbose]
+ *   node scripts/test-flying.mjs [--aircraft cj4|a320|a380] [--verbose]
  */
 import { createServer } from 'vite';
 
@@ -49,7 +49,7 @@ function taxiAlong(goal) {
     const d = derived(s).taxi;
     if (!d.onPavement) off += 0.1;
     const goalKt = d.toGo < 40 ? (goal === 'atStand' && d.toGo < 12 ? 0 : 4) : Math.abs(err) > 12 ? 8 : 18;
-    const idle = s.aircraft === 'a320' ? 1 : 0;
+    const idle = airbus(s.aircraft) ? 1 : 0;
     fly('throttle', null, s.flight.gs < goalKt - 2 ? idle + 0.2 : idle);
     fly('brake', null, s.flight.gs > goalKt + 2 || goalKt === 0 ? 0.6 : 0);
     return d[goal];
@@ -59,7 +59,9 @@ function taxiAlong(goal) {
   return { t, off };
 }
 
-for (const aircraft of ['cj4', 'a320']) {
+const airbus = (a) => a === 'a320' || a === 'a380';
+const only = process.argv.includes('--aircraft') ? process.argv[process.argv.indexOf('--aircraft') + 1] : null;
+for (const aircraft of ['cj4', 'a320', 'a380'].filter((a) => !only || a === only)) {
   for (const [origin, dest] of [['KJFK', 'KBOS'], ['PAOM', 'PANC'], ['PAKT', 'PAOM']]) {
     config.useConfig.setState({ flight: { aircraft, origin, dest, depRwy: '', arrRwy: '', cruiseAlt: 10000 } });
     syncRoute();
@@ -81,7 +83,7 @@ for (const aircraft of ['cj4', 'a320']) {
   syncRoute();
   schema.loadData(aircraft);
   start('takeoff', { assist: false });
-  const top = aircraft === 'a320' ? 4 : 3;
+  const top = airbus(aircraft) ? 4 : 3;
   fly('throttle', null, top);
   const vr = modelOf(getSimState()).vspeeds(getSimState()).vr;
   run(90, (s) => s.flight.ias > vr);
@@ -103,7 +105,7 @@ for (const aircraft of ['cj4', 'a320']) {
   run(25);
   const l = getSimState().flight;
   check(Math.abs(l.vs) < 60 && Math.abs(l.roll) < 0.1, `stick centred: level (${Math.round(l.vs)} ft/min, ${l.roll.toFixed(1)}° of bank)`);
-  fly('throttle', null, aircraft === 'a320' ? 1 : 0);
+  fly('throttle', null, airbus(aircraft) ? 1 : 0);
   run(200, (s) => s.flight.vs < -200);
   const m = getSimState().flight;
   check(m.vs < -200 && m.ias > 80, `no thrust: slows and then sinks (${Math.round(m.vs)} ft/min at ${Math.round(m.ias)} kt)`);
@@ -119,7 +121,7 @@ for (const aircraft of ['cj4', 'a320']) {
   syncRoute();
   schema.loadData(aircraft);
   start('climb');
-  if (aircraft === 'a320') {
+  if (airbus(aircraft)) {
     sim().apply('fly.throttle', 'click', { node: '', value: 2 });
     sim().apply('flaps_lever', 'rclick', { node: '' });
     useSim.setState((s) => ({ gear: 'UP', fgc: { ...s.fgc, ap: true, altSel: 35000, vert: 'FLC', lat: 'ROL', vnav: true, vertManaged: true } }));
@@ -133,12 +135,13 @@ for (const aircraft of ['cj4', 'a320']) {
   });
   console.log(`  climb from ${Math.round(5431 + 1500)} ft: ${Object.entries(marks).map(([a, v]) => `FL${a / 100} ${v}`).join(', ')}`);
   if (aircraft === 'a320') check(t / 60 > 14 && t / 60 < 28, `A320 to FL345 in ${(t / 60).toFixed(1)} min`);
+  if (aircraft === 'a380') check(t / 60 > 16 && t / 60 < 34, `A380 to FL345 in ${(t / 60).toFixed(1)} min`);
 
   // ── The thrust sets the speed ──
   config.useConfig.setState({ flight: { ...config.DEFAULT_FLIGHT, aircraft } });
   syncRoute();
   schema.loadData(aircraft);
-  const a320 = aircraft === 'a320';
+  const a320 = airbus(aircraft); // Airbus logic (A320 / A380)
   const act = (id, kind = 'click', dir) => sim().apply(id, kind, { node: '', dir });
   const fgc = (p) => useSim.setState((s) => ({ fgc: { ...s.fgc, ...p } }));
   const level = (throttle, patch = {}) => {
@@ -188,7 +191,8 @@ for (const aircraft of ['cj4', 'a320']) {
     });
     useSim.setState({ timeScale: 1 });
     check(last === legs.length - 1 && seen === legs.length - 1, `${origin}-${dest} ×${scale}: NAV flies every leg (${seen} of ${legs.length - 1})`);
-    check(off < 0.3, `… and stays on the route (at most ${off.toFixed(2)} NM off)`);
+    // The A380 turns wider: it flies the climb 10 kt faster than the A320 and is limited to the same bank.
+    check(off < (aircraft === 'a380' ? 0.35 : 0.3), `… and stays on the route (at most ${off.toFixed(2)} NM off)`);
   }
   // Capture from far off the route, heading away from it.
   config.useConfig.setState({ flight: { ...config.DEFAULT_FLIGHT, aircraft } });

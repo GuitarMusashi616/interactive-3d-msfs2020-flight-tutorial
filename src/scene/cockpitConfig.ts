@@ -4,9 +4,11 @@
  */
 import * as THREE from 'three';
 import type { AircraftId } from '../config';
-import { A320_SCREENS, SCREEN_IDS, screenMaterial, type ScreenId } from '../displays/displays';
+import { A320_SCREENS, A380_SCREENS, SCREEN_IDS, screenMaterial, type ScreenId } from '../displays/displays';
 import { MAP_RANGES, mapRange } from '../sim/cj4';
 import { DETENT_ANIM, type SimState } from '../sim/sim';
+import { leverOf } from '../sim/state';
+import { MFD_LAYOUT, mfdRowH, mfdRowV } from '../displays/drawA380';
 
 /** Big controls that stand in front of others: what they cover can be clicked through them. */
 const COVERING = new Set(['yoke', 'yoke_hider_l', 'yoke_hider_r', 'sidestick']);
@@ -25,6 +27,11 @@ export interface CockpitConfig {
   anims: (s: SimState) => Record<string, number>;
   /** Clips that turn freely (knobs): shown at the goal immediately instead of gliding. */
   instant?: Set<string>;
+  /**
+   * Adds made-up parts to the loaded model (e.g. click boxes over a screen) and returns their names,
+   * which then count as model nodes for controls.json. Must be safe to run twice on the same scene.
+   */
+  addParts?: (root: THREE.Object3D) => string[];
 }
 
 /** Value for a lever between two detents. */
@@ -117,14 +124,16 @@ const A320_RES: Partial<Record<ScreenId, number>> = {
  * whole 0..1 range, so one canvas per display maps onto it. The atlases are square, so the UV
  * region's aspect is the screen's aspect.
  */
-function remapUvs(mesh: THREE.Mesh): [number, number] {
+function remapUvs(mesh: THREE.Mesh, physicalAspect = false): [number, number] {
   const uv = mesh.geometry.getAttribute('uv') as THREE.BufferAttribute | undefined;
   if (!uv) return [1, 1];
   if (!mesh.userData.uvRemapped) {
     mesh.geometry = mesh.geometry.clone();
     const a = mesh.geometry.getAttribute('uv') as THREE.BufferAttribute;
+    // Only the vertices this mesh draws: primitives of one glTF mesh may share a vertex buffer.
+    const used = usedVertices(mesh.geometry);
     let u0 = Infinity, v0 = Infinity, u1 = -Infinity, v1 = -Infinity;
-    for (let i = 0; i < a.count; i++) {
+    for (const i of used) {
       u0 = Math.min(u0, a.getX(i));
       u1 = Math.max(u1, a.getX(i));
       v0 = Math.min(v0, a.getY(i));
@@ -138,9 +147,51 @@ function remapUvs(mesh: THREE.Mesh): [number, number] {
     }
     mesh.geometry.setAttribute('uv', new THREE.BufferAttribute(out, 2));
     mesh.userData.uvRemapped = true;
-    mesh.userData.uvAspect = du / dv;
+    if (physicalAspect) {
+      const f = uvFrame(mesh.geometry);
+      mesh.userData.uvAspect = f ? f.eu.length() / Math.max(f.ev.length(), 1e-6) : du / dv;
+    } else mesh.userData.uvAspect = du / dv;
   }
   return [mesh.userData.uvAspect as number, 1];
+}
+
+function usedVertices(geo: THREE.BufferGeometry): number[] {
+  const n = geo.getAttribute('position').count;
+  if (!geo.index) return Array.from({ length: n }, (_, i) => i);
+  const set = new Set<number>();
+  const { start, count } = geo.drawRange;
+  const end = Math.min(geo.index.count, count === Infinity ? geo.index.count : start + count);
+  for (let i = start; i < end; i++) set.add(geo.index.getX(i));
+  return [...set];
+}
+
+/**
+ * Least-squares fit of position = o + u·eu + v·ev over a flat screen mesh (mesh-local space), so
+ * points of the screen picture can be placed in 3D.
+ */
+function uvFrame(geo: THREE.BufferGeometry): { o: THREE.Vector3; eu: THREE.Vector3; ev: THREE.Vector3 } | null {
+  const pos = geo.getAttribute('position');
+  const uv = geo.getAttribute('uv');
+  const used = usedVertices(geo);
+  if (used.length < 3) return null;
+  // Normal equations for [1 u v] → x, y, z.
+  const m = new THREE.Matrix3();
+  let s1 = 0, su = 0, sv = 0, suu = 0, suv = 0, svv = 0;
+  const b = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  const p = new THREE.Vector3();
+  for (const i of used) {
+    const u = uv.getX(i), v = uv.getY(i);
+    p.fromBufferAttribute(pos, i);
+    s1 += 1; su += u; sv += v; suu += u * u; suv += u * v; svv += v * v;
+    b[0].add(p);
+    b[1].addScaledVector(p, u);
+    b[2].addScaledVector(p, v);
+  }
+  m.set(s1, su, sv, su, suu, suv, sv, suv, svv);
+  if (Math.abs(m.determinant()) < 1e-12) return null;
+  const inv = m.clone().invert().elements; // column-major
+  const row = (r: number) => b[0].clone().multiplyScalar(inv[r]).addScaledVector(b[1], inv[3 + r]).addScaledVector(b[2], inv[6 + r]);
+  return { o: row(0), eu: row(1), ev: row(2) };
 }
 
 const blankMaterial = new THREE.MeshBasicMaterial({ color: '#05070a', toneMapped: false });
@@ -247,4 +298,173 @@ const A320: CockpitConfig = {
   instant: new Set(['FCU_SPD', 'FCU_HDG', 'FCU_ALT', 'FCU_VS', 'QNH_CPT']),
 };
 
-export const COCKPITS: Record<AircraftId, CockpitConfig> = { cj4: CJ4, a320: A320 };
+// ---------------------------------------------------------------- A380
+
+/** Long side (px) of each A380 screen's canvas; the aspect comes from the mesh's shape. */
+const A380_RES: Partial<Record<ScreenId, number>> = {
+  pfd1: 900,
+  pfd2: 900,
+  nd1: 900,
+  nd2: 900,
+  ewd: 900,
+  sd: 900,
+  cdu1: 900,
+  cdu2: 900,
+  stby: 512,
+  bat1: 192,
+};
+
+/** Debug / backlight layers lying exactly on the screens: hidden, or they flicker against them. */
+const A380_HIDDEN_MATS = new Set(['SCREEN_DISPLAY_BACKLIGHT', 'DISPLAY_RAINBOW_01_CHECKED']);
+
+/** The six field rows at each side of the captain's MFD: names of the generated click boxes. */
+export const A380_MFD_LSK = ['L', 'R'].flatMap((side) => [1, 2, 3, 4, 5, 6].map((n) => `MFD_CPT_LSK${n}_${side}`));
+
+const lskMaterial = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false });
+lskMaterial.name = 'MFD_LSK_HITBOX';
+
+/**
+ * Invisible boxes over the field rows of the captain's MFD, so the MCDU-style line select keys of
+ * the procedures can be clicked on the screen itself (the real MFD uses the KCCU trackball cursor).
+ */
+function addMfdKeys(root: THREE.Object3D): string[] {
+  const screen = root.getObjectByName('SCREEN_DU_MFDL') as THREE.Mesh | undefined;
+  if (!screen?.isMesh) return [];
+  if (root.getObjectByName(A380_MFD_LSK[0])) return A380_MFD_LSK;
+  remapUvs(screen, true);
+  const f = uvFrame(screen.geometry);
+  if (!f) return [];
+  // Lift the boxes a few mm off the glass, towards the pilot (aft, −Z in the model).
+  root.updateMatrixWorld(true);
+  let normal = new THREE.Vector3().crossVectors(f.eu, f.ev).normalize();
+  const worldN = normal.clone().transformDirection(screen.matrixWorld);
+  if (worldN.z > 0) normal = normal.negate();
+  const lift = normal.multiplyScalar(0.003);
+  const at = (u: number, v: number) => f.o.clone().addScaledVector(f.eu, u).addScaledVector(f.ev, v).add(lift);
+  for (const name of A380_MFD_LSK) {
+    const [, n, side] = /LSK(\d)_([LR])/.exec(name)!;
+    const v = mfdRowV(Number(n));
+    const h = mfdRowH() * 0.92;
+    const [ua, ub] = side === 'L' ? [0, MFD_LAYOUT.edge] : [1 - MFD_LAYOUT.edge, 1];
+    const corners = [at(ua, v - h / 2), at(ub, v - h / 2), at(ub, v + h / 2), at(ua, v + h / 2)];
+    const geo = new THREE.BufferGeometry().setFromPoints(corners);
+    geo.setIndex([0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]);
+    geo.computeVertexNormals();
+    const box = new THREE.Mesh(geo, lskMaterial);
+    box.name = name;
+    box.renderOrder = 2;
+    screen.add(box);
+  }
+  return A380_MFD_LSK;
+}
+
+/** A380 overhead toggles: the clip starts at the forward (ON) position. */
+const onFwd = (on: boolean) => (on ? 0 : 1);
+
+const A380: CockpitConfig = {
+  hidden: () => false,
+  hitboxNodes: new Set(),
+  screen: (mesh, mat) => {
+    if (A380_HIDDEN_MATS.has(mat.name)) return null;
+    const key = mesh.name in A380_SCREENS ? mesh.name : mat.name;
+    const id = A380_SCREENS[key];
+    if (id === null) return null;
+    if (id === undefined) return undefined;
+    if (id === 'blank') return blankMaterial;
+    // The FCU windows are regions of one atlas: its UVs stay as they are (see drawFcuA380).
+    if (id === 'fcu') return screenMaterial(id, 'a380', [2048, 1024]);
+    const [aspect] = remapUvs(mesh, true);
+    const long = A380_RES[id] ?? 512;
+    const size: [number, number] = aspect >= 1 ? [long, Math.max(32, Math.round(long / aspect))] : [Math.max(32, Math.round(long * aspect)), long];
+    return screenMaterial(id, 'a380', size);
+  },
+  /** Korry pushbuttons: SEQ1 = upper legend (FAULT / AVAIL), SEQ2 = lower legend (ON / OFF). */
+  lamps: {
+    PUSH_OVHD_ELEC_BAT1_SEQ2: (s) => !s.ab.bat[0],
+    PUSH_OVHD_ELEC_BAT2_SEQ2: (s) => !s.ab.bat[1],
+    PUSH_OVHD_ELEC_BATESS_SEQ2: (s) => !s.ab.bat[2],
+    PUSH_OVHD_ELEC_BATAPU_SEQ2: (s) => !s.ab.bat[3],
+    PUSH_OVHD_ELEC_EXTPWR_SEQ1: (s) => s.ab.extAvail && !s.ab.extOn,
+    PUSH_OVHD_ELEC_EXTPWR_SEQ2: (s) => s.ab.extOn,
+    PUSH_OVHD_ELEC_GEN1_SEQ1: (s) => !s.eng[0].running,
+    PUSH_OVHD_ELEC_GEN2_SEQ1: (s) => !s.eng[1]?.running,
+    PUSH_OVHD_ELEC_GEN3_SEQ1: (s) => !s.eng[2]?.running,
+    PUSH_OVHD_ELEC_GEN4_SEQ1: (s) => !s.eng[3]?.running,
+    PUSH_OVHD_APU_MASTERSW_SEQ2: (s) => s.ab.apuMaster,
+    PUSH_OVHD_APU_START_SEQ1: (s) => s.ab.apuAvail,
+    PUSH_OVHD_APU_START_SEQ2: (s) => s.ab.apuStarting,
+    PUSH_OVHD_PROBESWINDOW_SEQ2: (s) => s.pitot[0],
+    PUSH_OVHD_AIRCOND_APUBLEED_SEQ2: (s) => s.ab.apuBleed,
+    PUSH_OVHD_AIRCOND_PACK1_SEQ2: (s) => !s.ab.packs[0],
+    PUSH_OVHD_AIRCOND_PACK2_SEQ2: (s) => !s.ab.packs[1],
+    PUSH_RTO_ARM_SEQ2: (s) => s.ab.rtoArm,
+    PUSH_EFIS_CS_LS_SEQ2: (s) => s.fgc.ls,
+    PUSH_FCU_FD_SEQ2: (s) => s.fgc.fd,
+    PUSH_FCU_AP1_SEQ2: (s) => s.fgc.ap,
+    PUSH_FCU_ATHR_SEQ2: (s) => s.fgc.athr !== 'OFF',
+    PUSH_FCU_LOC_SEQ2: (s) => !s.fgc.appr && (s.fgc.lat === 'LOC' || s.fgc.latArmed === 'LOC'),
+    PUSH_FCU_APPR_SEQ2: (s) => s.fgc.appr,
+    PUSH_GLARESHIELD_CS_MASTERCAUT_SEQ1: (s) => s.ab.masterCaution,
+    PUSH_GLARESHIELD_CS_MASTERWARN_SEQ1: (s) => recently(s, s.ab.apDiscAt, 3) && s.t % 0.8 < 0.5,
+    PUSH_AUTOBKR_LDGGEAR_1_SEQ2: (s) => s.gear === 'DOWN',
+    PUSH_AUTOBKR_LDGGEAR_2_SEQ2: (s) => s.gear === 'DOWN',
+    PUSH_AUTOBKR_LDGGEAR_3_SEQ2: (s) => s.gear === 'DOWN',
+    ...Object.fromEntries(
+      (
+        [
+          ['ENG', 'ENG'],
+          ['APU', 'APU'],
+          ['WHEEL', 'WHEEL'],
+          ['DOOR', 'DOOR'],
+          ['ELAC', 'ELEC'],
+          ['FUEL', 'FUEL'],
+          ['BLEED', 'BLEED'],
+          ['STS', 'STS'],
+          ['FCTL', 'FCTL'],
+          ['HYD', 'HYD'],
+        ] as const
+      ).map(([btn, page]) => [`PUSH_ECAM_${btn}_SEQ1`, (s: SimState) => s.ab.sdManual && s.ab.sdPage === page]),
+    ),
+  },
+  anims: (s) => ({
+    yoke_lever_stick_fore1_aft: 0.5 + s.input.pitch / 70,
+    yoke_lever_stick1_l_r: 0.5 + s.input.roll / 70,
+    pedals_lever_l_r: 0.5 + (s.flight.onGround ? s.input.yaw / 130 : 0),
+    throttle_lever_1: thr(leverOf(s, 0)),
+    throttle_lever_2: thr(leverOf(s, 1)),
+    throttle_lever_3: thr(leverOf(s, 2)),
+    throttle_lever_4: thr(leverOf(s, 3)),
+    flaps_lever: s.flaps / 4,
+    lever_landing_gear: s.gear === 'DOWN' ? 1 : 0,
+    lever_parking_brake: s.parkBrake ? 1 : 0,
+    KNOB_ENGINES_MODE: s.ab.engMode / 2,
+    SWITCH_ENGINES_ENG1: s.eng[0].runStop ? 1 : 0,
+    SWITCH_ENGINES_ENG2: s.eng[1]?.runStop ? 1 : 0,
+    SWITCH_ENGINES_ENG3: s.eng[2]?.runStop ? 1 : 0,
+    SWITCH_ENGINES_ENG4: s.eng[3]?.runStop ? 1 : 0,
+    KNOB_OVHD_ADIRS_1: s.ab.adirs[0] / 2,
+    KNOB_OVHD_ADIRS_2: s.ab.adirs[1] / 2,
+    KNOB_OVHD_ADIRS_3: s.ab.adirs[2] / 2,
+    KNOB_SWITCHING_BRK: s.ab.autobrake / 5,
+    SWITCH_OVHD_EXTLT_STROBE: (2 - s.ab.strobe) / 2,
+    SWITCH_OVHD_EXTLT_BEACON: onFwd(s.lights.beacon),
+    SWITCH_OVHD_EXTLT_WING: onFwd(s.lights.wing),
+    SWITCH_OVHD_EXTLT_NAVLOGO: onFwd(s.lights.nav),
+    SWITCH_OVHD_EXTLT_LOGO: onFwd(s.lights.nav),
+    SWITCH_OVHD_EXTLT_RWY: onFwd(s.lights.taxi),
+    SWITCH_OVHD_EXTLT_LANDL: s.ab.land / 2,
+    SWITCH_OVHD_EXTLT_NOSE: s.ab.nose / 2,
+    SWITCH_OVHD_INTLT_SEATBELT: onFwd(s.lights.seatbelt),
+    KNOB_FCU_SPEED: knob(s.fgc.spd, 1),
+    KNOB_FCU_HDG: knob(s.fgc.hdgBug, 1),
+    KNOB_FCU_ALT: knob(s.fgc.altSel, 100),
+    KNOB_FCU_UPDN: knob(s.fgc.vsTarget, 100),
+    KNOB_EFIS_CS_BARO1: knob(Math.round(s.fgc.baro * 100), 1),
+    KNOB_EFIS_CS_ROSE: ndMode(s),
+    KNOB_EFIS_CS_RANGE: ndRange(s),
+  }),
+  instant: new Set(['KNOB_FCU_SPEED', 'KNOB_FCU_HDG', 'KNOB_FCU_ALT', 'KNOB_FCU_UPDN', 'KNOB_EFIS_CS_BARO1']),
+  addParts: addMfdKeys,
+};
+
+export const COCKPITS: Record<AircraftId, CockpitConfig> = { cj4: CJ4, a320: A320, a380: A380 };

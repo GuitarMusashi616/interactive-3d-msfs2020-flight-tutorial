@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Interactive 3D cockpit procedure rehearsal trainer for the Cessna Citation CJ4 and Airbus A320neo.",
+  "description": "Interactive 3D cockpit procedure rehearsal trainer for the Cessna Citation CJ4, Airbus A320neo and Airbus A380.",
   "scripts": {
     "setup-assets": "node scripts/setup-assets.mjs",
     "dev": "vite",

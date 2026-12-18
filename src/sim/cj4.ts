@@ -424,4 +424,5 @@ export const CJ4: AircraftModel = {
     if (r.handmade) return 3400;
     return clamp(Math.round((2400 + r.distanceNm * 5) / 100) * 100, 2000, 5800);
   },
+  burnScale: 1,
 };

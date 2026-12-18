@@ -1,6 +1,7 @@
 import { useEffect, useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { leverLabel, PROFILES } from '../aircraft';
-import { useConfig } from '../config';
+import { isAirbus, useConfig } from '../config';
+import { meanN1 } from '../sim/state';
 import { useMobile } from '../mobile';
 import { byHand, STEER_MAX, STICK_MAX } from '../sim/flying';
 import { useSim, type SimState } from '../sim/sim';
@@ -146,7 +147,7 @@ const deg = (v: number, plus: string, minus: string) => (v ? `${Math.abs(v)}° $
 
 /** Who sets the speed now. */
 function thrustNote(s: SimState): string {
-  if (s.aircraft !== 'a320' || s.flight.onGround || s.fgc.athr !== 'ACTIVE') return 'your thrust sets the speed';
+  if (!isAirbus(s.aircraft) || s.flight.onGround || s.fgc.athr !== 'ACTIVE') return 'your thrust sets the speed';
   const lever = Math.max(...s.throttle);
   return lever < CL ? 'A/THR limited by the levers' : `A/THR holds ${a320SpeedTarget(s)} kt`;
 }
@@ -256,7 +257,7 @@ export function FlightPad() {
           </div>
           <div className="fp-fine">
             <Repeat label="A little more thrust" onFire={() => fly('thrust', 1, 0.1)}>＋{key('R')}</Repeat>
-            <b>{Math.round((s.eng[0].n1 + s.eng[1].n1) / 2)}%<small>N1</small></b>
+            <b>{Math.round(meanN1(s))}%<small>N1</small></b>
             <Repeat label="A little less thrust" onFire={() => fly('thrust', -1, 0.1)}>−{key('F')}</Repeat>
           </div>
           <small>{leverLabel(s, lever)} · {thrustNote(s)}</small>

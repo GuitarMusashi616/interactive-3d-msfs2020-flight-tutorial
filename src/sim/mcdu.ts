@@ -5,6 +5,7 @@
  * PROG and DIR TO. Pure functions: (state, key, context) → new state. EXAMPLE data only.
  */
 import { produce, type Draft } from 'immer';
+import type { AircraftId } from '../config';
 import { APPROACHES, AIRWAYS, SIDS, bearingDeg, distanceNm, findAirport, findFix, formatLatLon } from './navdb';
 import {
   activatePlan,
@@ -31,46 +32,64 @@ import {
 type D = Draft<FmsState>;
 const LB = 0.45359237;
 
-// ───────────────────────────── performance (EXAMPLE formulas, not A320 data) ─────────────────────────────
+// ───────────────────────────── performance (EXAMPLE formulas, not Airbus data) ─────────────────────────────
 
-export function abWeights(f: FmsState, fuelLb: number) {
+/** The Airbus aircraft that use these pages. */
+export type AbType = 'a320' | 'a380';
+export const abTypeOf = (aircraft?: AircraftId): AbType => (aircraft === 'a380' ? 'a380' : 'a320');
+
+/** Example figures per type (tonnes, kt, ft). */
+export const AB_SPECS = {
+  a320: { zfwMin: 35, zfwMax: 64.3, blockMax: 19, taxi: 0.2, trip: [0.3, 0.0052], maxFl: 398, mach: '.78', clb: 290, flexMax: 75 },
+  a380: { zfwMin: 250, zfwMax: 373, blockMax: 254, taxi: 1.5, trip: [1.5, 0.0245], maxFl: 431, mach: '.85', clb: 300, flexMax: 75 },
+} as const;
+
+export function abWeights(f: FmsState, fuelLb: number, type: AbType = 'a320') {
+  const spec = AB_SPECS[type];
   const zfw = f.ab.zfw;
   const fuelT = (fuelLb * LB) / 1000;
   const legs = planLegs(f.act);
-  const trip = legs.length > 1 ? 0.3 + planDistance(legs) * 0.0052 : 0;
-  const tow = zfw != null ? zfw + (f.ab.block ?? fuelT) - 0.2 : null;
+  const trip = legs.length > 1 ? spec.trip[0] + planDistance(legs) * spec.trip[1] : 0;
+  const tow = zfw != null ? zfw + (f.ab.block ?? fuelT) - spec.taxi : null;
   const gw = zfw != null ? zfw + fuelT : null;
   return { zfw, tow, gw, lw: tow != null ? tow - trip : null, trip };
 }
 
-/** Suggested takeoff speeds for a takeoff weight in tonnes (made-up linear fit). */
-export function abTakeoffSpeeds(towT: number) {
-  const v1 = Math.round(120 + (towT - 55) * 1.4);
-  return { v1, vr: v1 + 3, v2: v1 + 7 };
+/** Suggested takeoff speeds for a takeoff weight in tonnes (made-up linear fits). */
+export function abTakeoffSpeeds(towT: number, type: AbType = 'a320') {
+  const v1 = type === 'a380' ? Math.round(138 + (towT - 400) * 0.17) : Math.round(120 + (towT - 55) * 1.4);
+  return type === 'a380' ? { v1, vr: v1 + 4, v2: v1 + 10 } : { v1, vr: v1 + 3, v2: v1 + 7 };
 }
 
-/** VLS / VAPP / characteristic speeds for a landing weight (made-up). */
-export function abApproachSpeeds(lwT: number, conf = 4) {
+/** VLS / VAPP / characteristic speeds (F, S, green dot) for a landing weight (made-up). */
+export function abApproachSpeeds(lwT: number, conf = 4, type: AbType = 'a320') {
+  if (type === 'a380') {
+    const vls = Math.round(132 + (lwT - 350) * 0.11 + (conf === 3 ? 6 : 0));
+    return { vls, vapp: vls + 5, f: Math.round(vls * 1.28), s: Math.round(vls * 1.5), o: Math.round(0.35 * lwT + 110) };
+  }
   const vls = Math.round(118 + (lwT - 55) * 1.0 + (conf === 3 ? 5 : 0));
   return { vls, vapp: vls + 5, f: Math.round(vls * 1.17), s: Math.round(vls * 1.32), o: Math.round(2 * lwT + 85) };
 }
 
 /** Managed speed target for the current phase (A/THR SPEED mode with the FCU speed knob pushed). */
-export function abManagedSpeed(f: FmsState, alt: number, flaps: number, v2: number, vapp: number): number {
+export function abManagedSpeed(f: FmsState, alt: number, flaps: number, v2: number, vapp: number, type: AbType = 'a320'): number {
   const p = f.ab.phase;
+  const big = type === 'a380';
   if (p === 'PREFLIGHT' || p === 'TAKEOFF') return v2 + 10;
   if (p === 'APPROACH' || flaps > 0) {
     if (flaps >= 3) return vapp;
-    if (flaps === 2) return Math.max(vapp, 165);
-    if (flaps === 1) return Math.max(vapp, 185);
-    return Math.max(vapp, 210);
+    if (flaps === 2) return Math.max(vapp, big ? 180 : 165);
+    if (flaps === 1) return Math.max(vapp, big ? 200 : 185);
+    return Math.max(vapp, big ? 230 : 210);
   }
   if (alt < 10000) return 250;
-  return climbSpeedA320(alt);
+  return big ? climbSpeedA380(alt) : climbSpeedA320(alt);
 }
 
 /** 250 kt below 10,000 ft, then 290 kt, and less in thin air (about Mach 0.78). */
 export const climbSpeedA320 = (alt: number) => Math.round(alt < 10000 ? 250 : Math.min(290, 290 - (alt - 29000) * 0.0043));
+/** 250 kt below 10,000 ft, then 300 kt, and less in thin air (about Mach 0.85). */
+export const climbSpeedA380 = (alt: number) => Math.round(alt < 10000 ? 250 : Math.min(300, 300 - (alt - 31000) * 0.0042));
 
 // ───────────────────────────── helpers ─────────────────────────────
 
@@ -89,11 +108,11 @@ function go(f: D, page: PageId, num = 1) {
   f.pageNum = num;
 }
 
-function parseFl(s: string): number | null {
+function parseFl(s: string, type: AbType): number | null {
   const m = /^(FL)?(\d{2,3})$/.exec(s);
   if (!m) return null;
   const ft = Number(m[2]) * 100;
-  return ft >= 1000 && ft <= 39800 ? ft : null;
+  return ft >= 1000 && ft <= AB_SPECS[type].maxFl * 100 ? ft : null;
 }
 
 export interface FplnRowA {
@@ -137,6 +156,8 @@ function lsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
   const clr = s === 'CLR';
   const plan = workingPlan(f as FmsState);
   const ab = f.ab;
+  const type = abTypeOf(ctx.aircraft);
+  const spec = AB_SPECS[type];
   switch (f.page) {
     case 'MENU':
       if (side === 'L' && n === 1) return go(f, 'INIT');
@@ -166,7 +187,7 @@ function lsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
       }
       if (side === 'L' && n === 6) {
         const [fl, temp] = s.split('/');
-        const ft = parseFl(fl);
+        const ft = parseFl(fl, type);
         if (!ft) return fail(f, 'ENTRY OUT OF RANGE');
         if (temp && !/^-?\d{1,2}$/.test(temp)) return fail(f);
         take(f);
@@ -180,10 +201,10 @@ function lsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
     }
     case 'INITB': {
       if (side === 'R' && n === 1) {
-        const m = /^(\d{2}(?:\.\d)?)?(?:\/(\d{1,2}(?:\.\d)?))?$/.exec(s);
+        const m = /^(\d{2,3}(?:\.\d)?)?(?:\/(\d{1,2}(?:\.\d)?))?$/.exec(s);
         if (!s || !m || (!m[1] && !m[2])) return fail(f);
         const zfw = m[1] ? Number(m[1]) : ab.zfw;
-        if (zfw != null && (zfw < 35 || zfw > 64.3)) return fail(f, 'ENTRY OUT OF RANGE');
+        if (zfw != null && (zfw < spec.zfwMin || zfw > spec.zfwMax)) return fail(f, 'ENTRY OUT OF RANGE');
         take(f);
         ab.zfw = zfw;
         if (m[2]) ab.zfwcg = Number(m[2]);
@@ -191,9 +212,9 @@ function lsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
         return;
       }
       if (side === 'R' && n === 2) {
-        if (!/^\d{1,2}(\.\d)?$/.test(s)) return fail(f);
+        if (!/^\d{1,3}(\.\d)?$/.test(s)) return fail(f);
         const v = Number(s);
-        if (v < 1 || v > 19) return fail(f, 'ENTRY OUT OF RANGE');
+        if (v < 1 || v > spec.blockMax) return fail(f, 'ENTRY OUT OF RANGE');
         take(f);
         ab.block = v;
         return;
@@ -355,7 +376,7 @@ function lsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
       if (side === 'R' && n === 4) {
         if (!/^\d{1,2}$/.test(s)) return fail(f);
         const v = Number(s);
-        if (v > 75) return fail(f, 'ENTRY OUT OF RANGE');
+        if (v > spec.flexMax) return fail(f, 'ENTRY OUT OF RANGE');
         take(f);
         ab.flex = v;
         return;
@@ -586,7 +607,9 @@ export function renderMcdu(f: FmsState, ctx: FmsContext): CduScreen {
     if (label) rows[i - 1].label[side] = label;
     if (data) rows[i - 1].data[side] = data;
   };
-  const w = abWeights(f, ctx.fuelLb);
+  const type = abTypeOf(ctx.aircraft);
+  const spec = AB_SPECS[type];
+  const w = abWeights(f, ctx.fuelLb, type);
 
   switch (f.page) {
     case 'MENU':
@@ -750,13 +773,13 @@ export function renderMcdu(f: FmsState, ctx: FmsContext): CduScreen {
       const v = (x: number | null) => (x != null ? String(x) : box(3));
       const c = (x: number | null): Color => (x != null ? 'c' : 'a');
       set(1, 'left', [sg(' V1', 'w', true)], [sg(v(ab.v1), c(ab.v1))]);
-      set(1, 'center', [sg('FLP RETR', 'w', true)], [sg(w.tow ? `F=${abApproachSpeeds(w.tow).f}` : 'F=---', 'g', true)]);
+      set(1, 'center', [sg('FLP RETR', 'w', true)], [sg(w.tow ? `F=${abApproachSpeeds(w.tow, 4, type).f}` : 'F=---', 'g', true)]);
       set(1, 'right', [sg('RWY', 'w', true)], [sg(plan.depRwy ?? '---', 'g')]);
       set(2, 'left', [sg(' VR', 'w', true)], [sg(v(ab.vr), c(ab.vr))]);
-      set(2, 'center', [sg('SLT RETR', 'w', true)], [sg(w.tow ? `S=${abApproachSpeeds(w.tow).s}` : 'S=---', 'g', true)]);
+      set(2, 'center', [sg('SLT RETR', 'w', true)], [sg(w.tow ? `S=${abApproachSpeeds(w.tow, 4, type).s}` : 'S=---', 'g', true)]);
       set(2, 'right', [sg('TO SHIFT', 'w', true)], [sg('[M] [  ]*', 'c', true)]);
       set(3, 'left', [sg(' V2', 'w', true)], [sg(v(ab.v2), c(ab.v2))]);
-      set(3, 'center', [sg('CLEAN', 'w', true)], [sg(w.tow ? `O=${abApproachSpeeds(w.tow).o}` : 'O=---', 'g', true)]);
+      set(3, 'center', [sg('CLEAN', 'w', true)], [sg(w.tow ? `O=${abApproachSpeeds(w.tow, 4, type).o}` : 'O=---', 'g', true)]);
       set(3, 'right', [sg('FLAPS/THS', 'w', true)], [sg(ab.toConf != null ? `${ab.toConf}/${ab.ths ?? 'UP0.0'}` : `[]/[   ]`, ab.toConf != null ? 'c' : 'a')]);
       set(4, 'left', [sg('TRANS ALT', 'w', true)], [sg('18000', 'c', true)]);
       set(4, 'right', [sg('FLEX TO TEMP', 'w', true)], [sg(ab.flex != null ? `${ab.flex}°` : '[  ]°', ab.flex != null ? 'c' : 'a')]);
@@ -773,7 +796,7 @@ export function renderMcdu(f: FmsState, ctx: FmsContext): CduScreen {
       title = { center: [sg(name, ab.phase === activePhase ? 'g' : 'w')] };
       set(1, 'left', [sg('ACT MODE', 'w', true)], [sg('ECON', 'g')]);
       set(2, 'left', [sg('CI', 'w', true)], [sg(ab.ci != null ? String(ab.ci) : '---', 'c')]);
-      set(3, 'left', [sg('MANAGED', 'w', true)], [sg(name === 'CRZ' ? '.78' : name === 'CLB' ? '290/.78' : '.78/290', 'm')]);
+      set(3, 'left', [sg('MANAGED', 'w', true)], [sg(name === 'CRZ' ? spec.mach : name === 'CLB' ? `${spec.clb}/${spec.mach}` : `${spec.mach}/${spec.clb}`, 'm')]);
       set(4, 'left', [sg('SELECTED', 'w', true)], [sg('[ ]', 'c')]);
       if (name === 'CRZ') set(1, 'right', [sg('CRZ ', 'w', true)], [sg(f.perf.crzAlt ? `FL${f.perf.crzAlt / 100}` : '-----', 'c')]);
       set(6, 'left', [sg(' PREV', 'w', true)], [sg('<PHASE')]);
@@ -782,8 +805,8 @@ export function renderMcdu(f: FmsState, ctx: FmsContext): CduScreen {
     }
     case 'PERFAPPR': {
       title = { center: [sg('APPR', ab.phase === 'APPROACH' ? 'g' : 'w')] };
-      const lw = w.lw ?? 64;
-      const sp = abApproachSpeeds(lw, ab.ldgConf);
+      const lw = w.lw ?? (type === 'a380' ? 380 : 64);
+      const sp = abApproachSpeeds(lw, ab.ldgConf, type);
       set(1, 'left', [sg('QNH', 'w', true)], [sg(ab.apprQnh ?? box(4), ab.apprQnh ? 'c' : 'a')]);
       set(1, 'center', [sg('FLP RETR', 'w', true)], [sg(`F=${sp.f}`, 'g', true)]);
       set(1, 'right', [sg('FINAL', 'w', true)], [sg((plan.approach ?? '------').replace(' ', ''), 'g')]);

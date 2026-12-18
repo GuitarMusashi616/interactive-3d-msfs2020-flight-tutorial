@@ -10,7 +10,7 @@ import path from 'node:path';
 function localAssets(): Plugin {
   const root = path.resolve(import.meta.dirname, 'assets-local');
   const hosted = process.env.VITE_HOSTED === '1';
-  const manifests = Object.fromEntries(['cj4', 'a320'].map((id) => {
+  const manifests = Object.fromEntries(['cj4', 'a320', 'a380'].map((id) => {
     const dir = path.join(root, id);
     if (!hosted) return [id, []];
     const entries = fs.readdirSync(dir, { recursive: true, encoding: 'utf8' })

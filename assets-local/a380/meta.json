@@ -1,0 +1,2386 @@
+{
+  "aircraft": "a380",
+  "title": "Airbus A380X (FlyByWire)",
+  "generatedAt": "2026-12-18T03:32:33.072Z",
+  "source": "Updates/Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/model/a380_cockpit.gltf",
+  "exterior": {
+    "source": "Updates/Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/model/a380_exterior.gltf",
+    "textures": [
+      {
+        "image": "A380X_LG_BAY_MAIN_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "4096→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_LG_BAY_MAIN_NORM.PNG.DDS"
+      },
+      {
+        "image": "A380X_LG_BAY_MAIN_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "4096→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_LG_BAY_MAIN_COMP.PNG.DDS"
+      },
+      {
+        "image": "A380X_LG_BAY_MAIN_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "4096→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_LG_BAY_MAIN_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "A380X_FUSE3_NORMAL.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "2048→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_FUSE3_NORMAL.PNG.DDS"
+      },
+      {
+        "image": "A380X_FUSE3_METAL.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_FUSE3_METAL.PNG.DDS"
+      },
+      {
+        "image": "A380X_FUSE3_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_FUSE3_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "A380_DECAL_DOOR_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "1024→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_DECAL_DOOR_NORM.PNG.DDS"
+      },
+      {
+        "image": "A380_DECAL_DOOR_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "size": "1024→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_DECAL_DOOR_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "A380_PAX_WINDOW_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "4096→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_PAX_WINDOW_NORM.PNG.DDS"
+      },
+      {
+        "image": "A380_PAX_WINDOW_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "4096→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_PAX_WINDOW_COMP.PNG.DDS"
+      },
+      {
+        "image": "A380_PAX_WINDOW_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "size": "4096→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_PAX_WINDOW_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "A380X_FUSE5_NORMAL.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "2048→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_FUSE5_NORMAL.PNG.DDS"
+      },
+      {
+        "image": "A380X_FUSE5_METAL.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_FUSE5_METAL.PNG.DDS"
+      },
+      {
+        "image": "A380X_FUSE5_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_FUSE5_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "A380X_FUSE2_NORMAL.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "2048→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_FUSE2_NORMAL.PNG.DDS"
+      },
+      {
+        "image": "A380X_FUSE2_METAL.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_FUSE2_METAL.PNG.DDS"
+      },
+      {
+        "image": "A380X_FUSE2_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_FUSE2_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "A380X_FUSE1_NORMAL.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "2048→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_FUSE1_NORMAL.PNG.DDS"
+      },
+      {
+        "image": "A380X_FUSE1_METAL.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_FUSE1_METAL.PNG.DDS"
+      },
+      {
+        "image": "A380X_FUSE1_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_FUSE1_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_MISC_NORMAL.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_MISC_NORMAL.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_MISC_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_MISC_COMP.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_MISC_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "8→8",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_MISC_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "A380X_LIGHT_GLASS_NORMAL.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "4096→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_LIGHT_GLASS_NORMAL.PNG.DDS"
+      },
+      {
+        "image": "A380X_LIGHT_GLASS_METAL.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "4096→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_LIGHT_GLASS_METAL.PNG.DDS"
+      },
+      {
+        "image": "A380X_LIGHT_GLASS_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "4096→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_LIGHT_GLASS_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "A380X_ACCESSORIES_EMIS.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "8→8",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_ACCESSORIES_EMIS.PNG.DDS"
+      },
+      {
+        "image": "A380X_ACCESSORIES_NORMAL.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_ACCESSORIES_NORMAL.PNG.DDS"
+      },
+      {
+        "image": "A380X_ACCESSORIES_METAL.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_ACCESSORIES_METAL.PNG.DDS"
+      },
+      {
+        "image": "A380X_ACCESSORIES_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_ACCESSORIES_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "A380X_FUSE4_NORMAL.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "2048→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_FUSE4_NORMAL.PNG.DDS"
+      },
+      {
+        "image": "A380X_FUSE4_METAL.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_FUSE4_METAL.PNG.DDS"
+      },
+      {
+        "image": "A380X_FUSE4_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_FUSE4_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "A380_DETAIL_RIBBON01_NORMAL.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_DETAIL_RIBBON01_NORMAL.PNG.DDS"
+      },
+      {
+        "image": "A380_DETAIL_RIBBON01_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_DETAIL_RIBBON01_COMP.PNG.DDS"
+      },
+      {
+        "image": "A380_DETAIL_RIBBON01_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_DETAIL_RIBBON01_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_WING1_2_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_WING1_2_NORM.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_WING1_2_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_WING1_2_COMP.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_WING1_2_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_WING1_2_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "A380X_EXTERIOR_WINGFENCE_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "2048→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_EXTERIOR_WINGFENCE_NORM.PNG.DDS"
+      },
+      {
+        "image": "A380X_EXTERIOR_WINGFENCE_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "2048→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_EXTERIOR_WINGFENCE_COMP.PNG.DDS"
+      },
+      {
+        "image": "A380X_EXTERIOR_WINGFENCE_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "1024→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_EXTERIOR_WINGFENCE_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_WING1_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_WING1_NORM.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_WING1_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_WING1_COMP.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_WING1_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_WING1_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_ENG_CORES_LH_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_ENG_CORES_LH_NORM.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_ENG_CORES_LH_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_ENG_CORES_LH_COMP.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_ENG_CORES_LH_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_ENG_CORES_LH_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_ENG_LH_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_ENG_LH_NORM.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_ENG_LH_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_ENG_LH_COMP.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_ENG_LH_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_ENG_LH_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERTIOR_PYLON_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERTIOR_PYLON_NORM.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERTIOR_PYLON_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERTIOR_PYLON_COMP.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERTIOR_PYLON_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERTIOR_PYLON_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "ENGINE_BLUR1_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "4096→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/ENGINE_BLUR1_COMP.PNG.DDS"
+      },
+      {
+        "image": "ENGINE_BLUR1_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "4096→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/ENGINE_BLUR1_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "ENGINE_BLUR2_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "4096→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/ENGINE_BLUR2_COMP.PNG.DDS"
+      },
+      {
+        "image": "ENGINE_BLUR2_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "size": "4096→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/ENGINE_BLUR2_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "ENGINE_BLUR3_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "4096→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/ENGINE_BLUR3_COMP.PNG.DDS"
+      },
+      {
+        "image": "ENGINE_BLUR3_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "size": "4096→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/ENGINE_BLUR3_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "ENGINE_BLUR4_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "4096→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/ENGINE_BLUR4_COMP.PNG.DDS"
+      },
+      {
+        "image": "ENGINE_BLUR4_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "size": "4096→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/ENGINE_BLUR4_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERTIOR_FAN_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERTIOR_FAN_NORM.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERTIOR_FAN_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERTIOR_FAN_COMP.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERTIOR_FAN_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERTIOR_FAN_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "RAT_BLUR_3.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "size": "1024→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/RAT_BLUR_3.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_WING2_2_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_WING2_2_NORM.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_WING2_2_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_WING2_2_COMP.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_WING2_2_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_WING2_2_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_WING2_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_WING2_NORM.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_WING2_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_WING2_COMP.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_WING2_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_WING2_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_ENG_CORES_RH_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_ENG_CORES_RH_NORM.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_ENG_CORES_RH_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_ENG_CORES_RH_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_ENG_RH_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_ENG_RH_NORM.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_ENG_RH_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_ENG_RH_COMP.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_ENG_RH_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_ENG_RH_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_NLG_NORMAL.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "4096→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_NLG_NORMAL.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_NLG_METAL.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "4096→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_NLG_METAL.PNG.DDS"
+      },
+      {
+        "image": "A380_EXTERIOR_NLG_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "4096→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_NLG_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "TIRES_NML.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/TIRES_NML.PNG.DDS"
+      },
+      {
+        "image": "TIRES_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/TIRES_COMP.PNG.DDS"
+      },
+      {
+        "image": "TIRES_ALB.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/TIRES_ALB.PNG.DDS"
+      },
+      {
+        "image": "A380X_BLG_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_BLG_NORM.PNG.DDS"
+      },
+      {
+        "image": "A380X_BLG_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_BLG_COMP.PNG.DDS"
+      },
+      {
+        "image": "A380X_BLG_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_BLG_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "A380X_WLG_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_WLG_NORM.PNG.DDS"
+      },
+      {
+        "image": "A380X_WLG_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_WLG_COMP.PNG.DDS"
+      },
+      {
+        "image": "A380X_WLG_ALBEDO.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "8192→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_WLG_ALBEDO.PNG.DDS"
+      },
+      {
+        "image": "FWD CARGO DECALS.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "size": "4096→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/FWD CARGO DECALS.PNG.DDS"
+      },
+      {
+        "image": "CARGO_FWD_NML.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "size": "4096→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/CARGO_FWD_NML.PNG.DDS"
+      },
+      {
+        "image": "CARGO_FWD_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "4096→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/CARGO_FWD_COMP.PNG.DDS"
+      },
+      {
+        "image": "CARGO_FWD.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "size": "4096→1024",
+        "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/CARGO_FWD.PNG.DDS"
+      }
+    ]
+  },
+  "lod": "00",
+  "maxTextureSize": 1024,
+  "pilotCamera": {
+    "eye": [
+      0.524256,
+      3.1579200000000003,
+      32.072160000000004
+    ],
+    "pitchDeg": -9.244958,
+    "headingDeg": -0.004128,
+    "cameraCfg": {
+      "eyepointFt": [
+        44.2,
+        -1.72,
+        4.15
+      ],
+      "initialXyz": [
+        0,
+        1.893,
+        18.6
+      ],
+      "initialPbh": [
+        -9.244958,
+        -0.004128,
+        0.244043
+      ]
+    }
+  },
+  "materialHints": {
+    "INVISBLE_CLICKSPOTS": {
+      "invisible": true
+    },
+    "A380_DISPLAY_GLASS_SET4": {
+      "glass": true
+    },
+    "NEW_DECAL_NOEMIS": {
+      "decal": true
+    },
+    "A380_SUNSHADES_HIGH_4k": {
+      "glass": true
+    },
+    "A380_SUNSHADES_4k_DRAW4": {
+      "glass": true
+    },
+    "A380_WINDSHIELD_4k": {
+      "glass": true
+    },
+    "A380_WINDSHIELD_FRONT_GLASS": {
+      "glass": true
+    },
+    "A380_SUNSHADES_4k": {
+      "glass": true
+    },
+    "A380_DISPLAY_GLASS_SET3": {
+      "glass": true
+    },
+    "COLLISION": {
+      "invisible": true
+    },
+    "A380_DISPLAY_GLASS_SET2": {
+      "glass": true
+    },
+    "A380X_COCKPIT_DECAL_EMIS": {
+      "decal": true
+    },
+    "ENVIRONMENT_OCCLUDER_CHECKED": {
+      "invisible": true
+    },
+    "DECAL_BLACK_NOEMIS": {
+      "decal": true
+    },
+    "A380_DISPLAY_GLASS_SET1": {
+      "glass": true
+    },
+    "SCREEN_DISPLAY_BACKLIGHT": {
+      "decal": true
+    },
+    "A380X_COCKPIT_DECAL_LOVIS": {
+      "decal": true
+    },
+    "A380X_REGISTRATION": {
+      "decal": true
+    },
+    "A380_DISPLAY_GLASS_MISC": {
+      "glass": true
+    },
+    "A380X_PAX_GLASS": {
+      "glass": true
+    },
+    "A380X_CABIN_GLASS": {
+      "glass": true
+    },
+    "A380_DECAL_DOOR": {
+      "decal": true
+    },
+    "A380_DETAILS_RIVETS": {
+      "decal": true
+    },
+    "A380_EXTERIOR_RAT_BLUR": {
+      "decal": true
+    },
+    "Cargo_FWD_DECAL": {
+      "decal": true
+    }
+  },
+  "textures": [
+    {
+      "image": "A380_COCKPIT_SEATS01_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SEATS01_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SEATS01_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SEATS01_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SEATS01_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SEATS01_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SEAT_TEXTILE_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SEAT_TEXTILE_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SEAT_TEXTILE_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SEAT_TEXTILE_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SEAT_TEXTILE_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SEAT_TEXTILE_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SEATS02_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SEATS02_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SEATS02_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SEATS02_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SEATS02_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SEATS02_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SEATS03_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SEATS03_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SEATS03_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SEATS03_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SEATS03_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SEATS03_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SEATSBELT_TEXTILE_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SEATSBELT_TEXTILE_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SEATSBELT_TEXTILE_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SEATSBELT_TEXTILE_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SEATSBELT_TEXTILE_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SEATSBELT_TEXTILE_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_DISPLAY_COMP_SET3.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_DISPLAY_COMP_SET3.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_DISPLAY_ALBEDO_SET3.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "16→16",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_DISPLAY_ALBEDO_SET3.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_STICKER_8K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_STICKER_8K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_STICKER_8K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_STICKER_8K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_STICKER_8K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_STICKER_8K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_WINDSHIELD_FRAME_4K_EMMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_WINDSHIELD_FRAME_4K_EMMIS.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_WINDSHIELD_FRAME_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_WINDSHIELD_FRAME_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_WINDSHIELD_FRAME_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_WINDSHIELD_FRAME_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_WINDSHIELD_FRAME_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_WINDSHIELD_FRAME_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MISC02_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MISC02_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MISC02_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MISC02_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MISC02_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MISC02_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SIDEWALLS_FRONTSHIELD_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SIDEWALLS_FRONTSHIELD_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SIDEWALLS_FRONTSHIELD_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SIDEWALLS_FRONTSHIELD_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SIDEWALLS_FRONTSHIELD_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SIDEWALLS_FRONTSHIELD_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "DECAL_COCKPIT.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/DECAL_COCKPIT.PNG.DDS"
+    },
+    {
+      "image": "DECAL_COCKPIT_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/DECAL_COCKPIT_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_DECAL_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_DECAL_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_SUNSHADES_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_SUNSHADES_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_SUNSHADES_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_SUNSHADES_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_SUNSHADES_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_SUNSHADES_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_EXTERIOR_ICE_EMISSION.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_ICE_EMISSION.PNG.DDS"
+    },
+    {
+      "image": "A380_EXTERIOR_ICE_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_ICE_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_EXTERIOR_ICE_OCCLUSIONROUGHNESSMETALLIC.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_ICE_OCCLUSIONROUGHNESSMETALLIC.PNG.DDS"
+    },
+    {
+      "image": "A380_EXTERIOR_ICE_BASECOLOR.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_EXTERIOR_ICE_BASECOLOR.PNG.DDS"
+    },
+    {
+      "image": "A380_WINDSHIELD_DETAIL_SCRATCH_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_WINDSHIELD_DETAIL_SCRATCH_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_WINDSHIELD_DETAIL_SCRATCH_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_WINDSHIELD_DETAIL_SCRATCH_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_WINDSHIELD_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_WINDSHIELD_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_WINDSHIELD_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_WINDSHIELD_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_WINDSHIELD_FRONT_GLASS_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_WINDSHIELD_FRONT_GLASS_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_WINDSHIELD_FRONT_GLASS_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_WINDSHIELD_FRONT_GLASS_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SIDEWALL_ISOLATIONS_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SIDEWALL_ISOLATIONS_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SIDEWALL_ISOLATIONS_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SIDEWALL_ISOLATIONS_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SIDEWALL_ISOLATIONS_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SIDEWALL_ISOLATIONS_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SIDEWALL02_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SIDEWALL02_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SIDEWALL02_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SIDEWALL02_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SIDEWALL02_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SIDEWALL02_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SIDEWALL_MISC01_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SIDEWALL_MISC01_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SIDEWALL_MISC01_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SIDEWALL_MISC01_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SIDEWALL_MISC01_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SIDEWALL_MISC01_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SIDEWALL01_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SIDEWALL01_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SIDEWALL01_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SIDEWALL01_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SIDEWALL01_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SIDEWALL01_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_AFT_MISC03_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_AFT_MISC03_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_AFT_MISC03_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_AFT_MISC03_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_AFT_MISC03_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_AFT_MISC03_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_LEATHER03_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_LEATHER03_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_LEATHER03_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_LEATHER03_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_LEATHER03_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_LEATHER03_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_WINDOW_STRUCTURE_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_WINDOW_STRUCTURE_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_WINDOW_STRUCTURE_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_WINDOW_STRUCTURE_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_WINDOW_STRUCTURE_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_WINDOW_STRUCTURE_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_BACKWALL_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_BACKWALL_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_BACKWALL_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_BACKWALL_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_BACKWALL_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_BACKWALL_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_AFT_MISC04_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_AFT_MISC04_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_AFT_MISC04_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_AFT_MISC04_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_AFT_MISC04_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_AFT_MISC04_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_AFT_MISC02_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_AFT_MISC02_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_AFT_MISC02_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_AFT_MISC02_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_AFT_MISC02_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_AFT_MISC02_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_AFT_MISC01_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_AFT_MISC01_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_AFT_MISC01_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_AFT_MISC01_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_AFT_MISC01_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_AFT_MISC01_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_AFT_MISC05_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_AFT_MISC05_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_AFT_MISC05_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_AFT_MISC05_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_AFT_MISC05_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_AFT_MISC05_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MISC03_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MISC03_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MISC03_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MISC03_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MISC03_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MISC03_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380X_MAIN_DECK_ASSETS_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_MAIN_DECK_ASSETS_NORM.PNG.DDS"
+    },
+    {
+      "image": "A380X_MAIN_DECK_ASSETS_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_MAIN_DECK_ASSETS_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380X_MAIN_DECK_ASSETS_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_MAIN_DECK_ASSETS_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380X_MAIN_DECK_PEC_SIDEWALLS_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_MAIN_DECK_PEC_SIDEWALLS_EMIS.PNG.DDS"
+    },
+    {
+      "image": "A380X_MAIN_DECK_PEC_SIDEWALLS_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_MAIN_DECK_PEC_SIDEWALLS_NORM.PNG.DDS"
+    },
+    {
+      "image": "A380X_MAIN_DECK_PEC_SIDEWALLS_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_MAIN_DECK_PEC_SIDEWALLS_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380X_MAIN_DECK_PEC_SIDEWALLS_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_MAIN_DECK_PEC_SIDEWALLS_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_DISPLAY_COMP_SET2.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_DISPLAY_COMP_SET2.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_DISPLAY_ALBEDO_SET2.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "16→16",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_DISPLAY_ALBEDO_SET2.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_DECAL_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_DECAL_EMIS.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_DECAL_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_DECAL_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_DECAL_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_DECAL_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_CEILING01_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_CEILING01_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_CEILING01_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_CEILING01_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_CEILING01_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_CEILING01_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_CEILING02_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_CEILING02_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_CEILING02_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_CEILING02_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_CEILING02_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_CEILING02_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_OVHD_SCREWS_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_OVHD_SCREWS_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_OVHD_SCREWS_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_OVHD_SCREWS_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_OVHD_SCREWS_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_OVHD_SCREWS_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MIP_KNOBS_02_4K_EMMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MIP_KNOBS_02_4K_EMMIS.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MIP_KNOBS_02_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MIP_KNOBS_02_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MIP_KNOBS_02_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MIP_KNOBS_02_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MIP_KNOBS_02_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MIP_KNOBS_02_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MIP01_8K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MIP01_8K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MIP01_8K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MIP01_8K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MIP01_8K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MIP01_8K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MIP04_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MIP04_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MIP04_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MIP04_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MIP04_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MIP04_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MIP03_4K_EMMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MIP03_4K_EMMIS.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MIP03_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MIP03_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MIP03_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MIP03_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MIP03_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MIP03_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MISC01_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MISC01_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MISC01_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MISC01_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MISC01_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MISC01_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MIP02_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MIP02_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MIP02_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MIP02_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MIP02_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MIP02_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "PUSH_TEXT_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/PUSH_TEXT_EMIS.PNG.DDS"
+    },
+    {
+      "image": "PUSH_BASE_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/PUSH_BASE_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "PUSH_BASE_METAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/PUSH_BASE_METAL.PNG.DDS"
+    },
+    {
+      "image": "PUSH_BASE_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/PUSH_BASE_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PUSHBUTTONS01_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PUSHBUTTONS01_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PUSHBUTTONS01_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PUSHBUTTONS01_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PUSHBUTTONS01_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PUSHBUTTONS01_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PEDESTAL_KNOBS02_4K_EMMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "1024→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PEDESTAL_KNOBS02_4K_EMMIS.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PEDESTAL_KNOBS02_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PEDESTAL_KNOBS02_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PEDESTAL_KNOBS02_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PEDESTAL_KNOBS02_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PEDESTAL_KNOBS02_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PEDESTAL_KNOBS02_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_GLARESHIELD_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_GLARESHIELD_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_GLARESHIELD_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_GLARESHIELD_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_GLARESHIELD_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_GLARESHIELD_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_FCU_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_FCU_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_FCU_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_FCU_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_FCU_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_FCU_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MISC02_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MISC02_EMIS.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MIP_KNOB01_4K_EMMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MIP_KNOB01_4K_EMMIS.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MIP_KNOB01_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MIP_KNOB01_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MIP_KNOB01_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MIP_KNOB01_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MIP_KNOB01_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MIP_KNOB01_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_DISPLAY_COMP_SET1.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_DISPLAY_COMP_SET1.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_DISPLAY_ALBEDO_SET1.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "16→16",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_DISPLAY_ALBEDO_SET1.PNG.DDS"
+    },
+    {
+      "image": "SCREEN_EMISSIVE.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "2048→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/SCREEN_EMISSIVE.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PEDESTAL01_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PEDESTAL01_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PEDESTAL01_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PEDESTAL01_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PEDESTAL01_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PEDESTAL01_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PEDESTAL04_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PEDESTAL04_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PEDESTAL04_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PEDESTAL04_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PEDESTAL04_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PEDESTAL04_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PEDESTAL_MISC01_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PEDESTAL_MISC01_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PEDESTAL_MISC01_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PEDESTAL_MISC01_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PEDESTAL_MISC01_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PEDESTAL_MISC01_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PEDESTAL02_4K_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PEDESTAL02_4K_EMIS.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PEDESTAL02_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PEDESTAL02_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PEDESTAL02_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PEDESTAL02_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PEDESTAL02_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PEDESTAL02_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PEDESTAL03_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PEDESTAL03_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PEDESTAL03_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PEDESTAL03_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PEDESTAL03_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PEDESTAL03_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PEDESTAL_KNOBS01_4K_EMMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PEDESTAL_KNOBS01_4K_EMMIS.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PEDESTAL_KNOBS01_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PEDESTAL_KNOBS01_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PEDESTAL_KNOBS01_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PEDESTAL_KNOBS01_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PEDESTAL_KNOBS01_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PEDESTAL_KNOBS01_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "MIKES_CABLES_4K_EMMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/MIKES_CABLES_4K_EMMIS.PNG.DDS"
+    },
+    {
+      "image": "MIKES_CABLES_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/MIKES_CABLES_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "MIKES_CABLES_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/MIKES_CABLES_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "MIKES_CABLES_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/MIKES_CABLES_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380X_REGISTRATION_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "1024→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_REGISTRATION_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380X_REGISTRATION_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "size": "1024→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_REGISTRATION_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PEDESTAL_SCREWS_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PEDESTAL_SCREWS_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PEDESTAL_SCREWS_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PEDESTAL_SCREWS_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_PEDESTAL_SCREWS_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_PEDESTAL_SCREWS_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_OVHD_KNOBS_4K_NO_RED_EMMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_OVHD_KNOBS_4K_NO_RED_EMMIS.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_OVHD_KNOBS_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_OVHD_KNOBS_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_OVHD_KNOBS_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_OVHD_KNOBS_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_OVHD_KNOBS_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_OVHD_KNOBS_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_OVHD02_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_OVHD02_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_OVHD02_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_OVHD02_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_OVHD02_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_OVHD02_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_OVHD_KNOBS_4K_EMMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_OVHD_KNOBS_4K_EMMIS.PNG.DDS"
+    },
+    {
+      "image": "LIGHT_OVHD_CHECKED_EMISSIVE.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/LIGHT_OVHD_CHECKED_EMISSIVE.PNG.DDS"
+    },
+    {
+      "image": "LIGHT_OVHD_CHECKED_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/LIGHT_OVHD_CHECKED_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "LIGHT_OVHD_CHECKED_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/LIGHT_OVHD_CHECKED_COMP.PNG.DDS"
+    },
+    {
+      "image": "LIGHT_OVHD_CHECKED_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/LIGHT_OVHD_CHECKED_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_OVHD01_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_OVHD01_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_OVHD01_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_OVHD01_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_OVHD01_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_OVHD01_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_RUDDER_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_RUDDER_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_RUDDER_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_RUDDER_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_RUDDER_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_RUDDER_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_FLOOR_4K_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_FLOOR_4K_NORM.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_FLOOR_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_FLOOR_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_FLOOR_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_FLOOR_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "COCKPIT_FLOOR_PANELS_DETAIL_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "2048→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/COCKPIT_FLOOR_PANELS_DETAIL_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "COCKPIT_FLOOR_PANELS_DETAIL_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "2048→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/COCKPIT_FLOOR_PANELS_DETAIL_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "COCKPIT_FLOOR_PANELS_DETAIL_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "2048→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/COCKPIT_FLOOR_PANELS_DETAIL_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "MISC_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/MISC_NORM.PNG.DDS"
+    },
+    {
+      "image": "MISC_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/MISC_COMP.PNG.DDS"
+    },
+    {
+      "image": "MISC_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/MISC_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_LEATHER01_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_LEATHER01_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_LEATHER01_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_LEATHER01_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_LEATHER01_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_LEATHER01_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SIDEBOARDS02_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SIDEBOARDS02_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SIDEBOARDS02_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SIDEBOARDS02_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SIDEBOARDS02_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SIDEBOARDS02_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SIDEBOARDS01_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SIDEBOARDS01_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SIDEBOARDS01_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SIDEBOARDS01_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_SIDEBOARDS01_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_SIDEBOARDS01_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_LEATHER02_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_LEATHER02_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_LEATHER02_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_LEATHER02_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_LEATHER02_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_LEATHER02_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_KEYBOARD_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_KEYBOARD_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_KEYBOARD_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_KEYBOARD_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_KEYBOARD_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_KEYBOARD_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MISC_STUFF_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MISC_STUFF_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MISC_STUFF_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MISC_STUFF_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380_COCKPIT_MISC_STUFF_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380_COCKPIT_MISC_STUFF_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "RUDDER_CABLES_4K_NORMAL.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/RUDDER_CABLES_4K_NORMAL.PNG.DDS"
+    },
+    {
+      "image": "RUDDER_CABLES_4K_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/RUDDER_CABLES_4K_COMP.PNG.DDS"
+    },
+    {
+      "image": "RUDDER_CABLES_4K_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "4096→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/RUDDER_CABLES_4K_ALBEDO.PNG.DDS"
+    },
+    {
+      "image": "A380X_MAIN_DECK_GALLEY_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_MAIN_DECK_GALLEY_NORM.PNG.DDS"
+    },
+    {
+      "image": "A380X_MAIN_DECK_GALLEY_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_MAIN_DECK_GALLEY_COMP.PNG.DDS"
+    },
+    {
+      "image": "A380X_MAIN_DECK_GALLEY_ALBEDO.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "size": "8192→1024",
+      "from": "../../Community/flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842/texture/A380X_MAIN_DECK_GALLEY_ALBEDO.PNG.DDS"
+    }
+  ]
+}

@@ -8,7 +8,7 @@
  *  - procedures have unique `order` values
  * (Full schema validation runs in the app with zod; this is a quick CLI check.)
  * Route-dependent values are `{template}` variables (see src/data/vars.ts); they are accepted here.
- * Use --quiet to print only problems and the summary; --aircraft cj4|a320 to check one aircraft.
+ * Use --quiet to print only problems and the summary; --aircraft cj4|a320|a380 to check one aircraft.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -53,7 +53,8 @@ const names = fs.existsSync(namesFile) ? new Set(fs.readFileSync(namesFile, 'utf
 if (!names) console.warn(`assets-local/${aircraft}/node-names.txt not found: run \`npm run setup-assets -- --aircraft ${aircraft}\` to check node names.`);
 let cduControls = 0;
 for (const [id, c] of Object.entries(controls)) {
-  const missing = names ? c.nodes.filter((n) => !names.has(n)) : [];
+  // Click boxes the app generates over the A380 MFD (src/scene/cockpitConfig.ts) are not model nodes.
+  const missing = names ? c.nodes.filter((n) => !names.has(n) && !/^MFD_CPT_LSK\d_[LR]$/.test(n)) : [];
   if (missing.length) bad(`${id}: node(s) not in model: ${missing.join(', ')}`);
   else if (id.startsWith('cdu.')) cduControls++;
   else if (!quiet) console.log(`✓ ${id.padEnd(18)} ${c.nodes.join(', ')}`);

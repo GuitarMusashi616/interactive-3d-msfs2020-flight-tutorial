@@ -901,11 +901,11 @@ button.link {
   background: radial-gradient(ellipse at top, #162f48, #0b121d 72%);
   padding: 40px 20px;
 }
-.hangar > div { width: min(940px, 100%); margin: auto; text-align: center; }
+.hangar > div { width: min(1180px, 100%); margin: auto; text-align: center; }
 .trainer-name { font: 600 12px monospace; letter-spacing: .25em; text-transform: uppercase; color: var(--accent); }
 .hangar h1 { margin: 12px 0 8px; font-size: clamp(28px, 5vw, 44px); letter-spacing: -.04em; }
 .hangar p { margin: 0 0 32px; color: #acbfd2; }
-.aircraft-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.aircraft-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .aircraft-card {
   padding: 0; text-align: left; overflow: hidden; background: #131f2d; border-radius: 16px;
   border: 1px solid #354658; transition: border-color .2s, transform .2s;
@@ -925,6 +925,9 @@ button.link {
 .hangar .load-models { margin-top: 32px; }
 .hangar .load-models p { margin: 10px auto 0; max-width: 420px; }
 .hangar .load-models .warn { color: var(--warn); }
+@media (max-width: 900px) {
+  .aircraft-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 680px) {
   .aircraft-cards { grid-template-columns: 1fr; }
   .hangar > div { max-width: 440px; }

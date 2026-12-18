@@ -1,9 +1,16 @@
 import { useEffect } from 'react';
-import { useConfig } from '../config';
+import { isAirbus, useConfig } from '../config';
 import { onControl, useTrainer } from '../store';
 import { getSimState, power, type SimState } from '../sim/sim';
 import { registry } from '../scene/registry';
 import { audio, type ClickKind } from './engine';
+
+/** Mean of an engine value per side: [left engines, right engines]. */
+function side(s: SimState, k: 'n1' | 'n2'): [number, number] {
+  const half = s.eng.length / 2;
+  const mean = (from: number) => s.eng.slice(from, from + half).reduce((t, e) => t + e[k], 0) / half;
+  return [mean(0), mean(half)];
+}
 
 /** Which sound a cockpit control makes when operated. */
 function clickKind(id: string, kind: 'click' | 'rclick' | 'wheel'): ClickKind | null {
@@ -17,8 +24,11 @@ function clickKind(id: string, kind: 'click' | 'rclick' | 'wheel'): ClickKind | 
 
 /** Horizontal position of a control for stereo: overhead / pedestal centre, side panels left. */
 function panOf(id: string): number {
-  if (/^(throttle_l|eng\.run_l|eng\.start_l|eng\.ign_l|ice\.pitot_l|eng\.master1)$/.test(id)) return -0.15;
-  if (/^(throttle_r|eng\.run_r|eng\.start_r|eng\.ign_r|ice\.pitot_r|eng\.master2)$/.test(id)) return 0.15;
+  // Engine masters: 1 left, 2 right; on the A380 1-2 left and 3-4 right.
+  const m = /^eng\.master(\d)$/.exec(id);
+  if (m) return Number(m[1]) <= getSimState().eng.length / 2 ? -0.15 : 0.15;
+  if (/^(throttle_l|eng\.run_l|eng\.start_l|eng\.ign_l|ice\.pitot_l)$/.test(id)) return -0.15;
+  if (/^(throttle_r|eng\.run_r|eng\.start_r|eng\.ign_r|ice\.pitot_r)$/.test(id)) return 0.15;
   if (id.startsWith('efis.') || id === 'parking_brake' && getSimState().aircraft === 'cj4') return -0.3;
   return 0;
 }
@@ -42,7 +52,7 @@ const WORDS: Record<number, string> = {
 
 /** Detects events between two simulator states and plays the matching one-shots. */
 function events(prev: SimState, s: SimState) {
-  const ab = s.aircraft === 'a320';
+  const ab = isAirbus(s.aircraft);
   // A lesson load / preset / skip teleports the aircraft: no sounds for that jump.
   const jumped =
     prev.aircraft !== s.aircraft ||
@@ -75,8 +85,8 @@ function events(prev: SimState, s: SimState) {
     if (a > dh && b <= dh) say = 'minimums';
     for (const h of ab ? RA_CALLS_A320 : RA_CALLS_CJ4) if (a > h && b <= h && !(say && Math.abs(h - dh) < 60)) say = WORDS[h];
     // A320: "RETARD" at 20 ft (thrust levers still above idle).
-    if (ab && a > 20 && b <= 20 && (s.throttle[0] > 1 || s.throttle[1] > 1)) say = 'retard';
-    if (ab && a > 10 && b <= 10 && (s.throttle[0] > 1 || s.throttle[1] > 1)) say = 'retard';
+    if (ab && a > 20 && b <= 20 && s.throttle.some((t) => t > 1)) say = 'retard';
+    if (ab && a > 10 && b <= 10 && s.throttle.some((t) => t > 1)) say = 'retard';
     if (say) audio.speak(say, { interrupt: true });
   }
 }
@@ -121,16 +131,17 @@ export function AudioDriver() {
       const lit = power.lamps(s);
       audio.update({
         aircraft: s.aircraft,
-        n1: [s.eng[0].n1, s.eng[1].n1],
-        n2: [s.eng[0].n2, s.eng[1].n2],
-        apuN: s.aircraft === 'a320' ? s.ab.apuN : 0,
+        // Two voices: left and right engines (the A380's two engines per side are averaged).
+        n1: side(s, 'n1'),
+        n2: side(s, 'n2'),
+        apuN: isAirbus(s.aircraft) ? s.ab.apuN : 0,
         ias: s.flight.ias,
         gs: s.flight.gs,
         onGround: s.flight.onGround,
         powered: lit,
         gearDown: s.gear === 'DOWN',
         speedbrake: s.speedbrake,
-        igniting: [s.eng[0].starting && s.eng[0].ign, s.eng[1].starting && s.eng[1].ign],
+        igniting: [s.eng.some((e, i) => i < s.eng.length / 2 && e.starting && e.ign), s.eng.some((e, i) => i >= s.eng.length / 2 && e.starting && e.ign)],
         outside: registry.outside,
       });
       if (prev && prev !== s) events(prev, s);

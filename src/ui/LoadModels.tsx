@@ -28,7 +28,7 @@ export function LoadModels() {
       <p className="muted small">
         Already have the files? Choose your folder to use them for this visit. Files stay on your computer.
       </p>
-      {failed && <p role="alert" className="warn small">Choose an assets-local folder containing a complete cj4 or a320 folder.</p>}
+      {failed && <p role="alert" className="warn small">Choose an assets-local folder containing a complete cj4, a320 or a380 folder.</p>}
     </div>
   );
 }

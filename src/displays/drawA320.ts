@@ -1,13 +1,15 @@
 /**
- * 2D drawing of the simulated A320 displays (PFD, ND, E/WD, SD, ISIS, FCU and small LCDs). A
- * simplified look in the Airbus style, driven by the trainer simulation — not a replica.
+ * 2D drawing of the simulated Airbus displays (PFD, ND, E/WD, SD, ISIS, FCU and small LCDs) for the
+ * A320 and the A380 (four engines on the E/WD and SD). A simplified look in the Airbus style, driven
+ * by the trainer simulation — not a replica.
  * Square displays are drawn in a 768 × 768 virtual space and scaled to the canvas.
  */
 import { bearingDeg, currentRoute, distanceNm, localEN, type Airport } from '../sim/navdb';
 import { planLegs } from '../sim/fms';
 import { ilsGeometry, power, type SimState } from '../sim/sim';
-import { a320SpeedTarget, a320Vspeeds, ab, CL, FLX, IDLE, REV, TOGA } from '../sim/a320';
-import { abWeights } from '../sim/mcdu';
+import { a320SpeedTarget, a320Vspeeds, ab, autoBrakeName, CL, FLX, IDLE, REV, takeoffBrakeSet, TOGA } from '../sim/a320';
+import { abTypeOf, abWeights } from '../sim/mcdu';
+import { leverOf } from '../sim/state';
 
 type G = CanvasRenderingContext2D;
 const FONT = '"Roboto Mono", "DejaVu Sans Mono", Consolas, "Courier New", monospace';
@@ -32,10 +34,15 @@ function line(g: G, pts: [number, number][], color: string, w = 2) {
   g.stroke();
 }
 
+/**
+ * Clear and scale to the 768 × 768 drawing space. Portrait screens (the A380's) get the square
+ * picture at the top at its true shape, with the spare space below it.
+ */
 function square(g: G, W: number, H: number) {
   g.fillStyle = '#000';
   g.fillRect(0, 0, W, H);
-  g.scale(W / V, H / V);
+  if (H > W * 1.15) g.scale(W / V, W / V);
+  else g.scale(W / V, H / V);
 }
 
 const pad3 = (v: number) => String(Math.round(v) % 360 || 360).padStart(3, '0');
@@ -537,44 +544,54 @@ function dial(g: G, x: number, y: number, r: number, frac: number, value: string
 export function drawEwd(g: G, W: number, H: number, s: SimState) {
   square(g, W, H);
   const f = s.flight;
-  const lv = s.throttle;
-  // Thrust limit (top right).
+  // Thrust limit (top right; top centre with four engines).
   // On the ground the limit is the takeoff one: FLX when a flex temperature is entered, else TOGA.
-  const top = Math.max(...lv);
+  const top = Math.max(...s.throttle);
+  const four = s.eng.length === 4;
   const limit = f.onGround
     ? top < TOGA && s.fms.ab.flex != null ? `FLX ${s.fms.ab.flex}` : 'TOGA'
     : top >= TOGA ? 'TOGA' : top === FLX ? 'MCT' : 'CLB';
-  text(g, limit, 640, 34, C.C, 26, 'center');
   const limN1 = limit === 'TOGA' ? 95 : limit.startsWith('FLX') || limit === 'MCT' ? 88.5 : 86.2;
-  text(g, `${limN1.toFixed(1)}%`, 640, 66, C.G, 24, 'center');
-  // N1 and EGT dials.
+  if (four) {
+    text(g, limit, 330, 28, C.C, 24, 'center');
+    text(g, `${limN1.toFixed(1)}%`, 440, 28, C.G, 22, 'center');
+  } else {
+    text(g, limit, 640, 34, C.C, 26, 'center');
+    text(g, `${limN1.toFixed(1)}%`, 640, 66, C.G, 24, 'center');
+  }
+  // N1 and EGT dials (one column per engine; the A380's four in a row).
+  const L = four
+    ? { xs: [95, 265, 455, 625], lx: 370, yN1: 105, rN1: 55, yEgt: 245, rEgt: 42, yN2: 330, yFF: 372 }
+    : { xs: [150, 400], lx: 275, yN1: 120, rN1: 80, yEgt: 300, rEgt: 58, yN2: 410, yFF: 456 };
   s.eng.forEach((e, i) => {
-    const x = 150 + i * 250;
+    const x = L.xs[i];
     const on = e.n2 > 1;
-    dial(g, x, 120, 80, e.n1 / 110, on ? e.n1.toFixed(1) : 'XX', on ? C.G : C.A, lv[i] === REV && f.onGround ? 'REV' : '');
-    dial(g, x, 300, 58, (e.itt - 0) / 1100, on ? String(Math.round(e.itt)) : 'XX', on ? C.G : C.A);
-    text(g, on ? e.n2.toFixed(1) : 'XX', x + 60, 410, on ? C.G : C.A, 28, 'right');
-    const ffKgH = e.running ? (300 + (e.n1 - 19.5) * 38) : e.starting && e.n2 > 22 ? 180 : 0;
-    text(g, String(Math.round(ffKgH / 20) * 20), x + 60, 456, C.G, 28, 'right');
-    if (e.starting) text(g, e.ign ? 'A' : '', x - 70, 410, C.G, 22);
+    dial(g, x, L.yN1, L.rN1, e.n1 / 110, on ? e.n1.toFixed(1) : 'XX', on ? C.G : C.A, leverOf(s, i) === REV && f.onGround ? 'REV' : '');
+    dial(g, x, L.yEgt, L.rEgt, (e.itt - 0) / 1100, on ? String(Math.round(e.itt)) : 'XX', on ? C.G : C.A);
+    text(g, on ? e.n2.toFixed(1) : 'XX', x + 60, L.yN2, on ? C.G : C.A, 28, 'right');
+    const ffKgH = (e.running ? (300 + (e.n1 - 19.5) * 38) : e.starting && e.n2 > 22 ? 180 : 0) * (four ? 2.6 : 1);
+    text(g, String(Math.round(ffKgH / 20) * 20), x + 60, L.yFF, C.G, 28, 'right');
+    if (e.starting) text(g, e.ign ? 'A' : '', x - 50, L.yN2, C.G, 22);
   });
-  text(g, 'N1', 275, 140, C.W, 22, 'center');
-  text(g, '%', 275, 166, C.C, 18, 'center');
-  text(g, 'EGT', 275, 300, C.W, 22, 'center');
-  text(g, '°C', 275, 326, C.C, 18, 'center');
-  text(g, 'N2', 275, 410, C.W, 22, 'center');
-  text(g, 'FF', 275, 456, C.W, 22, 'center');
-  text(g, 'KG/H', 275, 480, C.C, 16, 'center');
+  text(g, four ? 'THR' : 'N1', L.lx, L.yN1 + 20, C.W, 22, 'center');
+  text(g, '%', L.lx, L.yN1 + 46, C.C, 18, 'center');
+  text(g, 'EGT', L.lx, L.yEgt, C.W, 22, 'center');
+  text(g, '°C', L.lx, L.yEgt + 26, C.C, 18, 'center');
+  text(g, 'N2', L.lx, L.yN2, C.W, 22, 'center');
+  text(g, 'FF', L.lx, L.yFF, C.W, 22, 'center');
+  text(g, 'KG/H', L.lx, L.yFF + 24, C.C, 16, 'center');
   // FOB and flaps.
-  text(g, 'FOB :', 520, 130, C.W, 22);
-  text(g, `${Math.round((f.fuelLb * KG) / 10) * 10} KG`, 750, 130, C.G, 24, 'right');
-  text(g, 'S', 540, 200, C.W, 22, 'center');
-  text(g, 'F', 730, 200, C.W, 22, 'center');
+  const fobY = four ? 450 : 130;
+  const fy = four ? 230 : 0;
+  text(g, 'FOB :', four ? 30 : 520, fobY, C.W, 22);
+  text(g, `${Math.round((f.fuelLb * KG) / 10) * 10} KG`, four ? 300 : 750, fobY, C.G, 24, 'right');
+  text(g, 'S', 540, 200 + fy, C.W, 22, 'center');
+  text(g, 'F', 730, 200 + fy, C.W, 22, 'center');
   const slat = [0, 0.5, 0.75, 0.75, 1][s.flaps] ?? 0;
   const flap = [0, 0.25, 0.5, 0.75, 1][s.flaps] ?? 0;
-  line(g, [[600, 210], [600 - slat * 60, 210 + slat * 24]], C.G, 6);
-  line(g, [[660, 210], [660 + flap * 70, 210 + flap * 28]], C.G, 6);
-  if (s.flaps) text(g, s.flaps === 1 && !f.onGround && f.ias > 210 ? '1' : s.flaps === 1 ? '1+F' : flapLabel(s.flaps), 630, 262, C.G, 24, 'center');
+  line(g, [[600, 210 + fy], [600 - slat * 60, 210 + fy + slat * 24]], C.G, 6);
+  line(g, [[660, 210 + fy], [660 + flap * 70, 210 + fy + flap * 28]], C.G, 6);
+  if (s.flaps) text(g, s.flaps === 1 && !f.onGround && f.ias > 210 ? '1' : s.flaps === 1 ? '1+F' : flapLabel(s.flaps), 630, 262 + fy, C.G, 24, 'center');
   // Memo area.
   line(g, [[16, 520], [V - 16, 520]], C.W, 2);
   line(g, [[480, 530], [480, V - 16]], C.W, 2);
@@ -583,7 +600,8 @@ export function drawEwd(g: G, W: number, H: number, s: SimState) {
   const tq = f.onGround && s.eng.every((e) => e.running) && s.fms.ab.phase !== 'DONE';
   if (tq) {
     left.push(['T.O', C.W]);
-    left.push([`AUTO BRK ${s.ab.autobrake === 3 ? 'MAX' : '....MAX'}`, s.ab.autobrake === 3 ? C.G : C.C]);
+    const tob = s.aircraft === 'a380' ? 'RTO' : 'MAX';
+    left.push([`AUTO BRK ${takeoffBrakeSet(s) ? tob : '....' + tob}`, takeoffBrakeSet(s) ? C.G : C.C]);
     left.push([`SIGNS ${s.lights.seatbelt ? 'ON' : '.....ON'}`, s.lights.seatbelt ? C.G : C.C]);
     left.push([`SPLRS ${s.ab.spoilerArm ? 'ARM' : '.....ARM'}`, s.ab.spoilerArm ? C.G : C.C]);
     left.push([`FLAPS ${s.flaps >= 1 && s.flaps <= 3 ? 'T.O' : '.....T.O'}`, s.flaps >= 1 && s.flaps <= 3 ? C.G : C.C]);
@@ -602,7 +620,7 @@ export function drawEwd(g: G, W: number, H: number, s: SimState) {
   if (s.speedbrake) right.push(['SPEED BRK', f.onGround ? C.A : C.G]);
   if (s.ab.spoilerArm && !tq) right.push(['GND SPLRS ARMED', C.G]);
   if (s.ab.irsAlign > 0 && s.ab.irsAlign < 1) right.push([`IR IN ALIGN ${Math.ceil((1 - s.ab.irsAlign) * 7)} MN`, C.G]);
-  if (s.ab.autobrake && !f.onGround) right.push([`AUTO BRK ${['', 'LO', 'MED', 'MAX'][s.ab.autobrake]}`, C.G]);
+  if (s.ab.autobrake && !f.onGround) right.push([`AUTO BRK ${autoBrakeName(s)}`, C.G]);
   if (s.ab.retarded && blink(s, 2)) right.push(['RETARD', C.W]);
   left.forEach(([t, c], i) => text(g, t, 30, 556 + i * 34, c, 22));
   right.forEach(([t, c], i) => text(g, t, 500, 556 + i * 34, c, 22));
@@ -626,8 +644,9 @@ export function drawSd(g: G, W: number, H: number, s: SimState) {
   switch (page) {
     case 'ENG': {
       title('ENG');
+      const xs = s.eng.length === 4 ? [100, 250, 518, 668] : [200, 560];
       s.eng.forEach((e, i) => {
-        const x = 200 + i * 360;
+        const x = xs[i];
         text(g, 'F.USED', 384, 120, C.W, 20, 'center');
         text(g, String(Math.round(e.running ? 120 + i * 10 : 0)), x, 120, C.G, 24, 'center');
         text(g, 'OIL', 384, 200, C.W, 20, 'center');
@@ -638,7 +657,7 @@ export function drawSd(g: G, W: number, H: number, s: SimState) {
         text(g, e.running ? '0.8' : '0.0', x, 360, C.G, 24, 'center');
         // Start valve and ignition.
         if (e.starting || (s.ab.engMode === 2 && !e.running)) {
-          text(g, e.ign ? (i ? 'IGN B' : 'IGN A') : '', x, 470, C.G, 22, 'center');
+          text(g, e.ign ? (i % 2 ? 'IGN B' : 'IGN A') : '', x, 470, C.G, 22, 'center');
           g.strokeStyle = C.G;
           g.lineWidth = 3;
           g.beginPath();
@@ -681,7 +700,7 @@ export function drawSd(g: G, W: number, H: number, s: SimState) {
         if (s.gear === 'DOWN') g.fill();
         else box2(x - 30, y - 6, 60, 40, C.A);
       }
-      text(g, `AUTO BRK ${['', 'LO', 'MED', 'MAX'][s.ab.autobrake] ?? ''}`, 384, 460, C.G, 24, 'center');
+      text(g, `AUTO BRK ${autoBrakeName(s)}`, 384, 460, C.G, 24, 'center');
       text(g, s.ab.spoilersUp ? 'GND SPLRS ▲' : s.ab.spoilerArm ? 'SPLRS ARMED' : '', 384, 220, C.G, 22, 'center');
       text(g, 'BRAKES', 384, 560, C.W, 22, 'center');
       text(g, `${s.parkBrake && f.onGround ? 'PARK BRK' : ''}`, 384, 600, C.G, 22, 'center');
@@ -703,14 +722,25 @@ export function drawSd(g: G, W: number, H: number, s: SimState) {
       text(g, 'AC 1', 160, 330, ab.ac(s) ? C.G : C.A, 24, 'center');
       text(g, 'AC 2', 608, 330, ab.ac(s) ? C.G : C.A, 24, 'center');
       text(g, 'AC ESS', 384, 330, ab.ac(s) ? C.G : C.A, 24, 'center');
-      const src: [string, boolean, number][] = [
-        ['GEN 1', s.eng[0].running, 100],
-        ['APU GEN', s.ab.apuAvail, 300],
-        ['EXT PWR', s.ab.extOn && s.ab.extAvail, 470],
-        ['GEN 2', s.eng[1].running, 640],
-      ];
+      const src: [string, boolean, number][] =
+        s.eng.length === 4
+          ? [
+              ['GEN 1', s.eng[0].running, 90],
+              ['GEN 2', s.eng[1].running, 208],
+              ['APU GEN', s.ab.apuAvail, 326],
+              ['EXT PWR', s.ab.extOn && s.ab.extAvail, 444],
+              ['GEN 3', s.eng[2].running, 562],
+              ['GEN 4', s.eng[3].running, 680],
+            ]
+          : [
+              ['GEN 1', s.eng[0].running, 100],
+              ['APU GEN', s.ab.apuAvail, 300],
+              ['EXT PWR', s.ab.extOn && s.ab.extAvail, 470],
+              ['GEN 2', s.eng[1].running, 640],
+            ];
+      const bw = s.eng.length === 4 ? 112 : 140;
       for (const [l, on, x] of src) {
-        box2(x - 70, 470, 140, 110);
+        box2(x - bw / 2, 470, bw, 110);
         text(g, l, x, 494, C.W, 20, 'center');
         text(g, on ? '115 V' : '', x, 530, C.G, 22, 'center');
         text(g, on ? '400 HZ' : '', x, 560, C.G, 20, 'center');
@@ -764,7 +794,10 @@ export function drawSd(g: G, W: number, H: number, s: SimState) {
       text(g, `PACK 1 ${s.ab.packs[0] ? 'ON' : 'OFF'}`, 180, 200, s.ab.packs[0] ? C.G : C.A, 22, 'center');
       text(g, `PACK 2 ${s.ab.packs[1] ? 'ON' : 'OFF'}`, 588, 200, s.ab.packs[1] ? C.G : C.A, 22, 'center');
       text(g, `APU ${s.ab.apuBleed && s.ab.apuAvail ? 'OPEN' : 'CLOSED'}`, 384, 520, C.G, 22, 'center');
-      s.eng.forEach((e, i) => text(g, `ENG ${i + 1} ${e.running ? '42 PSI' : 'XX'}`, i ? 588 : 180, 620, e.running ? C.G : C.A, 22, 'center'));
+      s.eng.forEach((e, i) => {
+        const x = s.eng.length === 4 ? [110, 270, 498, 658][i] : i ? 588 : 180;
+        text(g, `ENG ${i + 1} ${e.running ? '42 PSI' : 'XX'}`, x, 620, e.running ? C.G : C.A, s.eng.length === 4 ? 18 : 22, 'center');
+      });
       break;
     }
     default: {
@@ -774,7 +807,7 @@ export function drawSd(g: G, W: number, H: number, s: SimState) {
       text(g, 'F.USED', 384, 150, C.W, 20, 'center');
       text(g, 'OIL QT', 384, 230, C.W, 20, 'center');
       s.eng.forEach((e, i) => {
-        text(g, e.running ? '13.5' : '0', i ? 560 : 208, 230, C.G, 24, 'center');
+        text(g, e.running ? '13.5' : '0', s.eng.length === 4 ? [110, 250, 518, 658][i] : i ? 560 : 208, 230, C.G, 24, 'center');
       });
       text(g, 'AIR', 120, 360, C.W, 22);
       text(g, 'CKPT 22°   FWD 23°   AFT 22°', 384, 420, C.G, 22, 'center');
@@ -789,7 +822,7 @@ export function drawSd(g: G, W: number, H: number, s: SimState) {
   text(g, `SAT ${Math.round(15 - (f.alt / 1000) * 1.98)} °C`, 30, 742, C.W, 18);
   const now = new Date();
   text(g, `${String(now.getUTCHours()).padStart(2, '0')} H ${String(now.getUTCMinutes()).padStart(2, '0')}`, 384, 726, C.G, 22, 'center');
-  const w = abWeights(s.fms, f.fuelLb);
+  const w = abWeights(s.fms, f.fuelLb, abTypeOf(s.aircraft));
   text(g, 'GW', 560, 726, C.W, 20);
   text(g, w.gw != null ? `${Math.round(w.gw * 1000)} KG` : '--- KG', V - 24, 726, w.gw != null ? C.G : C.C, 20, 'right');
 }

@@ -10,6 +10,7 @@ import type { AircraftId } from '../config';
 const LIMITS: Record<AircraftId, { color: number; data: number }> = {
   cj4: { color: 1024, data: 512 },
   a320: { color: 512, data: 256 },
+  a380: { color: 512, data: 256 },
 };
 const PARALLEL = 4;
 const OPTIONS: ImageBitmapOptions = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };

@@ -4,7 +4,10 @@
  */
 import { create } from 'zustand';
 
-export type AircraftId = 'cj4' | 'a320';
+export type AircraftId = 'cj4' | 'a320' | 'a380';
+
+/** The Airbus aircraft share their systems, FCU, MCDU / MFD logic and displays (see sim/a320.ts). */
+export const isAirbus = (id: AircraftId) => id === 'a320' || id === 'a380';
 
 export interface FlightSettings {
   aircraft: AircraftId;

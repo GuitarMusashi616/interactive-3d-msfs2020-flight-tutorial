@@ -5,7 +5,7 @@
  * secondary plan). Everything here is a pure function: (state, key, context) → new state.
  */
 import { produce, type Draft } from 'immer';
-import type { AircraftId } from '../config';
+import { isAirbus, type AircraftId } from '../config';
 import {
   APPROACHES,
   AIRWAYS,
@@ -216,7 +216,8 @@ export const initialAbFms = (): AbFms => ({
 });
 
 export const initialFms = (aircraft: AircraftId = 'cj4'): FmsState => ({
-  page: aircraft === 'a320' ? 'MENU' : 'STATUS',
+  // The A380's FMS is on the MFD, which opens on the flight plan.
+  page: aircraft === 'a320' ? 'MENU' : aircraft === 'a380' ? 'AFPLN' : 'STATUS',
   pageNum: 1,
   scratch: '',
   msg: null,
@@ -811,9 +812,9 @@ export function keyFromKeyboard(e: KeyboardEvent, aircraft: AircraftId = 'cj4'):
   if (k === ' ') return 'SP';
   if (k === '-' || k === '+') return 'PLUSMINUS';
   if (k === 'Backspace' || k === 'Delete') return 'CLR';
-  if (k === 'Enter') return aircraft === 'a320' ? null : 'EXEC';
-  if (k === 'PageDown') return e.shiftKey && aircraft === 'a320' ? 'DOWN' : 'NEXT';
-  if (k === 'PageUp') return e.shiftKey && aircraft === 'a320' ? 'UP' : 'PREV';
+  if (k === 'Enter') return isAirbus(aircraft) ? null : 'EXEC';
+  if (k === 'PageDown') return e.shiftKey && isAirbus(aircraft) ? 'DOWN' : 'NEXT';
+  if (k === 'PageUp') return e.shiftKey && isAirbus(aircraft) ? 'UP' : 'PREV';
   const fk = /^F([1-6])$/.exec(k);
   if (fk) return `${e.shiftKey ? 'R' : 'L'}${fk[1]}` as CduKey;
   return null;

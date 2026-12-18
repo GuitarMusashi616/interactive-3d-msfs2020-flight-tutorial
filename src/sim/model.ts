@@ -43,4 +43,6 @@ export interface AircraftModel {
   preset(s: S, id: PresetId, r: RouteInfo): void;
   /** Fuel loaded for a trip (lb). */
   tripFuelLb(r: RouteInfo): number;
+  /** Fuel flow per running engine, relative to the CJ4's. */
+  burnScale: number;
 }

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Builds `assets-local/<aircraft>/` from a local flight simulator install, for every supported
- * aircraft that is installed: the Asobo / Working Title CJ4 and the iniBuilds A320neo V2.
+ * aircraft that is installed: the Asobo / Working Title CJ4, the iniBuilds A320neo V2 and the FlyByWire
+ * A380X (a Community add-on).
  *
  * What it does, per aircraft:
  *   1. Reads the interior (cockpit) and exterior glTF models out of the game folder. Packages are
@@ -17,7 +18,7 @@
  * The game folder is treated as strictly read-only.
  *
  * Usage:
- *   npm run setup-assets -- [--aircraft cj4|a320|all] [--source "/path/to/installation"] [--lod 0]
+ *   npm run setup-assets -- [--aircraft cj4|a320|a380|all] [--source "/path/to/installation"] [--lod 0]
  *                           [--ext-lod N] [--max-size 1024] [--no-exterior]
  * Environment: SIMULATOR_ROOT can be used instead of --source.
  */
@@ -40,6 +41,8 @@ const SIMULATOR_ROOT = arg('source', process.env.SIMULATOR_ROOT || '/mnt/d/Fligh
 const MAX_SIZE = Number(arg('max-size', '1024'));
 const WANT = arg('aircraft', 'all');
 const PKG_ROOT = path.join(SIMULATOR_ROOT, 'Updates/Official/Steam');
+/** Package roots searched for an aircraft's `dirs`: official packages, then Community add-ons. */
+const PKG_ROOTS = [PKG_ROOT, path.join(SIMULATOR_ROOT, 'Updates/Community'), path.join(SIMULATOR_ROOT, 'Community')];
 const lodArg = args.includes('--lod') ? String(arg('lod', '0')).padStart(2, '0') : null;
 const extLodArg = args.includes('--ext-lod') ? String(arg('ext-lod', '0')).padStart(2, '0') : null;
 
@@ -68,6 +71,24 @@ const AIRCRAFT = {
     textureFolders: ['texture.interior', 'texture', 'texture.exterior'],
     /** Keep only interior meshes forward of this glTF Z (metres): the cockpit, not the 180-seat cabin. */
     keepForwardOfZ: 10.6,
+  },
+  a380: {
+    title: 'Airbus A380X (FlyByWire)',
+    dirs: ['flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842'],
+    // One full-detail cockpit file (no LOD suffix) and one exterior file.
+    cockpit: { folder: 'model', file: (lod) => (lod === '00' ? 'a380_cockpit.gltf' : `a380_cockpit_LOD${lod}.gltf`), lod: '00' },
+    exterior: { folder: 'model', file: () => 'a380_exterior.gltf', lod: '00', keepSkins: /^(MAIN FUSELAGE|Cube\.(04[78]|099|10[014]|11[689]|3[67]\d)|BezierCurve\.16[34]|Cylinder\.\d+|SPOILER_MESH3\.2_LH(\.001)?|LIGHT_ASOBO_LandingLeft\.001)$/ },
+    textureFolders: ['texture'],
+    /** The upper-deck cockpit ends at its back wall (z ≈ 30.3 m); the crew rest and cabin are behind it. */
+    keepForwardOfZ: 30.0,
+    /** The sidesticks are skinned meshes whose vertices are already in aircraft space. */
+    keepSkins: /^(x0_YOKE_(LEFT|RIGHT)|YOKE_(LEFT|RIGHT)_LEATHER|Plane\.08[3-6]|Plane\.102)$/,
+    /**
+     * Both models are ~3 M triangles: keep them small enough to download (and under the 100 MB per
+     * file limit of git hosts) by dropping tangents (three.js derives them in the shader) and the
+     * unused second UV set, and storing normals as 8-bit (KHR_mesh_quantization).
+     */
+    lean: true,
   },
 };
 
@@ -180,15 +201,22 @@ async function decodeDds(file) {
   const buf = fs.readFileSync(file);
   const dds = parseDds(buf);
   const { data, w, h } = selectMip(buf, dds);
+  const wasm = { BC1: 'decodeBc1', BC3: 'decodeBc3', BC4: 'decodeBc4', BC5: 'decodeBc5', BC7: 'decodeBc7' }[dds.format];
   let rgba;
-  switch (dds.format) {
-    case 'BC1': rgba = bgraToRgba(await Texture2DDecoder.decodeBc1(data, w, h)); break;
-    case 'BC3': rgba = bgraToRgba(await Texture2DDecoder.decodeBc3(data, w, h)); break;
-    case 'BC4': rgba = bgraToRgba(await Texture2DDecoder.decodeBc4(data, w, h)); break;
-    case 'BC5': rgba = bgraToRgba(await Texture2DDecoder.decodeBc5(data, w, h)); break;
-    case 'BC7': rgba = bgraToRgba(await Texture2DDecoder.decodeBc7(data, w, h)); break;
-    case 'BC5S': rgba = decodeBc5Signed(data, w, h); break;
-    default: throw new Error(`unsupported DDS format ${dds.format}`);
+  if (dds.format === 'BC5S') rgba = decodeBc5Signed(data, w, h);
+  else if (!wasm) throw new Error(`unsupported DDS format ${dds.format}`);
+  else {
+    // Decode in strips of block rows: a texture without mipmaps (e.g. 4096² with a single level)
+    // would need more memory than the decoder's WebAssembly heap has in one go.
+    rgba = new Uint8Array(w * h * 4);
+    const rowBytes = Math.max(1, Math.ceil(w / 4)) * blockBytes(dds.format);
+    const stripRows = Math.max(4, Math.floor(1048576 / Math.max(1, w)) & ~3);
+    for (let y = 0; y < h; y += stripRows) {
+      const sh = Math.min(stripRows, h - y);
+      const part = data.subarray((y / 4) * rowBytes, (y / 4) * rowBytes + Math.ceil(sh / 4) * rowBytes);
+      const px = bgraToRgba(await Texture2DDecoder[wasm](part, w, Math.ceil(sh / 4) * 4));
+      rgba.set(px.subarray(0, w * sh * 4), y * w * 4);
+    }
   }
   return { rgba: Buffer.from(rgba.buffer, rgba.byteOffset, rgba.byteLength), w, h, dds };
 }
@@ -238,7 +266,7 @@ function worldMatrices(gltf) {
 // ---------------------------------------------------------------- per-aircraft conversion
 for (const id of ids) {
   const ac = AIRCRAFT[id];
-  const dirs = ac.dirs.map((d) => path.join(PKG_ROOT, d)).filter((d) => fs.existsSync(d));
+  const dirs = ac.dirs.flatMap((d) => PKG_ROOTS.map((r) => path.join(r, d))).filter((d) => fs.existsSync(d));
   if (!dirs.length) {
     console.warn(`\n${ac.title}: not installed (looked for ${ac.dirs[ac.dirs.length - 1]}), skipped.`);
     continue;
@@ -296,7 +324,7 @@ for (const id of ids) {
    * Converts one aircraft model into `<name>.gltf` + `<name>.bin` in assets-local/<id>/, decoding its
    * textures into textures/.
    */
-  async function convertModel(srcGltf, name, { keepForwardOfZ, keepSkins = null } = {}) {
+  async function convertModel(srcGltf, name, { keepForwardOfZ, keepSkins = null, lean = false } = {}) {
     const gltf = JSON.parse(fs.readFileSync(srcGltf, 'utf8'));
     const binName = gltf.buffers[0].uri;
     const binPath = findFile(path.basename(path.dirname(srcGltf)), binName) ?? path.join(path.dirname(srcGltf), binName);
@@ -376,6 +404,8 @@ for (const id of ids) {
       const base = (bv.byteOffset || 0) + (acc.byteOffset || 0);
       const outNc = kind === 'normal' ? 3 : nc;
       const out = new Float32Array(acc.count * outNc);
+      // Lean normals: 8-bit, padded to 4 bytes per vertex (glTF attribute alignment).
+      const q = lean && kind === 'normal' ? new Int8Array(acc.count * 4) : null;
       const v = new Array(nc);
       for (let i = 0; i < acc.count; i++) {
         const o = base + i * stride;
@@ -389,7 +419,15 @@ for (const id of ids) {
           v[0] /= len; v[1] /= len; v[2] /= len;
           if (kind === 'tangent') v[3] = v[3] < 0 ? -1 : 1;
         }
-        for (let c = 0; c < outNc; c++) out[i * outNc + c] = v[c];
+        if (q) for (let c = 0; c < 3; c++) q[i * 4 + c] = Math.round(v[c] * 127);
+        else for (let c = 0; c < outNc; c++) out[i * outNc + c] = v[c];
+      }
+      if (q) {
+        gltf.accessors.push({ componentType: 5120, normalized: true, count: acc.count, type: 'VEC3' });
+        const qi = gltf.accessors.length - 1;
+        replaced.set(qi, { array: q, stride: 4 });
+        converted.set(key, qi);
+        return qi;
       }
       const idx = newAccessor(out, 5126, outNc === 3 ? 'VEC3' : acc.type, acc.count);
       converted.set(key, idx);
@@ -427,6 +465,7 @@ for (const id of ids) {
         const at = prim.attributes;
         for (const nm of Object.keys(at)) {
           if (nm.startsWith('COLOR_')) delete at[nm];
+          else if (lean && (nm === 'TANGENT' || (nm.startsWith('TEXCOORD_') && nm !== 'TEXCOORD_0'))) delete at[nm];
           else if (nm === 'NORMAL') at[nm] = convert(at[nm], 'normal');
           else if (nm === 'TANGENT') at[nm] = convert(at[nm], 'tangent');
           else if (nm.startsWith('TEXCOORD_')) at[nm] = convert(at[nm], 'half');
@@ -449,7 +488,10 @@ for (const id of ids) {
     const accRemap = new Map();
     const accessors = [];
     const bufferViews = [];
-    const chunks = [];
+    // Several .bin files of at most SPLIT bytes each (git hosts refuse files over 100 MB).
+    const SPLIT = 64 * 1024 * 1024;
+    const bins = [{ chunks: [], len: 0 }];
+    let chunks = bins[0].chunks;
     let byteLen = 0;
     const take = (ai, target) => {
       if (accRemap.has(ai)) return accRemap.get(ai);
@@ -468,12 +510,19 @@ for (const id of ids) {
           for (let i = 0; i < acc.count; i++) bin.copy(bytes, i * elem, base + i * stride, base + i * stride + elem);
         }
       }
+      if (byteLen > 0 && byteLen + bytes.length > SPLIT) {
+        bins[bins.length - 1].len = byteLen;
+        bins.push({ chunks: [], len: 0 });
+        chunks = bins[bins.length - 1].chunks;
+        byteLen = 0;
+      }
       const pad = (4 - (byteLen % 4)) % 4;
       if (pad) {
         chunks.push(Buffer.alloc(pad));
         byteLen += pad;
       }
-      bufferViews.push({ buffer: 0, byteOffset: byteLen, byteLength: bytes.length, ...(target ? { target } : {}) });
+      const stride = rep?.stride;
+      bufferViews.push({ buffer: bins.length - 1, byteOffset: byteLen, byteLength: bytes.length, ...(stride ? { byteStride: stride } : {}), ...(target ? { target } : {}) });
       chunks.push(bytes);
       byteLen += bytes.length;
       const out = { ...acc, bufferView: bufferViews.length - 1 };
@@ -496,9 +545,15 @@ for (const id of ids) {
       }
     gltf.accessors = accessors;
     gltf.bufferViews = bufferViews;
-    gltf.buffers = [{ uri: `${name}.bin`, byteLength: byteLen }];
-    fs.writeFileSync(path.join(OUT, `${name}.bin`), Buffer.concat(chunks, byteLen));
-    console.log(`${name}: repacked ${accessors.length} accessors into ${name}.bin (${(byteLen / 1e6).toFixed(1)} MB).`);
+    bins[bins.length - 1].len = byteLen;
+    gltf.buffers = bins.map((b, i) => ({ uri: i ? `${name}.${i}.bin` : `${name}.bin`, byteLength: b.len }));
+    bins.forEach((b, i) => fs.writeFileSync(path.join(OUT, gltf.buffers[i].uri), Buffer.concat(b.chunks, b.len)));
+    const total = bins.reduce((t, b) => t + b.len, 0);
+    console.log(`${name}: repacked ${accessors.length} accessors into ${gltf.buffers.map((b) => b.uri).join(', ')} (${(total / 1e6).toFixed(1)} MB).`);
+    if (lean) {
+      gltf.extensionsUsed = [...new Set([...(gltf.extensionsUsed || []), 'KHR_mesh_quantization'])];
+      gltf.extensionsRequired = [...new Set([...(gltf.extensionsRequired || []), 'KHR_mesh_quantization'])];
+    }
 
     // 5. Images still used by a material that a kept mesh uses.
     const usedMaterials = new Set();
@@ -548,10 +603,13 @@ for (const id of ids) {
       try {
         const { rgba, w, h, dds } = await decodeDds(src);
         const isNormal = /_NORM\./i.test(base);
-        await sharp(rgba, { raw: { width: w, height: h, channels: 4 } })
+        let img = sharp(rgba, { raw: { width: w, height: h, channels: 4 } });
+        // A texture without a small enough mipmap is scaled down here.
+        if (w > MAX_SIZE || h > MAX_SIZE) img = img.resize({ width: Math.min(w, MAX_SIZE), height: Math.min(h, MAX_SIZE), fit: 'fill' });
+        await img
           .webp({ quality: isNormal ? 95 : 88, alphaQuality: 90 })
           .toFile(outPath);
-        report.push({ image: base, status: 'ok', format: dds.format, size: `${dds.width}→${w}`, from: path.relative(PKG_ROOT, src) });
+        report.push({ image: base, status: 'ok', format: dds.format, size: `${dds.width}→${Math.min(w, MAX_SIZE)}`, from: path.relative(PKG_ROOT, src) });
       } catch (e) {
         report.push({ image: base, status: 'failed', error: String(e.message || e) });
         failedImages.add(i);
@@ -605,7 +663,7 @@ for (const id of ids) {
     console.error(`Missing ${ac.cockpit.folder}/${ac.cockpit.file(cockpitLod)}: skipped ${ac.title}.`);
     continue;
   }
-  const cockpit = await convertModel(srcCockpit, 'cockpit', { keepForwardOfZ: ac.keepForwardOfZ });
+  const cockpit = await convertModel(srcCockpit, 'cockpit', { keepForwardOfZ: ac.keepForwardOfZ, keepSkins: ac.keepSkins, lean: ac.lean });
 
   // Exterior (fuselage, wings, engines, gear, control surfaces): the simulator shows it around the interior
   // too (model.cfg withInterior_showExterior), so it shares the cockpit's coordinate frame.
@@ -620,7 +678,7 @@ for (const id of ids) {
       srcExterior = null;
     }
     if (!srcExterior) console.warn('Exterior model not found: skipped.');
-    else exterior = await convertModel(srcExterior, 'exterior', { keepSkins: ac.exterior.keepSkins });
+    else exterior = await convertModel(srcExterior, 'exterior', { keepSkins: ac.exterior.keepSkins, lean: ac.lean });
   }
 
   // ---------------------------------------------------------------- camera / meta

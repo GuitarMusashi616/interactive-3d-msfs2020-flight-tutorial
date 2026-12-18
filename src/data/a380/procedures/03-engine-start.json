@@ -1,0 +1,202 @@
+{
+  "id": "engine-start",
+  "title": "Engine start",
+  "phase": "Engine start",
+  "order": 3,
+  "summary": "Automatic start of the four engines (4, 3, 2, then 1) with the ENG START selector and the ENG MASTER switches.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A380 practice (FlyByWire A380X in flight simulator); for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the FlyByWire A380X documentation and the aircraft checklist as the reference.",
+  "steps": [
+    {
+      "id": "beacon",
+      "title": "Beacon on",
+      "instruction": "Switch the BEACON on.",
+      "targets": [
+        "lights.beacon"
+      ],
+      "expect": {
+        "lights.beacon": true
+      },
+      "why": "The red anti-collision light warns the ground crew: engines are about to start."
+    },
+    {
+      "id": "idle",
+      "title": "Thrust levers IDLE",
+      "kind": "check",
+      "instruction": "Check all four thrust levers are at IDLE.",
+      "frame": [
+        "throttle_l"
+      ],
+      "expect": {
+        "throttle.0": 1,
+        "throttle.1": 1
+      },
+      "why": "An engine that starts with thrust set would surge forward as soon as it runs, with people still around the aircraft."
+    },
+    {
+      "id": "bleed",
+      "title": "APU bleed on",
+      "kind": "check",
+      "instruction": "Check the APU BLEED is ON (blue): the starters need its air.",
+      "frame": [
+        "apu.bleed"
+      ],
+      "expect": {
+        "ab.apuBleed": true,
+        "ab.apuAvail": true
+      },
+      "why": "The engine starters are turned by compressed air. It comes from the APU: no bleed air, no start."
+    },
+    {
+      "id": "mode",
+      "title": "ENG START IGN/START",
+      "instruction": "Turn the ENG START selector (overhead) to IGN/START (left-click). The ENG page appears on the SD (system display).",
+      "targets": [
+        "eng.mode"
+      ],
+      "frame": [
+        "eng.mode",
+        "display.sd"
+      ],
+      "expect": {
+        "ab.engMode": 2
+      },
+      "why": "IGN/START arms the automatic start: the engine computer (FADEC) then opens the valves and adds fuel and ignition at the right moment."
+    },
+    {
+      "id": "m4",
+      "title": "ENG 4 MASTER on",
+      "instruction": "Switch ENG 4 MASTER on (the right-most of the four master switches behind the thrust levers).",
+      "targets": [
+        "eng.master4"
+      ],
+      "expect": {
+        "eng.3.runStop": true
+      },
+      "why": "The FADEC opens the start valve, then adds ignition and fuel at the right moment: you only watch."
+    },
+    {
+      "id": "w4",
+      "title": "Engine 4 stabilised",
+      "kind": "check",
+      "instruction": "Watch the E/WD: N2 rises, ignition, fuel flow, EGT peak, then N1 ~20 % and N2 ~59 % at idle.",
+      "expect": {
+        "eng.3.running": true
+      },
+      "set": {
+        "eng.3.running": true
+      },
+      "why": "About 40 seconds. Watch EGT: a hot start would be stopped by the FADEC."
+    },
+    {
+      "id": "m3",
+      "title": "ENG 3 MASTER on",
+      "instruction": "Switch ENG 3 MASTER on.",
+      "targets": [
+        "eng.master3"
+      ],
+      "expect": {
+        "eng.2.runStop": true
+      },
+      "why": "One engine at a time: each start needs the full flow of bleed air from the APU."
+    },
+    {
+      "id": "w3",
+      "title": "Engine 3 stabilised",
+      "kind": "check",
+      "instruction": "Wait for engine 3 to reach idle.",
+      "expect": {
+        "eng.2.running": true
+      },
+      "set": {
+        "eng.2.running": true
+      },
+      "why": "A stable idle shows a good start."
+    },
+    {
+      "id": "m2",
+      "title": "ENG 2 MASTER on",
+      "instruction": "Switch ENG 2 MASTER on.",
+      "targets": [
+        "eng.master2"
+      ],
+      "expect": {
+        "eng.1.runStop": true
+      },
+      "why": "One engine at a time: each start needs the full flow of bleed air from the APU."
+    },
+    {
+      "id": "w2",
+      "title": "Engine 2 stabilised",
+      "kind": "check",
+      "instruction": "Wait for engine 2 to reach idle.",
+      "expect": {
+        "eng.1.running": true
+      },
+      "set": {
+        "eng.1.running": true
+      },
+      "why": "A stable idle shows a good start."
+    },
+    {
+      "id": "m1",
+      "title": "ENG 1 MASTER on",
+      "instruction": "Switch ENG 1 MASTER on.",
+      "targets": [
+        "eng.master1"
+      ],
+      "expect": {
+        "eng.0.runStop": true
+      },
+      "why": "One engine at a time: each start needs the full flow of bleed air from the APU."
+    },
+    {
+      "id": "w1",
+      "title": "Engine 1 stabilised",
+      "kind": "check",
+      "instruction": "Wait for engine 1 to reach idle.",
+      "expect": {
+        "eng.0.running": true
+      },
+      "set": {
+        "eng.0.running": true
+      },
+      "why": "A stable idle shows a good start."
+    },
+    {
+      "id": "norm",
+      "title": "ENG START NORM",
+      "instruction": "Turn the ENG START selector (overhead) back to NORM (right-click).",
+      "targets": [
+        "eng.mode"
+      ],
+      "expect": {
+        "ab.engMode": 1
+      },
+      "why": "Ends the start sequence and disarms continuous ignition."
+    },
+    {
+      "id": "apu_bleed_off",
+      "title": "APU BLEED off",
+      "instruction": "Press APU BLEED (ON goes out).",
+      "targets": [
+        "apu.bleed"
+      ],
+      "expect": {
+        "ab.apuBleed": false
+      },
+      "why": "The engines now supply the air themselves, and the two sources must not feed the same system together."
+    },
+    {
+      "id": "apu_off",
+      "title": "APU MASTER off",
+      "instruction": "Press APU MASTER SW to shut the APU down.",
+      "targets": [
+        "apu.master"
+      ],
+      "expect": {
+        "ab.apuMaster": false
+      },
+      "why": "Not needed any more: it cools down and stops by itself."
+    }
+  ]
+}

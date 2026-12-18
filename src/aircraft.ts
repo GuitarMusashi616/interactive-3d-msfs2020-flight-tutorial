@@ -9,7 +9,7 @@ export interface AircraftProfile {
   /** Folder under /assets-local/. */
   assets: string;
   /** Name of the flight-management keyboard unit. */
-  cduName: 'CDU' | 'MCDU';
+  cduName: 'CDU' | 'MCDU' | 'MFD';
   /** Throttle detent names, index = state value. */
   detents: string[];
   /** Index of the idle detent (the A320 has REV below it). */
@@ -30,6 +30,8 @@ export interface AircraftProfile {
   cduFrame: string[];
   /** The yoke / sidestick can be hidden. */
   hideableYokes: boolean;
+  /** Number of engines. The A380's four thrust levers move in pairs (levers 1+2 and 3+4). */
+  engines: 2 | 4;
 }
 
 export const PROFILES: Record<AircraftId, AircraftProfile> = {
@@ -52,6 +54,7 @@ export const PROFILES: Record<AircraftId, AircraftProfile> = {
     span: 15.5,
     cduFrame: ['cdu.screen', 'cdu.l1', 'cdu.r1', 'cdu.l6', 'cdu.r6', 'cdu.z', 'cdu.exec', 'cdu.idx'],
     hideableYokes: true,
+    engines: 2,
   },
   a320: {
     id: 'a320',
@@ -72,6 +75,29 @@ export const PROFILES: Record<AircraftId, AircraftProfile> = {
     span: 35.8,
     cduFrame: ['cdu.screen', 'cdu.l1', 'cdu.r1', 'cdu.l6', 'cdu.r6', 'cdu.z', 'cdu.dir', 'cdu.clr'],
     hideableYokes: false,
+    engines: 2,
+  },
+  a380: {
+    id: 'a380',
+    title: 'Airbus A380X',
+    short: 'A380',
+    subtitle: 'FlyByWire A380X · double-deck airliner',
+    assets: 'a380',
+    cduName: 'MFD',
+    detents: ['REV', 'IDLE', 'CL', 'FLX', 'TOGA'],
+    idleDetent: 1,
+    flapSteps: [0, 1, 2, 3, 4],
+    flapLabel: (v) => (v === 4 ? 'FULL' : String(v)),
+    fuelUnit: 'KG',
+    eyeHeight: 7.9,
+    maxCruiseAlt: 43000,
+    rangeNm: 8000,
+    walk: { min: [-0.8, 2.5, 30.6], max: [0.8, 3.6, 32.4] },
+    span: 79.8,
+    // The FMS pages are on the MFD (beside the lower ECAM); the KCCU keyboard is in front of the pedestal.
+    cduFrame: ['cdu.screen', 'cdu.l1', 'cdu.r6', 'cdu.z', 'cdu.init', 'cdu.fpln'],
+    hideableYokes: false,
+    engines: 4,
   },
 };
 

@@ -1,9 +1,9 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# Interactive 3D flight tutorial: CJ4 and A320neo cockpit trainer
+# Interactive 3D flight tutorial: CJ4, A320neo and A380 cockpit trainer
 
-A 3D cockpit rehearsal trainer for two aircraft: the
-**Cessna Citation CJ4** and the **Airbus A320neo V2 (iniBuilds)**. It renders the real virtual cockpit
+A 3D cockpit rehearsal trainer for three aircraft: the
+**Cessna Citation CJ4**, the **Airbus A320neo V2 (iniBuilds)** and the **Airbus A380X (FlyByWire)**. It renders the real virtual cockpit
 from local aircraft models, then walks you through a whole flight step by step, between any two airports
 you pick. It highlights each control, explains how to operate it, checks that you click the right one,
 and plays synthesized cockpit sounds.
@@ -14,8 +14,8 @@ Created in [T3 Code](https://t3.codes).
 
 ## Run it locally
 
-You need [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 22 or newer. Both aircraft are already in the
-repository (`assets-local/`, about 220 MB), so there is nothing to download in the app and no simulator is needed.
+You need [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 22 or newer. All three aircraft are already in the
+repository (`assets-local/`, about 450 MB), so there is nothing to download in the app and no simulator is needed.
 
 ```bash
 git clone https://github.com/guitarmusashi616/interactive-3d-msfs2020-flight-tutorial.git
@@ -30,7 +30,7 @@ Ctrl+C.
 - To try a branch: `git switch <branch>` before `npm install`.
 - To use it from a phone on the same network: `npm run dev -- --host`, then open the "Network" address it prints.
 - Faster start-up, without the development tools: `npm run build`, then `npm run preview` (<http://localhost:4173>).
-- "No plane found"? Check that `assets-local/cj4/meta.json` and `assets-local/a320/meta.json` exist; `git checkout -- assets-local`
+- "No plane found"? Check that `assets-local/cj4/meta.json`, `assets-local/a320/meta.json` and `assets-local/a380/meta.json` exist; `git checkout -- assets-local`
   brings them back.
 
 ## Live version (GitHub Pages)
@@ -56,22 +56,25 @@ Only needed to convert the models again, for example in another quality. It take
 compatible aircraft installation.
 
 ```bash
-npm run setup-assets              # builds assets-local/<aircraft>/ for every installed aircraft (CJ4 ≈6 s, A320 ≈75 s)
+npm run setup-assets              # builds assets-local/<aircraft>/ for every installed aircraft (CJ4 ≈6 s, A320 ≈75 s, A380 ≈2 min)
 ```
 
 Options for the asset step:
 
 ```bash
 npm run setup-assets -- --source "/path/to/flight-simulator"
-npm run setup-assets -- --aircraft a320                    # one aircraft only (cj4 | a320 | all)
+npm run setup-assets -- --aircraft a320                    # one aircraft only (cj4 | a320 | a380 | all)
 npm run setup-assets -- --lod 1                            # lighter cockpit model (LOD00 is the default)
-npm run setup-assets -- --ext-lod 1                        # exterior LOD (CJ4 default 00, A320 default 02)
+npm run setup-assets -- --ext-lod 1                        # exterior LOD (CJ4 and A380 default 00, A320 default 02)
 npm run setup-assets -- --max-size 2048                    # full-res textures (default 1024)
 npm run setup-assets -- --no-exterior                      # cockpit only (no ✈ Outside view)
 ```
 
 An aircraft that is not installed is skipped. The A320 needs the base `microsoft-aircraft-a320neo` package;
-the iniBuilds V2 update (`microsoft-aircraft-a320neo-enhanced`) is used on top of it when present.
+the iniBuilds V2 update (`microsoft-aircraft-a320neo-enhanced`) is used on top of it when present. The A380 is the
+FlyByWire community package (`flybywire-aircraft-a380-842`, in `Community` or `Updates/Community`). Its cockpit and
+exterior are big: their `.bin` files are split into parts under 64 MB, and normals are stored compactly, so every file
+stays well below GitHub's 100 MB limit.
 
 Other scripts:
 
@@ -79,7 +82,7 @@ Other scripts:
 - `npm run check-controls`: for each aircraft, checks that every mapped node exists in the converted model and
   that procedure targets, CDU / MCDU key sequences and state paths are valid. `-- --aircraft a320` checks
   one aircraft; `-- --quiet` prints only problems.
-- `npm run test-procedures`: runs every procedure of both aircraft against the simulation, on several
+- `npm run test-procedures`: runs every procedure of every aircraft against the simulation, on several
   routes, and reports steps that can't be completed.
 - `npm run test-flying`: flies by hand: taxi out, takeoff, climb, turns, taxi in; prints the climb rates.
 - `npm test`: all of the above.
@@ -90,14 +93,14 @@ Other scripts:
 The **☰** button (or the route link under the panel title) opens the setup menu. It also opens by itself
 on the first visit.
 
-- **Aircraft**: CJ4 or A320neo. A card is greyed out until `setup-assets` has converted that aircraft.
+- **Aircraft**: CJ4, A320neo or A380. A card is greyed out until `setup-assets` has converted that aircraft.
 - **From / To**: 22 built-in airports (KJFK, KBOS, KLAX, KSFO, KORD, KATL, KDEN, KSEA, KMIA, CYYZ, EGLL, LFPG,
   EHAM, EDDF, LEMD, and in Alaska PANC Anchorage, PAFA Fairbanks, PAJN Juneau, PAKT Ketchikan, PABE Bethel,
   PAOM Nome, PABR Utqiagvik), with a departure and an arrival runway each ("Auto" picks the one best aligned with
   the route). The route must be at least 100 NM and within the aircraft's range (CJ4 2,000 NM,
-  A320 3,400 NM).
-- **Cruise level**: from 6,000 ft up to what the route length allows (at most FL450 for the CJ4 and FL390 for
-  the A320).
+  A320 3,400 NM, A380 8,000 NM).
+- **Cruise level**: from 6,000 ft up to what the route length allows (at most FL450 for the CJ4, FL390 for
+  the A320 and FL430 for the A380).
 - **Sound**: see [Sound](#sound).
 
 **Start flight** reloads the cockpit and restarts the lessons for the new aircraft and route. Your choice is
@@ -144,6 +147,18 @@ For the A320neo, the same 12 phases follow the Airbus flow:
 | 10 | ILS approach | LS, APPR, LOC / G/S capture, flaps 1–FULL, gear, auto brake |
 | 11 | Landing | minimums, AP off, "RETARD", reverse, 70 kt |
 | 12 | After landing & shutdown | spoilers / flaps up, APU, engines off, park brake, ADIRS off |
+
+The A380 follows the same Airbus flow, with its differences:
+
+| # | Procedure | Differences from the A320 |
+|---|---|---|
+| 1 | Cold & dark → power up | four batteries (BAT 1, BAT ESS, BAT 2, APU BAT), EXT PWR 1 |
+| 2 | FMS setup (MFD) | the same pages on the captain's MFD, typed on the KCCU keyboard; the fields at the screen edges are clicked |
+| 3 | Engine start | ENG START selector on the overhead, ENG 4, 3, 2, then 1 MASTER |
+| 4 | Before taxi & taxi | RTO pushbutton armed instead of auto brake MAX |
+| 10 | ILS approach | AUTO BRK selector to LO |
+| 11 | Landing | reversers on the inner engines only |
+| 12 | After landing & shutdown | four ENG MASTER switches |
 
 Picking a procedure (or a step in the list) **fast-forwards** the aircraft: every earlier step is applied
 in order from cold & dark, then the procedure's start position is set. So the FMS route, V-speeds,
@@ -346,6 +361,11 @@ A320neo (the screen meshes are cut-outs of shared texture atlases; the trainer r
 - Power: the batteries, EXT PWR, the APU generator or the engine generators power the screens (simplified);
   the ADIRS must be aligned (about 45 s here, several minutes in the aircraft) for attitude and the map.
 
+A380 (FlyByWire): the same Airbus displays, laid out for its taller screens (the square picture at the top), with
+four engines on the E/WD and the SD ENG / ELEC / BLEED pages. The captain's **MFD** shows the FMS pages with a header
+of MFD tabs; the real MFD is a cursor screen driven by the KCCU trackball, so here its six field rows on each side are
+click areas over the screen. Typing goes through the **KCCU** keys on the pedestal (or the pop-out and the keyboard).
+
 [`src/sim/sim.ts`](src/sim/sim.ts), with [`cj4.ts`](src/sim/cj4.ts) and [`a320.ts`](src/sim/a320.ts),
 is a small state model. CJ4: electrics, lights, engines (start sequence,
 spool, ITT), throttle detents (IDLE / CRU / CLB / TO), flaps, gear, brakes, autopilot modes (ROL, HDG, NAV,
@@ -360,6 +380,9 @@ modes (SRS, CLB / OP CLB, DES / OP DES, ALT, ALT*, ALT CRZ, V/S, RWY, NAV, HDG, 
 reminder) and the FCU push / pull logic. The sidestick, thrust levers, flaps, speed brake, gear and park brake levers, engine
 masters, ADIRS knobs, light switches, FCU knobs and ND knobs follow the state. In the exterior, gear, flaps,
 slats, spoilers, reversers and the engine fans move, and the lights glow.
+
+A380: the A320 model with four engines (the thrust levers move in pairs: 1 + 2 and 3 + 4), four batteries, the
+AUTO BRK selector (DISARM / BTV / LO / 2 / 3 / HI) with RTO, and its own weights, V-speeds, climb and fuel burn.
 
 **Climb performance**: the A320 climbs at about 2,100 ft/min at 10,000 ft, 1,400 at FL240 and 750 at FL345, and half of
 that while it accelerates. (It used to climb at a constant 2,300 ft/min.) Cruise levels allow for this.

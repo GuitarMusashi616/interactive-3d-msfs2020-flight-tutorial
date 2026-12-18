@@ -4,9 +4,10 @@
  * screens share texture atlases: their UVs are remapped to a full 0..1 quad when the model loads.)
  */
 import * as THREE from 'three';
-import type { AircraftId } from '../config';
+import { isAirbus, type AircraftId } from '../config';
 import { power, type SimState } from '../sim/sim';
 import { drawCdu, drawMfd, drawMfd2, drawPfd, drawStby } from './draw';
+import { drawFcuA380, drawMfdFms } from './drawA380';
 import { baroText, drawAbNd, drawAbPfd, drawEwd, drawFcu, drawIsis, drawLcd, drawSd } from './drawA320';
 
 export type ScreenId =
@@ -77,10 +78,39 @@ export const A320_SCREENS: Record<string, ScreenId | null> = {
   FO_EFB_SCREEN: 'blank',
 };
 
+/**
+ * A380 (FlyByWire): screen mesh name → display. DYN_SCREEN is one mesh with a material per small
+ * display (standby instruments, clock, battery voltmeter): those go by material name.
+ */
+export const A380_SCREENS: Record<string, ScreenId | null> = {
+  SCREEN_DU_PFDL: 'pfd1',
+  SCREEN_DU_PFDR: 'pfd2',
+  SCREEN_DU_NDL: 'nd1',
+  SCREEN_DU_NDR: 'nd2',
+  SCREEN_DU_EWD: 'ewd',
+  SCREEN_DU_SD: 'sd',
+  SCREEN_DU_MFDL: 'cdu1',
+  SCREEN_DU_MFDR: 'cdu2',
+  SCREEN_AUTOPILOT: 'fcu',
+  SCREEN_ISIS_1: 'stby',
+  $BAT: 'bat1',
+  SCREEN_ISIS_2: 'blank',
+  $RTPI: 'blank',
+  $CLOCK: 'blank',
+  SCREEN_OIT_LEFT: 'blank',
+  SCREEN_OIT_RIGHT: 'blank',
+  SCREEN_RMP_1: 'blank',
+  SCREEN_RMP_2: 'blank',
+  SCREEN_RMP_3: 'blank',
+  SCREEN_EFB: 'blank',
+  SCREEN_EFB_FO: 'blank',
+};
+
 /** Screens that always show the same picture as another one share its canvas and texture. */
 const SAME_AS: Record<AircraftId, Partial<Record<ScreenId, ScreenId>>> = {
   cj4: { cdu2: 'cdu1' },
   a320: { pfd2: 'pfd1', cdu2: 'cdu1', baro2: 'baro1' },
+  a380: { pfd2: 'pfd1', cdu2: 'cdu1' },
 };
 
 const DEFAULT_SIZES: Partial<Record<ScreenId, [number, number]>> = {
@@ -136,7 +166,7 @@ export function screenCanvas(id: ScreenId, aircraft: AircraftId = 'cj4'): HTMLCa
 
 function powered(id: ScreenId, s: SimState): boolean {
   if (id === 'blank') return false;
-  if (s.aircraft === 'a320') {
+  if (isAirbus(s.aircraft)) {
     if (id === 'bat1' || id === 'bat2') return s.ab.bat[id === 'bat1' ? 0 : 1] || power.avionics(s);
     if (id === 'stby') return power.lamps(s);
     return power.avionics(s);
@@ -159,11 +189,11 @@ function drawA320(id: ScreenId, g: CanvasRenderingContext2D, W: number, H: numbe
       return drawSd(g, W, H, s);
     case 'cdu1':
     case 'cdu2':
-      return drawCdu(g, W, H, s);
+      return s.aircraft === 'a380' ? drawMfdFms(g, W, H, s) : drawCdu(g, W, H, s);
     case 'stby':
       return drawIsis(g, W, H, s);
     case 'fcu':
-      return drawFcu(g, W, H, s);
+      return s.aircraft === 'a380' ? drawFcuA380(g, W, H, s, baroText(s)) : drawFcu(g, W, H, s);
     case 'baro1':
     case 'baro2':
       return drawLcd(g, W, H, baroText(s));
@@ -200,7 +230,7 @@ export function drawDisplays(s: SimState, dt: number, hz: number) {
     }
     scr.wasOn = true;
     ctx.save();
-    if (s.aircraft === 'a320') drawA320(id, ctx, canvas.width, canvas.height, s);
+    if (isAirbus(s.aircraft)) drawA320(id, ctx, canvas.width, canvas.height, s);
     else if (id === 'pfd1' || id === 'pfd2') drawPfd(ctx, canvas.width, canvas.height, s, id === 'pfd2');
     else if (id === 'mfd1') drawMfd(ctx, canvas.width, canvas.height, s);
     else if (id === 'mfd2') drawMfd2(ctx, canvas.width, canvas.height, s);

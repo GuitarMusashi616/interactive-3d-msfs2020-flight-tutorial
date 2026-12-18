@@ -113,7 +113,9 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
   const setHoverControl = useTrainer((s) => s.setHoverControl);
   const wheelStreak = useRef({ id: '', t: 0, n: 0 });
 
+  const extraNodes = useRef<string[]>([]);
   const scene = useMemo(() => {
+    extraNodes.current = cfg.addParts?.(gltf.scene) ?? [];
     prepareMaterials(gltf.scene, cfg);
     return gltf.scene;
   }, [gltf.scene, cfg]);
@@ -154,7 +156,7 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
   useEffect(() => (mobile ? undefined : buildPickTrees(scene)), [scene, mobile]);
 
   useEffect(() => {
-    const names = ((gltf.parser.json as { nodes: { name?: string }[] }).nodes ?? []).map((n) => n.name ?? '');
+    const names = ((gltf.parser.json as { nodes: { name?: string }[] }).nodes ?? []).map((n) => n.name ?? '').concat(extraNodes.current);
     const missing = indexModel(scene, names);
     if (missing.length) console.warn('[controls] nodes not found in model:', missing);
     registry.anims = shown.current;

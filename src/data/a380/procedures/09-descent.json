@@ -1,0 +1,99 @@
+{
+  "id": "descent",
+  "title": "Managed descent",
+  "phase": "Arrival",
+  "order": 9,
+  "start": "descent",
+  "summary": "Set the clearance altitude and let the FMS fly the descent profile to the approach constraints.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A380 practice (FlyByWire A380X in flight simulator); for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the FlyByWire A380X documentation and the aircraft checklist as the reference.",
+  "steps": [
+    {
+      "id": "alt",
+      "title": "FCU ALT {cfAlt}",
+      "instruction": "Set the FCU altitude down to {cfAlt} ft.",
+      "targets": [
+        "fcu.alt"
+      ],
+      "expect": {
+        "fgc.altSel": "{cfAlt}"
+      },
+      "detail": "Shift + scroll = 1,000 ft steps.",
+      "why": "Like the climb, the descent stops at this altitude: set it first, and the aircraft cannot descend lower than you are cleared."
+    },
+    {
+      "id": "push",
+      "title": "Push ALT knob",
+      "instruction": "Push the ALT knob (left-click): DES is armed and starts at the top of descent.",
+      "targets": [
+        "fcu.alt"
+      ],
+      "expect": {
+        "fgc.vnav": true
+      },
+      "why": "Managed descent follows the computed path and its constraints."
+    },
+    {
+      "id": "tod",
+      "title": "Top of descent",
+      "kind": "check",
+      "instruction": "At the top of descent the FMA shows THR IDLE | DES.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fgc.vert": "VPTH"
+      },
+      "set": {
+        "flight.lat": "{todLat}",
+        "flight.lon": "{todLon}",
+        "fms.activeLeg": "{todLeg}"
+      },
+      "detail": "A few minutes at cruise first: use ⏱ 8× or 16×.",
+      "why": "From here the aircraft can glide down to the approach with the engines at idle, which uses the least fuel. Pitch follows the path."
+    },
+    {
+      "id": "spd",
+      "title": "Speed check",
+      "kind": "check",
+      "instruction": "Below 10,000 ft the managed speed reduces to 250 kt. If you need to slow down more, use the speed brakes (right-click the lever).",
+      "frame": [
+        "display.pfd1"
+      ],
+      "why": "Below 10,000 ft the limit is usually 250 kt: there is more traffic and birds are a danger."
+    },
+    {
+      "id": "ls",
+      "title": "LS pushbutton",
+      "instruction": "Press LS on the EFIS panel: the ILS scales appear on the PFD.",
+      "targets": [
+        "efis.ls"
+      ],
+      "expect": {
+        "fgc.ls": true
+      },
+      "why": "LS shows the localizer and glideslope scales on the PFD, so you can see how well the aircraft is lined up with the runway."
+    },
+    {
+      "id": "level",
+      "title": "Level at the {iaf} constraint",
+      "kind": "check",
+      "instruction": "The descent levels off at {iafAltText} ft for the {iaf} constraint.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fgc.vert": "ALT",
+        "flight.alt": {
+          "max": "{iafAltMax}"
+        }
+      },
+      "set": {
+        "flight.alt": "{iafAlt}",
+        "fgc.holdAlt": "{iafAlt}",
+        "flight.vs": 0
+      },
+      "detail": "About 6–8 minutes: use ⏱ 8× or 16×.",
+      "why": "Altitude constraints keep you above terrain and clear of other traffic. Being level here also puts you below the glideslope, where you want to intercept it."
+    }
+  ]
+}

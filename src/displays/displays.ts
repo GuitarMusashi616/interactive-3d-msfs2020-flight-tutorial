@@ -128,28 +128,78 @@ interface Screen {
   id: ScreenId;
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
+  /** `ctx` for the drawing code: also notes every call in `calls`. */
+  g: CanvasRenderingContext2D;
+  calls: unknown[];
+  /** The calls that drew the picture now in the texture (null: something else is in it). */
+  drawn: unknown[] | null;
   texture: THREE.CanvasTexture;
   material: THREE.MeshBasicMaterial;
   wasOn: boolean | null;
+  /** The frame (see `frame`) in which the screen was last drawn by the 3D view. */
+  seen: number;
 }
 
 const screens = new Map<string, Screen>();
+
+/**
+ * The context, passing every call and setting on to it and noting them in `calls`. The same calls
+ * draw the same picture (the drawing code uses no images, gradients or paths kept between redraws),
+ * so an unchanged list means the texture need not be uploaded again.
+ */
+function noting(ctx: CanvasRenderingContext2D, calls: unknown[]): CanvasRenderingContext2D {
+  const wrapped = new Map<PropertyKey, (...a: unknown[]) => unknown>();
+  return new Proxy(ctx, {
+    get(target, key) {
+      const v = Reflect.get(target, key, target) as unknown;
+      if (typeof v !== 'function') return v;
+      let w = wrapped.get(key);
+      if (!w) {
+        const fn = v as (...a: unknown[]) => unknown;
+        w = (...a) => {
+          calls.push(key, a.length, ...a);
+          return fn.apply(target, a);
+        };
+        wrapped.set(key, w);
+      }
+      return w;
+    },
+    set(target, key, value) {
+      calls.push(key, -1, value);
+      return Reflect.set(target, key, value, target);
+    },
+  });
+}
+
+/** Counts `drawDisplays` calls (one per frame). */
+let frame = 0;
+/** Screens not in view for this many frames are not redrawn (the camera looks elsewhere). */
+const UNSEEN_FRAMES = 20;
 
 function make(aircraft: AircraftId, id: ScreenId, size?: [number, number]): Screen {
   const [w, h] = size ?? DEFAULT_SIZES[id] ?? [512, 512];
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
-  const ctx = canvas.getContext('2d')!;
+  // A canvas in main memory: copying it into the texture is then a plain upload. A GPU canvas
+  // (the default) has to be handed over to WebGL at every update, which stalls the GPU: with the
+  // A380's eight large screens the frame rate fell to ~10 fps once the displays were on.
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, w, h);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.flipY = false;
   texture.anisotropy = 8;
+  // The pictures are opaque: taken as stored (premultiplied), the upload skips a per-pixel conversion.
+  texture.premultiplyAlpha = true;
   const material = new THREE.MeshBasicMaterial({ map: texture, toneMapped: false });
   material.name = `display:${id}`;
-  return { aircraft, id, canvas, ctx, texture, material, wasOn: null };
+  const calls: unknown[] = [];
+  const scr: Screen = { aircraft, id, canvas, ctx, g: noting(ctx, calls), calls, drawn: null, texture, material, wasOn: null, seen: -Infinity };
+  // Called only when a mesh with this material passed frustum culling and is being drawn.
+  material.onBeforeRender = () => void (scr.seen = frame);
+  return scr;
 }
 
 /** The display material for a screen (created on first use, at `size` pixels if given). */
@@ -209,9 +259,11 @@ let owed = 0;
 /**
  * Redraw the displays of the current aircraft from the simulation state, each of them `hz` times a
  * second. They take turns, so the work is spread over the frames instead of coming in bursts.
+ * Only the screens in view are redrawn; one that comes into view is brought up to date on its turn.
  */
 export function drawDisplays(s: SimState, dt: number, hz: number) {
-  const mine = [...screens.values()].filter((scr) => scr.aircraft === s.aircraft);
+  frame++;
+  const mine = [...screens.values()].filter((scr) => scr.aircraft === s.aircraft && frame - scr.seen <= UNSEEN_FRAMES);
   if (!mine.length) return;
   owed = Math.min(owed + mine.length * hz * dt, mine.length);
   for (; owed >= 1; owed--) {
@@ -224,19 +276,36 @@ export function drawDisplays(s: SimState, dt: number, hz: number) {
         ctx.fillStyle = '#020304';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         scr.texture.needsUpdate = true;
+        scr.drawn = null;
       }
       scr.wasOn = false;
       continue;
     }
     scr.wasOn = true;
-    ctx.save();
-    if (isAirbus(s.aircraft)) drawA320(id, ctx, canvas.width, canvas.height, s);
-    else if (id === 'pfd1' || id === 'pfd2') drawPfd(ctx, canvas.width, canvas.height, s, id === 'pfd2');
-    else if (id === 'mfd1') drawMfd(ctx, canvas.width, canvas.height, s);
-    else if (id === 'mfd2') drawMfd2(ctx, canvas.width, canvas.height, s);
-    else if (id === 'stby') drawStby(ctx, canvas.width, canvas.height, s);
-    else drawCdu(ctx, canvas.width, canvas.height, s);
-    ctx.restore();
+    const { g, calls } = scr;
+    calls.length = 0;
+    g.save();
+    if (isAirbus(s.aircraft)) drawA320(id, g, canvas.width, canvas.height, s);
+    else if (id === 'pfd1' || id === 'pfd2') drawPfd(g, canvas.width, canvas.height, s, id === 'pfd2');
+    else if (id === 'mfd1') drawMfd(g, canvas.width, canvas.height, s);
+    else if (id === 'mfd2') drawMfd2(g, canvas.width, canvas.height, s);
+    else if (id === 'stby') drawStby(g, canvas.width, canvas.height, s);
+    else drawCdu(g, canvas.width, canvas.height, s);
+    g.restore();
+    // The same picture as the one already in the texture: no upload (the uploads are the costly part).
+    if (scr.drawn && sameCalls(scr.drawn, calls)) continue;
+    scr.drawn = calls.slice();
     scr.texture.needsUpdate = true;
   }
+}
+
+function sameCalls(a: unknown[], b: unknown[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    const x = a[i], y = b[i];
+    if (x === y) continue;
+    // setLineDash takes a new array each time.
+    if (!Array.isArray(x) || !Array.isArray(y) || x.length !== y.length || x.some((v, j) => v !== y[j])) return false;
+  }
+  return true;
 }

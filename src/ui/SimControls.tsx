@@ -4,7 +4,15 @@ import { MAP_FORMATS, mapRange } from '../sim/cj4';
 import { push, turn } from './controlPad';
 import { isAirbus } from '../config';
 
-const SPEEDS = [1, 2, 4, 8, 16];
+export const SPEEDS = [1, 2, 4, 8, 16];
+
+/** The next speed step up (dir 1) or down (dir -1) from the current one. */
+export function stepSpeed(dir: 1 | -1): number {
+  const { timeScale, setTimeScale } = useSim.getState();
+  const next = dir > 0 ? (SPEEDS.find((n) => n > timeScale) ?? timeScale) : ([...SPEEDS].reverse().find((n) => n < timeScale) ?? 1);
+  setTimeScale(next);
+  return next;
+}
 
 /** Simulation speed: the usual steps, or "---" to type any number. */
 export function SpeedControl() {

@@ -11,6 +11,7 @@ import { groupOf, isAdjustable, padSpec, pull, push, touchHow, turn } from './co
 import { AlreadySet, AlreadySetButtons } from './AlreadySet';
 import { progressLines } from './progress';
 import { Icon } from './Icon';
+import { quickZoomButton } from '../scene/quickZoom';
 
 /** A button that repeats while held. */
 function Hold({ onFire, children, label, className = '' }: { onFire: () => void; children: ReactNode; label: string; className?: string }) {
@@ -340,6 +341,7 @@ function Guide() {
   };
   const rows: [Parameters<typeof Icon>[0]['name'], string, string][] = [
     ['drag', 'Drag', 'Look around (or circle the aircraft from outside)'],
+    ['zoomIn', 'Two-finger tap', 'Zooms far in on that spot, to read the buttons. Two-finger tap again: back to the view before. Or tap Zoom, then the spot'],
     ['pinch', 'Pinch', 'Zoom in and out. Two-finger drag slides a close-up'],
     ['tap', 'Tap a button or switch', 'Press it'],
     ['knob', 'Tap a knob or lever', 'Opens its pad: − / +, push / pull, flaps up / down. Or drag up / down on the knob itself'],
@@ -380,7 +382,7 @@ export function MobileHud() {
   const loadingOutside = useTrainer((s) => s.exteriorRequest > 0 && !s.exteriorReady);
   const cdu = useTrainer((s) => s.cduPopout);
   const aircraft = useSim((s) => s.aircraft);
-  const { bare, joystick, guide } = useTouch();
+  const { bare, joystick, guide, zoomed, zoomPick } = useTouch();
   const pad = useFlightPad();
   const free = useTrainer((s) => s.mode === 'free');
   const top = useRef<HTMLElement>(null);
@@ -453,6 +455,15 @@ export function MobileHud() {
         <nav className="m-rail" aria-label="View">
           <button onClick={t.backToSeat}>
             <Icon name="seat" />Seat
+          </button>
+          <button
+            className={zoomPick ? 'on' : ''}
+            aria-pressed={zoomed || zoomPick}
+            onClick={quickZoomButton}
+            aria-label={zoomed ? 'Zoom back out' : zoomPick ? 'Cancel: tap the spot to zoom in on' : 'Zoom in: then tap the spot'}
+          >
+            <Icon name={zoomed ? 'zoomOut' : 'zoomIn'} />
+            {zoomed ? '1×' : zoomPick ? 'Tap…' : 'Zoom'}
           </button>
           {exterior && (
             <button onClick={t.viewExterior} disabled={!ready}>

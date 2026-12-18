@@ -201,7 +201,8 @@ engines and lights are already as you left them.
 - **Why?** on the step card or the callout explains why you do the step and how to work the control. The **i** beside each step
   in the list does the same for that step.
   The **«** button collapses the panel.
-- **⏱** speeds up the simulation (2×–16×) for climbs and descents. Choose **---** to type any speed up to 1000×.
+- **⏱** speeds up the simulation (2×–16×) for climbs and descents. Choose **---** to type any speed up to 1000×. On the keyboard,
+  **.** goes one step faster (1× → 2× → 4× → 8× → 16×) and **,** one step slower.
 - **Map / ND** changes the range and format of the map display (the same as the knobs in the cockpit).
 
 ### Flying and taxiing
@@ -216,6 +217,7 @@ Press **Fly** for the flight-control pad. It comes up by itself when a step has 
 | X | centre everything: straight and level |
 | R / F | thrust up / down in small steps (Shift: next detent) |
 | B | wheel brakes, while held |
+| , / . | simulation speed one step slower / faster (1×, 2×, 4×, 8×, 16×) |
 | Number pad 8 / 2, 4 / 6, 0 / Enter, 5, + / − | the same |
 
 The stick stays where you put it. Pulling 10, 20 or 30° climbs at about 3, 7 or 12°; the bank follows the roll angle. Moving the
@@ -264,6 +266,8 @@ portrait and landscape. Add `?ui=mobile` or `?ui=desktop` to the address to forc
 | Touch | Effect |
 |---|---|
 | Drag | look around, or orbit after a glide / outside (the scene follows your finger) |
+| Two-finger tap | quick zoom: 4× on that spot, to read the legends and tap the right button; another two-finger tap goes back to the view from before |
+| **Zoom** (🔍) | the same: tap **Zoom**, then the spot; **1×** zooms back out |
 | Pinch | zoom; in a close-up, a two-finger drag also pans |
 | Tap a button or switch | press it (a tap just beside the step's target counts too) |
 | Tap a knob, lever or selector | opens its **control pad**: − / + (hold to repeat), −− / ++ for big steps, a dial to spin, push / pull; both throttles together or one by one |

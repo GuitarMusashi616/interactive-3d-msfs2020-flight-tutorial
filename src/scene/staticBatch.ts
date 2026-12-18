@@ -152,3 +152,28 @@ export function batchStatic(root: THREE.Object3D, moving: Set<THREE.Object3D>) {
 
 /** Something inside a batched model moved, or was added to it. */
 export const touch = (root: THREE.Object3D | null) => (root?.userData.touch as (() => void) | undefined)?.();
+
+const normalized = new WeakSet<THREE.AnimationClip>();
+
+/**
+ * Some models key their clips from frame 1 (t = 1/24 s: the A380 switches) or from a negative time (the
+ * A380 sidesticks: -4.17..4.17 s, neutral at 0), which three.js cannot play. Moves a clip to start at 0, so
+ * a fraction of it spans its first to last key and detents land on their keys. Call before creating an
+ * action for it (actions keep the key times they were made with). Safe to call twice.
+ */
+export function normalizeClip(clip: THREE.AnimationClip): THREE.AnimationClip {
+  if (normalized.has(clip)) return clip;
+  normalized.add(clip);
+  const t0 = Math.min(...clip.tracks.map((t) => t.times[0] ?? 0));
+  if (Number.isFinite(t0) && Math.abs(t0) > 1e-6) {
+    // New arrays: the tracks of one glTF sampler input share theirs.
+    for (const t of clip.tracks) t.times = t.times.map((x) => x - t0);
+    clip.resetDuration();
+  }
+  return clip;
+}
+
+/** Shows a (normalized) clip at a fraction (0..1) of its travel. */
+export function setClipFraction(a: THREE.AnimationAction, f: number) {
+  a.time = Math.min(Math.max(f, 0), 0.9999) * a.getClip().duration;
+}

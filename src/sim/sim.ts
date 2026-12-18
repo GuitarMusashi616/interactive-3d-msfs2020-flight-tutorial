@@ -109,6 +109,9 @@ function stateOf(st: SimStore): SimState {
 
 export const cduKeyOf = (controlId: string) => controlId.slice(4).toUpperCase() as CduKey;
 
+/** LOC* / G/S* stay on the FMA at least this long (sim seconds). */
+const CAPTURE_MIN_S = 4;
+
 export const useSim = create<SimStore>((set, get) => ({
   ...initialSim(),
   timeScale: 1,
@@ -199,7 +202,12 @@ function step(s: S, dt: number) {
     if (g.latArmed === 'LOC' && ils && Math.abs(ils.xtkNm) < 1.2 && ils.d < 25) {
       g.lat = 'LOC';
       g.latArmed = null;
+      g.locCapAt = s.t;
     }
+    // LOC* (capture) until the aircraft is on the beam and lined up with it, shown for a few seconds at least.
+    if (g.lat !== 'LOC' || !ils) g.locCapAt = -1;
+    else if (g.locCapAt >= 0 && s.t - g.locCapAt > CAPTURE_MIN_S && Math.abs(ils.locDev) < 0.2 && Math.abs(angleDiff(f.hdg, ils.course)) < 6)
+      g.locCapAt = -1;
     if (g.lat === 'LOC' && ils) targetHdg = ils.course + clamp(ils.xtkNm * 35, -30, 30);
     if (g.lat === 'TO') targetHdg = f.hdg;
     if (!hand) {
@@ -230,7 +238,11 @@ function step(s: S, dt: number) {
     if (g.vertArmed.includes('GS') && ils && g.lat === 'LOC' && ils.gsDev < 0.15 && ils.d < 12) {
       g.vert = 'GS';
       g.vertArmed = g.vertArmed.filter((m) => m !== 'GS');
+      g.gsCapAt = s.t;
     }
+    // G/S* until the aircraft is on the glideslope.
+    if (g.vert !== 'GS' || !ils) g.gsCapAt = -1;
+    else if (g.gsCapAt >= 0 && s.t - g.gsCapAt > CAPTURE_MIN_S && Math.abs(ils.gsDev) < 0.1) g.gsCapAt = -1;
     switch (g.vert) {
       case 'TO':
         vsTarget = clamp(speedOnPitch(model, s, n1, model.pitchSpeed(s), true), 0, 3600);

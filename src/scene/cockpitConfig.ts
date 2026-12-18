@@ -24,6 +24,11 @@ export interface CockpitConfig {
   /** Replacement material for a screen mesh (null = hide the mesh, undefined = not a screen). */
   screen: (mesh: THREE.Mesh, firstMaterial: THREE.Material) => THREE.Material | null | undefined;
   lamps: Record<string, (s: SimState) => boolean>;
+  /**
+   * Legend meshes that glow by themselves in the model (a constant emissive) but are not driven by
+   * `lamps`: they are shown unlit (e.g. the A380's FAULT legends).
+   */
+  unlitLegend?: (name: string, mat: THREE.Material) => boolean;
   anims: (s: SimState) => Record<string, number>;
   /** Clips that turn freely (knobs): shown at the goal immediately instead of gliding. */
   instant?: Set<string>;
@@ -358,8 +363,11 @@ function addMfdKeys(root: THREE.Object3D): string[] {
   return A380_MFD_LSK;
 }
 
-/** A380 overhead toggles: the clip starts at the forward (ON) position. */
-const onFwd = (on: boolean) => (on ? 0 : 1);
+/**
+ * A380 overhead toggles: the clip ends at the forward (ON) position, as FBW's anim value 0 = OFF.
+ * (The 3-position LAND and NOSE switches run the other way: their clips start at the aft position.)
+ */
+const onFwd = (on: boolean) => (on ? 1 : 0);
 
 const A380: CockpitConfig = {
   hidden: () => false,
@@ -378,6 +386,7 @@ const A380: CockpitConfig = {
     const size: [number, number] = aspect >= 1 ? [long, Math.max(32, Math.round(long / aspect))] : [Math.max(32, Math.round(long * aspect)), long];
     return screenMaterial(id, 'a380', size);
   },
+  unlitLegend: (name, mat) => /_SEQ\d$/.test(name) && mat.name === 'A380_PUSHBUTTON_DECAL',
   /** Korry pushbuttons: SEQ1 = upper legend (FAULT / AVAIL), SEQ2 = lower legend (ON / OFF). */
   lamps: {
     PUSH_OVHD_ELEC_BAT1_SEQ2: (s) => !s.ab.bat[0],
@@ -437,6 +446,8 @@ const A380: CockpitConfig = {
     flaps_lever: s.flaps / 4,
     lever_landing_gear: s.gear === 'DOWN' ? 1 : 0,
     lever_parking_brake: s.parkBrake ? 1 : 0,
+    // Frame 1 = pulled up (ARMED), frame 6 = RET, frame 20 = FULL (the ground spoilers deploy it).
+    lever_speed_brake: s.ab.spoilersUp ? 1 : s.speedbrake ? 0.62 : s.ab.spoilerArm ? 0 : 0.27,
     KNOB_ENGINES_MODE: s.ab.engMode / 2,
     SWITCH_ENGINES_ENG1: s.eng[0].runStop ? 1 : 0,
     SWITCH_ENGINES_ENG2: s.eng[1]?.runStop ? 1 : 0,
@@ -446,7 +457,7 @@ const A380: CockpitConfig = {
     KNOB_OVHD_ADIRS_2: s.ab.adirs[1] / 2,
     KNOB_OVHD_ADIRS_3: s.ab.adirs[2] / 2,
     KNOB_SWITCHING_BRK: s.ab.autobrake / 5,
-    SWITCH_OVHD_EXTLT_STROBE: (2 - s.ab.strobe) / 2,
+    SWITCH_OVHD_EXTLT_STROBE: s.ab.strobe / 2,
     SWITCH_OVHD_EXTLT_BEACON: onFwd(s.lights.beacon),
     SWITCH_OVHD_EXTLT_WING: onFwd(s.lights.wing),
     SWITCH_OVHD_EXTLT_NAVLOGO: onFwd(s.lights.nav),
@@ -454,6 +465,7 @@ const A380: CockpitConfig = {
     SWITCH_OVHD_EXTLT_RWY: onFwd(s.lights.taxi),
     SWITCH_OVHD_EXTLT_LANDL: s.ab.land / 2,
     SWITCH_OVHD_EXTLT_NOSE: s.ab.nose / 2,
+    // OFF / AUTO / ON: the trainer has OFF and ON.
     SWITCH_OVHD_INTLT_SEATBELT: onFwd(s.lights.seatbelt),
     KNOB_FCU_SPEED: knob(s.fgc.spd, 1),
     KNOB_FCU_HDG: knob(s.fgc.hdgBug, 1),

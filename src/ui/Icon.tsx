@@ -1,6 +1,8 @@
 /** Line icons for the touch layout (drawn here: phone fonts miss or recolour many symbols). */
 const PATHS = {
   menu: 'M4 7h16M4 12h16M4 17h16',
+  zoomIn: 'M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM20 20l-5.5-5.5M10 7.5v5M7.5 10h5',
+  zoomOut: 'M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM20 20l-5.5-5.5M7.5 10h5',
   seat: 'M4 11l8-7 8 7M6 10v10h12V10',
   plane: 'M21 12.5 13 10V5.5a1.5 1.5 0 0 0-3 0V10l-8 2.5V15l8-1.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-4.5l8 1.5z',
   move: 'M12 3v18M3 12h18M12 3 9.500 5.500M12 3l2.500 2.500M12 21l-2.500-2.500M12 21l2.500-2.500M3 12l2.500-2.500M3 12l2.500 2.500M21 12l-2.500-2.500M21 12l-2.500 2.500',

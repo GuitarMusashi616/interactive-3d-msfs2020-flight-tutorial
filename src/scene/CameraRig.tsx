@@ -10,6 +10,7 @@ import { PROFILES } from '../aircraft';
 import { getSimState } from '../sim/sim';
 import { insets, walkStick } from '../mobile';
 import { isAdjustable } from '../ui/controlPad';
+import { QUICK_ZOOM, zoomReset } from './quickZoom';
 
 const ACTION = CameraControlsImpl.ACTION;
 
@@ -204,6 +205,14 @@ function fitDistance(camera: THREE.PerspectiveCamera, size: number, part: number
   return (size * part) / (tan * Math.min(Math.max(0.35, clear), camera.aspect));
 }
 
+/** Back to 1× (also the controls' own zoom, or they would put the old one back). */
+function unzoom(c: CameraControls, camera: THREE.PerspectiveCamera) {
+  void c.zoomTo(1, false);
+  camera.zoom = 1;
+  camera.updateProjectionMatrix();
+  zoomReset();
+}
+
 function targetBox(ids: string[]): THREE.Box3 {
   const box = new THREE.Box3();
   for (const t of ids) {
@@ -268,8 +277,7 @@ export function CameraRig({ mobile = false }: { mobile?: boolean }) {
     }
     const look = eye.clone().add(forward.multiplyScalar(0.001));
     setCameraMode('look');
-    camera.zoom = 1;
-    camera.updateProjectionMatrix();
+    unzoom(c, camera);
     glide(c, eye, look, seatRequest > 0);
   }, [seatRequest, ready, camera, setCameraMode, mobile]);
 
@@ -284,8 +292,7 @@ export function CameraRig({ mobile = false }: { mobile?: boolean }) {
     // +Z forward, +X left: ahead, to the left and a little above.
     const pos = center.clone().add(new THREE.Vector3(0.75, 0.32, 0.9).normalize().multiplyScalar(mobile ? Math.max(span * 1.05, fitDistance(camera, span, 0.4)) : span * 1.05));
     setCameraMode('orbit');
-    camera.zoom = 1;
-    camera.updateProjectionMatrix();
+    unzoom(c, camera);
     glide(c, pos, center);
   }, [exteriorRequest, exteriorReady, ready, camera, setCameraMode, mobile]);
 
@@ -317,8 +324,7 @@ export function CameraRig({ mobile = false }: { mobile?: boolean }) {
     if (step.view === 'outside') {
       registry.yokeInWay = [false, false];
       setCameraMode('look');
-      camera.zoom = 1;
-      camera.updateProjectionMatrix();
+      unzoom(c, camera);
       if (mobile && step.fly) {
         // The panels cover the instruments: keep the way ahead in the clear part.
         const pitch = THREE.MathUtils.degToRad(camera.aspect < 1 ? -12 : -5);
@@ -345,8 +351,7 @@ export function CameraRig({ mobile = false }: { mobile?: boolean }) {
     }
     const pos = center.clone().add(dir.multiplyScalar(dist));
     setCameraMode('orbit');
-    camera.zoom = 1;
-    camera.updateProjectionMatrix();
+    unzoom(c, camera);
     registry.yokeInWay = yokesInWay(camera, pos, center);
     glide(c, pos, center);
     // Only re-frame when the step / target set changes or a refocus is requested.
@@ -363,7 +368,7 @@ export function CameraRig({ mobile = false }: { mobile?: boolean }) {
       smoothTime={0.45}
       draggingSmoothTime={0.08}
       minZoom={1}
-      maxZoom={4}
+      maxZoom={mobile ? QUICK_ZOOM + 2 : 4}
     />
   );
 }

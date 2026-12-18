@@ -30,6 +30,9 @@ interface TouchState {
   compact: boolean;
   joystick: boolean;
   guide: boolean;
+  /** Quick zoom (see scene/quickZoom.ts): zoomed in, or waiting for the tap that picks the spot. */
+  zoomed: boolean;
+  zoomPick: boolean;
   select: (id: string | null) => void;
 }
 
@@ -39,6 +42,8 @@ export const useTouch = create<TouchState>((set) => ({
   compact: false,
   joystick: false,
   guide: false,
+  zoomed: false,
+  zoomPick: false,
   select: (selected) => set({ selected }),
 }));
 

@@ -9,6 +9,7 @@ import { a320SpeedTarget, CL } from '../sim/a320';
 import { APRON, connectors, RWY_WIDTH, standPoint, taxiInfo, TWY_WIDTH, TWY_X } from '../sim/taxi';
 import { currentStep, useTrainer } from '../store';
 import { cduKeyboardOn } from './CduPopout';
+import { stepSpeed } from './SimControls';
 
 const fly = (action: string, dir?: 1 | -1, value?: number) => useTrainer.getState().fly(action, dir, value);
 
@@ -32,8 +33,8 @@ export function toggleFlightPad(shown: boolean) {
 
 /**
  * Keyboard: W / S push and pull, A / D bank, Q / E rudder and nose wheel (10° per press, 2° with Shift),
- * X centres, R / F thrust (Shift: next detent), B brakes while held. The number pad works as in the
- * simulator. Off while the keyboard types on the CDU.
+ * X centres, R / F thrust (Shift: next detent), B brakes while held, , / . slower / faster simulation
+ * (1×, 2×, 4×, 8×, 16×). The number pad works as in the simulator. Off while the keyboard types on the CDU.
  */
 export function useFlightKeys() {
   useEffect(() => {
@@ -45,6 +46,10 @@ export function useFlightKeys() {
       const amount = e.shiftKey ? 2 : 10;
       const thrust = (dir: 1 | -1) => (e.shiftKey ? !e.repeat && fly('detent', dir) : fly('thrust', dir, 0.1));
       const once = (fn: () => void) => () => void (!e.repeat && fn());
+      const speed = (dir: 1 | -1) => {
+        const n = stepSpeed(dir);
+        useTrainer.setState({ feedback: { kind: 'info', text: `Simulation speed ${n}× (, slower · . faster)`, at: Date.now() } });
+      };
       const keys: Record<string, () => void> = {
         KeyS: once(() => fly('pitch', 1, amount)),
         KeyW: once(() => fly('pitch', -1, amount)),
@@ -56,6 +61,8 @@ export function useFlightKeys() {
         KeyR: () => thrust(1),
         KeyF: () => thrust(-1),
         KeyB: once(() => fly('brake', undefined, 1)),
+        Comma: once(() => speed(-1)),
+        Period: once(() => speed(1)),
         Numpad2: once(() => fly('pitch', 1, amount)),
         Numpad8: once(() => fly('pitch', -1, amount)),
         Numpad4: once(() => fly('roll', -1, amount)),

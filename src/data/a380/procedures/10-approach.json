@@ -52,7 +52,8 @@
         "display.pfd1"
       ],
       "expect": {
-        "fgc.lat": "LOC"
+        "fgc.lat": "LOC",
+        "fgc.locCapAt": -1
       },
       "why": "The localizer is a radio beam along the runway centreline: once captured, the aircraft stays lined up with the runway."
     },
@@ -77,7 +78,8 @@
         "display.pfd1"
       ],
       "expect": {
-        "fgc.vert": "GS"
+        "fgc.vert": "GS",
+        "fgc.gsCapAt": -1
       },
       "why": "The glideslope beam leads down at about 3°, which is 700–800 ft/min at this speed, to the touchdown zone."
     },

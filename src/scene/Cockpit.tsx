@@ -8,7 +8,7 @@ import { PROFILES } from '../aircraft';
 import { COCKPITS, type CockpitConfig } from './cockpitConfig';
 import { indexModel, registry } from './registry';
 import { compactTextures } from './compactTextures';
-import { animatedNodes, batchStatic, PICK_LAYER, touch } from './staticBatch';
+import { animatedNodes, batchStatic, PICK_LAYER, normalizeClip, setClipFraction, touch } from './staticBatch';
 import { buildPickTrees } from './fastPick';
 import { pickControl } from './pick';
 import { isAdjustable } from '../ui/controlPad';
@@ -26,6 +26,7 @@ const isWindshield = (mat: THREE.Material) =>
   mat.name === 'WINDSHIELD' || (mat.userData as { ASOBO_material_code?: string }).ASOBO_material_code === 'Windshield';
 
 function prepareMaterials(root: THREE.Object3D, cfg: CockpitConfig) {
+  const unlit = new Map<THREE.Material, THREE.Material>();
   root.traverse((o) => {
     const mesh = o as THREE.Mesh;
     if (cfg.hidden(o.name, o.parent?.name ?? '')) {
@@ -59,6 +60,15 @@ function prepareMaterials(root: THREE.Object3D, cfg: CockpitConfig) {
       return;
     }
     const first = mats[0];
+    if (first && !cfg.lamps[mesh.name] && cfg.unlitLegend?.(mesh.name, first) && !Array.isArray(mesh.material)) {
+      let dark = unlit.get(first);
+      if (!dark) {
+        dark = first.clone();
+        (dark as THREE.MeshStandardMaterial).emissiveIntensity = 0;
+        unlit.set(first, dark);
+      }
+      mesh.material = dark;
+    }
     const screen = first ? cfg.screen(mesh, first) : undefined;
     if (screen === null) mesh.visible = false;
     else if (screen) mesh.material = screen;
@@ -128,7 +138,7 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
     const wanted = Object.keys(cfg.anims(getSimState()));
     for (const clip of gltf.animations) {
       if (!wanted.includes(clip.name)) continue;
-      const a = mixer.clipAction(clip);
+      const a = mixer.clipAction(normalizeClip(clip));
       a.play();
       a.paused = true;
       out.set(clip.name, a);
@@ -175,7 +185,7 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
         cur === undefined || cfg.instant?.has(name) || Math.abs(g - cur) < 0.002 ? g : cur + (g - cur) * Math.min(1, dt * 10);
       if (next !== cur) {
         shown.current.set(name, next);
-        a.time = Math.min(next, 0.9999) * a.getClip().duration;
+        setClipFraction(a, next);
         changed = true;
       }
     }

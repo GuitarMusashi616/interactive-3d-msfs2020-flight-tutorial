@@ -131,8 +131,7 @@
         "apu.master"
       ],
       "frame": [
-        "apu.master",
-        "display.sd"
+        "apu.master"
       ],
       "expect": {
         "ab.apuMaster": true
@@ -157,8 +156,7 @@
       "kind": "check",
       "instruction": "Wait for AVAIL (green) on the APU START pushbutton and APU N at 100 % on the ECAM.",
       "frame": [
-        "apu.start",
-        "display.sd"
+        "apu.start"
       ],
       "expect": {
         "ab.apuAvail": true

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { isMobile } from '../mobile';
-import { animatedNodes, batchStatic, touch } from './staticBatch';
+import { animatedNodes, batchStatic, normalizeClip, setClipFraction, touch } from './staticBatch';
 import { useTrainer } from '../store';
 import { compactTextures } from './compactTextures';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -368,7 +368,7 @@ export function Exterior({ aircraft }: { aircraft: AircraftId }) {
     const out = new Map<string, THREE.AnimationAction>();
     for (const clip of gltf.animations) {
       if (cfg.ignore?.test(clip.name)) continue;
-      const a = mixer.clipAction(clip);
+      const a = mixer.clipAction(normalizeClip(clip));
       a.play();
       a.paused = true;
       out.set(clip.name, a);
@@ -387,7 +387,7 @@ export function Exterior({ aircraft }: { aircraft: AircraftId }) {
     for (const [name, a] of actions) {
       const goal = parked[name];
       const f = goal === undefined ? 0 : goal;
-      a.time = Math.min(f, 0.9999) * a.getClip().duration;
+      setClipFraction(a, f);
     }
     mixer.update(0);
     scene.updateMatrixWorld(true);
@@ -456,7 +456,7 @@ export function Exterior({ aircraft }: { aircraft: AircraftId }) {
       const next = cur === undefined ? g : Math.abs(g - cur) <= rate ? g : cur + Math.sign(g - cur) * rate;
       if (next !== cur) {
         shown.current.set(name, next);
-        a.time = Math.min(next, 0.9999) * a.getClip().duration;
+        setClipFraction(a, next);
         changed = true;
       }
     }

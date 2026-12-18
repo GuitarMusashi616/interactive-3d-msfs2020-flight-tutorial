@@ -223,8 +223,14 @@ const ACTIONS_A320: Record<string, ControlAction> = {
   'lights.seatbelt': { click: toggle((s) => s.lights.seatbelt, (s, v) => (s.lights.seatbelt = v)) },
   // Engines
   'eng.mode': {
-    click: (s) => void (s.ab.engMode = Math.min(2, s.ab.engMode + 1)),
-    rclick: (s) => void (s.ab.engMode = Math.max(0, s.ab.engMode - 1)),
+    click: (s) => {
+      if (s.ab.engMode === 2) return 'The selector is at IGN/START, its last position: right-click to turn it back to NORM.';
+      s.ab.engMode += 1;
+    },
+    rclick: (s) => {
+      if (s.ab.engMode === 0) return 'The selector is at CRANK, its first position: left-click to turn it to NORM.';
+      s.ab.engMode -= 1;
+    },
     wheel: (s, a) => void (s.ab.engMode = clamp(s.ab.engMode + (a.dir ?? 1), 0, 2)),
   },
   'eng.master1': master(0),

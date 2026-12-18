@@ -198,7 +198,7 @@
         "SWITCH_OVHD_EXTLT_NAVLOGO",
         "SWITCH_OVHD_EXTLT_LOGO"
       ],
-      "instructions": "Click to toggle (position 2 = on in this trainer)."
+      "instructions": "Click to toggle ON / OFF (the LOGO switch beside it follows it)."
     },
     "lights.wing": {
       "label": "WING light switch",

@@ -54,8 +54,7 @@
         "eng.mode"
       ],
       "frame": [
-        "eng.mode",
-        "display.sd"
+        "eng.mode"
       ],
       "expect": {
         "ab.engMode": 2

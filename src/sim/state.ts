@@ -54,6 +54,12 @@ export interface Fgc {
   vertManaged: boolean;
   /** A320: LS pushbutton (ILS scales on the PFD). */
   ls: boolean;
+  /**
+   * Airbus FMA: time (s.t) the localizer / glideslope was captured while the aircraft is still
+   * converging on the beam (LOC* / G/S*); -1 once established (LOC / G/S) or not captured.
+   */
+  locCapAt: number;
+  gsCapAt: number;
 }
 
 export interface Flight {
@@ -243,6 +249,8 @@ export function baseState(aircraft: AircraftId, fms: FmsState = initialFms(aircr
       spdManaged: isAirbus(aircraft),
       vertManaged: false,
       ls: false,
+      locCapAt: -1,
+      gsCapAt: -1,
     },
     flight: {
       lat: 0,

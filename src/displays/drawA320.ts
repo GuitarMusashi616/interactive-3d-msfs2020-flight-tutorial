@@ -79,7 +79,7 @@ export function fmaA320(s: SimState) {
     else if (g.vert === 'ALT') vert = s.fms.perf.crzAlt && Math.abs(f.alt - s.fms.perf.crzAlt) < 100 ? 'ALT CRZ' : 'ALT';
     else if (g.vert === 'VPTH') vert = 'DES';
     else if (g.vert === 'VS') vert = `V/S ${g.vsTarget >= 0 ? '+' : ''}${g.vsTarget}`;
-    else if (g.vert === 'GS') vert = 'G/S';
+    else if (g.vert === 'GS') vert = g.gsCapAt >= 0 ? 'G/S*' : 'G/S';
   }
   const vertArmed = fd
     ? [g.vertArmed.includes('ALTS') ? 'ALT' : '', g.vnav && g.vert === 'ALT' && g.vertArmed.includes('VPTH') ? 'DES' : '', g.vertArmed.includes('GS') ? 'G/S' : '']
@@ -88,7 +88,7 @@ export function fmaA320(s: SimState) {
     : '';
   // Column 3: lateral.
   let lat = '';
-  if (fd) lat = g.lat === 'TO' ? 'RWY' : g.lat === 'ROL' ? '' : g.lat === 'NAV' ? 'NAV' : g.lat === 'HDG' ? 'HDG' : g.lat === 'LOC' ? 'LOC' : '';
+  if (fd) lat = g.lat === 'TO' ? 'RWY' : g.lat === 'ROL' ? '' : g.lat === 'NAV' ? 'NAV' : g.lat === 'HDG' ? 'HDG' : g.lat === 'LOC' ? (g.locCapAt >= 0 ? 'LOC*' : 'LOC') : '';
   const latArmed = fd ? (g.latArmed ?? '') : '';
   const app = g.appr && fd ? 'CAT 1' : '';
   const ap = g.ap ? 'AP1' : '';

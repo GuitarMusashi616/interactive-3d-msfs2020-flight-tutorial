@@ -88,7 +88,12 @@ function prepareLamps(root: THREE.Object3D, lamps: CockpitConfig['lamps']) {
   const out: { node: string; mat: THREE.MeshStandardMaterial }[] = [];
   root.traverse((o) => {
     if (!lamps[o.name]) return;
-    o.traverse((m) => {
+    // A lamp mesh lights itself only (a button body must not light its legend decal child); a lamp
+    // group lights every mesh in it.
+    const meshes: THREE.Object3D[] = [];
+    if ((o as THREE.Mesh).isMesh) meshes.push(o);
+    else o.traverse((m) => void meshes.push(m));
+    meshes.forEach((m) => {
       const mesh = m as THREE.Mesh;
       if (!mesh.isMesh || Array.isArray(mesh.material)) return;
       // Idempotent: React (StrictMode) may run this twice on the same cached glTF scene.

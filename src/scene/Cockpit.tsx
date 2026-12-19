@@ -197,7 +197,7 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
   const actions = useMemo(() => {
     const out = new Map<string, THREE.AnimationAction>();
     const wanted = Object.keys(cfg.anims(getSimState()));
-    for (const clip of gltf.animations) {
+    for (const clip of [...gltf.animations, ...(cfg.extraClips?.(scene) ?? [])]) {
       if (!wanted.includes(clip.name)) continue;
       const a = mixer.clipAction(normalizeClip(clip));
       a.play();
@@ -205,7 +205,7 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
       out.set(clip.name, a);
     }
     return out;
-  }, [gltf.animations, mixer, cfg]);
+  }, [gltf.animations, mixer, cfg, scene]);
   const shown = useRef(new Map<string, number>());
   // The nodes each clip moves: only their matrices are recomputed when it changes.
   const clipNodes = useMemo(
@@ -266,12 +266,16 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
       for (const [name, a] of actions) {
         const cur = shown.current.get(name);
         const g = goal[name];
-        // Levers glide to their new position instead of jumping.
+        const rate = cfg.slow?.[name];
+        // Levers glide to their new position instead of jumping; slow parts (a door) move at their own
+        // steady pace, eased at both ends.
         const next =
-          cur === undefined || cfg.instant?.has(name) || Math.abs(g - cur) < 0.002 ? g : cur + (g - cur) * Math.min(1, dt * 10);
+          cur === undefined || cfg.instant?.has(name) || Math.abs(g - cur) < 0.002 ? g
+          : rate ? cur + Math.sign(g - cur) * Math.min(Math.abs(g - cur), rate * Math.min(dt, 0.05))
+          : cur + (g - cur) * Math.min(1, dt * 10);
         if (next !== cur) {
           shown.current.set(name, next);
-          setClipFraction(a, next);
+          setClipFraction(a, rate ? THREE.MathUtils.smoothstep(next, 0, 1) : next);
           movedNodes.push(...clipNodes.get(name)!);
         }
       }

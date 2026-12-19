@@ -50,10 +50,6 @@
       "targets": [
         "eng.mode"
       ],
-      "frame": [
-        "eng.mode",
-        "display.sd"
-      ],
       "expect": {
         "sys.engStart.mode": 2
       },
@@ -65,10 +61,6 @@
       "instruction": "Press ENG 2 START: its start valve opens and N2 starts to rise.",
       "targets": [
         "eng.start2"
-      ],
-      "frame": [
-        "eng.start2",
-        "display.eng"
       ],
       "expect": {
         "sys.engStart.valve.1": true
@@ -128,10 +120,6 @@
       "instruction": "Press ENG 1 START.",
       "targets": [
         "eng.start1"
-      ],
-      "frame": [
-        "eng.start1",
-        "display.eng"
       ],
       "expect": {
         "sys.engStart.valve.0": true

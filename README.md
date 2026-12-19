@@ -132,7 +132,7 @@ on the first visit.
   liveries); **Default** is the model's own. It applies at once, to the exterior and (where the livery repaints
   them) the cabin and cockpit, and is remembered per aircraft.
 - **Passenger cabin** (A320neo and A380; **off by default**): shows the cabin behind the cockpit door. Open the
-  door (`door.cockpit`, the door handle behind you) and walk back with the arrow keys. It is a large extra download
+  door (`door.cockpit`: click the door behind you; it swings open) and walk back with the arrow keys. It is a large extra download
   (about 60–80 MB) and several million more triangles, so slower computers may stutter.
 - **From / To**: 47 built-in airports, grouped by region: North America (KJFK, KBOS, KLAX, KSFO, KORD, KATL, KDEN,
   KSEA, KMIA, CYYZ), Europe (EGLL, LFPG, EHAM, EDDF, LEMD), Alaska (PANC Anchorage, PAFA Fairbanks, PAJN Juneau,
@@ -372,7 +372,7 @@ portrait and landscape. Add `?ui=mobile` or `?ui=desktop` to the address to forc
 | Tap a knob, lever or selector | opens its **control pad**: − / + (hold to repeat), −− / ++ for big steps, a dial to spin, push / pull; both throttles together or one by one |
 | Drag up / down on the selected knob or lever | turns it directly |
 | **Seat** / **Outside** | back to the pilot's seat / outside view |
-| **Move** | joystick to walk, ▲ ▼ for eye height |
+| **Move** | joystick to walk, ▲ ▼ to move up / down, **Fast** to move three times as fast |
 | **CDU** / **MCDU** | keypad sheet; in Learn mode the next key is outlined |
 | Eye button | hides every panel |
 
@@ -381,16 +381,21 @@ and the exterior model loads at the first trip outside. The CJ4 is much lighter 
 
 ### Keyboard: walking
 
+The defaults; **☰ → Controls** changes every key (two per action, kept in this browser), the flying keys too.
+
 | Key | Effect |
 |---|---|
 | ↑ / ↓ | walk forward / back (level with the floor, in the direction you are looking) |
 | ← / → | sidestep left / right |
-| Shift + arrows | walk twice as fast |
-| PageUp / PageDown | up / down (the A380's two cabin decks) |
+| Right Alt + ↑ / ↓ (or Page Up / Page Down) | move the camera up / down (also the A380's two cabin decks) |
+| hold Shift | move three times as fast |
 | Ctrl+Space | back to the pilot's seat (same as **⌂ Seat**) |
 
+On a computer, **Move** (at the bottom of the lesson panel; it takes the place of the A380's MFD pop-out) shows the
+same on-screen walking controls as on a phone: drag the stick, hold ▲ / ▼, toggle **Fast**.
+
 You can walk around the cockpit; the camera stays inside it. With the **Passenger cabin** option on and the
-cockpit door open, you can walk through the door and down the cabin aisles (on the A380, PageUp / PageDown takes you
+cockpit door open, you can walk through the door and down the cabin aisles (on the A380, up / down takes you
 between the main and upper decks). In the **✈ Outside** view the arrow keys walk around the aircraft freely. (The arrow keys don't act
 while a form field, such as the procedure picker, has focus.)
 
@@ -637,7 +642,7 @@ committed sets (`HOSTED_TEXTURE_SETS` in `vite.config.ts`).
 
 ## Graphics settings
 
-**Flight setup → Graphics** ([`src/graphics.ts`](src/graphics.ts)): one store with four presets and individual
+**Flight setup → Settings → Graphics** ([`src/graphics.ts`](src/graphics.ts)): one store with four presets and individual
 overrides, applied at once (a texture set change reloads the 3D view). With **Auto** the tier comes from the
 graphics card: High for desktop GPUs, Medium for phones and integrated graphics, Low for software renderers, GPUs
 without a compressed texture format and phones with little memory (Ultra is never picked automatically).

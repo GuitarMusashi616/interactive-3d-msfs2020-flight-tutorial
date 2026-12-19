@@ -41,8 +41,10 @@ src/data/       <id>/ controls.json + procedures/*.json + index.ts; families/<fa
 src/sim/        sim loop and state (sim.ts, state.ts), flight model (flying.ts), lnav, nav DB, routes, taxi
 src/scene/      R3F scene: cockpit, exterior, sky / world, camera rig, picking, highlight, batching
 src/audio/      Web Audio engine driven by sim events and the profile's audio traits
-src/ui/         setup menu, graphics settings, side panel, phone layout, CDU pop-out, flight pad
+src/ui/         setup menu (with its Controls / Graphics / Sound pages), side panel, phone layout, CDU pop-out,
+                flight pad, Move pad
 src/graphics.ts graphics settings store and tiers
+src/keybindings.ts  keyboard bindings (two keys per action, localStorage), held-key tracking
 src/localModels.ts  finds / downloads / caches the model files and picks the texture set
 scripts/        setup-assets, tests, sim snapshots, perf runner, deploy
 assets-local/<id>/  converted models (committed: models + tex-1k + tex-2k; tex-4k is local only)
@@ -169,12 +171,15 @@ modules.
   applies the aircraft's `CockpitConfig`:
   - hidden nodes, hitboxes, `addParts`
   - screen materials, lamps, unlit legends
-  - clip fractions (`anims`) and `instant` knobs
+  - clip fractions (`anims`), `instant` knobs and `slow` parts (the cockpit door swings at its own pace)
+  - `extraClips`: made-up clips for parts the model only moves from its own code (`rotationClips()` turns a node
+    about an axis; the A310's toggles, IRS and start selectors and fuel levers)
 - `Exterior.tsx` does the same with `ExteriorConfig`: hidden parts, `anims`, `spin`, gear, lights.
 - `Cabin.tsx` (menu option `cabin` in `config.ts`, aircraft with a profile `cabin` trait) loads the optional
   `cabin.gltf` in its own Suspense and error boundary, after the cockpit. It is not clickable and is drawn only
-  while the cockpit door is open or the camera is in it (`registry.inCabin`, which also makes the PA louder). The
-  trait's mesh patterns pick out the light strips and signs. Its `walk` box joins the cockpit's in the camera rig
+  while the cockpit door is open (or still swinging shut) or the camera is in it (`registry.inCabin`, which also
+  makes the PA louder). Its shaders, textures and geometry are sent to the GPU ahead (`warmUp`), so opening the
+  door does not stall. The trait's mesh patterns pick out the light strips and signs. Its `walk` box joins the cockpit's in the camera rig
   while the door is open.
 - `liveries.ts`: `useLivery()` swaps the textures of the cockpit, exterior and cabin for the chosen livery's
   (matched by image name through the glTF parser's associations; originals restored on change), and
@@ -396,6 +401,7 @@ assume `[a-z0-9]+`).
   - lamps (lamp mesh → `(s) => boolean`)
   - `anims`: clip name → fraction, from `anim-names.txt`
   - hidden nodes, hitboxes, `instant` knobs, `addParts` for generated click boxes
+  - `extraClips` (with `rotationClips()`) for switches the model has no clip for
 - Create `<id>/exterior.ts` (`ExteriorConfig`): hidden parts, gear / flaps / surface clips, `spin` (the
   propellers on the turboprops), lights, `gearClipSeconds`.
 - Create `<id>/index.ts` with `export const definition: AircraftDefinition = { model, fms, perf,

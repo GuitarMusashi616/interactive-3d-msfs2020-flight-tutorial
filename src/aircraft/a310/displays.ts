@@ -1,4 +1,7 @@
 import type { ScreenId } from '../../displays/types';
+import type { G } from '../../displays/lib';
+import type { SimState } from '../../sim/sim';
+import { drawCdu } from '../../displays/cdu';
 import { airbusDisplays } from '../airbus/displays';
 import { drawLoadsheet, drawRadios } from './pedestal';
 import { drawInspection } from './inspection';
@@ -37,6 +40,20 @@ export const A310_SCREENS: Record<string, ScreenId | null> = {
 /** The FCU meshes, mapped from one shared atlas region (not stretched one by one). */
 export const A310_FCU_MESHES = new Set(['LCD_Speed', 'LCD_HDG_SEL', 'LCD_ALT_SEL', 'LCD_VS_Sel', 'EFIS_CAPT_screen', 'EFIS_FO_Screen']);
 
+/**
+ * The MCDU screen mesh runs under its bezel at the edges: the page is drawn inside the part that shows,
+ * or the title and the scratchpad line (what you type) are cut off.
+ */
+const CDU_INSET = { x: 0.045, top: 0.055, bottom: 0.1 };
+function drawA310Cdu(g: G, W: number, H: number, s: SimState) {
+  g.fillStyle = '#000';
+  g.fillRect(0, 0, W, H);
+  g.save();
+  g.translate(W * CDU_INSET.x, H * CDU_INSET.top);
+  drawCdu(g, W * (1 - 2 * CDU_INSET.x), H * (1 - CDU_INSET.top - CDU_INSET.bottom), s);
+  g.restore();
+}
+
 export const A310_DISPLAYS = airbusDisplays(
   { pfd2: 'pfd1', cdu2: 'cdu1' },
   {
@@ -50,5 +67,6 @@ export const A310_DISPLAYS = airbusDisplays(
     trp: (_id, g, W, H, s) => drawTrp(g, W, H, s),
     fuel: (_id, g, W, H, s) => drawFuelLcd(g, W, H, s),
     irs: (_id, g, W, H, s) => drawIrs(g, W, H, s),
+    cdu1: (_id, g, W, H, s) => drawA310Cdu(g, W, H, s),
   },
 );

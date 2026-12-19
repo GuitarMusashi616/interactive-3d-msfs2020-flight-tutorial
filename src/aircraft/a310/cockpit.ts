@@ -2,7 +2,7 @@
 import { cabinClips } from '../../systems/cabin';
 import * as THREE from 'three';
 import { screenMaterial, type ScreenId } from '../../displays/displays';
-import { remapUvs, type CockpitConfig } from '../../scene/cockpitConfig';
+import { remapUvs, rotationClips, type CockpitConfig, type Turn } from '../../scene/cockpitConfig';
 import type { SimState } from '../../sim/sim';
 import { blankMaterial, recently } from '../airbus/cockpit';
 import { abSys } from '../airbus/sys';
@@ -53,7 +53,45 @@ const page = (p: string) => (s: SimState) => sd(s).ecam.manual && sd(s).ecam.pag
 const SLATS = [0, 15, 15, 15, 30];
 const FLAPS = [0, 0, 15, 20, 40];
 
+/**
+ * The iniBuilds model turns its overhead toggles, the IRS and ignition selectors and the fuel levers from its
+ * own code: it has no clips for them, so these are made here. Every toggle is modelled down (identity) or,
+ * the NAV & LOGO switch, fully up; up is 68.5° about the cockpit's lateral axis (+X), the middle position half
+ * that. Strobe and nose light levers are modelled at about 17° and 22° from down.
+ */
+const X: [number, number, number] = [1, 0, 0];
+const UP = 68.5;
+const toggle = (node: string): Turn => ({ node, axis: X, angles: [0, UP] });
+/** Overhead front panel, facing the crew (out of the panel). */
+const OVHD_FRONT: [number, number, number] = [0, -0.65, -0.76];
+const A310_TURNS: Turn[] = [
+  toggle('APU_MasterSwitch'),
+  toggle('APU_BleedSwitch'),
+  toggle('BeaconSwitch'),
+  toggle('WingLightSwitch'),
+  toggle('SeatBelt'),
+  // Modelled at 2: OFF (down) and 1 (middle).
+  { node: 'Navlight_Switch', axis: X, angles: [-UP, -UP / 2] },
+  // OFF / AUTO / ON and OFF / TAXI / T.O.: down, middle, up.
+  { node: 'StrobeSwitch', axis: X, angles: [-17, UP - 17] },
+  { node: 'NoseLightSwitch', axis: X, angles: [-22, UP - 22] },
+  // IRS OFF / NAV / ATT, 45° apart clockwise (seen from below: negative about the panel normal); modelled at OFF.
+  { node: 'NAVATTLEFT', axis: [-0.09, -0.94, -0.32], angles: [0, -45, -90] },
+  { node: 'NAVATTCTR', axis: [0, -0.95, -0.32], angles: [0, -45, -90] },
+  { node: 'NAVATTRIGHT', axis: [0.09, -0.94, -0.32], angles: [0, -45, -90] },
+  // Start selector, modelled at START B: CRANK, IGNITION OFF, START A (the trainer's CRANK / NORM / START).
+  { node: 'IGNITION_KNOB', axis: OVHD_FRONT, angles: [-50, -78, -26] },
+  // Fuel levers, modelled at OFF (aft): ON is forward.
+  { node: 'ENG1_CUTOFF', axis: X, angles: [0, 50] },
+  { node: 'ENG2_CUTOFF', axis: X, angles: [0, 50] },
+];
+
 export const A310_COCKPIT: CockpitConfig = {
+  extraClips: (root) => rotationClips(root, A310_TURNS),
+  // The cockpit door swings open and shut in about 1.4 s.
+  slow: { COCKPIT_DOOR: 0.7 },
+  // Legends no lamp drives (FAULT, OFF…) stay dark instead of glowing with the panel lighting.
+  unlitLegend: (name) => /_SEQ\d$/.test(name),
   hidden: () => false,
   hitboxNodes: new Set(),
   screen: (mesh, mat) => {
@@ -137,6 +175,20 @@ export const A310_COCKPIT: CockpitConfig = {
       EXT_PWR: Number(sd(s).elec.extOn),
       APU_START: Number(sd(s).apu.starting),
       CREW_O2_SUPPLY: Number(!!s.sys.cabin?.crewOxygen),
+      APU_MasterSwitch: sd(s).apu.master ? 1 : 0,
+      APU_BleedSwitch: sd(s).apu.bleed ? 1 : 0,
+      BeaconSwitch: s.lights.beacon ? 1 : 0,
+      WingLightSwitch: s.lights.wing ? 1 : 0,
+      SeatBelt: s.lights.seatbelt ? 1 : 0,
+      Navlight_Switch: s.lights.nav ? 1 : 0,
+      StrobeSwitch: (s.sys.extLights?.strobe ?? 0) / 2,
+      NoseLightSwitch: (s.sys.extLights?.nose ?? 0) / 2,
+      NAVATTLEFT: sd(s).adirs.modes[0] / 2,
+      NAVATTRIGHT: sd(s).adirs.modes[1] / 2,
+      NAVATTCTR: sd(s).adirs.modes[2] / 2,
+      IGNITION_KNOB: sd(s).engStart.mode / 2,
+      ENG1_CUTOFF: s.eng[0].runStop ? 1 : 0,
+      ENG2_CUTOFF: s.eng[1].runStop ? 1 : 0,
       CPT_CONTROL_COLUMN: 0.5 + s.input.pitch / 70,
       FO_CONTROL_COLUMN: 0.5 + s.input.pitch / 70,
       CPT_YOKE: 0.5 + s.input.roll / 70,

@@ -5,7 +5,8 @@ import { FlightPad, toggleFlightPad, useFlightPad } from './FlightPad';
 import { entryHint } from '../sim/flow';
 import { useSim } from '../sim/sim';
 import { PROFILES } from '../aircraft';
-import { buzz, insets, touchText, useTouch, walkStick } from '../mobile';
+import { buzz, insets, touchText, useTouch } from '../mobile';
+import { WalkPad } from './WalkPad';
 import { SpeedControl } from './SimControls';
 import { groupOf, isAdjustable, padSpec, pull, push, touchHow, turn } from './controlPad';
 import { AlreadySet, AlreadySetButtons } from './AlreadySet';
@@ -257,78 +258,6 @@ function StepCard() {
   );
 }
 
-/** Walk stick (left thumb) and eye height buttons. */
-function Joystick() {
-  const knob = useRef<HTMLDivElement>(null);
-  const active = useRef<number | null>(null);
-  const R = 42;
-  const set = (x: number, y: number) => {
-    walkStick.x = x;
-    walkStick.y = y;
-    if (knob.current) knob.current.style.transform = `translate(${x * R}px, ${-y * R}px)`;
-  };
-  useEffect(() => {
-    const stop = () => Object.assign(walkStick, { x: 0, y: 0, z: 0 });
-    window.addEventListener('blur', stop);
-    return () => {
-      window.removeEventListener('blur', stop);
-      stop();
-    };
-  }, []);
-  const move = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (active.current !== e.pointerId) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - r.left - r.width / 2) / R;
-    const y = -(e.clientY - r.top - r.height / 2) / R;
-    const len = Math.hypot(x, y);
-    if (len < 0.15) return set(0, 0);
-    const k = len > 1 ? 1 / len : 1;
-    set(x * k, y * k);
-  };
-  const end = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (active.current !== e.pointerId) return;
-    active.current = null;
-    set(0, 0);
-  };
-  const lift = (z: number) => ({
-    onPointerDown: (e: ReactPointerEvent<HTMLButtonElement>) => {
-      e.currentTarget.setPointerCapture(e.pointerId);
-      walkStick.z = z;
-    },
-    onPointerUp: () => void (walkStick.z = 0),
-    onPointerCancel: () => void (walkStick.z = 0),
-    onLostPointerCapture: () => void (walkStick.z = 0),
-    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
-  });
-  return (
-    <div className="m-walk">
-      <div
-        className="m-stick"
-        role="application"
-        aria-label="Walk: drag to move"
-        onPointerDown={(e) => {
-          e.currentTarget.setPointerCapture(e.pointerId);
-          active.current = e.pointerId;
-          move(e);
-        }}
-        onPointerMove={move}
-        onPointerUp={end}
-        onPointerCancel={end}
-      >
-        <div ref={knob} />
-      </div>
-      <div className="m-lift">
-        <button aria-label="Move up" {...lift(1)}>
-          ▲
-        </button>
-        <button aria-label="Move down" {...lift(-1)}>
-          ▼
-        </button>
-      </div>
-    </div>
-  );
-}
-
 const GUIDE_KEY = 'cockpit-trainer-touch-guide';
 function Guide() {
   const close = () => {
@@ -348,7 +277,7 @@ function Guide() {
     ['seat', 'Seat', 'Back to the pilot’s seat, from anywhere'],
     ['plane', 'Outside', 'See the aircraft from outside'],
     ['stick', 'Fly', 'Stick, steering, thrust and brakes: they work at any time'],
-    ['move', 'Move', 'Shows a joystick to walk around'],
+    ['move', 'Move', 'Shows a joystick to walk around, ▲ / ▼ to move up and down, and Fast'],
     ['eye', 'Hide', 'Clears the panels: only the view is left'],
   ];
   return (
@@ -484,7 +413,7 @@ export function MobileHud() {
         </nav>
       )}
 
-      {joystick && !cdu && <Joystick />}
+      {joystick && !cdu && <WalkPad />}
       {!bare && !cdu && (
         <div className="m-dock" ref={dock}>
           <StepCard />

@@ -4,6 +4,7 @@ import { AlreadySet } from './AlreadySet';
 import { currentStep, useTrainer } from '../store';
 import { touchText, useMobile } from '../mobile';
 import { hasCheckCallout } from '../scene/StepLabel';
+import { keyLabel, useKeys, type BindingId } from '../keybindings';
 
 /** Toast for click feedback (correct / wrong / info). */
 export function FeedbackToast() {
@@ -29,6 +30,9 @@ export function InstructionBar() {
   const step = useTrainer(currentStep);
   const mode = useTrainer((s) => s.mode);
   const cameraMode = useTrainer((s) => s.cameraMode);
+  useKeys((k) => k.bindings); // the hint follows the Controls page
+  const walk = ['walkForward', 'walkLeft', 'walkBack', 'walkRight'].map((id) => keyLabel(id as BindingId)).join(' ');
+  const [fast, up, down, seat] = (['fast', 'camUp', 'camDown', 'seat'] as const).map((id) => keyLabel(id) || '—');
   if (!step) return null;
   // Check steps that point at a display carry their instruction in the 3D callout instead.
   const checkCallout = hasCheckCallout(step);
@@ -44,8 +48,8 @@ export function InstructionBar() {
       )}
       <div className="hud-hint small">
         {cameraMode === 'look'
-          ? 'Right-drag to look around · left-click presses controls · arrow keys walk (Shift = faster) · Ctrl+Space back to the seat · scroll to zoom'
-          : 'Orbit view: right-drag to orbit · middle-drag to pan · scroll to dolly · arrow keys walk · Ctrl+Space back to the seat'}
+          ? `Right-drag to look around · left-click presses controls · ${walk} move (${fast} = faster) · ${up} / ${down} up / down · ${seat} back to the seat · scroll to zoom`
+          : `Orbit view: right-drag to orbit · middle-drag to pan · scroll to dolly · ${walk} move · ${seat} back to the seat`}
       </div>
     </>
   );

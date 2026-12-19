@@ -15,7 +15,8 @@ import { fetchModelMeta, textureSetFor, useModels } from './localModels';
 import { useGraphics } from './graphics';
 import { forgetModels } from './scene/models';
 import { MobileHud } from './ui/MobileHud';
-import { useMobile } from './mobile';
+import { useMobile, useTouch } from './mobile';
+import { WalkPad } from './ui/WalkPad';
 import { FlightPad, useFlightKeys, useFlightPad } from './ui/FlightPad';
 
 interface Meta {
@@ -31,6 +32,7 @@ export function App() {
   useCduKeyboard();
   useFlightKeys();
   const pad = useFlightPad();
+  const walkPad = useTouch((t) => t.joystick);
   const aircraft = useConfig((s) => s.flight.aircraft);
   const rev = useConfig((s) => s.rev);
   const menuOpen = useConfig((s) => s.menuOpen);
@@ -109,6 +111,7 @@ export function App() {
         {assets === 'ok' && loaded === aircraft && dataRev === rev && <Scene key={`${aircraft}:${textureSet}`} aircraft={aircraft} rev={rev} />}
         {mobile ? <MobileHud /> : <InstructionBar />}
         {!mobile && pad && <FlightPad />}
+        {!mobile && walkPad && <WalkPad desktop />}
         <FeedbackToast />
         {!mobile && <InspectorPanel />}
         <CduPopout />

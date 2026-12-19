@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { PROFILES } from '../aircraft';
 import type { AircraftId } from '../config';
@@ -9,6 +9,7 @@ import { registry } from './registry';
 import { useModel } from './models';
 import { animatedNodes, batchStatic } from './staticBatch';
 import { useLivery } from './liveries';
+import { warmUp } from './warmUp';
 
 type Group = 'lights' | 'seatbelt' | 'noSmoking' | 'exit' | 'glow';
 type Lit = { mat: THREE.MeshStandardMaterial; base: number; group: Group };
@@ -16,6 +17,8 @@ type Lit = { mat: THREE.MeshStandardMaterial; base: number; group: Group };
 /** Cabin lights by the cabin light selector (OFF / DIM / BRT). */
 const CABIN_LEVEL = [0, 0.45, 1];
 const SIGN_ON = 1.6;
+/** The cockpit door clips (A320neo COCKPITDOOR, A380 COCKPITDOOR_OPEN_ANIM, A310 COCKPIT_DOOR). */
+const DOOR_CLIP = /^COCKPIT_?DOOR/;
 
 /**
  * The passenger cabin behind the cockpit door (menu option, aircraft with a `cabin` profile trait). It is a
@@ -90,6 +93,33 @@ export function Cabin({ aircraft }: { aircraft: AircraftId }) {
     };
   }, [scene]);
 
+  // Its shaders and textures are made ready while it is still hidden, so opening the door does not stall
+  // the first frame that shows it.
+  const gl = useThree((s) => s.gl);
+  const camera = useThree((s) => s.camera);
+  const root = useThree((s) => s.scene);
+  useEffect(() => {
+    let stop = () => {};
+    const t = setTimeout(() => {
+      const shown = scene.visible;
+      scene.visible = true;
+      stop = warmUp(gl, scene, camera, root);
+      scene.visible = shown;
+    }, 2500);
+    return () => {
+      clearTimeout(t);
+      stop();
+    };
+  }, [gl, camera, root, scene]);
+
+  /** The door's clip, while it is not fully shut the cabin shows through the doorway (also while it swings closed). */
+  const doorClip = useMemo(() => ({ name: undefined as string | undefined }), [scene]);
+  const doorOpen = () => {
+    if (!registry.anims) return false;
+    doorClip.name ??= [...registry.anims.keys()].find((k) => DOOR_CLIP.test(k));
+    return !!doorClip.name && (registry.anims.get(doorClip.name) ?? 0) > 0.001;
+  };
+
   const box = useMemo(() => {
     const b = new THREE.Box3(new THREE.Vector3(...cfg.walk.min), new THREE.Vector3(...cfg.walk.max));
     return b.expandByScalar(0.3);
@@ -101,7 +131,7 @@ export function Cabin({ aircraft }: { aircraft: AircraftId }) {
     camera.getWorldPosition(cam);
     // Aft of the door and of the cockpit's own walking room (which may reach a little past the door).
     registry.inCabin = cam.z < Math.min(cfg.doorZ, PROFILES[aircraft].walk.min[2] - 0.06) && box.containsPoint(cam);
-    scene.visible = registry.inCabin || !!c?.door;
+    scene.visible = registry.inCabin || !!c?.door || doorOpen();
     if (!scene.visible) return;
     // Powered: the lights and signs; unpowered, only the exit signs (batteries).
     const on = power.lamps(s);

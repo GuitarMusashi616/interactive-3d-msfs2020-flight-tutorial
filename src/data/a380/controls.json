@@ -1137,8 +1137,10 @@
       "location": "behind you: the cockpit door",
       "nodes": [
         "COCKPITDOOR_OPEN_CLICK",
-        "DOOR_LEVER"
-      ]
+        "DOOR_LEVER",
+        "Door_low.003"
+      ],
+      "instructions": "Click anywhere on the door (or its handle) to open or close it."
     },
     "pa.briefing": {
       "location": "on the overhead: the PA pushbutton",

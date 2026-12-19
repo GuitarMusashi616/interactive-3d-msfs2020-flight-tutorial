@@ -39,6 +39,48 @@ export interface CockpitConfig {
    */
   addParts?: (root: THREE.Object3D) => string[];
   updateParts?: (root: THREE.Object3D, s: SimState) => void;
+  /**
+   * Made-up animation clips for parts the model moves only from its own code (no clip in the glTF), e.g.
+   * the A310's toggles and selectors. They are driven through `anims` like the model's own clips.
+   */
+  extraClips?: (root: THREE.Object3D) => THREE.AnimationClip[];
+  /**
+   * Clips that move slowly (a door swinging): their travel in fractions a second, eased at both ends.
+   * Other clips glide quickly to their goal.
+   */
+  slow?: Record<string, number>;
+}
+
+/** A part that turns about one axis: its angles (degrees, from the modelled pose) at even steps of the clip. */
+export interface Turn {
+  /** The clip name used in `anims` (the node's name if left out). */
+  clip?: string;
+  node: string;
+  /** Axis in the node's parent frame (the cockpit model's frame for root-level nodes). */
+  axis: [number, number, number];
+  angles: number[];
+}
+
+const turnClips = new WeakMap<THREE.Object3D, THREE.AnimationClip[]>();
+
+/** Clips for `turns`, made once per model (the modelled pose is the reference). */
+export function rotationClips(root: THREE.Object3D, turns: Turn[]): THREE.AnimationClip[] {
+  const cached = turnClips.get(root);
+  if (cached) return cached;
+  const out: THREE.AnimationClip[] = [];
+  for (const t of turns) {
+    const node = root.getObjectByName(t.node);
+    if (!node) continue;
+    const rest = ((node.userData.restQuaternion as THREE.Quaternion | undefined) ??= node.quaternion.clone());
+    const axis = new THREE.Vector3(...t.axis).normalize();
+    const times = t.angles.map((_, i) => (t.angles.length > 1 ? i / (t.angles.length - 1) : 0));
+    const values = t.angles.flatMap((deg) =>
+      new THREE.Quaternion().setFromAxisAngle(axis, THREE.MathUtils.degToRad(deg)).multiply(rest).toArray(),
+    );
+    out.push(new THREE.AnimationClip(t.clip ?? t.node, 1, [new THREE.QuaternionKeyframeTrack(`${node.name}.quaternion`, times, values)]));
+  }
+  turnClips.set(root, out);
+  return out;
 }
 
 /** The node hidden with yoke `n` (1 = pilot, 2 = copilot). */

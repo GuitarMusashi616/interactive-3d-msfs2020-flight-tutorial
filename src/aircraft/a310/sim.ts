@@ -67,14 +67,24 @@ export const A310_PERF: PerfTables = {
 const SYSTEMS = buildSystems([
   electrical({ batteries: ['elec.bat1', 'elec.bat2', 'elec.bat3'], generators: ['elec.gen1', 'elec.gen2'] }),
   apu({ ...AIRBUS_APU, noPower: 'No electrical power: switch the batteries on first.' }),
-  adirs(AIRBUS_ADIRS),
+  {
+    name: 'IRS position validity',
+    tick(s) {
+      if (s.sys.adirs!.modes.some(m => m === 0) && s.fms.mcdu?.irsAccepted)
+        s.fms.mcdu.irsAccepted = false;
+    },
+  },
+  adirs({
+    ...AIRBUS_ADIRS,
+    powered: s => AIRBUS_ADIRS.powered(s) && !!s.fms.mcdu?.irsAccepted && s.sys.adirs!.modes.every(m => m === 1),
+  }),
   fadecEngines(['eng.master1', 'eng.master2'], { startButtons: ['eng.start1', 'eng.start2'] }),
   airConditioning(['air.pack1', 'air.pack2']),
   groundSpoilers(),
   lightSelectors(),
   cabin({}),
   airbusGuidance(),
-  ecam(),
+  ecam(['DC', 'COND', 'PRESS']),
   autobrake({
     names: ['', 'LO', 'MED', 'MAX'],
     decel: [0, 3, 5, 8],
@@ -120,9 +130,36 @@ function vsMode(s: S) {
   s.fgc.vertManaged = false;
 }
 
+// The trainer uses 25 kHz channel spacing. Both crew stations tune the same radios.
+function tune(channel: 1 | 2, step: number) {
+  return turnKnob((s, dir) => {
+    const unit = s.fms.mcdu!;
+    const khz = Math.round(Number(channel === 1 ? s.fms.com1 : unit.com2 ?? '122.800') * 1000);
+    const next = (clamp(khz + dir * step, 118000, 136975) / 1000).toFixed(3);
+    if (channel === 1) s.fms.com1 = next;
+    else unit.com2 = next;
+  });
+}
+
+function codePair(offset: number) {
+  return turnKnob((s, dir) => {
+    const unit = s.fms.mcdu!;
+    const code = unit.squawk ?? '2000';
+    const pair = (parseInt(code.slice(offset, offset + 2), 8) + dir + 64) % 64;
+    unit.squawk = code.slice(0, offset) + pair.toString(8).padStart(2, '0') + code.slice(offset + 2);
+  });
+}
+
 /** The A310's controls: the family's levers, lights and EFIS, with its own FCU and control column. */
 export const A310_ACTIONS: Record<string, ControlAction> = {
   ...AIRBUS_ACTIONS,
+  'radio.vhf1_mhz': tune(1, 1000),
+  'radio.vhf1_khz': tune(1, 25),
+  'radio.vhf2_mhz': tune(2, 1000),
+  'radio.vhf2_khz': tune(2, 25),
+  'radio.code_left': codePair(0),
+  'radio.code_right': codePair(2),
+  'cabin.oxygen': { click: s => void (s.sys.cabin!.crewOxygen = !s.sys.cabin!.crewOxygen) },
   yoke: stickAction,
   'lights.nav': { click: (s) => void (s.lights.nav = !s.lights.nav) },
   'lights.rwy_turnoff': { click: () => 'RWY TURN OFF lights: switched with the nose light in this trainer.' },

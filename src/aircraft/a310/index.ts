@@ -1,6 +1,6 @@
 /** Airbus A310-300: everything code-side (one chunk, see ../definitions.ts). */
 import type { AircraftDefinition } from '../types';
-import { AIRBUS_MCDU } from '../airbus/mcdu';
+import { A310_MCDU } from './mcdu';
 import { airbusLessonVars } from '../airbus/vars';
 import { A310, A310_PERF, A310_SPEC } from './sim';
 import { A310_DISPLAYS } from './displays';
@@ -9,8 +9,7 @@ import { A310_EXTERIOR } from './exterior';
 
 export const definition: AircraftDefinition = {
   model: A310,
-  // The A310's MCDU pages work like the A320's (INIT, F-PLN, the TO/APPR performance page…).
-  fms: AIRBUS_MCDU,
+  fms: A310_MCDU,
   perf: A310_PERF,
   displays: A310_DISPLAYS,
   cockpit: A310_COCKPIT,

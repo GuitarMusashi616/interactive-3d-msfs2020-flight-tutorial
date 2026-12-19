@@ -4,7 +4,8 @@
   "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A310 practice (iniBuilds A310-300 in flight simulator); for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds A310 documentation and the aircraft checklist as the reference.",
   "steps": {
     "remove": [
-      "flaps"
+      "flaps",
+      "fromto"
     ],
     "change": {
       "initb": {
@@ -13,7 +14,7 @@
       },
       "perf": {
         "title": "TAKE OFF page",
-        "instruction": "Press PERF: the TAKE OFF page."
+        "instruction": "Press TO/APPR for the TAKE OFF page."
       },
       "flex": {
         "instruction": "Type {flex}, then press LSK 4R (FLEX TO TEMP). The same temperature goes into the thrust rating panel before takeoff.",
@@ -21,7 +22,40 @@
       },
       "check": {
         "title": "TAKE OFF page complete",
-        "instruction": "Check the TAKE OFF page: V1, VR, V2 and the FLEX temperature in blue. The speeds appear on the EADI speed scale. (The takeoff slats / flaps, 15/15, are set with the lever before taxi.)"
+        "instruction": "Check the TAKE OFF page: V1, VR, V2 and the FLEX temperature. The speeds appear on the EADI speed scale. (The takeoff slats / flaps, 15/15, are set with the lever before taxi.)"
+      },
+      "init": {
+        "instruction": "Press INIT. Check the FROM/TO pair entered during flight deck preparation."
+      },
+      "fltnbr": {
+        "instruction": "Type TRN123, then press 6L (FLT ID).",
+        "keys": [
+          "TRN123",
+          "L6"
+        ],
+        "targets": [
+          "cdu.l6"
+        ]
+      },
+      "ci": {
+        "instruction": "Type 30, then press 4L (COST INDEX).",
+        "keys": [
+          "30",
+          "L4"
+        ],
+        "targets": [
+          "cdu.l4"
+        ]
+      },
+      "crz": {
+        "instruction": "Type {crzFl}, then press 5L (CRZ FL).",
+        "keys": [
+          "{crzFl}",
+          "L5"
+        ],
+        "targets": [
+          "cdu.l5"
+        ]
       }
     }
   }

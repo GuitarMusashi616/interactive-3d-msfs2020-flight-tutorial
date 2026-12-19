@@ -1,39 +1,31 @@
 {
   "extends": "airbus/01-power-up",
-  "summary": "Three batteries, external power, IRS alignment, APU start and APU bleed: from a dark cockpit to a powered aircraft.",
+  "summary": "Connect ground power, enter the route, align the IRS and start the APU.",
   "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A310 practice (iniBuilds A310-300 in flight simulator); for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds A310 documentation and the aircraft checklist as the reference.",
   "steps": {
     "change": {
       "bat1": {
-        "instruction": "Press BAT 1 at the aft end of the overhead ELEC panel (the left one of the three battery pushbuttons): the OFF legend goes out."
+        "instruction": "Press BAT 1 on the overhead ELEC panel."
       },
       "bat2": {
         "instruction": "Press BAT 2, the middle one."
       },
-      "displays": {
-        "instruction": "The EADI, EHSI, both ECAM screens and the MCDU light up. (The CRTs take a moment to warm up in the real aircraft.)"
-      },
-      "adirs": {
-        "title": "IRS 1, 2, 3 to NAV",
-        "instruction": "Turn the three IRS mode selectors (overhead, IRS panel) to NAV (left-click each).",
-        "why": "The inertial reference systems must align before the aircraft moves: they need the aircraft still for several minutes. The IRS display shows the alignment."
-      },
       "nav": {
         "title": "NAV lights on",
-        "instruction": "Switch the NAV lights on (EXT LT panel, overhead)."
+        "instruction": "Switch NAV lights on."
       },
       "apu_master": {
         "title": "APU MASTER on",
-        "instruction": "Switch the APU MASTER on (APU panel, front edge of the overhead). Then press APU on the ECAM control panel to watch the APU page on the right ECAM.",
+        "instruction": "Switch APU MASTER on.",
         "frame": [
           "apu.master"
         ]
       },
       "apu_start": {
-        "instruction": "Press APU START: the START legend lights while the APU spools up."
+        "instruction": "Press APU START."
       },
       "apu_avail": {
-        "instruction": "Wait for AVAIL beside the APU START pushbutton (APU N reaches 100 % on the ECAM APU page).",
+        "instruction": "Wait for APU AVAIL.",
         "frame": [
           "apu.start"
         ]
@@ -41,8 +33,21 @@
       "apu_bleed": {
         "instruction": "Switch APU BLEED ON."
       },
+      "ext": {
+        "instruction": "When AVAIL lights, press EXT PWR."
+      },
+      "adirs": {
+        "instruction": "Turn IRS 1, 2 and 3 to NAV.",
+        "title": "IRS 1, 2, 3 to NAV"
+      },
+      "ext_off": {
+        "instruction": "Press EXT PWR to disconnect ground power."
+      },
       "align": {
-        "instruction": "Wait for the IRS to align (the EADI attitude and the EHSI heading appear)."
+        "instruction": "Wait for IRS alignment to finish."
+      },
+      "belts": {
+        "instruction": "Switch SEAT BELTS on."
       }
     },
     "insert": [
@@ -62,7 +67,95 @@
             "why": "The third battery feeds the APU starter, so a start does not pull the main batteries down."
           }
         ]
+      },
+      {
+        "after": "adirs",
+        "steps": [
+          {
+            "id": "init",
+            "title": "Open INIT",
+            "instruction": "Press INIT on the MCDU.",
+            "targets": [
+              "cdu.init"
+            ],
+            "expect": {
+              "fms.page": "INIT"
+            },
+            "kind": "cdu",
+            "keys": [
+              "INIT"
+            ],
+            "why": "INIT holds the route and position used for alignment."
+          },
+          {
+            "id": "pair",
+            "title": "FROM/TO {origin}/{dest}",
+            "instruction": "Type {origin}/{dest} and press 1R.",
+            "targets": [
+              "cdu.r1"
+            ],
+            "expect": {
+              "fms.page": "ROUTES",
+              "fms.act.origin": "{origin}",
+              "fms.act.dest": "{dest}"
+            },
+            "kind": "cdu",
+            "keys": [
+              "{origin}/{dest}",
+              "R1"
+            ],
+            "why": "FROM/TO supplies the reference coordinates for the departure airport."
+          },
+          {
+            "id": "return",
+            "title": "Return to INIT",
+            "instruction": "Press RETURN at 6R.",
+            "targets": [
+              "cdu.r6"
+            ],
+            "expect": {
+              "fms.page": "INIT"
+            },
+            "kind": "cdu",
+            "keys": [
+              "R6"
+            ],
+            "why": "Return leaves the route pair in place without a company route."
+          },
+          {
+            "id": "position",
+            "title": "Accept IRS position",
+            "instruction": "Press ALIGN IRS at 4R.",
+            "targets": [
+              "cdu.r4"
+            ],
+            "expect": {
+              "fms.mcdu.irsAccepted": true
+            },
+            "kind": "cdu",
+            "keys": [
+              "R4"
+            ],
+            "why": "The trainer waits for position confirmation before the IRS timer starts."
+          },
+          {
+            "id": "oxygen",
+            "title": "Crew oxygen supply",
+            "instruction": "Press CREW O₂ SUPPLY to extinguish OFF.",
+            "targets": [
+              "cabin.oxygen"
+            ],
+            "expect": {
+              "sys.cabin.crewOxygen": true
+            },
+            "why": "The supply switch feeds the flight crew masks."
+          }
+        ]
       }
+    ],
+    "remove": [
+      "displays"
     ]
-  }
+  },
+  "title": "Flight deck preparation"
 }

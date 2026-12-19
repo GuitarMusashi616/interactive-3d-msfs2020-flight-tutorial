@@ -76,6 +76,7 @@ export const power = {
 
 export function fmsContext(s: SimState): FmsContext {
   return {
+    irsNav: s.sys.adirs?.modes.every(m => m === 1),
     lat: s.flight.lat,
     lon: s.flight.lon,
     fuelLb: s.flight.fuelLb,

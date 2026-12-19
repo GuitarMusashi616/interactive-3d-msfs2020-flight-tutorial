@@ -72,6 +72,7 @@ export interface FmsState extends FmsSections {
 
 /** What the FMS needs to know about the aircraft. */
 export interface FmsContext {
+  irsNav?: boolean;
   lat: number;
   lon: number;
   fuelLb: number;
@@ -137,4 +138,5 @@ export interface FmsFrontEnd<K extends keyof FmsSections = keyof FmsSections> {
   pad: { fn: [CduKey, string][][]; num: [CduKey, string][]; help: string };
   /** The scratchpad line has a box of its own (WT CDU). */
   scratchBox: boolean;
+  phosphor?: { background: string; foreground: string };
 }

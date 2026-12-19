@@ -8,7 +8,7 @@
       },
       "perf": {
         "title": "PERF APPROACH page",
-        "instruction": "Press PERF, then NEXT PHASE (LSK 6R) twice: the APPROACH page."
+        "instruction": "Press TO/APPR, then NEXT PHASE (LSK 6R) twice: the APPROACH page."
       },
       "vapp": {
         "instruction": "Read VAPP on the APPROACH page: the final approach speed the autothrottle will fly with slats / flaps 30/40."

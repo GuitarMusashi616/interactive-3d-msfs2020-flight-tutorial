@@ -14,7 +14,7 @@ export const A310_PROFILE: AircraftProfile = {
   subtitle: 'iniBuilds A310-300 · classic widebody',
   assets: 'a310',
   cduName: 'MCDU',
-  fms: { kind: 'airbus', startPage: 'MENU', directEngagesNav: true, unpowered: 'no AC power' },
+  fms: { kind: 'airbus', startPage: 'STATUS', directEngagesNav: true, unpowered: 'no AC power' },
   // The thrust levers have no detents: the autothrottle drives them to the limit chosen on the thrust
   // rating panel (TO/GA, FLX TO, MCT, CL). The trainer keeps those limits as lever positions.
   detents: ['REV', 'IDLE', 'CL', 'FLX/MCT', 'TO/GA'],

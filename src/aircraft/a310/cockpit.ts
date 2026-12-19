@@ -26,6 +26,7 @@ const A310_RES: Partial<Record<ScreenId, number>> = {
   trp: 384,
   fuel: 384,
   irs: 512,
+  loadsheet: 960,
 };
 
 /**
@@ -64,7 +65,8 @@ export const A310_COCKPIT: CockpitConfig = {
       fcuUvs(mesh);
       return screenMaterial('fcu', 'a310', [1024, 256]);
     }
-    const [aspect] = remapUvs(mesh);
+    if (id === 'radios') return screenMaterial(id, 'a310', [1024, 1024]);
+    const [aspect] = remapUvs(mesh, id === 'loadsheet');
     const long = A310_RES[id] ?? 512;
     const size: [number, number] = aspect >= 1 ? [long, Math.max(32, Math.round(long / aspect))] : [Math.max(32, Math.round(long * aspect)), long];
     return screenMaterial(id, 'a310', size);
@@ -110,6 +112,10 @@ export const A310_COCKPIT: CockpitConfig = {
     TRP_CR_SEQ1: (s) => s.sys.trp?.mode === 'CR',
     MASTER_CAUTION_CPT_SEQ1: (s) => sd(s).ecam.masterCaution,
     MASTER_WARNING_CPT_SEQ1: (s) => recently(s, s.fgc.apDiscAt, 3) && s.t % 0.8 < 0.5,
+    CREW_O2_SUPPLY_SEQ2: s => !s.sys.cabin?.crewOxygen,
+    ECAM_DC_SEQ1: page('DC'),
+    ECAM_COND_SEQ1: page('COND'),
+    ECAM_PRESS_SEQ1: page('PRESS'),
     ECAM_ENG_SEQ1: page('ENG'),
     ECAM_APU_SEQ1: page('APU'),
     ECAM_WHEEL_SEQ1: page('WHEEL'),
@@ -125,6 +131,12 @@ export const A310_COCKPIT: CockpitConfig = {
     const f = Math.max(0, Math.min(4, Math.round(s.flaps)));
     return {
       ...cabinClips(s, { door: ['COCKPIT_DOOR'] }),
+      BATT_1: Number(sd(s).elec.bat[0]),
+      BATT_2: Number(sd(s).elec.bat[1]),
+      BATT_3: Number(sd(s).elec.bat[2]),
+      EXT_PWR: Number(sd(s).elec.extOn),
+      APU_START: Number(sd(s).apu.starting),
+      CREW_O2_SUPPLY: Number(!!s.sys.cabin?.crewOxygen),
       CPT_CONTROL_COLUMN: 0.5 + s.input.pitch / 70,
       FO_CONTROL_COLUMN: 0.5 + s.input.pitch / 70,
       CPT_YOKE: 0.5 + s.input.roll / 70,

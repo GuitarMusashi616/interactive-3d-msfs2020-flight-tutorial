@@ -7,7 +7,8 @@ import { COL, FONT, text, type G } from './lib';
 const CDU_COLOR: Record<Color, string> = { w: '#ffffff', g: COL.G, c: COL.C, m: COL.M, y: COL.Y, a: COL.A, d: COL.D };
 
 export function drawCdu(g: G, W: number, H: number, s: SimState) {
-  g.fillStyle = '#000';
+  const phosphor = frontEndOf(s.aircraft).phosphor;
+  g.fillStyle = phosphor?.background ?? '#000';
   g.fillRect(0, 0, W, H);
   const scr = renderFms(s.fms, fmsContext(s));
   const cols = 24;
@@ -23,7 +24,7 @@ export function drawCdu(g: G, W: number, H: number, s: SimState) {
     for (const seg of segs) {
       const size = seg.s || isLabel ? small : big;
       g.font = `600 ${size}px ${FONT}`;
-      g.fillStyle = CDU_COLOR[seg.c ?? 'w'];
+      g.fillStyle = phosphor?.foreground ?? CDU_COLOR[seg.c ?? 'w'];
       g.textBaseline = 'middle';
       g.textAlign = 'left';
       for (const ch of seg.t) {

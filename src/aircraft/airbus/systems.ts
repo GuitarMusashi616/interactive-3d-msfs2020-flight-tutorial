@@ -263,7 +263,7 @@ function autoSdPage(s: SimState): SdPage {
 const PAGES: SdPage[] = ['ENG', 'APU', 'WHEEL', 'DOOR', 'ELEC', 'FUEL', 'BLEED', 'FCTL', 'HYD', 'STS'];
 
 /** ECAM: system display pages (automatic, or chosen on the ECAM panel), master caution, T.O CONFIG, RETARD. */
-export function ecam(): SystemModule<'ecam'> {
+export function ecam(extra: SdPage[] = []): SystemModule<'ecam'> {
   const e = (s: S) => s.sys.ecam!;
   const page = (p: SdPage): ControlAction => ({
     click: (s) => {
@@ -280,7 +280,7 @@ export function ecam(): SystemModule<'ecam'> {
     key: 'ecam',
     init: (): EcamState => ({ page: 'DOOR', manual: false, masterCaution: false, retarded: false }),
     actions: {
-      ...Object.fromEntries(PAGES.map((p) => [`ecam.${p.toLowerCase()}`, page(p)])),
+      ...Object.fromEntries([...PAGES, ...extra].map((p) => [`ecam.${p.toLowerCase()}`, page(p)])),
       'ecam.to_config': {
         click: (s) => {
           const bad = toConfigProblem(s as SimState);

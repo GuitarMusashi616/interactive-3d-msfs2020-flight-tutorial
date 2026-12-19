@@ -2,8 +2,8 @@
  * The A310's own displays: the EADI (its PFD), the left ECAM CRT (warnings and memo; the engine
  * parameters are on electromechanical gauges), and the small LCDs: the FCU windows, the engine gauge
  * counters, the thrust rating panel, the fuel quantity indicator and the IRS display. A simplified look,
- * driven by the trainer simulation — not a replica. The EHSI, the right ECAM (system pages) and the
- * MCDU use the Airbus family drawing (../airbus/draw.ts, ../../displays/cdu.ts).
+ * driven by the trainer simulation — not a replica. The right ECAM inspection pages are in inspection.ts.
+ * Both MCDUs use the A310 front end in mcdu.ts.
  * Square displays are drawn in a 768 × 768 virtual space and scaled to the canvas.
  */
 import { currentRoute } from '../../sim/navdb';
@@ -325,6 +325,15 @@ export function drawEcamWarn(g: G, W: number, H: number, s: SimState) {
   if (s.eng.some((e) => leverOf(s, s.eng.indexOf(e)) === REV) && f.onGround) memo.push(['REV', C.G]);
   if (s.eng.some((e) => e.running) && s.eng.some((e) => !e.running) && !s.eng.some((e) => e.starting) && f.onGround)
     memo.push(['ENG RUNNING ' + s.eng.map((e, i) => (e.running ? String(i + 1) : '')).join(''), C.G]);
+  if (!lines.length && f.onGround) {
+    text(g, 'MEMO', 384, 55, C.G, 30, 'center');
+    line(g, [[345, 76], [423, 76]], C.G);
+    if (a.elec.extOn) memo.unshift(['EXT PWR', C.G]);
+    if (s.lights.nav) memo.push(['NAV LT', C.G]);
+    if (s.sys.cabin?.noSmoking) memo.push(['NO SMOKING', C.G]);
+    memo.forEach(([t, c], i) => text(g, t, 48, 118 + i * 38, c, 27));
+    memo.length = 0;
+  }
   lines.forEach(([t, c], i) => text(g, t, 40, 60 + i * 40, c, 26));
   memo.forEach(([t, c], i) => text(g, t, 420, 60 + i * 40, c, 24));
   // Status line at the bottom: total fuel and gross weight.
@@ -414,6 +423,11 @@ export function drawTrp(g: G, W: number, H: number, s: SimState) {
 /** Fuel quantity indicator: left and right wing (top), total (bottom), in kg. */
 export function drawFuelLcd(g: G, W: number, H: number, s: SimState) {
   lcd(g, W, H);
+  if (s.sys.cabin?.ann === 2) {
+    cell(g, W, H, '88888', 0, 1, 0, 0.5, 0.7);
+    for (let i = 0; i < 4; i++) cell(g, W, H, '8888', i / 4, (i + 1) / 4, 0.5, 1, 0.7);
+    return;
+  }
   const kg = s.flight.fuelLb * KG;
   const side = String(Math.round(kg / 2 / 10) * 10);
   cell(g, W, H, side, 0, 0.25, 0.5, 1, 0.7);

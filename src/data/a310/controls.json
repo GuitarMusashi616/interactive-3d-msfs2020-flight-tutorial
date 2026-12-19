@@ -687,339 +687,395 @@
     "cdu.screen": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "FMS1_SCREEN"
+        "FMS1_SCREEN",
+        "FMS2_SCREEN"
       ]
     },
     "cdu.l1": {
       "location": "beside the MCDU screen, left side, row 1",
       "nodes": [
-        "PUSH_MCDUL_L1"
+        "PUSH_MCDUL_L1",
+        "PUSH2_MCDUL_L1"
       ]
     },
     "cdu.l2": {
       "location": "beside the MCDU screen, left side, row 2",
       "nodes": [
-        "PUSH_MCDUL_L2"
+        "PUSH_MCDUL_L2",
+        "PUSH2_MCDUL_L2"
       ]
     },
     "cdu.l3": {
       "location": "beside the MCDU screen, left side, row 3",
       "nodes": [
-        "PUSH_MCDUL_L3"
+        "PUSH_MCDUL_L3",
+        "PUSH2_MCDUL_L3"
       ]
     },
     "cdu.l4": {
       "location": "beside the MCDU screen, left side, row 4",
       "nodes": [
-        "PUSH_MCDUL_L4"
+        "PUSH_MCDUL_L4",
+        "PUSH2_MCDUL_L4"
       ]
     },
     "cdu.l5": {
       "location": "beside the MCDU screen, left side, row 5",
       "nodes": [
-        "PUSH_MCDUL_L5"
+        "PUSH_MCDUL_L5",
+        "PUSH2_MCDUL_L5"
       ]
     },
     "cdu.l6": {
       "location": "beside the MCDU screen, left side, row 6",
       "nodes": [
-        "PUSH_MCDUL_L6"
+        "PUSH_MCDUL_L6",
+        "PUSH2_MCDUL_L6"
       ]
     },
     "cdu.r1": {
       "location": "beside the MCDU screen, right side, row 1",
       "nodes": [
-        "PUSH_MCDUL_R1"
+        "PUSH_MCDUL_R1",
+        "PUSH2_MCDUL_R1"
       ]
     },
     "cdu.r2": {
       "location": "beside the MCDU screen, right side, row 2",
       "nodes": [
-        "PUSH_MCDUL_R2"
+        "PUSH_MCDUL_R2",
+        "PUSH2_MCDUL_R2"
       ]
     },
     "cdu.r3": {
       "location": "beside the MCDU screen, right side, row 3",
       "nodes": [
-        "PUSH_MCDUL_R3"
+        "PUSH_MCDUL_R3",
+        "PUSH2_MCDUL_R3"
       ]
     },
     "cdu.r4": {
       "location": "beside the MCDU screen, right side, row 4",
       "nodes": [
-        "PUSH_MCDUL_R4"
+        "PUSH_MCDUL_R4",
+        "PUSH2_MCDUL_R4"
       ]
     },
     "cdu.r5": {
       "location": "beside the MCDU screen, right side, row 5",
       "nodes": [
-        "PUSH_MCDUL_R5"
+        "PUSH_MCDUL_R5",
+        "PUSH2_MCDUL_R5"
       ]
     },
     "cdu.r6": {
       "location": "beside the MCDU screen, right side, row 6",
       "nodes": [
-        "PUSH_MCDUL_R6"
+        "PUSH_MCDUL_R6",
+        "PUSH2_MCDUL_R6"
       ]
     },
     "cdu.a": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_A"
+        "PUSH_MCDUL_A",
+        "PUSH2_MCDUL_A"
       ]
     },
     "cdu.b": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_B"
+        "PUSH_MCDUL_B",
+        "PUSH2_MCDUL_B"
       ]
     },
     "cdu.c": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_C"
+        "PUSH_MCDUL_C",
+        "PUSH2_MCDUL_C"
       ]
     },
     "cdu.d": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_D"
+        "PUSH_MCDUL_D",
+        "PUSH2_MCDUL_D"
       ]
     },
     "cdu.e": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_E"
+        "PUSH_MCDUL_E",
+        "PUSH2_MCDUL_E"
       ]
     },
     "cdu.f": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_F"
+        "PUSH_MCDUL_F",
+        "PUSH2_MCDUL_F"
       ]
     },
     "cdu.g": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_G"
+        "PUSH_MCDUL_G",
+        "PUSH2_MCDUL_G"
       ]
     },
     "cdu.h": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_H"
+        "PUSH_MCDUL_H",
+        "PUSH2_MCDUL_H"
       ]
     },
     "cdu.i": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_I"
+        "PUSH_MCDUL_I",
+        "PUSH2_MCDUL_I"
       ]
     },
     "cdu.j": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_J"
+        "PUSH_MCDUL_J",
+        "PUSH2_MCDUL_J"
       ]
     },
     "cdu.k": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_K"
+        "PUSH_MCDUL_K",
+        "PUSH2_MCDUL_K"
       ]
     },
     "cdu.l": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_L"
+        "PUSH_MCDUL_L",
+        "PUSH2_MCDUL_L"
       ]
     },
     "cdu.m": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_M"
+        "PUSH_MCDUL_M",
+        "PUSH2_MCDUL_M"
       ]
     },
     "cdu.n": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_N"
+        "PUSH_MCDUL_N",
+        "PUSH2_MCDUL_N"
       ]
     },
     "cdu.o": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_O"
+        "PUSH_MCDUL_O",
+        "PUSH2_MCDUL_O"
       ]
     },
     "cdu.p": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_P"
+        "PUSH_MCDUL_P",
+        "PUSH2_MCDUL_P"
       ]
     },
     "cdu.q": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_Q"
+        "PUSH_MCDUL_Q",
+        "PUSH2_MCDUL_Q"
       ]
     },
     "cdu.r": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_R"
+        "PUSH_MCDUL_R",
+        "PUSH2_MCDUL_R"
       ]
     },
     "cdu.s": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_S"
+        "PUSH_MCDUL_S",
+        "PUSH2_MCDUL_S"
       ]
     },
     "cdu.t": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_T"
+        "PUSH_MCDUL_T",
+        "PUSH2_MCDUL_T"
       ]
     },
     "cdu.u": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_U"
+        "PUSH_MCDUL_U",
+        "PUSH2_MCDUL_U"
       ]
     },
     "cdu.v": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_V"
+        "PUSH_MCDUL_V",
+        "PUSH2_MCDUL_V"
       ]
     },
     "cdu.w": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_W"
+        "PUSH_MCDUL_W",
+        "PUSH2_MCDUL_W"
       ]
     },
     "cdu.x": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_X"
+        "PUSH_MCDUL_X",
+        "PUSH2_MCDUL_X"
       ]
     },
     "cdu.y": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_Y"
+        "PUSH_MCDUL_Y",
+        "PUSH2_MCDUL_Y"
       ]
     },
     "cdu.z": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_Z"
+        "PUSH_MCDUL_Z",
+        "PUSH2_MCDUL_Z"
       ]
     },
     "cdu.0": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_0"
+        "PUSH_MCDUL_0",
+        "PUSH2_MCDUL_0"
       ]
     },
     "cdu.1": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_1"
+        "PUSH_MCDUL_1",
+        "PUSH2_MCDUL_1"
       ]
     },
     "cdu.2": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_2"
+        "PUSH_MCDUL_2",
+        "PUSH2_MCDUL_2"
       ]
     },
     "cdu.3": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_3"
+        "PUSH_MCDUL_3",
+        "PUSH2_MCDUL_3"
       ]
     },
     "cdu.4": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_4"
+        "PUSH_MCDUL_4",
+        "PUSH2_MCDUL_4"
       ]
     },
     "cdu.5": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_5"
+        "PUSH_MCDUL_5",
+        "PUSH2_MCDUL_5"
       ]
     },
     "cdu.6": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_6"
+        "PUSH_MCDUL_6",
+        "PUSH2_MCDUL_6"
       ]
     },
     "cdu.7": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_7"
+        "PUSH_MCDUL_7",
+        "PUSH2_MCDUL_7"
       ]
     },
     "cdu.8": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_8"
+        "PUSH_MCDUL_8",
+        "PUSH2_MCDUL_8"
       ]
     },
     "cdu.9": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_9"
+        "PUSH_MCDUL_9",
+        "PUSH2_MCDUL_9"
       ]
     },
     "cdu.clr": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_CLR"
+        "PUSH_MCDUL_CLR",
+        "PUSH2_MCDUL_CLR"
       ]
     },
     "cdu.div": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_SLASH"
+        "PUSH_MCDUL_SLASH",
+        "PUSH2_MCDUL_SLASH"
       ]
     },
     "cdu.sp": {
       "label": "MCDU BLANK (space) key",
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_BLANK"
+        "PUSH_MCDUL_BLANK",
+        "PUSH2_MCDUL_BLANK"
       ]
     },
     "cdu.dot": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_DECIMAL"
+        "PUSH_MCDUL_DECIMAL",
+        "PUSH2_MCDUL_DECIMAL"
       ]
     },
     "cdu.plusminus": {
       "label": "MCDU − key",
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_MINUS"
+        "PUSH_MCDUL_MINUS",
+        "PUSH2_MCDUL_MINUS"
       ]
     },
     "cdu.dir": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_DIR"
+        "PUSH_MCDUL_DIR",
+        "PUSH2_MCDUL_DIR"
       ]
     },
     "cdu.prog": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_PROG"
+        "PUSH_MCDUL_PROG",
+        "PUSH2_MCDUL_PROG"
       ]
     },
     "cdu.perf": {
@@ -1027,58 +1083,67 @@
       "instructions": "Click the key (the takeoff / approach performance pages, PERF in the trainer), or type on your keyboard while the MCDU is focused.",
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_TOAPPR"
+        "PUSH_MCDUL_TOAPPR",
+        "PUSH2_MCDUL_TOAPPR"
       ]
     },
     "cdu.init": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_INIT"
+        "PUSH_MCDUL_INIT",
+        "PUSH2_MCDUL_INIT"
       ]
     },
     "cdu.data": {
       "label": "MCDU REF key",
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_REF"
+        "PUSH_MCDUL_REF",
+        "PUSH2_MCDUL_REF"
       ]
     },
     "cdu.fpln": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_FPLAN"
+        "PUSH_MCDUL_FPLAN",
+        "PUSH2_MCDUL_FPLAN"
       ]
     },
     "cdu.secfpln": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_SECPLAN"
+        "PUSH_MCDUL_SECPLAN",
+        "PUSH2_MCDUL_SECPLAN"
       ]
     },
     "cdu.menu": {
       "label": "MCDU MENU key",
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_MENU"
+        "PUSH_MCDUL_MENU",
+        "PUSH2_MCDUL_MENU"
       ]
     },
     "cdu.next": {
       "label": "MCDU NEXT PAGE key",
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_NEXT"
+        "PUSH_MCDUL_NEXT",
+        "PUSH2_MCDUL_NEXT"
       ]
     },
     "cdu.up": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_UP"
+        "PUSH_MCDUL_UP",
+        "PUSH2_MCDUL_UP"
       ]
     },
     "cdu.down": {
       "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
       "nodes": [
-        "PUSH_MCDUL_DOWN"
+        "PUSH_MCDUL_DOWN",
+        "PUSH2_MCDUL_DOWN"
       ]
     },
     "lights.nosmoking": {
@@ -1110,6 +1175,115 @@
       "nodes": [
         "CPT_PA_PUSH",
         "FO_PA_PUSH"
+      ]
+    },
+    "lights.ann": {
+      "nodes": [
+        "ANN_LightSwitch"
+      ],
+      "location": "on the overhead lighting panel"
+    },
+    "cabin.oxygen": {
+      "label": "CREW O₂ SUPPLY",
+      "panel": "Overhead panel",
+      "instructions": "Press to toggle crew oxygen supply. Check the OFF light.",
+      "location": "on the overhead oxygen panel",
+      "nodes": [
+        "CREW_O2_SUPPLY"
+      ]
+    },
+    "ecam.dc": {
+      "label": "ECAM ELEC DC page key",
+      "panel": "ECAM control panel (pedestal)",
+      "location": "on the ECAM panel behind the two MCDUs",
+      "instructions": "Press to select the right ECAM page. Press again for automatic selection.",
+      "nodes": [
+        "ECAM_DC"
+      ]
+    },
+    "ecam.cond": {
+      "label": "ECAM AIR COND page key",
+      "panel": "ECAM control panel (pedestal)",
+      "location": "on the ECAM panel behind the two MCDUs",
+      "instructions": "Press to select the right ECAM page. Press again for automatic selection.",
+      "nodes": [
+        "ECAM_COND"
+      ]
+    },
+    "ecam.press": {
+      "label": "ECAM CAB PRESS page key",
+      "panel": "ECAM control panel (pedestal)",
+      "location": "on the ECAM panel behind the two MCDUs",
+      "instructions": "Press to select the right ECAM page. Press again for automatic selection.",
+      "nodes": [
+        "ECAM_PRESS"
+      ]
+    },
+    "radio.vhf1_mhz": {
+      "label": "VHF 1 MHz",
+      "panel": "Centre pedestal",
+      "instructions": "Click or scroll up to increase. Right-click or scroll down to decrease.",
+      "location": "on the VHF tuning panel",
+      "nodes": [
+        "CPT_VHF1_MHZ",
+        "FO_VHF1_MHZ"
+      ]
+    },
+    "radio.vhf1_khz": {
+      "label": "VHF 1 kHz",
+      "panel": "Centre pedestal",
+      "instructions": "Click or scroll up to increase. Right-click or scroll down to decrease.",
+      "location": "on the VHF tuning panel",
+      "nodes": [
+        "CPT_VHF1_KHZ",
+        "FO_VHF1_KHZ"
+      ]
+    },
+    "radio.vhf2_mhz": {
+      "label": "VHF 2 MHz",
+      "panel": "Centre pedestal",
+      "instructions": "Click or scroll up to increase. Right-click or scroll down to decrease.",
+      "location": "on the VHF tuning panel",
+      "nodes": [
+        "CPT_VHF2_MHZ",
+        "FO_VHF2_MHZ"
+      ]
+    },
+    "radio.vhf2_khz": {
+      "label": "VHF 2 kHz",
+      "panel": "Centre pedestal",
+      "instructions": "Click or scroll up to increase. Right-click or scroll down to decrease.",
+      "location": "on the VHF tuning panel",
+      "nodes": [
+        "CPT_VHF2_KHZ",
+        "FO_VHF2_KHZ"
+      ]
+    },
+    "radio.code_left": {
+      "label": "Transponder code · left pair",
+      "panel": "Centre pedestal",
+      "instructions": "Click or scroll to set the two octal digits. Right-click to decrease.",
+      "location": "on the transponder panel between the VHF radios",
+      "nodes": [
+        "TCAS_BIG"
+      ]
+    },
+    "radio.code_right": {
+      "label": "Transponder code · right pair",
+      "panel": "Centre pedestal",
+      "instructions": "Click or scroll to set the two octal digits. Right-click to decrease.",
+      "location": "on the transponder panel between the VHF radios",
+      "nodes": [
+        "TCAS_SMALL"
+      ]
+    },
+    "display.loadsheet": {
+      "label": "Weight and balance",
+      "panel": "Side window",
+      "instructions": "Read the route, fuel and weight summary.",
+      "location": "on the side-mounted tablet",
+      "nodes": [
+        "screen001"
       ]
     }
   }

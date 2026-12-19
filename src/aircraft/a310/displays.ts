@@ -1,5 +1,7 @@
 import type { ScreenId } from '../../displays/types';
 import { airbusDisplays } from '../airbus/displays';
+import { drawLoadsheet, drawRadios } from './pedestal';
+import { drawInspection } from './inspection';
 import { drawEadi, drawEcamWarn, drawEngCounters, drawFcuA310, drawFuelLcd, drawIrs, drawTrp } from './draw';
 
 /**
@@ -25,11 +27,11 @@ export const A310_SCREENS: Record<string, ScreenId | null> = {
   TCS_GLASS003: 'trp',
   FUEL_GAUGE: 'fuel',
   IRS_DISPLAY: 'irs',
-  VOR_CAPT_SCREEN002: 'blank',
+  VOR_CAPT_SCREEN002: 'radios',
   TCAS_Glass006: 'blank',
   TCAS_Glass007: 'blank',
-  screen001: 'blank',
-  screen002: 'blank',
+  screen001: 'loadsheet',
+  screen002: 'loadsheet',
 };
 
 /** The FCU meshes, mapped from one shared atlas region (not stretched one by one). */
@@ -39,6 +41,9 @@ export const A310_DISPLAYS = airbusDisplays(
   { pfd2: 'pfd1', cdu2: 'cdu1' },
   {
     pfd1: (_id, g, W, H, s) => drawEadi(g, W, H, s),
+    radios: (_id, g, W, H, s) => drawRadios(g, W, H, s),
+    loadsheet: (_id, g, W, H, s) => drawLoadsheet(g, W, H, s),
+    sd: (_id, g, W, H, s) => drawInspection(g, W, H, s),
     ewd: (_id, g, W, H, s) => drawEcamWarn(g, W, H, s),
     fcu: (_id, g, W, H, s) => drawFcuA310(g, W, H, s),
     eng: (_id, g, W, H, s) => drawEngCounters(g, W, H, s),

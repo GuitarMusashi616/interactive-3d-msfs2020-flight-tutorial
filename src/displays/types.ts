@@ -23,6 +23,8 @@ export type ScreenId =
   | 'trp'
   | 'fuel'
   | 'irs'
+  | 'radios'
+  | 'loadsheet'
   | 'blank';
 
 /** One aircraft's displays (see src/aircraft/<id>/displays.ts). */

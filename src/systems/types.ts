@@ -81,7 +81,7 @@ export interface ExtLightsState {
   land: number;
 }
 
-export type SdPage = 'ENG' | 'APU' | 'WHEEL' | 'DOOR' | 'ELEC' | 'FUEL' | 'BLEED' | 'STS' | 'CRZ' | 'FCTL' | 'HYD';
+export type SdPage = 'DC' | 'COND' | 'PRESS' | 'ENG' | 'APU' | 'WHEEL' | 'DOOR' | 'ELEC' | 'FUEL' | 'BLEED' | 'STS' | 'CRZ' | 'FCTL' | 'HYD';
 
 /** Airbus ECAM: lower display page and the warnings. */
 export interface EcamState {
@@ -160,6 +160,7 @@ export interface Pt6State {
 
 /** Cabin signs, interior lights, cockpit door and PA (cabin.ts). Selectors are 0..2, dimmers 0..1. */
 export interface CabinState {
+  crewOxygen?: boolean;
   /** NO SMOKING: 0 OFF, 1 AUTO, 2 ON. */
   noSmoking: number;
   /** EMER EXIT LT: 0 OFF, 1 ARM, 2 ON. */

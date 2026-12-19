@@ -2,7 +2,7 @@
 /**
  * Flies every aircraft by hand through the flight-control actions (the same ones the keyboard, the pad and
  * the cockpit use): taxi to the runway, takeoff, climb, turn, level off, taxi in. Also checks climb rates.
- *   node scripts/test-flying.mjs [--aircraft cj4|a320|a380|a310|kingair] [--verbose]
+ *   node scripts/test-flying.mjs [--aircraft cj4|a320|a380|a310|kingair|tbm930] [--verbose]
  */
 import { createServer } from 'vite';
 
@@ -68,11 +68,13 @@ const airbus = (a) => PROFILES[a].autothrust;
 const has = (id) => id in modelOf(getSimState()).actions;
 const navButton = () => (has('fcu.nav') ? 'fcu.nav' : 'fcu.hdg');
 const desButton = () => (has('fcu.profile') ? 'fcu.profile' : 'fcu.alt');
-/** Autopilot climb speed of the climb-rate check (kt; the jets climb at 250). */
-const CLIMB_KT = { kingair: 160 };
 /** The thrust lever's idle and top (takeoff) detents. */
 const idleOf = (a) => PROFILES[a].idleDetent;
 const topOf = (a) => PROFILES[a].detents.length - 1;
+/** Example autopilot climb speed in FLC (kt): the jets climb at 250, the King Air at 160, the TBM near VY. */
+const climbSpd = (a) => ({ kingair: 160, tbm930: 124 })[a] ?? 250;
+/** DIRECT TO the second waypoint ahead, as each FMS unit does it. */
+const DIRECT_KEYS = { airbus: ['DIR', 'L3', 'R6'], wt: ['DIR', 'L2', 'EXEC'], g3x: ['DIR', 'L2', 'EXEC'], gtc: ['HOME', 'L2', 'L2', 'R6'] };
 const only = process.argv.includes('--aircraft') ? process.argv[process.argv.indexOf('--aircraft') + 1] : null;
 for (const aircraft of AIRCRAFT_IDS.filter((a) => !only || a === only)) {
   for (const [origin, dest] of [['KJFK', 'KBOS'], ['PAOM', 'PANC'], ['PAKT', 'PAOM']]) {
@@ -121,7 +123,8 @@ for (const aircraft of AIRCRAFT_IDS.filter((a) => !only || a === only)) {
   fly('throttle', null, idleOf(aircraft));
   run(200, (s) => s.flight.vs < -200);
   const m = getSimState().flight;
-  check(m.vs < -200 && m.ias > 80, `no thrust: slows and then sinks (${Math.round(m.vs)} ft/min at ${Math.round(m.ias)} kt)`);
+  // The TBM 930 (flaps TO) only sinks near its stall speed, ~65 kt.
+  check(m.vs < -200 && m.ias > (aircraft === 'tbm930' ? 65 : 80), `no thrust: slows and then sinks (${Math.round(m.vs)} ft/min at ${Math.round(m.ias)} kt)`);
 
   // A lesson's autopilot lets go when the stick is moved.
   start('cruise');
@@ -138,7 +141,7 @@ for (const aircraft of AIRCRAFT_IDS.filter((a) => !only || a === only)) {
     sim().apply('fly.throttle', 'click', { node: '', value: 2 });
     sim().apply('flaps_lever', 'rclick', { node: '' });
     useSim.setState((s) => ({ gear: 'UP', fgc: { ...s.fgc, ap: true, altSel: 35000, vert: 'FLC', lat: 'ROL', vnav: true, vertManaged: true } }));
-  } else useSim.setState((s) => ({ gear: 'UP', fgc: { ...s.fgc, ap: true, altSel: 35000, vert: 'FLC', spd: CLIMB_KT[aircraft] ?? 250, lat: 'ROL' } }));
+  } else useSim.setState((s) => ({ gear: 'UP', fgc: { ...s.fgc, ap: true, altSel: 35000, vert: 'FLC', spd: climbSpd(aircraft), lat: 'ROL' } }));
   const marks = {};
   const minutes = {};
   let t = 0;
@@ -156,6 +159,7 @@ for (const aircraft of AIRCRAFT_IDS.filter((a) => !only || a === only)) {
   if (aircraft === 'a310') check(t / 60 > 16 && t / 60 < 32, `A310 to FL345 in ${(t / 60).toFixed(1)} min`);
   // King Air 350: FL300 in roughly 20–35 min at 160 kt (its ceiling is 35,000 ft).
   if (aircraft === 'kingair') check(minutes[30000] > 18 && minutes[30000] < 36, `King Air to FL300 in ${minutes[30000]?.toFixed(1)} min`);
+  if (aircraft === 'tbm930') check(/^(1[0-9]|2[0-5])\./.test(marks[24000] ?? ''), `TBM 930 to FL240 in ${marks[24000] ?? 'never'}`);
 
   // ── The thrust sets the speed ──
   config.useConfig.setState({ flight: { ...config.DEFAULT_FLIGHT, aircraft } });
@@ -198,15 +202,15 @@ for (const aircraft of AIRCRAFT_IDS.filter((a) => !only || a === only)) {
     const full = flow.computeStart(schema.DATA.procedures.find((p) => p.id === 'descent')).fms.act;
     start('climb');
     if (a320) fly('throttle', null, 2);
-    useSim.setState((s) => ({ flaps: 0, fms: { ...s.fms, act: full }, fgc: { ...s.fgc, ap: true, altSel: 15000, vert: 'FLC', spd: 250, lat: 'NAV', vnav: false } }));
+    useSim.setState((s) => ({ flaps: 0, fms: { ...s.fms, act: full }, fgc: { ...s.fgc, ap: true, altSel: 15000, vert: 'FLC', spd: climbSpd(aircraft), lat: 'NAV', vnav: false } }));
     useSim.setState({ timeScale: scale });
     const legs = lnav.activeLegs(getSimState().fms);
     let off = 0, since = 0, last = -1, seen = 0;
     run(a320 || d < 900 ? 20000 / scale : 25000 / scale, (s) => {
       const leg = lnav.activeLeg(s.fms);
       if (leg.index !== last) { last = leg.index; since = s.t; seen++; }
-      // After a turn the aircraft may need a minute and a half to settle.
-      if (s.t - since > 90) off = Math.max(off, Math.abs(lnav.trackOf(s.flight, leg).xtk));
+      // After a turn the aircraft may need a minute and a half to settle (longer when it flies slower).
+      if (s.t - since > (90 * 250) / climbSpd(aircraft)) off = Math.max(off, Math.abs(lnav.trackOf(s.flight, leg).xtk));
       return leg.index === legs.length - 1 && lnav.trackOf(s.flight, leg).toGo < 1;
     });
     useSim.setState({ timeScale: 1 });
@@ -233,7 +237,7 @@ for (const aircraft of AIRCRAFT_IDS.filter((a) => !only || a === only)) {
   const legs = lnav.activeLegs(getSimState().fms);
   const target = legs[getSimState().fms.activeLeg + 1];
   fgc({ lat: a320 ? 'HDG' : 'NAV' });
-  for (const k of a320 ? ['DIR', 'L3', 'R6'] : ['DIR', 'L2', 'EXEC']) sim().cdu(k);
+  for (const k of DIRECT_KEYS[PROFILES[aircraft].fms.kind]) sim().cdu(k);
   check(getSimState().fgc.lat === 'NAV' && lnav.activeLeg(getSimState().fms).to.ident === target.ident, `DIR: ${target.ident} is the active waypoint`);
   run(40);
   const f1 = getSimState().flight;

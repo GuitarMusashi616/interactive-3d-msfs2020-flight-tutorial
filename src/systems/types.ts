@@ -121,6 +121,40 @@ export interface TurbopropState {
   torque: number[];
 }
 
+/** Single-engine turboprop electrics (TBM 930): crash lever, SOURCE and GENERATOR selectors. */
+export interface SourceElecState {
+  /** Crash lever (generator / source cut-off) up = normal. */
+  crashBar: boolean;
+  /** SOURCE selector: 0 OFF, 1 BATT, 2 GPU. */
+  source: number;
+  /** GENERATOR selector: 0 OFF, 1 MAIN, 2 ST-BY. */
+  gen: number;
+  /** A ground power unit is connected (at the stand, until the aircraft moves). */
+  gpuAvail: boolean;
+}
+
+/** Single-engine PT6A engine controls (TBM 930, its own module `pt6` in tbm930/sim.ts): starter, ignition, fuel pumps and selector, propeller. */
+export interface Pt6State {
+  /** STARTER switch on (it drops out by itself once the engine is running). */
+  starter: boolean;
+  /** IGNITION selector: 0 OFF, 1 AUTO, 2 ON. */
+  ignition: number;
+  /** AUX BP (auxiliary fuel boost pump) selector: 0 OFF, 1 AUTO, 2 ON. */
+  auxBp: number;
+  /** FUEL SEL: automatic tank switching (else MAN). */
+  fuelAuto: boolean;
+  /** Inertial separator (ice protection of the engine air intake) on. */
+  inertSep: boolean;
+  /** AP / TRIMS master switch on. */
+  apTrims: boolean;
+  /** BLEED selector: 0 OFF, 1 AUTO, 2 MAX DIFF. */
+  bleed: number;
+  /** Propeller speed (rpm). */
+  np: number;
+  /** Fuel flow (US gal/h). */
+  ff: number;
+}
+
 /** One section per system module; an aircraft has only the sections of its modules. */
 export interface SysState {
   power?: PowerState;
@@ -135,7 +169,10 @@ export interface SysState {
   ecam?: EcamState;
   map?: MapState;
   trp?: TrpState;
+  srcElec?: SourceElecState;
   turboprop?: TurbopropState;
+  /** The TBM 930's own engine module (tbm930/sim.ts). */
+  pt6?: Pt6State;
 }
 export type SysKey = keyof SysState;
 

@@ -90,7 +90,8 @@ with the aircraft's own.
   condition and propeller levers, starter, auto-ignition, generators, autofeather; the King Air).
 - **Family modules:** `fadecEngines`, `airbusGuidance` and `ecam` (`airbus/systems.ts`). The CJ4
   engines are in `cj4/sim.ts`. `fadecEngines` takes `startButtons` for a manual start (the A310).
-- **Aircraft modules:** the A310's thrust rating panel (`a310/systems.ts`, section `trp`).
+- **Aircraft modules:** the A310's thrust rating panel (`a310/systems.ts`, section `trp`); the TBM 930's
+  PT6A engine (`pt6Engine` in `tbm930/sim.ts`, section `pt6`) and its source / generator electrics (section `srcElec`).
 
 State sections are typed in `SysState`, and readable settings in `SysSettings` (`src/systems/types.ts`).
 An aircraft has only its own modules' sections, so shared code reads them with `?.`.
@@ -107,13 +108,16 @@ modules.
   - `unit.ts`: scratchpad and page helpers, `pressFms` / `renderFms` / `initialFms`
   - `types.ts`: `FmsState`, `CDU_KEYS`, the `FmsFrontEnd` interface
 - **Front ends** implement `FmsFrontEnd`: `key` (their section of `FmsState`), `init`, `press`,
-  `render`, `keyboard`, the pop-out `pad`, and `scratchBox`. There are three today:
+  `render`, `keyboard`, the pop-out `pad`, and `scratchBox`. There are four today:
   - `cj4/cdu.ts` (`WT_CDU`, section `fms.wt`)
   - `airbus/mcdu.ts` (`AIRBUS_MCDU`, section `fms.mcdu`), used by the A320, the A380 and the A310. The A380's MFD
     is a different *view* of the same MCDU (`a380/mfd.ts`), not a separate front end.
   - `kingair/g3x.ts` (`G3X`, section `fms.g3x`): the King Air's G3X Touch flight plan pane on the MFD.
     Its touch rows are the line-select keys L1–R6 (no MOD / EXEC); `kingair/layout.ts` places them, and
     the cockpit lays invisible `TOUCH_*` click boxes over them (`addParts`).
+  - `tbm930/gtc.ts` (`GTC`, section `fms.gtc`): the G3000 touch controller. Its touch buttons are the
+    line-select keys L1–R6 and its keypad the usual key names; `tbm930/layout.ts` places them on the
+    screen, and the cockpit lays invisible `GEN_GTC_*` click boxes over them (`addParts`).
 - `profile.fms.kind` and `fms.startPage` stay in the profile, because the placeholder state needs them
   before the aircraft's code has loaded.
 
@@ -238,7 +242,7 @@ transcoded in workers (BC7 on desktop, ASTC / ETC2 on phones), and meshopt is de
 - **What `check-controls` enforces** (it runs in `npm test`):
   - overlays resolve (known family, base and step ids), and no overlay entry merely repeats its base
   - every family control is used by some aircraft, and every family base is extended by some aircraft
-  - every control's `nodes` exist in `assets-local/<id>/node-names.txt` (click boxes a cockpit's `addParts` generates are exempt: the A380's `MFD_CPT_LSK*`, the King Air's `TOUCH_*`)
+  - every control's `nodes` exist in `assets-local/<id>/node-names.txt` (click boxes a cockpit's `addParts` generates are exempt: the A380's `MFD_CPT_LSK*`, the King Air's `TOUCH_*`, the TBM's `GEN_*`)
   - step targets and frames are known controls; CDU steps have valid key tokens and an `expect`
   - `expect` / `set` paths start with a known state section; procedure `order` values are unique
   - the two code rules above (id checks, static imports)
@@ -283,8 +287,8 @@ transcoded in workers (BC7 on desktop, ASTC / ETC2 on phones), and meshopt is de
 
 ## How to add a new plane
 
-The next three are the **King Air 350i**, the **TBM 930** and the **A310-300**. All three are installed
-in the MSFS 2020 install on D:. Under WSL, the install root is `/mnt/d/MSFS 2020`. Official packages are
+The King Air 350i, the TBM 930 and the A310-300 were added this way (the table below records where their
+models came from). All three are installed in the MSFS 2020 install on D:. Under WSL, the install root is `/mnt/d/MSFS 2020`. Official packages are
 in `Updates/Official/Steam/`, add-ons in `Updates/Community/`.
 
 | Aircraft | Package(s), most specific first | Models found |
@@ -293,7 +297,7 @@ in `Updates/Official/Steam/`, add-ons in `Updates/Community/`.
 | TBM 930 | `workingtitle-aircraft-tbm930-enhanced/…/Asobo_TBM930` (panel overlay), then `asobo-aircraft-tbm930/SimObjects/Airplanes/Asobo_TBM930` | `model/TBM930_interior_LOD00.gltf`, `model/TBM930_LOD00.gltf` |
 | A310-300 | `microsoft-aircraft-a310-300/SimObjects/Airplanes/microsoft_a310_300` | `model.Interior/A310_INTERIOR_LOD01.gltf` (LODs start at 01); the exterior is only in livery folders such as `model.aviatorsclub/A310_EXTERIOR_LOD1.gltf` |
 
-Suggested ids: `kingair`, `tbm930`, `a310` (lowercase letters and digits only: the import checks
+Their ids are `kingair`, `tbm930`, `a310` (lowercase letters and digits only: the import checks
 assume `[a-z0-9]+`).
 
 ### 1. Convert the models
@@ -433,8 +437,10 @@ assume `[a-z0-9]+`).
   - per-aircraft shadow direction and matching the sky's sun
   - shadows could move into High (~5–10 % cost)
 - **Systems:** autoflight and flight controls are family action tables, not modules. The CJ4 and Airbus
-  engines are separate family modules, not one `turbofan` module.
-- **FMS:** `CDU_KEYS` is one list for every unit (and duplicated in `check-controls`). The WT CDU's empty
+  engines are separate family modules, not one `turbofan` module. The TBM 930's PT6A (`tbm930/sim.ts`,
+  section `pt6`) predates the shared `turboprop` module the King Air uses and is not built on it yet.
+- **FMS:** `CDU_KEYS` is one list for every unit (and duplicated in `check-controls`). `sim-snapshot`'s
+  `FMS_SECTIONS` lists only `wt` and `mcdu`, so the G3X / GTC sections are hashed inside `fms`. The WT CDU's empty
   weight is in its state section rather than `CJ4_PERF`. Scratchpad rules and messages stay per front
   end.
 - **Data:**

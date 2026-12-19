@@ -8,6 +8,7 @@ import type { AircraftId } from '../aircraft/ids';
 import type { WtFms } from '../aircraft/cj4/cdu';
 import type { McduFms } from '../aircraft/airbus/mcdu';
 import type { G3xFms } from '../aircraft/kingair/g3x';
+import type { GtcFms } from '../aircraft/tbm930/gtc';
 
 export interface AltConstraint {
   ft: number;
@@ -46,6 +47,7 @@ export interface FmsSections {
   wt?: WtFms;
   mcdu?: McduFms;
   g3x?: G3xFms;
+  gtc?: GtcFms;
 }
 
 export interface FmsState extends FmsSections {
@@ -93,6 +95,8 @@ export const CDU_KEYS = [
   'INIT', 'PROG', 'DATA', 'RADNAV', 'FUELPRED', 'SECFPLN', 'ATCCOMM', 'MENU', 'AIRPORT', 'UP', 'DOWN', 'OVFY',
   // Garmin G3X Touch (King Air)
   'PROC',
+  // Garmin touch controller (GTC): on-screen ENTER / BACK / HOME, and the PFD mode key
+  'ENT', 'BACK', 'HOME', 'PFDHOME',
 ] as const;
 export type CduKey = (typeof CDU_KEYS)[number];
 

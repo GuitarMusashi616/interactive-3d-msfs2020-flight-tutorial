@@ -1,0 +1,158 @@
+{
+  "id": "taxi",
+  "title": "Before taxi & taxi",
+  "phase": "Ground",
+  "order": 4,
+  "summary": "Pitot heat, flaps and trim for takeoff, autopilot power, then taxi to runway {depRwy}.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general TBM 930 practice; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, speeds, torques and all numbers are illustrative examples. Use the in-sim checklist and the TBM 930 Pilot's Operating Handbook as the reference.",
+  "steps": [
+    {
+      "id": "pitot",
+      "title": "PITOT heat on",
+      "instruction": "Switch PITOT L and PITOT R heat on.",
+      "targets": [
+        "ice.pitot_l",
+        "ice.pitot_r"
+      ],
+      "match": "all",
+      "expect": {
+        "pitot.0": true,
+        "pitot.1": true
+      },
+      "why": "Ice on the pitot probes would freeze the airspeed indications."
+    },
+    {
+      "id": "flaps",
+      "title": "Flaps TO",
+      "instruction": "Set the flap lever to TO.",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 10
+      },
+      "why": "Takeoff flaps shorten the takeoff run."
+    },
+    {
+      "id": "trim",
+      "title": "Trim for takeoff",
+      "instruction": "Set the pitch trim to the TO mark.",
+      "targets": [
+        "trim_switch"
+      ],
+      "expect": {
+        "trim": "TO"
+      },
+      "why": "A wrong trim makes the rotation heavy or abrupt."
+    },
+    {
+      "id": "aptrims",
+      "title": "AP / TRIMS ON",
+      "instruction": "Switch AP / TRIMS on (overhead panel).",
+      "targets": [
+        "ap.trims"
+      ],
+      "expect": {
+        "sys.pt6.apTrims": true
+      },
+      "why": "Powers the autopilot servos and the electric trims."
+    },
+    {
+      "id": "fd",
+      "title": "Flight director on",
+      "instruction": "Press FD on the autopilot panel.",
+      "targets": [
+        "ap.fd1"
+      ],
+      "expect": {
+        "fgc.fd": true
+      },
+      "set": {
+        "fgc.lat": "TO",
+        "fgc.vert": "TO"
+      },
+      "why": "On the ground the flight director comes up in takeoff mode (TO / TO)."
+    },
+    {
+      "id": "taxi_light",
+      "title": "TAXI light on",
+      "instruction": "Set the landing / taxi light switch to TAXI.",
+      "targets": [
+        "lights.taxi_ldg"
+      ],
+      "expect": {
+        "lights.taxi": true
+      },
+      "why": "Lights the taxiway ahead and shows others you are moving."
+    },
+    {
+      "id": "flt_idle",
+      "title": "Power lever to FLT IDLE",
+      "instruction": "Move the power lever forward to FLT IDLE.",
+      "targets": [
+        "throttle_l"
+      ],
+      "expect": {
+        "levers.0": 3
+      },
+      "why": "Out of the start gate the propeller leaves feather and pulls: the TBM taxis on idle power."
+    },
+    {
+      "id": "brake_off",
+      "title": "Parking brake off",
+      "instruction": "Release the parking brake.",
+      "targets": [
+        "parking_brake"
+      ],
+      "expect": {
+        "parkBrake": false
+      },
+      "why": "Ready to taxi."
+    },
+    {
+      "id": "roll",
+      "title": "Start rolling",
+      "kind": "check",
+      "instruction": "The aircraft starts to roll: steer with the rudder pedals (Q / E) and keep the speed low.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "fly": true,
+      "view": "outside",
+      "expect": {
+        "flight.gs": {
+          "min": 5
+        }
+      },
+      "set": {
+        "parkBrake": false,
+        "flight.ias": 8,
+        "flight.gs": 8
+      },
+      "why": "Taxi at a walking pace; check the brakes as you start rolling."
+    },
+    {
+      "id": "taxi",
+      "title": "Taxi to the runway",
+      "kind": "check",
+      "instruction": "Taxi to runway {depRwy} and line up.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "fly": true,
+      "view": "outside",
+      "expect": {
+        "taxi.linedUp": true
+      },
+      "set": {
+        "parkBrake": false,
+        "flight.lat": "{lineLat}",
+        "flight.lon": "{lineLon}",
+        "flight.hdg": "{lineHdg}",
+        "flight.ias": 0,
+        "flight.gs": 0
+      },
+      "why": "Follow the taxi line; the step completes when you are lined up."
+    }
+  ]
+}

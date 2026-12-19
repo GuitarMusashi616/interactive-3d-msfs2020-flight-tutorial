@@ -6,11 +6,17 @@ import { getSimState, power, type SimState } from '../sim/sim';
 import { registry } from '../scene/registry';
 import { audio, type ClickKind } from './engine';
 
+/** The engines of each side: [left, right]. A single engine (on the centreline) is both. */
+function sides<T>(list: T[]): [T[], T[]] {
+  const n = list.length;
+  return [list.slice(0, Math.ceil(n / 2)), list.slice(Math.floor(n / 2))];
+}
+
 /** Mean of an engine value per side: [left engines, right engines]. */
 function side(s: SimState, k: 'n1' | 'n2'): [number, number] {
-  const half = s.eng.length / 2;
-  const mean = (from: number) => s.eng.slice(from, from + half).reduce((t, e) => t + e[k], 0) / half;
-  return [mean(0), mean(half)];
+  const mean = (es: SimState['eng']) => es.reduce((t, e) => t + e[k], 0) / es.length;
+  const [l, r] = sides(s.eng);
+  return [mean(l), mean(r)];
 }
 
 /** Which sound a cockpit control makes when operated. */
@@ -142,7 +148,7 @@ export function AudioDriver() {
         powered: lit,
         gearDown: s.gear === 'DOWN',
         speedbrake: s.speedbrake,
-        igniting: [s.eng.some((e, i) => i < s.eng.length / 2 && e.starting && e.ign), s.eng.some((e, i) => i >= s.eng.length / 2 && e.starting && e.ign)],
+        igniting: sides(s.eng).map((es) => es.some((e) => e.starting && e.ign)) as [boolean, boolean],
         outside: registry.outside,
       });
       if (prev && prev !== s) events(prev, s);

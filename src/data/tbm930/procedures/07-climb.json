@@ -1,0 +1,140 @@
+{
+  "id": "climb",
+  "title": "Climb with the autopilot",
+  "phase": "Departure",
+  "order": 7,
+  "start": "climb",
+  "summary": "Heading, altitude and FLC with the autopilot, then NAV on the flight plan.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general TBM 930 practice; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, speeds, torques and all numbers are illustrative examples. Use the in-sim checklist and the TBM 930 Pilot's Operating Handbook as the reference.",
+  "steps": [
+    {
+      "id": "hdg_set",
+      "title": "Heading {vectorHdg3}°",
+      "instruction": "Turn the HDG knob to {vectorHdg3}°.",
+      "targets": [
+        "hdg_knob"
+      ],
+      "expect": {
+        "fgc.hdgBug": "{vectorHdg}"
+      },
+      "why": "Example vector from departure control."
+    },
+    {
+      "id": "hdg_mode",
+      "title": "HDG mode",
+      "instruction": "Press HDG.",
+      "targets": [
+        "ap.hdg"
+      ],
+      "expect": {
+        "fgc.lat": "HDG"
+      },
+      "why": "The flight director follows the heading bug."
+    },
+    {
+      "id": "alt_set",
+      "title": "Altitude {climbAltText}",
+      "instruction": "Set the ALT SEL knob to {climbAltText}.",
+      "targets": [
+        "ap.alt_knob"
+      ],
+      "expect": {
+        "fgc.altSel": "{climbAlt}"
+      },
+      "why": "The cleared altitude: the autopilot will level off there."
+    },
+    {
+      "id": "flc",
+      "title": "FLC mode",
+      "instruction": "Press FLC.",
+      "targets": [
+        "ap.flc"
+      ],
+      "expect": {
+        "fgc.vert": "FLC"
+      },
+      "why": "Climbs at a constant speed with the power you set."
+    },
+    {
+      "id": "spd",
+      "title": "Climb speed 130 kt",
+      "instruction": "Turn the UP / DN wheel to set 130 kt.",
+      "targets": [
+        "ap.vs_wheel"
+      ],
+      "expect": {
+        "fgc.spd": 130
+      },
+      "why": "In FLC the wheel sets the speed reference. 130 kt is an example climb speed near VY."
+    },
+    {
+      "id": "ap",
+      "title": "Autopilot on",
+      "instruction": "Press AP.",
+      "targets": [
+        "ap.ap_engage"
+      ],
+      "expect": {
+        "fgc.ap": true
+      },
+      "why": "The autopilot flies the selected modes."
+    },
+    {
+      "id": "nav",
+      "title": "NAV mode",
+      "instruction": "Press NAV.",
+      "targets": [
+        "ap.nav"
+      ],
+      "expect": {
+        "fgc.lat": "NAV"
+      },
+      "why": "Follows the flight plan from here (GPS on the PFD)."
+    },
+    {
+      "id": "level",
+      "title": "Level off",
+      "kind": "check",
+      "instruction": "The autopilot levels off at {climbAltText} (ALT).",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fgc.vert": "ALT",
+        "flight.alt": {
+          "min": "{climbAltMin}"
+        }
+      },
+      "set": {
+        "flight.alt": "{climbAlt}",
+        "fgc.holdAlt": "{climbAlt}",
+        "flight.vs": 0
+      },
+      "why": "Selected altitude captured."
+    },
+    {
+      "id": "alt_crz",
+      "title": "Cruise altitude",
+      "instruction": "Set the ALT SEL knob to {crzText}.",
+      "targets": [
+        "ap.alt_knob"
+      ],
+      "expect": {
+        "fgc.altSel": "{crzAlt}"
+      },
+      "why": "Cleared to the cruise altitude."
+    },
+    {
+      "id": "flc2",
+      "title": "FLC again",
+      "instruction": "Press FLC to resume the climb.",
+      "targets": [
+        "ap.flc"
+      ],
+      "expect": {
+        "fgc.vert": "FLC"
+      },
+      "why": "Climbs at the reference speed to {crzText}."
+    }
+  ]
+}

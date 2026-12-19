@@ -1,0 +1,97 @@
+{
+  "id": "before-takeoff",
+  "title": "Before takeoff",
+  "phase": "Departure",
+  "order": 5,
+  "start": "runway",
+  "summary": "Set the altitude and heading, check the speed bugs and the flight director, lights on.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general TBM 930 practice; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, speeds, torques and all numbers are illustrative examples. Use the in-sim checklist and the TBM 930 Pilot's Operating Handbook as the reference.",
+  "steps": [
+    {
+      "id": "alt",
+      "title": "Initial altitude",
+      "instruction": "Set the ALT SEL knob to {initAltText}.",
+      "targets": [
+        "ap.alt_knob"
+      ],
+      "expect": {
+        "fgc.altSel": "{initAlt}"
+      },
+      "why": "The first altitude of the {sid} departure: the flight director levels off there."
+    },
+    {
+      "id": "hdg",
+      "title": "Heading bug",
+      "instruction": "Set the heading bug to the runway heading, {depHdg3}°.",
+      "targets": [
+        "hdg_knob"
+      ],
+      "expect": {
+        "fgc.hdgBug": "{depHdg}"
+      },
+      "why": "Ready for heading mode after takeoff."
+    },
+    {
+      "id": "bugs",
+      "title": "Speed bugs",
+      "kind": "check",
+      "instruction": "Check the takeoff speed bugs (VR, VX, VY) on the PFD airspeed tape.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fms.gtc.toBugs": true
+      },
+      "why": "You will rotate at VR and climb at VX / VY."
+    },
+    {
+      "id": "fma",
+      "title": "Flight director TO / TO",
+      "kind": "check",
+      "instruction": "Check the PFD shows TO / TO on the flight director.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fgc.lat": "TO",
+        "fgc.vert": "TO"
+      },
+      "why": "The takeoff attitude is shown by the command bars."
+    },
+    {
+      "id": "inert",
+      "title": "INERT SEP on",
+      "instruction": "Switch the inertial separator on.",
+      "targets": [
+        "ice.inert_sep"
+      ],
+      "expect": {
+        "sys.pt6.inertSep": true
+      },
+      "why": "Example practice here: it keeps runway debris and moisture out of the engine intake for the takeoff."
+    },
+    {
+      "id": "landing",
+      "title": "LANDING light on",
+      "instruction": "Set the landing / taxi light switch to LDG.",
+      "targets": [
+        "lights.taxi_ldg"
+      ],
+      "expect": {
+        "lights.landing": true
+      },
+      "why": "Makes you visible on the runway and the departure."
+    },
+    {
+      "id": "final",
+      "title": "Final check",
+      "kind": "check",
+      "instruction": "Doors closed, flaps TO, trim TO, fuel selector AUTO, no CAS messages.",
+      "frame": [
+        "display.pfd1",
+        "display.mfd1"
+      ],
+      "why": "A last look before adding takeoff power."
+    }
+  ]
+}

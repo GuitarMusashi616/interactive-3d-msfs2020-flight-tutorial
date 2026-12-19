@@ -12,6 +12,7 @@ export type ScreenId =
   | 'cdu1'
   | 'cdu2'
   | 'stby'
+  | 'stby2'
   | 'fcu'
   | 'baro1'
   | 'baro2'

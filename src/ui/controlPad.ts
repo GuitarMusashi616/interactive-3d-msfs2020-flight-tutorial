@@ -28,7 +28,8 @@ export interface PadSpec {
 export const isAdjustable = (id?: string): id is string => !!id && (RCLICK_CONTROLS.has(id) || WHEEL_CONTROLS.has(id));
 
 export function groupOf(id: string): string[] {
-  if (id.startsWith('throttle_')) return ['throttle_l', 'throttle_r'];
+  // The throttles this aircraft has (a single-engine aircraft has only throttle_l).
+  if (id.startsWith('throttle_')) return ['throttle_l', 'throttle_r'].filter((t) => t in DATA.controls);
   if (id.startsWith('adirs.')) return ['adirs.1', 'adirs.2', 'adirs.3'];
   return [id];
 }

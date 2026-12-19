@@ -38,6 +38,7 @@ const CDU_KEYS = new Set([
   'CLR', 'DIV', 'DOT', 'SP', 'PLUSMINUS', 'MFDADV', 'MFDDATA', 'DSPLMENU', 'BRTDIM',
   'INIT', 'PROG', 'DATA', 'RADNAV', 'FUELPRED', 'SECFPLN', 'ATCCOMM', 'MENU', 'AIRPORT', 'UP', 'DOWN', 'OVFY',
   'PROC',
+  'ENT', 'BACK', 'HOME', 'PFDHOME',
 ]);
 const SECTIONS = new Set([
   'sys', 'lights', 'eng', 'levers', 'flaps', 'gear', 'parkBrake', 'speedbrake', 'pitot', 'trim', 'fgc', 'flight', 'fms', 'yokeHidden',
@@ -69,9 +70,9 @@ const names = fs.existsSync(namesFile) ? new Set(fs.readFileSync(namesFile, 'utf
 if (!names) console.warn(`assets-local/${aircraft}/node-names.txt not found: run \`npm run setup-assets -- --aircraft ${aircraft}\` to check node names.`);
 let cduControls = 0;
 for (const [id, c] of Object.entries(controls)) {
-  // Click boxes the app generates (the A380 MFD's MFD_CPT_LSK*, touch-screen fields named TOUCH_*: see
-  // the aircraft's cockpit.ts addParts) are not model nodes.
-  const missing = names ? c.nodes.filter((n) => !names.has(n) && !/^MFD_CPT_LSK\d_[LR]$|^TOUCH_[A-Z0-9_]+$/.test(n)) : [];
+  // Click boxes the app generates (the A380 MFD's MFD_CPT_LSK*; touch-screen fields of a cockpit's
+  // addParts, named TOUCH_* on the King Air and GEN_* on the TBM 930) are not model nodes.
+  const missing = names ? c.nodes.filter((n) => !names.has(n) && !/^MFD_CPT_LSK\d_[LR]$|^TOUCH_[A-Z0-9_]+$|^GEN_/.test(n)) : [];
   if (missing.length) bad(`${id}: node(s) not in model: ${missing.join(', ')}`);
   else if (id.startsWith('cdu.')) cduControls++;
   else if (!quiet) console.log(`✓ ${id.padEnd(18)} ${c.nodes.join(', ')}`);

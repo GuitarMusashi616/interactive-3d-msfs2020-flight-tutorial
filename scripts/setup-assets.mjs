@@ -89,6 +89,16 @@ const AIRCRAFT = {
     /** Keep only interior meshes forward of this glTF Z (metres): the cockpit, not the 180-seat cabin. */
     keepForwardOfZ: 10.6,
   },
+  tbm930: {
+    title: 'Daher TBM 930',
+    dirs: [
+      'workingtitle-aircraft-tbm930-enhanced/SimObjects/Airplanes/Asobo_TBM930',
+      'asobo-aircraft-tbm930/SimObjects/Airplanes/Asobo_TBM930',
+    ],
+    cockpit: { folder: 'model', file: (lod) => `TBM930_interior_LOD${lod}.gltf`, lod: '00' },
+    exterior: { folder: 'model', file: (lod) => `TBM930_LOD${lod}.gltf`, lod: '00' },
+    textureFolders: ['TEXTURE'],
+  },
   a380: {
     title: 'Airbus A380X (FlyByWire)',
     dirs: ['flybywire-aircraft-a380-842/SimObjects/AirPlanes/FlyByWire_A380_842'],
@@ -691,8 +701,13 @@ for (const id of ids) {
   const xyz = nums((pilotBlock.match(/InitialXyz\s*=\s*([^\n;]+)/i) || [, '0,0,0'])[1]);
   const pbh = nums((pilotBlock.match(/InitialPbh\s*=\s*([^\n;]+)/i) || [, '0,0,0'])[1]);
   const FT = 0.3048;
+  // The eyepoint is relative to the reference datum, which flight_model.cfg may place away from the
+  // model origin (reference_datum_position, feet: longitudinal, lateral, vertical; the TBM 930's is 16.2 ft aft).
+  const fmFile = dirs.map((d) => path.join(d, 'flight_model.cfg')).find((f) => fs.existsSync(f));
+  const datumMatch = fmFile && fs.readFileSync(fmFile, 'utf8').match(/^\s*reference_datum_position\s*=\s*([^;\n]+)/im);
+  const datum = datumMatch ? nums(datumMatch[1]) : [0, 0, 0];
   // The source is left-handed (x = right); the exported glTF mirrors lateral so the captain's seat is +X.
-  const eye = [-(eyeFt[1] * FT + xyz[0]), eyeFt[2] * FT + xyz[1], eyeFt[0] * FT + xyz[2]];
+  const eye = [-((eyeFt[1] + datum[1]) * FT + xyz[0]), (eyeFt[2] + datum[2]) * FT + xyz[1], (eyeFt[0] + datum[0]) * FT + xyz[2]];
   const meta = {
     aircraft: id,
     title: ac.title,

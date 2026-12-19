@@ -1,0 +1,154 @@
+{
+  "id": "approach",
+  "title": "ILS approach",
+  "phase": "Arrival",
+  "order": 10,
+  "start": "approach",
+  "summary": "Tune the ILS, switch the CDI to LOC1, arm the approach, configure for landing.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general TBM 930 practice; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, speeds, torques and all numbers are illustrative examples. Use the in-sim checklist and the TBM 930 Pilot's Operating Handbook as the reference.",
+  "steps": [
+    {
+      "id": "navcom",
+      "title": "NAV/COM",
+      "kind": "cdu",
+      "instruction": "Touch HOME, then NAV/COM.",
+      "targets": [
+        "cdu.home",
+        "cdu.r2"
+      ],
+      "keys": [
+        "HOME",
+        "R2"
+      ],
+      "expect": {
+        "fms.page": "TUN"
+      },
+      "why": "Radio tuning on the touch controller."
+    },
+    {
+      "id": "tune",
+      "title": "Tune {ilsIdent}",
+      "kind": "cdu",
+      "instruction": "Type {ilsFreq}, then touch NAV1.",
+      "targets": [
+        "cdu.l2"
+      ],
+      "keys": [
+        "{ilsFreq}",
+        "L2"
+      ],
+      "expect": {
+        "fms.nav1": "{ilsFreq}"
+      },
+      "why": "The ILS frequency of runway {arrRwy}."
+    },
+    {
+      "id": "navsrc",
+      "title": "CDI to LOC1",
+      "instruction": "Press the NAV SRC softkey under the PFD until the CDI shows LOC1.",
+      "targets": [
+        "pfd.nav_src"
+      ],
+      "expect": {
+        "fgc.navSource": "LOC1"
+      },
+      "why": "The autopilot can only capture the localizer with the CDI on LOC1."
+    },
+    {
+      "id": "appr",
+      "title": "Arm APR",
+      "instruction": "Press APR.",
+      "targets": [
+        "ap.appr"
+      ],
+      "expect": {
+        "fgc.appr": true
+      },
+      "why": "Arms the localizer and the glideslope."
+    },
+    {
+      "id": "loc",
+      "title": "Localizer captured",
+      "kind": "check",
+      "instruction": "The PFD shows LOC in green.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fgc.lat": "LOC"
+      },
+      "why": "The autopilot turns onto the final course."
+    },
+    {
+      "id": "flaps_to",
+      "title": "Flaps TO",
+      "instruction": "Set the flaps to TO (below 178 kt).",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 10
+      },
+      "why": "First stage of flaps for the approach."
+    },
+    {
+      "id": "gs",
+      "title": "Glideslope captured",
+      "kind": "check",
+      "instruction": "The PFD shows GS in green.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fgc.vert": "GS"
+      },
+      "why": "The autopilot descends on the glideslope."
+    },
+    {
+      "id": "gear",
+      "title": "Gear DOWN",
+      "instruction": "Move the gear lever DOWN.",
+      "targets": [
+        "gear_lever"
+      ],
+      "expect": {
+        "gear": "DOWN"
+      },
+      "why": "Three green lights before landing."
+    },
+    {
+      "id": "flaps_ldg",
+      "title": "Flaps LDG",
+      "instruction": "Set the flaps to LDG (below 122 kt).",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 34
+      },
+      "why": "Full flaps for the landing."
+    },
+    {
+      "id": "missed",
+      "title": "Missed approach altitude",
+      "instruction": "Set the ALT SEL knob to {cfAlt} ft.",
+      "targets": [
+        "ap.alt_knob"
+      ],
+      "expect": {
+        "fgc.altSel": "{cfAlt}"
+      },
+      "why": "Ready for a go-around."
+    },
+    {
+      "id": "speed",
+      "title": "Approach speed",
+      "kind": "check",
+      "instruction": "Reduce the power to fly VAPP on the glideslope.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "why": "A stable speed on final makes the landing."
+    }
+  ]
+}

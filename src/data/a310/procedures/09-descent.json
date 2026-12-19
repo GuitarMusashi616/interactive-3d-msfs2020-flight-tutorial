@@ -1,0 +1,26 @@
+{
+  "extends": "airbus/09-descent",
+  "summary": "Set the clearance altitude and let the FMS fly the PROFILE descent to the approach constraints.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A310 practice (iniBuilds A310-300 in flight simulator); for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds A310 documentation and the aircraft checklist as the reference.",
+  "steps": {
+    "change": {
+      "push": {
+        "title": "PROFILE",
+        "instruction": "Press PROFILE on the FCU: the descent is flown on the FMS profile from the top of descent.",
+        "targets": [
+          "fcu.profile"
+        ]
+      },
+      "tod": {
+        "instruction": "The descent begins at T/D (the arrow on the ND, {todBeforeNm} NM before {iaf}: about {todDescentNm} NM or {todDescentMin} min from the start of this lesson). There the EADI shows THR IDLE | PROFILE DES."
+      },
+      "spd": {
+        "instruction": "Below 10,000 ft the PROFILE speed reduces to 250 kt. If you need to slow down more, use the speed brakes (right-click the lever)."
+      },
+      "ls": {
+        "title": "ILS pushbutton",
+        "instruction": "Press ILS on the EFIS control panel: the ILS deviation scales appear on the EADI."
+      }
+    }
+  }
+}

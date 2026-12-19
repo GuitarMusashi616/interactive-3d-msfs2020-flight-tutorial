@@ -1,9 +1,10 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# Interactive 3D flight tutorial: CJ4, A320neo and A380 cockpit trainer
+# Interactive 3D flight tutorial: CJ4, A320neo, A380 and A310 cockpit trainer
 
-A 3D cockpit rehearsal trainer for three aircraft: the
-**Cessna Citation CJ4**, the **Airbus A320neo V2 (iniBuilds)** and the **Airbus A380X (FlyByWire)**. It renders the real virtual cockpit
+A 3D cockpit rehearsal trainer for four aircraft: the
+**Cessna Citation CJ4**, the **Airbus A320neo V2 (iniBuilds)**, the **Airbus A380X (FlyByWire)** and the
+**Airbus A310-300 (iniBuilds)**. It renders the real virtual cockpit
 from local aircraft models, then walks you through a whole flight step by step, between any two airports
 you pick. It highlights each control, explains how to operate it, checks that you click the right one,
 and plays synthesized cockpit sounds.
@@ -30,7 +31,7 @@ Ctrl+C.
 - To try a branch: `git switch <branch>` before `npm install`.
 - To use it from a phone on the same network: `npm run dev -- --host`, then open the "Network" address it prints.
 - Faster start-up, without the development tools: `npm run build`, then `npm run preview` (<http://localhost:4173>).
-- "No plane found"? Check that `assets-local/cj4/meta.json`, `assets-local/a320/meta.json` and `assets-local/a380/meta.json` exist; `git checkout -- assets-local`
+- "No plane found"? Check that `assets-local/cj4/meta.json`, `assets-local/a320/meta.json`, `assets-local/a380/meta.json` and `assets-local/a310/meta.json` exist; `git checkout -- assets-local`
   brings them back.
 
 ## Live version (GitHub Pages)
@@ -70,9 +71,9 @@ Options for the asset step:
 
 ```bash
 npm run setup-assets -- --source "/path/to/flight-simulator"
-npm run setup-assets -- --aircraft a320                    # one aircraft only (cj4 | a320 | a380 | all)
+npm run setup-assets -- --aircraft a320                    # one aircraft only (cj4 | a320 | a380 | a310 | all)
 npm run setup-assets -- --lod 1                            # lighter cockpit model (LOD00 is the default)
-npm run setup-assets -- --ext-lod 1                        # exterior LOD (CJ4 and A380 default 00, A320 default 02)
+npm run setup-assets -- --ext-lod 1                        # exterior LOD (CJ4 and A380 default 00, A320 default 02, A310 1)
 npm run setup-assets -- --texture-sets 1k,2k               # texture sets to build (default 1k,2k,4k)
 npm run setup-assets -- --uastc-data                       # normal / occlusion-roughness-metal maps as UASTC (sharper, ~5× larger)
 npm run setup-assets -- --no-exterior                      # cockpit only (no ✈ Outside view)
@@ -82,7 +83,9 @@ An aircraft that is not installed is skipped. The A320 needs the base `microsoft
 the iniBuilds V2 update (`microsoft-aircraft-a320neo-enhanced`) is used on top of it when present. The A380 is the
 FlyByWire community package (`flybywire-aircraft-a380-842`, in `Community` or `Updates/Community`). Its cockpit and
 exterior are big: their `.bin` files are split into parts under 64 MB, and normals are stored compactly, so every file
-stays well below GitHub's 100 MB limit.
+stays well below GitHub's 100 MB limit. The A310-300 is the iniBuilds aircraft in the sim's base package
+(`microsoft-aircraft-a310-300`): its cockpit LODs start at 01, and its exterior exists only in the livery folders
+(the Airbus house livery, `model.Pax` with `texture.Airbus`, is used).
 
 Other scripts:
 
@@ -110,14 +113,14 @@ Other scripts:
 The **☰** button (or the route link under the panel title) opens the setup menu. It also opens by itself
 on the first visit.
 
-- **Aircraft**: CJ4, A320neo or A380. A card is greyed out until `setup-assets` has converted that aircraft.
+- **Aircraft**: CJ4, A320neo, A380 or A310. A card is greyed out until `setup-assets` has converted that aircraft.
 - **From / To**: 22 built-in airports (KJFK, KBOS, KLAX, KSFO, KORD, KATL, KDEN, KSEA, KMIA, CYYZ, EGLL, LFPG,
   EHAM, EDDF, LEMD, and in Alaska PANC Anchorage, PAFA Fairbanks, PAJN Juneau, PAKT Ketchikan, PABE Bethel,
   PAOM Nome, PABR Utqiagvik), with a departure and an arrival runway each ("Auto" picks the one best aligned with
   the route). The route must be at least 100 NM and within the aircraft's range (CJ4 2,000 NM,
-  A320 3,400 NM, A380 8,000 NM).
+  A320 3,400 NM, A380 8,000 NM, A310 4,800 NM).
 - **Cruise level**: from 6,000 ft up to what the route length allows (at most FL450 for the CJ4, FL390 for
-  the A320 and FL430 for the A380).
+  the A320, FL430 for the A380 and FL410 for the A310).
 - **Sound**: see [Sound](#sound).
 
 **Start flight** reloads the cockpit and restarts the lessons for the new aircraft and route. Your choice is
@@ -176,6 +179,22 @@ The A380 follows the same Airbus flow, with its differences:
 | 10 | ILS approach | AUTO BRK selector to LO |
 | 11 | Landing | reversers on the inner engines only |
 | 12 | After landing & shutdown | four ENG MASTER switches, then APU and all four batteries off (cold & dark) |
+
+The A310 is an Airbus of the first generation: control columns instead of sidesticks, no fly-by-wire, an FCU
+with PROFILE, LVL/CH, HDG SEL and NAV pushbuttons, a thrust rating panel (TRP), CRT EFIS (EADI / EHSI) and
+ECAM, and electromechanical engine gauges. It follows the Airbus flow with these differences:
+
+| # | Procedure | Differences from the A320 |
+|---|---|---|
+| 1 | Cold & dark → power up | three batteries, IRS (not ADIRS) to NAV |
+| 2 | MCDU setup | INIT page 2 for the weights, TAKE OFF page without FLAPS/THS (the slats / flaps lever sets them) |
+| 3 | Engine start | manual start: start selector to START, ENG START pushbutton (start valve), fuel lever ON above 15 % N2 |
+| 4 | Before taxi & taxi | slats / flaps 15/15 |
+| 5 | Before takeoff | TRP: FLX TO and the TEMP knob; NAV pushbutton armed for after takeoff |
+| 6–7 | Takeoff, climb | control column; AP 1 CMD, PROFILE pushbutton for the climb |
+| 9 | Descent | PROFILE pushbutton |
+| 10 | ILS approach | LAND pushbutton; slats / flaps 15/0, 15/15, 15/20, 30/40 |
+| 12 | After landing & shutdown | fuel levers off, three batteries off |
 
 Picking a procedure (or a step in the list) **fast-forwards** the aircraft: every earlier step is applied
 in order from cold & dark, then the procedure's start position is set. So the FMS route, V-speeds,
@@ -395,6 +414,14 @@ four engines on the E/WD and the SD ENG / ELEC / BLEED pages. The captain's **MF
 of MFD tabs; the real MFD is a cursor screen driven by the KCCU trackball, so here its six field rows on each side are
 click areas over the screen. Typing goes through the **KCCU** keys on the pedestal (or the pop-out and the keyboard).
 
+A310 (iniBuilds): **EADI** (attitude, flight director, speed scale, mode annunciations ATS / pitch / roll / AP-FD
+status), **EHSI** (the Airbus ND drawing), two **ECAM** CRTs (left: warnings and the T.O / LDG memos; right: the
+system pages), both **MCDUs**, the **FCU** windows (SPD, HDG, ALT, V/S, and the EFIS panel windows), the
+**engine gauge** counters, the **TRP** display (thrust limit mode, FLX temperature, N1 limit), the fuel quantity
+and the IRS display. The A310 model shares the Airbus family systems through settings (its FADEC engine module
+runs a manual start with START pushbuttons); the TRP and the FCU / control-column actions are its own
+([`a310/`](src/aircraft/a310)).
+
 [`src/sim/sim.ts`](src/sim/sim.ts), with each aircraft's model ([`cj4/sim.ts`](src/aircraft/cj4/sim.ts), and
 [`airbus/sim.ts`](src/aircraft/airbus/sim.ts) with the [A320](src/aircraft/a320/sim.ts) and [A380](src/aircraft/a380/sim.ts)
 settings), is a small state model. CJ4: electrics, lights, engines (start sequence,
@@ -486,7 +513,7 @@ The app checks for `assets-local/<aircraft>/meta.json` to know which aircraft ar
 Vite serves `assets-local/` at `/assets-local/` in dev and preview.
 
 **What is committed.** The models and the 1k and 2k texture sets are in the repository (about 7 + 36 + 44 MB of 1k
-and 21 + 86 + 143 MB of 2k textures for the CJ4, A320 and A380); `tex-4k/` is in `.gitignore` and built locally with
+and 21 + 86 + 143 + 39 MB of 2k textures for the CJ4, A320, A380 and A310); `tex-4k/` is in `.gitignore` and built locally with
 `npm run setup-assets` (it would add several hundred MB to every clone). The hosted build publishes only the
 committed sets (`HOSTED_TEXTURE_SETS` in `vite.config.ts`).
 

@@ -1,0 +1,43 @@
+{
+  "extends": "airbus/10-approach",
+  "summary": "Arm LAND, capture localizer and glideslope and configure for landing step by step.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A310 practice (iniBuilds A310-300 in flight simulator); for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds A310 documentation and the aircraft checklist as the reference.",
+  "steps": {
+    "change": {
+      "ls": {
+        "title": "ILS on",
+        "instruction": "Check the ILS pushbutton is on (ILS scales on the EADI); press it if not."
+      },
+      "appr": {
+        "title": "LAND pushbutton",
+        "instruction": "Press LAND on the FCU: LAND and G/S armed on the EADI.",
+        "targets": [
+          "fcu.land"
+        ],
+        "why": "LAND arms both the localizer and the glideslope, and lets the autopilots fly the approach down to the runway."
+      },
+      "flaps1": {
+        "title": "Slats / flaps 15/0",
+        "instruction": "At the minimum clean speed, set the SLATS/FLAPS lever to 15/0 (left-click)."
+      },
+      "loc": {
+        "instruction": "Watch LAND* then LAND on the EADI as the localizer is captured."
+      },
+      "flaps2": {
+        "title": "Slats / flaps 15/15",
+        "instruction": "Set 15/15."
+      },
+      "flaps3": {
+        "title": "Slats / flaps 15/20",
+        "instruction": "Set 15/20."
+      },
+      "flapsfull": {
+        "title": "Slats / flaps 30/40",
+        "instruction": "Set 30/40, the landing setting."
+      },
+      "stable": {
+        "instruction": "Check: on the localizer and glideslope, slats / flaps 30/40, gear down, speed VAPP. “Landing checklist complete.”"
+      }
+    }
+  }
+}

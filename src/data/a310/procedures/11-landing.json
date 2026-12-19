@@ -1,0 +1,18 @@
+{
+  "extends": "airbus/11-landing",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A310 practice (iniBuilds A310-300 in flight simulator); for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds A310 documentation and the aircraft checklist as the reference.",
+  "steps": {
+    "change": {
+      "disc": {
+        "instruction": "Press the AP disconnect button on the control wheel (cavalry charge).",
+        "why": "Most landings are flown by hand from here. (With both autopilots in CMD the A310 can also land itself.)"
+      },
+      "idle": {
+        "why": "The autothrottle would bring the levers back by itself; at “RETARD” the pilot makes sure they are at idle."
+      },
+      "rev": {
+        "instruction": "Pull both reverse levers to REV (right-click the thrust levers once from IDLE)."
+      }
+    }
+  }
+}

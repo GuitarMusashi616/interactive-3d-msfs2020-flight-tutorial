@@ -1,0 +1,1085 @@
+{
+  "$comment": "Trainer control id -> glTF node names in the iniBuilds A310-300 interior (the sim base package), found from the node / animation names and their positions in the model. A click on any listed node (or any of its child meshes) counts as that control. The first node is used to frame the camera and place the label. Controls the Airbus family does not have (TRP, PROFILE, LVL/CH, start pushbuttons, control wheel…) are the A310's own.",
+  "extends": "airbus",
+  "controls": {
+    "elec.bat1": {
+      "location": "at the aft end of the overhead, on the ELEC panel: the row of three battery pushbuttons, BAT 1 is the left one",
+      "nodes": [
+        "BATT_1"
+      ]
+    },
+    "elec.bat2": {
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). OFF legend = off.",
+      "location": "on the ELEC panel of the overhead: the middle one of the three battery pushbuttons",
+      "nodes": [
+        "BATT_2"
+      ]
+    },
+    "elec.bat3": {
+      "label": "BAT 3 pushbutton",
+      "panel": "Overhead panel",
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). OFF legend = off.",
+      "location": "on the ELEC panel of the overhead: the right one of the three battery pushbuttons",
+      "nodes": [
+        "BATT_3"
+      ]
+    },
+    "elec.ext_pwr": {
+      "location": "on the ELEC panel of the overhead, in the generator row: the pushbutton between GEN 2 and APU GEN, AVAIL when ground power is connected",
+      "nodes": [
+        "EXT_PWR"
+      ]
+    },
+    "elec.apu_gen": {
+      "location": "on the ELEC panel of the overhead, in the generator row, between EXT PWR and GEN 1",
+      "nodes": [
+        "APU_GEN"
+      ]
+    },
+    "elec.gen1": {
+      "location": "on the ELEC panel of the overhead: the left end of the generator row",
+      "nodes": [
+        "GEN_1"
+      ]
+    },
+    "elec.gen2": {
+      "location": "on the ELEC panel of the overhead: the right end of the generator row",
+      "nodes": [
+        "GEN_2"
+      ]
+    },
+    "apu.master": {
+      "label": "APU MASTER switch",
+      "instructions": "Click to switch ON / OFF.",
+      "location": "at the front edge of the overhead, in the middle: the APU panel, the MASTER switch is the toggle above the START pushbutton",
+      "nodes": [
+        "APU_MasterSwitch"
+      ]
+    },
+    "apu.start": {
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). ON while starting; the AVAIL light beside it comes on when the APU is ready.",
+      "location": "at the front edge of the overhead, in the middle (APU panel): the START pushbutton, with the AVAIL light on its right",
+      "nodes": [
+        "APU_START"
+      ]
+    },
+    "apu.bleed": {
+      "label": "APU BLEED switch",
+      "instructions": "Click to switch ON / OFF. ON supplies APU bleed air for the packs and the engine starters.",
+      "location": "on the AIR panel at the right front of the overhead: the APU BLEED switch",
+      "nodes": [
+        "APU_BleedSwitch"
+      ]
+    },
+    "adirs.1": {
+      "label": "IRS 1 mode selector",
+      "location": "at the very aft end of the overhead: the three IRS mode selectors (OFF / NAV / ATT), IRS 1 is the left one",
+      "nodes": [
+        "NAVATTLEFT"
+      ]
+    },
+    "adirs.2": {
+      "label": "IRS 2 mode selector",
+      "location": "at the very aft end of the overhead: the three IRS mode selectors (OFF / NAV / ATT), IRS 2 is the right one",
+      "nodes": [
+        "NAVATTRIGHT"
+      ]
+    },
+    "adirs.3": {
+      "label": "IRS 3 mode selector",
+      "location": "at the very aft end of the overhead: the three IRS mode selectors (OFF / NAV / ATT), IRS 3 is the centre one",
+      "nodes": [
+        "NAVATTCTR"
+      ]
+    },
+    "air.pack1": {
+      "label": "PACK 1 valve pushbutton",
+      "location": "on the AIR panel at the right of the overhead: the left of the two PACK valve pushbuttons",
+      "nodes": [
+        "PACK_1_VALVE"
+      ]
+    },
+    "air.pack2": {
+      "label": "PACK 2 valve pushbutton",
+      "location": "on the AIR panel at the right of the overhead: the right of the two PACK valve pushbuttons",
+      "nodes": [
+        "PACK_2_VALVE"
+      ]
+    },
+    "ice.probe": {
+      "label": "PROBE HEAT pushbuttons",
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). The trainer switches the captain, standby and first officer probes together.",
+      "location": "on the overhead, right of centre: the PROBE HEAT pushbuttons (CAPT, STBY, F/O)",
+      "nodes": [
+        "CAPT_HEAT",
+        "FO_HEAT",
+        "STBY_HEAT"
+      ]
+    },
+    "lights.strobe": {
+      "location": "in the row of light switches at the front edge of the overhead, left of the middle: STROBE, beside BEACON",
+      "nodes": [
+        "StrobeSwitch"
+      ]
+    },
+    "lights.beacon": {
+      "location": "in the row of light switches at the front edge of the overhead: BEACON, between the RWY TURN OFF and STROBE switches",
+      "nodes": [
+        "BeaconSwitch"
+      ]
+    },
+    "lights.wing": {
+      "location": "in the lower row of light switches at the front edge of the overhead: WING, the right-most",
+      "nodes": [
+        "WingLightSwitch"
+      ]
+    },
+    "lights.nav": {
+      "label": "NAV light switch",
+      "location": "in the upper row of light switches at the front edge of the overhead: NAV, the right-most",
+      "nodes": [
+        "Navlight_Switch"
+      ]
+    },
+    "lights.rwy_turnoff": {
+      "location": "in the row of light switches at the front edge of the overhead: the two RWY TURN OFF switches",
+      "nodes": [
+        "RWY_TOFF_L",
+        "RWY_TOFF_R"
+      ]
+    },
+    "lights.land": {
+      "location": "in the lower row of light switches at the front edge of the overhead: the two LAND switches (RETRACT / OFF / ON)",
+      "nodes": [
+        "LandingLeftSwitch",
+        "LandingRightSwitch"
+      ]
+    },
+    "lights.nose": {
+      "location": "in the lower row of light switches at the front edge of the overhead: NOSE, left of the LAND switches",
+      "nodes": [
+        "NoseLightSwitch"
+      ]
+    },
+    "lights.seatbelt": {
+      "location": "at the front edge of the overhead, left of the light switches: the SIGNS panel, SEAT BELTS is the upper switch",
+      "nodes": [
+        "SeatBelt"
+      ]
+    },
+    "eng.mode": {
+      "label": "ENG start selector",
+      "panel": "Overhead panel",
+      "instructions": "Left-click: turn right (towards START). Right-click: turn left (towards CRANK). Or scroll. (CRANK / OFF / START.)",
+      "location": "at the front edge of the overhead, in the middle: the ENG START panel, the rotary start selector between the two START pushbuttons",
+      "nodes": [
+        "IGNITION_KNOB"
+      ]
+    },
+    "eng.start1": {
+      "label": "ENG 1 START pushbutton",
+      "panel": "Overhead panel",
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). It opens the start valve (ON lights); the valve closes by itself when the engine runs.",
+      "location": "on the ENG START panel at the front edge of the overhead: the left START pushbutton",
+      "nodes": [
+        "ENG_1_START"
+      ]
+    },
+    "eng.start2": {
+      "label": "ENG 2 START pushbutton",
+      "panel": "Overhead panel",
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). It opens the start valve (ON lights); the valve closes by itself when the engine runs.",
+      "location": "on the ENG START panel at the front edge of the overhead: the right START pushbutton",
+      "nodes": [
+        "ENG_2_START"
+      ]
+    },
+    "eng.master1": {
+      "label": "ENG 1 fuel lever",
+      "instructions": "Click to move ON / OFF (the lever is pulled up over its stop).",
+      "location": "on the centre pedestal, behind the thrust levers: the left of the two engine fuel levers",
+      "nodes": [
+        "ENG1_CUTOFF"
+      ]
+    },
+    "eng.master2": {
+      "label": "ENG 2 fuel lever",
+      "instructions": "Click to move ON / OFF (the lever is pulled up over its stop).",
+      "location": "on the centre pedestal, behind the thrust levers: the right of the two engine fuel levers",
+      "nodes": [
+        "ENG2_CUTOFF"
+      ]
+    },
+    "throttle_l": {
+      "instructions": "Both levers move together. Left-click: forward one step (IDLE → CL → FLX/MCT → TO/GA, the limits of the thrust rating panel). Right-click: back one step (and from IDLE to reverse on the ground). Or scroll over the lever. Shift + scroll moves in small steps; hold Alt to move only this lever.",
+      "location": "on the centre pedestal: the left thrust lever (the reverse lever is on its front)",
+      "nodes": [
+        "THROTTLE_ENG1_1",
+        "Throttle_Eng1"
+      ]
+    },
+    "throttle_r": {
+      "instructions": "Both levers move together. Left-click: forward one step (IDLE → CL → FLX/MCT → TO/GA, the limits of the thrust rating panel). Right-click: back one step (and from IDLE to reverse on the ground). Or scroll over the lever. Shift + scroll moves in small steps; hold Alt to move only this lever.",
+      "location": "on the centre pedestal: the right thrust lever",
+      "nodes": [
+        "THROTTLE_ENG2_1",
+        "Throttle_Eng2"
+      ]
+    },
+    "flaps_lever": {
+      "label": "SLATS/FLAPS lever",
+      "instructions": "Left-click: one step down (0 → 15/0 → 15/15 → 15/20 → 30/40). Right-click: one step up. Or scroll.",
+      "location": "on the right side of the centre pedestal: the SLATS/FLAPS lever",
+      "nodes": [
+        "FLAP_LEVER",
+        "FLAP_LEVER001_m"
+      ]
+    },
+    "speedbrake": {
+      "location": "on the left side of the centre pedestal: the SPEED BRAKE lever",
+      "nodes": [
+        "SPEEDBRAKE_LEVER_m",
+        "SPEEDBRAKE_BOTTOM_1"
+      ]
+    },
+    "parking_brake": {
+      "location": "on the centre pedestal, behind the fuel levers: the PARK BRK handle",
+      "nodes": [
+        "PARKINGBRAKE"
+      ]
+    },
+    "gear_lever": {
+      "location": "on the main instrument panel, right of the centre: the landing gear lever with its wheel-shaped knob",
+      "nodes": [
+        "GEAR_LEVER"
+      ]
+    },
+    "autobrake.lo": {
+      "location": "on the centre instrument panel, left of the engine gauges: the bottom AUTO BRK pushbutton (LO)",
+      "nodes": [
+        "AUTO_BRK_LO"
+      ]
+    },
+    "autobrake.med": {
+      "location": "on the centre instrument panel, left of the engine gauges: the middle AUTO BRK pushbutton (MED)",
+      "nodes": [
+        "AUTO_BRK_MID"
+      ]
+    },
+    "autobrake.max": {
+      "location": "on the centre instrument panel, left of the engine gauges: the top AUTO BRK pushbutton (MAX)",
+      "nodes": [
+        "AUTO_BRK_MAX"
+      ]
+    },
+    "yoke": {
+      "label": "Captain control wheel",
+      "panel": "Main instrument panel",
+      "instructions": "Left-click: pull 10° (nose up). Right-click: push 10°. Scroll: turn the wheel (bank). Keyboard: W / S pitch, A / D roll.",
+      "location": "in front of the captain: the control column and its wheel",
+      "nodes": [
+        "CPT_YOKE",
+        "CPT_CONTROL_COLUMN"
+      ]
+    },
+    "ap.disc": {
+      "label": "AP disconnect button (control wheel)",
+      "panel": "Main instrument panel",
+      "instructions": "Click to disconnect the autopilot (press twice to silence the warning).",
+      "location": "on the captain's control wheel, left horn: the red AP disconnect button",
+      "nodes": [
+        "CPT_AP_DISCO"
+      ]
+    },
+    "warn.master_caution": {
+      "location": "on the glareshield in front of the captain: the amber MASTER CAUTION light",
+      "nodes": [
+        "MASTER_CAUTION_CPT"
+      ]
+    },
+    "warn.master_warning": {
+      "location": "on the glareshield in front of the captain: the red MASTER WARNING light",
+      "nodes": [
+        "MASTER_WARNING_CPT"
+      ]
+    },
+    "fcu.spd": {
+      "label": "SPD/MACH knob",
+      "instructions": "Scroll to turn (Shift = bigger steps): the autothrottle then holds that speed. Left-click: select the speed in the window.",
+      "location": "on the FCU in the middle of the glareshield: the SPD/MACH knob under the speed window, left part of the FCU",
+      "nodes": [
+        "SPEED_KNOB",
+        "SPEED_KNOB_PUSH"
+      ]
+    },
+    "fcu.profile": {
+      "label": "PROFILE pushbutton",
+      "panel": "FCU (glareshield)",
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). PROFILE: the FMS flies the climb, cruise and descent profile and its speeds.",
+      "location": "on the FCU: the PROFILE pushbutton, between the speed and the altitude knobs",
+      "nodes": [
+        "PROFILE_Button"
+      ]
+    },
+    "fcu.hdg": {
+      "instructions": "Scroll to turn (Shift = 10° steps). Left-click: one degree right, right-click: one degree left.",
+      "location": "on the FCU in the middle of the glareshield: the HDG knob under the heading window",
+      "nodes": [
+        "HEADING_KNOB",
+        "HEADING_KNOB_PUSH"
+      ]
+    },
+    "fcu.hdg_sel": {
+      "label": "HDG SEL pushbutton",
+      "panel": "FCU (glareshield)",
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). The aircraft turns to the heading in the window.",
+      "location": "on the FCU, below the HDG knob: the HDG SEL pushbutton",
+      "nodes": [
+        "HDGSEL_Button"
+      ]
+    },
+    "fcu.nav": {
+      "label": "NAV pushbutton",
+      "panel": "FCU (glareshield)",
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). NAV: the aircraft follows the FMS flight plan (armed on the ground).",
+      "location": "on the FCU, left of the HDG SEL pushbutton: NAV",
+      "nodes": [
+        "NAV_Button"
+      ]
+    },
+    "fcu.alt": {
+      "instructions": "Scroll to turn (Shift = 1,000 ft steps). Left-click: +100 ft, right-click: -100 ft. Then choose how to get there: PROFILE, LVL/CH or V/S.",
+      "location": "on the FCU: the ALT knob under the altitude window",
+      "nodes": [
+        "ALT_KNOB",
+        "ALT_KNOB_PUSH"
+      ]
+    },
+    "fcu.lvlch": {
+      "label": "LVL/CH pushbutton",
+      "panel": "FCU (glareshield)",
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). Level change: climb or idle thrust, the speed held with the pitch.",
+      "location": "on the FCU, below the ALT knob: the LVL/CH (level change) pushbutton",
+      "nodes": [
+        "LVLCH_Button"
+      ]
+    },
+    "fcu.alt_hld": {
+      "label": "ALT HLD pushbutton",
+      "panel": "FCU (glareshield)",
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). Holds the present altitude.",
+      "location": "on the FCU, right of LVL/CH: the ALT HLD pushbutton",
+      "nodes": [
+        "ALTHLD_Button"
+      ]
+    },
+    "fcu.vs": {
+      "label": "V/S wheel",
+      "instructions": "Scroll to turn (down = climb, up = descend, like the real thumbwheel). Left-click: +100 ft/min, right-click: -100 ft/min.",
+      "location": "on the FCU, right part: the V/S wheel under the V/S window",
+      "nodes": [
+        "VS_KNOB",
+        "VS_KNOB_PUSH"
+      ]
+    },
+    "fcu.vs_mode": {
+      "label": "V/S pushbutton",
+      "panel": "FCU (glareshield)",
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). Holds the present vertical speed; the V/S wheel changes it.",
+      "location": "on the FCU, below the V/S wheel: the V/S pushbutton",
+      "nodes": [
+        "VL_Button"
+      ]
+    },
+    "fcu.ap1": {
+      "label": "AP 1 CMD switch",
+      "instructions": "Click to engage (CMD) or disengage the autopilot.",
+      "location": "on the right part of the FCU: the AP 1 CMD lever (left of the pair)",
+      "nodes": [
+        "AP_Switch_1"
+      ]
+    },
+    "fcu.ap2": {
+      "label": "AP 2 CMD switch",
+      "instructions": "Click to engage (CMD) or disengage the autopilot.",
+      "location": "on the right part of the FCU: the AP 2 CMD lever (right of the pair)",
+      "nodes": [
+        "AP_Switch_2"
+      ]
+    },
+    "fcu.athr": {
+      "location": "on the FCU, left part: the A/THR pushbutton under the speed knob",
+      "nodes": [
+        "ATHR_Button"
+      ]
+    },
+    "fcu.land": {
+      "label": "LAND pushbutton",
+      "panel": "FCU (glareshield)",
+      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). Arms the localizer and the glideslope for the ILS approach.",
+      "location": "on the FCU, right part: the LAND pushbutton",
+      "nodes": [
+        "LAND_Button"
+      ]
+    },
+    "fcu.spd_mach": {
+      "location": "on the FCU, beside the speed window: the SPD/MACH changeover pushbutton",
+      "nodes": [
+        "SPDMACH"
+      ]
+    },
+    "efis.fd": {
+      "label": "FD switch",
+      "instructions": "Click to switch the flight director ON / OFF.",
+      "location": "on the captain's EFIS control panel (left end of the glareshield): the FD switch at its right edge",
+      "nodes": [
+        "CPT_FLT_DIR"
+      ]
+    },
+    "efis.ls": {
+      "label": "ILS switch",
+      "instructions": "Click to show / hide the ILS deviation scales on the EADI (and the ILS on the EHSI).",
+      "location": "on the captain's EFIS control panel: the ILS switch below the FD switch",
+      "nodes": [
+        "CPT_VOR"
+      ]
+    },
+    "efis.nd_mode": {
+      "label": "EHSI mode selector",
+      "location": "on the captain's EFIS control panel: the EHSI mode selector (right knob)",
+      "nodes": [
+        "EFIS_Mode_CPT"
+      ]
+    },
+    "efis.nd_range": {
+      "label": "EHSI range selector",
+      "location": "on the captain's EFIS control panel: the EHSI range selector (left knob)",
+      "nodes": [
+        "EFIS_Range_CPT"
+      ]
+    },
+    "efis.baro": {
+      "label": "Altimeter BARO knob",
+      "panel": "Main instrument panel",
+      "instructions": "Scroll to set QNH. Left-click: QNH, right-click: STD.",
+      "location": "on the captain's main panel: the knob of the altimeter, right of the EADI",
+      "nodes": [
+        "CPT_ALTIMETER_KNOB"
+      ]
+    },
+    "ecam.eng": {
+      "instructions": "Click to show this system page on the right ECAM (click again to go back to automatic).",
+      "location": "on the ECAM control panel at the front of the centre pedestal, behind the MCDUs: top row, right",
+      "nodes": [
+        "ECAM_ENG"
+      ]
+    },
+    "ecam.apu": {
+      "instructions": "Click to show this system page on the right ECAM (click again to go back to automatic).",
+      "location": "on the ECAM control panel at the front of the centre pedestal, behind the MCDUs: bottom row, right",
+      "nodes": [
+        "ECAM_APU"
+      ]
+    },
+    "ecam.wheel": {
+      "instructions": "Click to show this system page on the right ECAM (click again to go back to automatic).",
+      "location": "on the ECAM control panel at the front of the centre pedestal, behind the MCDUs: bottom row, left",
+      "nodes": [
+        "ECAM_WHEEL"
+      ]
+    },
+    "ecam.door": {
+      "instructions": "Click to show this system page on the right ECAM (click again to go back to automatic).",
+      "location": "on the ECAM control panel at the front of the centre pedestal, behind the MCDUs: bottom row, second from the left",
+      "nodes": [
+        "ECAM_DOOR"
+      ]
+    },
+    "ecam.elec": {
+      "label": "ECAM ELEC AC page key",
+      "instructions": "Click to show this system page on the right ECAM (click again to go back to automatic).",
+      "location": "on the ECAM control panel at the front of the centre pedestal, behind the MCDUs: top row, second from the left",
+      "nodes": [
+        "ECAM_AC"
+      ]
+    },
+    "ecam.fuel": {
+      "instructions": "Click to show this system page on the right ECAM (click again to go back to automatic).",
+      "location": "on the ECAM control panel at the front of the centre pedestal, behind the MCDUs: middle row, left",
+      "nodes": [
+        "ECAM_FUEL"
+      ]
+    },
+    "ecam.bleed": {
+      "instructions": "Click to show this system page on the right ECAM (click again to go back to automatic).",
+      "location": "on the ECAM control panel at the front of the centre pedestal, behind the MCDUs: middle row, right",
+      "nodes": [
+        "ECAM_BLEED"
+      ]
+    },
+    "ecam.fctl": {
+      "instructions": "Click to show this system page on the right ECAM (click again to go back to automatic).",
+      "location": "on the ECAM control panel at the front of the centre pedestal, behind the MCDUs: bottom row, third from the left",
+      "nodes": [
+        "ECAM_FCTL"
+      ]
+    },
+    "ecam.hyd": {
+      "instructions": "Click to show this system page on the right ECAM (click again to go back to automatic).",
+      "location": "on the ECAM control panel at the front of the centre pedestal, behind the MCDUs: top row, third from the left",
+      "nodes": [
+        "ECAM_HYD"
+      ]
+    },
+    "ecam.sts": {
+      "instructions": "Click to show this system page on the right ECAM (click again to go back to automatic).",
+      "location": "on the ECAM control panel (pedestal): STS, right column, middle",
+      "nodes": [
+        "ECAM_STS"
+      ]
+    },
+    "ecam.clr": {
+      "location": "on the ECAM control panel (pedestal): CLR, right column, top",
+      "nodes": [
+        "ECAM_CLR"
+      ]
+    },
+    "ecam.to_config": {
+      "panel": "Centre pedestal",
+      "location": "on the centre pedestal, left side behind the speed brake lever: the T.O CONFIG test pushbutton",
+      "nodes": [
+        "TO_CONFIG_TEST"
+      ]
+    },
+    "trp.toga": {
+      "label": "TRP TO/GA pushbutton",
+      "panel": "Thrust rating panel (centre panel)",
+      "instructions": "Click to select this thrust limit (the pushbutton lights).",
+      "location": "on the thrust rating panel (TRP), left of the engine gauges on the centre panel: the TO/GA pushbutton, top row, right",
+      "nodes": [
+        "TRP_TOGA"
+      ]
+    },
+    "trp.flx": {
+      "label": "TRP FLX TO pushbutton",
+      "panel": "Thrust rating panel (centre panel)",
+      "instructions": "Click to select this thrust limit (the pushbutton lights).",
+      "location": "on the thrust rating panel (TRP), left of the engine gauges on the centre panel: the FLX TO pushbutton, bottom row, middle",
+      "nodes": [
+        "TRP_FLEXTO"
+      ]
+    },
+    "trp.mct": {
+      "label": "TRP MCT pushbutton",
+      "panel": "Thrust rating panel (centre panel)",
+      "instructions": "Click to select this thrust limit (the pushbutton lights).",
+      "location": "on the thrust rating panel (TRP), left of the engine gauges on the centre panel: the MCT pushbutton, top row, second from the right",
+      "nodes": [
+        "TRP_MCT"
+      ]
+    },
+    "trp.cl": {
+      "label": "TRP CL pushbutton",
+      "panel": "Thrust rating panel (centre panel)",
+      "instructions": "Click to select this thrust limit (the pushbutton lights).",
+      "location": "on the thrust rating panel (TRP), left of the engine gauges on the centre panel: the CL pushbutton, top row, second from the left",
+      "nodes": [
+        "TRP_CL"
+      ]
+    },
+    "trp.cr": {
+      "label": "TRP CR pushbutton",
+      "panel": "Thrust rating panel (centre panel)",
+      "instructions": "Click to select this thrust limit (the pushbutton lights).",
+      "location": "on the thrust rating panel (TRP), left of the engine gauges on the centre panel: the CR pushbutton, top row, left",
+      "nodes": [
+        "TRP_CR"
+      ]
+    },
+    "trp.auto": {
+      "label": "TRP AUTO pushbutton",
+      "panel": "Thrust rating panel (centre panel)",
+      "instructions": "Click to select this thrust limit (the pushbutton lights).",
+      "location": "on the thrust rating panel (TRP), left of the engine gauges on the centre panel: the AUTO pushbutton, bottom row, right",
+      "nodes": [
+        "TRP_AUTO"
+      ]
+    },
+    "trp.flex_temp": {
+      "label": "TRP TEMP knob",
+      "panel": "Thrust rating panel (centre panel)",
+      "instructions": "Scroll to set the flexible takeoff temperature (Shift = 5 °C steps). Left-click: +1 °C, right-click: -1 °C.",
+      "location": "on the thrust rating panel (TRP): the TEMP knob at its bottom left",
+      "nodes": [
+        "FLEX_TEMP"
+      ]
+    },
+    "display.pfd1": {
+      "label": "Captain EADI",
+      "instructions": "A display: nothing to click, just read it. The A310 EADI: attitude, flight director, speed scale and the FMA on top.",
+      "location": "the upper screen in front of the captain",
+      "nodes": [
+        "ND_CAPT003"
+      ]
+    },
+    "display.nd1": {
+      "label": "Captain EHSI",
+      "location": "the lower screen in front of the captain",
+      "nodes": [
+        "ND_CAPT002"
+      ]
+    },
+    "display.ewd": {
+      "label": "Left ECAM (warnings / memo)",
+      "location": "the left of the two ECAM screens in the middle of the main panel",
+      "nodes": [
+        "ECAM_CAPT002"
+      ]
+    },
+    "display.sd": {
+      "label": "Right ECAM (system pages)",
+      "location": "the right of the two ECAM screens in the middle of the main panel",
+      "nodes": [
+        "ECAM_FO006"
+      ]
+    },
+    "display.fcu": {
+      "location": "the four windows of the FCU in the middle of the glareshield",
+      "nodes": [
+        "LCD_Speed",
+        "LCD_HDG_SEL",
+        "LCD_ALT_SEL",
+        "LCD_VS_Sel"
+      ]
+    },
+    "display.eng": {
+      "label": "Engine gauges",
+      "panel": "Main instrument panel",
+      "instructions": "Gauges: nothing to click, just read them.",
+      "location": "the column of engine gauges in the middle of the main panel (N1, EGT, N2, fuel flow from the top; engine 1 left)",
+      "nodes": [
+        "LCD_Engine_Gauges"
+      ]
+    },
+    "display.trp": {
+      "label": "TRP display",
+      "panel": "Thrust rating panel (centre panel)",
+      "instructions": "A display: nothing to click, just read it (TEMP, the thrust limit and its N1).",
+      "location": "the window of the thrust rating panel, left of the engine gauges",
+      "nodes": [
+        "TCS_GLASS003"
+      ]
+    },
+    "display.pfd2": {
+      "label": "First officer EADI",
+      "location": "the upper screen in front of the first officer",
+      "nodes": [
+        "ND_FO003"
+      ]
+    },
+    "display.nd2": {
+      "label": "First officer EHSI",
+      "location": "the lower screen in front of the first officer",
+      "nodes": [
+        "ND_FO002"
+      ]
+    },
+    "cdu.screen": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "FMS1_SCREEN"
+      ]
+    },
+    "cdu.l1": {
+      "location": "beside the MCDU screen, left side, row 1",
+      "nodes": [
+        "PUSH_MCDUL_L1"
+      ]
+    },
+    "cdu.l2": {
+      "location": "beside the MCDU screen, left side, row 2",
+      "nodes": [
+        "PUSH_MCDUL_L2"
+      ]
+    },
+    "cdu.l3": {
+      "location": "beside the MCDU screen, left side, row 3",
+      "nodes": [
+        "PUSH_MCDUL_L3"
+      ]
+    },
+    "cdu.l4": {
+      "location": "beside the MCDU screen, left side, row 4",
+      "nodes": [
+        "PUSH_MCDUL_L4"
+      ]
+    },
+    "cdu.l5": {
+      "location": "beside the MCDU screen, left side, row 5",
+      "nodes": [
+        "PUSH_MCDUL_L5"
+      ]
+    },
+    "cdu.l6": {
+      "location": "beside the MCDU screen, left side, row 6",
+      "nodes": [
+        "PUSH_MCDUL_L6"
+      ]
+    },
+    "cdu.r1": {
+      "location": "beside the MCDU screen, right side, row 1",
+      "nodes": [
+        "PUSH_MCDUL_R1"
+      ]
+    },
+    "cdu.r2": {
+      "location": "beside the MCDU screen, right side, row 2",
+      "nodes": [
+        "PUSH_MCDUL_R2"
+      ]
+    },
+    "cdu.r3": {
+      "location": "beside the MCDU screen, right side, row 3",
+      "nodes": [
+        "PUSH_MCDUL_R3"
+      ]
+    },
+    "cdu.r4": {
+      "location": "beside the MCDU screen, right side, row 4",
+      "nodes": [
+        "PUSH_MCDUL_R4"
+      ]
+    },
+    "cdu.r5": {
+      "location": "beside the MCDU screen, right side, row 5",
+      "nodes": [
+        "PUSH_MCDUL_R5"
+      ]
+    },
+    "cdu.r6": {
+      "location": "beside the MCDU screen, right side, row 6",
+      "nodes": [
+        "PUSH_MCDUL_R6"
+      ]
+    },
+    "cdu.a": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_A"
+      ]
+    },
+    "cdu.b": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_B"
+      ]
+    },
+    "cdu.c": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_C"
+      ]
+    },
+    "cdu.d": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_D"
+      ]
+    },
+    "cdu.e": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_E"
+      ]
+    },
+    "cdu.f": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_F"
+      ]
+    },
+    "cdu.g": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_G"
+      ]
+    },
+    "cdu.h": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_H"
+      ]
+    },
+    "cdu.i": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_I"
+      ]
+    },
+    "cdu.j": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_J"
+      ]
+    },
+    "cdu.k": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_K"
+      ]
+    },
+    "cdu.l": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_L"
+      ]
+    },
+    "cdu.m": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_M"
+      ]
+    },
+    "cdu.n": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_N"
+      ]
+    },
+    "cdu.o": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_O"
+      ]
+    },
+    "cdu.p": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_P"
+      ]
+    },
+    "cdu.q": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_Q"
+      ]
+    },
+    "cdu.r": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_R"
+      ]
+    },
+    "cdu.s": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_S"
+      ]
+    },
+    "cdu.t": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_T"
+      ]
+    },
+    "cdu.u": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_U"
+      ]
+    },
+    "cdu.v": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_V"
+      ]
+    },
+    "cdu.w": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_W"
+      ]
+    },
+    "cdu.x": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_X"
+      ]
+    },
+    "cdu.y": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_Y"
+      ]
+    },
+    "cdu.z": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_Z"
+      ]
+    },
+    "cdu.0": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_0"
+      ]
+    },
+    "cdu.1": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_1"
+      ]
+    },
+    "cdu.2": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_2"
+      ]
+    },
+    "cdu.3": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_3"
+      ]
+    },
+    "cdu.4": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_4"
+      ]
+    },
+    "cdu.5": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_5"
+      ]
+    },
+    "cdu.6": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_6"
+      ]
+    },
+    "cdu.7": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_7"
+      ]
+    },
+    "cdu.8": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_8"
+      ]
+    },
+    "cdu.9": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_9"
+      ]
+    },
+    "cdu.clr": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_CLR"
+      ]
+    },
+    "cdu.div": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_SLASH"
+      ]
+    },
+    "cdu.sp": {
+      "label": "MCDU BLANK (space) key",
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_BLANK"
+      ]
+    },
+    "cdu.dot": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_DECIMAL"
+      ]
+    },
+    "cdu.plusminus": {
+      "label": "MCDU − key",
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_MINUS"
+      ]
+    },
+    "cdu.dir": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_DIR"
+      ]
+    },
+    "cdu.prog": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_PROG"
+      ]
+    },
+    "cdu.perf": {
+      "label": "MCDU TO/APPR key",
+      "instructions": "Click the key (the takeoff / approach performance pages, PERF in the trainer), or type on your keyboard while the MCDU is focused.",
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_TOAPPR"
+      ]
+    },
+    "cdu.init": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_INIT"
+      ]
+    },
+    "cdu.data": {
+      "label": "MCDU REF key",
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_REF"
+      ]
+    },
+    "cdu.fpln": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_FPLAN"
+      ]
+    },
+    "cdu.secfpln": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_SECPLAN"
+      ]
+    },
+    "cdu.menu": {
+      "label": "MCDU MENU key",
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_MENU"
+      ]
+    },
+    "cdu.next": {
+      "label": "MCDU NEXT PAGE key",
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_NEXT"
+      ]
+    },
+    "cdu.up": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_UP"
+      ]
+    },
+    "cdu.down": {
+      "location": "on the captain's MCDU (left, at the front of the centre pedestal)",
+      "nodes": [
+        "PUSH_MCDUL_DOWN"
+      ]
+    }
+  }
+}

@@ -42,6 +42,15 @@ export interface AdirsState {
 export interface EngStartState {
   /** ENG MODE selector: 0 CRANK, 1 NORM, 2 IGN/START. */
   mode: number;
+  /** Start valves, one per engine, where the engines have START pushbuttons (manual start). */
+  valve?: boolean[];
+}
+
+/** A thrust rating panel (A310): the thrust limit mode and the flexible takeoff temperature. */
+export interface TrpState {
+  mode: 'TO' | 'FLX' | 'MCT' | 'CL' | 'CR';
+  /** Flexible takeoff temperature (°C); 0 = none set. */
+  flex: number;
 }
 
 export interface AirState {
@@ -109,6 +118,7 @@ export interface SysState {
   extLights?: ExtLightsState;
   ecam?: EcamState;
   map?: MapState;
+  trp?: TrpState;
 }
 export type SysKey = keyof SysState;
 

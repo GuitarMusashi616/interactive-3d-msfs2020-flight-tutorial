@@ -1,0 +1,26 @@
+{
+  "extends": "airbus/04-taxi",
+  "summary": "Slats / flaps 15/15, spoilers and autobrake for takeoff, flight directors and the taxi light, then taxi to runway {depRwy}.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A310 practice (iniBuilds A310-300 in flight simulator); for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds A310 documentation and the aircraft checklist as the reference.",
+  "steps": {
+    "change": {
+      "fd": {
+        "instruction": "Check FD is on (the FD switch on the glareshield, beside the EFIS control panel); press it if not."
+      },
+      "flaps": {
+        "title": "Slats / flaps 15/15",
+        "instruction": "Set the SLATS/FLAPS lever to 15/15 (left-click twice).",
+        "expect": {
+          "flaps": 2
+        },
+        "why": "15/15 is a common A310 takeoff setting: slats and flaps out for lift at a low speed, without much drag."
+      },
+      "probe": {
+        "instruction": "Press the PROBE HEAT pushbuttons (overhead, anti-ice panel) to ON."
+      },
+      "toconf": {
+        "instruction": "Press T.O CONFIG on the ECAM control panel: no warning if slats, flaps, spoilers and brakes are set for takeoff."
+      }
+    }
+  }
+}

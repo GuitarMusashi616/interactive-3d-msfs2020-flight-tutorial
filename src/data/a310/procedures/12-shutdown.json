@@ -1,0 +1,65 @@
+{
+  "extends": "airbus/12-shutdown",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A310 practice (iniBuilds A310-300 in flight simulator); for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds A310 documentation and the aircraft checklist as the reference.",
+  "steps": {
+    "change": {
+      "flaps": {
+        "title": "Slats / flaps retract",
+        "instruction": "Set the SLATS/FLAPS lever to 0 (right-click until 0)."
+      },
+      "apu": {
+        "instruction": "Switch the APU MASTER on, then press APU START."
+      },
+      "m1": {
+        "title": "ENG 1 fuel lever OFF",
+        "instruction": "Move the ENG 1 fuel lever to OFF."
+      },
+      "m2": {
+        "title": "ENG 2 fuel lever OFF",
+        "instruction": "Move the ENG 2 fuel lever to OFF."
+      },
+      "spool": {
+        "instruction": "Watch N1 and N2 wind down on the engine gauges.",
+        "frame": [
+          "display.eng"
+        ]
+      },
+      "adirs": {
+        "title": "IRS off",
+        "instruction": "Turn the three IRS selectors to OFF (right-click each)."
+      },
+      "nav_off": {
+        "title": "NAV lights off",
+        "instruction": "Switch the NAV lights off (EXT LT panel)."
+      },
+      "apu_off": {
+        "instruction": "Switch the APU MASTER off to shut the APU down."
+      },
+      "bat1_off": {
+        "instruction": "Press BAT 1 on the overhead ELEC panel: the OFF legend comes on."
+      },
+      "bat2_off": {
+        "instruction": "Press BAT 2: OFF."
+      }
+    },
+    "insert": [
+      {
+        "after": "bat2_off",
+        "steps": [
+          {
+            "id": "bat3_off",
+            "title": "BAT 3 off",
+            "instruction": "Press BAT 3: OFF.",
+            "targets": [
+              "elec.bat3"
+            ],
+            "expect": {
+              "sys.elec.bat.2": false
+            },
+            "why": "With every battery off nothing drains them while the aircraft stands."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -64,27 +64,61 @@ function autoThrust(s: S): number {
   return thrustForSpeed(definitionOf(s.aircraft).model, s, a320SpeedTarget(s as SimState));
 }
 
+export interface EngineStartSettings {
+  /**
+   * Manual start: START pushbuttons (control ids in engine order). One opens the engine's start valve
+   * (selector at START, bleed air needed); the starter turns the engine up to about 24 % N2, the MASTER
+   * (fuel lever) is moved ON from 15 % N2, and the valve closes by itself at 50 % N2.
+   */
+  startButtons?: string[];
+}
+
+/** N2 (%) from which a manual start can be fuelled, and the starter's top speed (max motoring). */
+const FUEL_N2 = 15;
+const MOTOR_N2 = 24;
+
 /**
  * Turbofans under FADEC control: ENG MODE selector and one MASTER switch per engine (`masters`, control
- * ids in engine order), automatic start with bleed air, N1 from the thrust lever (or the autothrust).
+ * ids in engine order), automatic start with bleed air (or a manual one, see `startButtons`), N1 from
+ * the thrust lever (or the autothrust).
  */
-export function fadecEngines(masters: string[]): SystemModule<'engStart'> {
+export function fadecEngines(masters: string[], settings: EngineStartSettings = {}): SystemModule<'engStart'> {
   const m = (s: S) => s.sys.engStart!;
+  const manual = settings.startButtons;
   const master = (i: number): ControlAction => ({
     click: (s) => {
       const e = s.eng[i];
       e.runStop = !e.runStop;
       if (!e.runStop) return;
       if (e.running) return;
+      if (manual) {
+        if (!m(s).valve![i]) return 'Fuel lever ON, but the engine is not turning: open its start valve first (START pushbutton) and wait for N2 above 15 %.';
+        if (e.n2 < FUEL_N2) return 'Fuel lever ON early: the engine lights up when the starter has it above 15 % N2.';
+        e.starting = true;
+        return;
+      }
       if (m(s).mode !== 2) return 'Master ON, but nothing happens: the ENG MODE selector must be at IGN/START for an automatic start.';
       if (!bleedAvailable(s, i)) return 'No bleed air for the starter: start the APU and switch the APU BLEED on (or run the other engine).';
       e.starting = true;
     },
   });
+  const startButton = (i: number): ControlAction => ({
+    click: (s) => {
+      const v = m(s).valve!;
+      if (v[i]) {
+        v[i] = false;
+        return;
+      }
+      if (s.eng[i].running) return 'The engine is already running.';
+      if (m(s).mode !== 2) return 'The start selector must be at START first.';
+      if (!bleedAvailable(s, i)) return 'No bleed air for the starter: start the APU and switch the APU BLEED on (or run the other engine).';
+      v[i] = true;
+    },
+  });
   return {
     name: 'FADEC engines',
     key: 'engStart',
-    init: (): EngStartState => ({ mode: 1 }),
+    init: (): EngStartState => (manual ? { mode: 1, valve: masters.map(() => false) } : { mode: 1 }),
     actions: {
       'eng.mode': {
         click: (s) => {
@@ -98,10 +132,21 @@ export function fadecEngines(masters: string[]): SystemModule<'engStart'> {
         wheel: (s, a) => void (m(s).mode = clamp(m(s).mode + (a.dir ?? 1), 0, 2)),
       },
       ...Object.fromEntries(masters.map((id, i) => [id, master(i)])),
+      ...Object.fromEntries((manual ?? []).map((id, i) => [id, startButton(i)])),
     },
     tick(s, dt) {
+      const valve = m(s).valve;
       s.eng.forEach((e, i) => {
         const lv = leverOf(s, i);
+        if (valve?.[i]) {
+          // Manual start: the starter turns the engine until it lights up (fuel lever ON from 15 % N2).
+          if (e.running || e.n2 >= 50) valve[i] = false;
+          else if (!e.starting && bleedAvailable(s, i)) {
+            e.n2 = Math.min(e.n2 + 1.6 * dt, MOTOR_N2);
+            e.n1 = Math.max(0, (e.n2 - 10) * 0.4);
+            if (e.runStop && e.n2 >= FUEL_N2) e.starting = true;
+          }
+        }
         if (e.starting) {
           if (!e.runStop || (!bleedAvailable(s, i) && e.n2 < 30)) {
             e.starting = false;
@@ -126,7 +171,8 @@ export function fadecEngines(masters: string[]): SystemModule<'engStart'> {
             e.itt = approach(e.itt, 420 + (e.n1 - IDLE_N1) * 5.4, 40 * dt);
           }
         }
-        if (!e.running && !e.starting) {
+        // (An open start valve keeps the engine motoring: see above.)
+        if (!e.running && !e.starting && !(valve?.[i] && bleedAvailable(s, i))) {
           e.n1 = approach(e.n1, 0, 2 * dt);
           e.n2 = approach(e.n2, 0, 2.5 * dt);
           e.itt = approach(e.itt, 25, 10 * dt);
@@ -136,6 +182,8 @@ export function fadecEngines(masters: string[]): SystemModule<'engStart'> {
     },
     preset(s, id) {
       if (id !== 'gate') m(s).mode = 1;
+      const v = m(s).valve;
+      if (v) v.fill(false);
     },
   };
 }

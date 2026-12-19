@@ -1,0 +1,62 @@
+{
+  "extends": "airbus/05-before-takeoff",
+  "summary": "Lined up on runway {depRwy}: thrust rating panel, FCU, exterior lights and the final check.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A310 practice (iniBuilds A310-300 in flight simulator); for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds A310 documentation and the aircraft checklist as the reference.",
+  "steps": {
+    "change": {
+      "alt": {
+        "instruction": "Set the FCU altitude to {initAlt} ft (scroll the ALT knob, Shift = 1,000 ft)."
+      },
+      "hdg": {
+        "title": "NAV armed",
+        "instruction": "Press NAV on the FCU: NAV is armed for after takeoff.",
+        "targets": [
+          "fcu.nav"
+        ],
+        "why": "After takeoff the autopilot follows the flight plan (the SID) without any more input."
+      },
+      "final": {
+        "instruction": "Check: runway heading {depHdg3} on the EHSI, V-speeds on the EADI speed scale, FLX TO {flex} on the TRP, slats / flaps 15/15, spoilers armed, autobrake MAX."
+      }
+    },
+    "insert": [
+      {
+        "before": "alt",
+        "steps": [
+          {
+            "id": "trp_flx",
+            "title": "TRP FLX TO",
+            "instruction": "Press FLX TO on the thrust rating panel (centre panel, beside the engine gauges).",
+            "targets": [
+              "trp.flx"
+            ],
+            "frame": [
+              "trp.flx",
+              "display.trp"
+            ],
+            "expect": {
+              "sys.trp.mode": "FLX"
+            },
+            "why": "The thrust rating panel sets the thrust limit the autothrottle drives the levers to, and shows it on the N1 gauges."
+          },
+          {
+            "id": "trp_temp",
+            "title": "TRP TEMP {flex} °C",
+            "instruction": "Set the flexible temperature to {flex} °C with the TEMP knob on the TRP (scroll, Shift = 5 °C).",
+            "targets": [
+              "trp.flex_temp"
+            ],
+            "frame": [
+              "trp.flex_temp",
+              "display.trp"
+            ],
+            "expect": {
+              "sys.trp.flex": "{flex}"
+            },
+            "why": "The engines then give the thrust they would at {flex} °C: less wear, still enough for this runway."
+          }
+        ]
+      }
+    ]
+  }
+}

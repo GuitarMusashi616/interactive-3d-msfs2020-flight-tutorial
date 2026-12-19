@@ -107,6 +107,16 @@ const AIRCRAFT = {
      */
     lean: true,
   },
+  a310: {
+    title: 'Airbus A310-300 (iniBuilds)',
+    dirs: ['microsoft-aircraft-a310-300/SimObjects/Airplanes/microsoft_a310_300'],
+    // Interior LODs start at 01 (two digits); the exterior lives only in livery folders, with
+    // one-digit LODs. model.Pax is the Airbus house livery's model (texture.Airbus, falling back to
+    // texture/).
+    cockpit: { folder: 'model.Interior', file: (lod) => `A310_INTERIOR_LOD${lod === '00' ? '01' : lod}.gltf`, lod: '01' },
+    exterior: { folder: 'model.Pax', file: (lod) => `A310_EXTERIOR_LOD${Math.max(1, Number(lod))}.gltf`, lod: '01' },
+    textureFolders: ['texture.Airbus', 'texture'],
+  },
 };
 
 const ids = WANT === 'all' ? Object.keys(AIRCRAFT) : WANT.split(',');

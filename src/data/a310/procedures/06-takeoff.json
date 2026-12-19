@@ -1,0 +1,29 @@
+{
+  "extends": "airbus/06-takeoff",
+  "summary": "FLEX takeoff: thrust levers to the FLX limit, rotate at VR, positive climb, gear up.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A310 practice (iniBuilds A310-300 in flight simulator); for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds A310 documentation and the aircraft checklist as the reference.",
+  "steps": {
+    "change": {
+      "flx": {
+        "title": "Thrust FLX TO",
+        "instruction": "Advance both thrust levers to FLX/MCT (left-click either lever twice: they move together). The EADI shows THR, TO / TO, the N1 needles go to the FLX limit on the gauges.",
+        "frame": [
+          "throttle_l",
+          "display.eng"
+        ]
+      },
+      "fma": {
+        "instruction": "Read the mode annunciations at the top of the EADI: THR | TO | TO, with A/THR armed."
+      },
+      "rotate": {
+        "instruction": "At VR, pull the control column back 10° (click it once).",
+        "targets": [
+          "yoke"
+        ]
+      },
+      "thrred": {
+        "instruction": "Climb to 1,500 ft above the runway: the thrust reduction altitude. The TRP changes to CL."
+      }
+    }
+  }
+}

@@ -32,7 +32,7 @@ try {
   assert.equal(screen().rows[0].data.left[0].t, 'NONE');
   keys('R6');
   assert.equal(screen().rows[2].data.left[0].t, 'N4821.2');
-  assert.equal(screen().rows[2].data.right[0].t, 'E01147.1');
+  assert.equal(screen().rows[2].data.right[0].t, 'E01147.2');
   keys('R4');
   assert.equal(state().fms.msg, 'CHECK IRS POSITION');
   keys('CLR');

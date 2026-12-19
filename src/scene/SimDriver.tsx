@@ -5,9 +5,8 @@ import { drawDisplays } from '../displays/displays';
 import { cameraOutside, registry } from './registry';
 
 const TICK = 0.1; // s of sim time per step
-const DRAW_HZ = 12; // display refresh
 
-/** Steps the simulation at 10 Hz and redraws each cockpit display at ~12 Hz. */
+/** Steps the simulation at 10 Hz and redraws the cockpit displays (each at its own rate). */
 export function SimDriver() {
   const acc = useRef({ tick: 0 });
   useFrame(({ camera }, dt) => {
@@ -18,7 +17,7 @@ export function SimDriver() {
       a.tick -= TICK;
       useSim.getState().tick(TICK);
     }
-    drawDisplays(getSimState(), dt, DRAW_HZ);
+    drawDisplays(getSimState(), dt);
   });
   return null;
 }

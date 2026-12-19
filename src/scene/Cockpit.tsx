@@ -10,6 +10,7 @@ import { indexModel, registry } from './registry';
 import { compactTextures } from './compactTextures';
 import { animatedNodes, batchStatic, PICK_LAYER, normalizeClip, setClipFraction, touch } from './staticBatch';
 import { buildPickTrees } from './fastPick';
+import { warmUp } from './warmUp';
 import { pickControl } from './pick';
 import { isAdjustable } from '../ui/controlPad';
 import { buzz, isMobile, useTouch } from '../mobile';
@@ -146,6 +147,12 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
     return out;
   }, [gltf.animations, mixer, cfg]);
   const shown = useRef(new Map<string, number>());
+  // The nodes each clip moves: only their matrices are recomputed when it changes.
+  const clipNodes = useMemo(
+    () => new Map([...actions].map(([name, a]) => [name, [...animatedNodes(scene, [a.getClip()])]])),
+    [scene, actions],
+  );
+  const movedNodes = useRef<THREE.Object3D[]>([]).current;
 
   // Draw everything that cannot move as a few merged meshes; clicks still hit the original parts.
   useMemo(() => {
@@ -157,6 +164,18 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
     batchStatic(scene, moving);
   }, [scene, actions, cfg]);
   const raycaster = useThree((s) => s.raycaster);
+  const gl = useThree((s) => s.gl);
+  const root = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+  // Once the first frames are out (the environment map exists: it is part of each shader's set-up).
+  useEffect(() => {
+    let stop = () => {};
+    const t = setTimeout(() => (stop = warmUp(gl, root, camera)), 1500);
+    return () => {
+      clearTimeout(t);
+      stop();
+    };
+  }, [gl, root, camera, scene]);
   useEffect(() => {
     raycaster.layers.enable(PICK_LAYER);
     // Parts cut off by the camera's near plane (leaning past the yoke) are not seen: don't click them.
@@ -176,7 +195,7 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
   useFrame((_, dt) => {
     const s = getSimState();
     const goal = cfg.anims(s);
-    let changed = false;
+    movedNodes.length = 0;
     for (const [name, a] of actions) {
       const cur = shown.current.get(name);
       const g = goal[name];
@@ -186,12 +205,12 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
       if (next !== cur) {
         shown.current.set(name, next);
         setClipFraction(a, next);
-        changed = true;
+        movedNodes.push(...clipNodes.get(name)!);
       }
     }
-    if (changed) {
+    if (movedNodes.length) {
       mixer.update(0);
-      touch(scene);
+      touch(scene, movedNodes);
     }
     const powered = power.lamps(s);
     for (const l of lamps) {

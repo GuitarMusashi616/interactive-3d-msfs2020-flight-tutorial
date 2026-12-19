@@ -1,6 +1,6 @@
-import { Suspense, useEffect, useState } from 'react';
-import { Canvas } from '@react-three/fiber';
-import { Environment, Lightformer, PerformanceMonitor, useProgress } from '@react-three/drei';
+import { Suspense, useRef, useState } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { Environment, Lightformer, useProgress } from '@react-three/drei';
 import * as THREE from 'three';
 import { useTrainer } from '../store';
 import { CameraRig } from './CameraRig';
@@ -31,16 +31,41 @@ function Loader({ aircraft }: { aircraft: AircraftId }) {
 
 /**
  * Lowers the render resolution step by step (never below 1 px per CSS px) while the frame rate stays
- * low. It starts a few seconds after loading, whose hiccups say nothing about the graphics card.
+ * low, and only as long as that helps: a step that does not raise the frame rate is undone, and no more
+ * are tried for a minute (a slow frame is not always a slow GPU: the display-upload stall was not). It
+ * starts a few seconds after loading, whose hiccups say nothing about the graphics card.
  */
-function AdaptiveResolution({ onSlow }: { onSlow: () => void }) {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    const t = setTimeout(() => setOn(true), 5000);
-    return () => clearTimeout(t);
-  }, []);
-  return on ? <PerformanceMonitor bounds={() => [45, 60]} onDecline={onSlow} /> : null;
+function AdaptiveResolution({ dpr, setDpr }: { dpr: number; setDpr: (d: number) => void }) {
+  const w = useRef({ t: 0, frames: 0, start: performance.now() + 5000, tried: null as null | { from: number; fps: number }, quietUntil: 0 });
+  useFrame(() => {
+    const m = w.current;
+    const now = performance.now();
+    if (now < m.start || now < m.quietUntil) return;
+    m.frames++;
+    if (now - m.start < 2000) return;
+    const fps = (m.frames * 1000) / (now - m.start);
+    m.frames = 0;
+    m.start = now;
+    if (m.tried) {
+      // The last step down: kept if it gave at least 10 % more frames, else undone.
+      if (fps < m.tried.fps * 1.1) {
+        setDpr(m.tried.from);
+        m.quietUntil = now + 60000;
+        m.start = m.quietUntil;
+      }
+      m.tried = null;
+      return;
+    }
+    const lower = Math.max(1, Math.min(dpr, window.devicePixelRatio) - 0.25);
+    if (fps < 45 && lower < Math.min(dpr, window.devicePixelRatio)) {
+      m.tried = { from: dpr, fps };
+      setDpr(lower);
+    }
+  });
+  return null;
 }
+
+const allLayers = (o: THREE.Object3D | null) => o?.layers.enableAll();
 
 /** The 3D view of one aircraft; `rev` changes when a new flight is set up (new route scenery). */
 export function Scene({ aircraft, rev }: { aircraft: AircraftId; rev: number }) {
@@ -59,9 +84,11 @@ export function Scene({ aircraft, rev }: { aircraft: AircraftId; rev: number }) 
         gl={{ antialias: false, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
         dpr={[1, maxDpr]}
       >
-        <hemisphereLight args={['#dbe9ff', '#3a3530', 0.6]} />
-        <directionalLight position={[2, 6, 10]} intensity={1.6} />
-        <directionalLight position={[-3, 3, -4]} intensity={0.4} />
+        {/* On every layer: the outline effect draws with the camera on its own layer, and a pass that
+            finds other lights makes three.js set up every lit material again (twice a frame). */}
+        <hemisphereLight ref={allLayers} args={['#dbe9ff', '#3a3530', 0.6]} />
+        <directionalLight ref={allLayers} position={[2, 6, 10]} intensity={1.6} />
+        <directionalLight ref={allLayers} position={[-3, 3, -4]} intensity={0.4} />
         {/* Local studio-style environment for reflections: no network fetch for an HDRI. */}
         <Environment resolution={128} frames={1} background={false}>
           <Lightformer form="rect" intensity={2.5} position={[0, 4, 8]} scale={[10, 4, 1]} />
@@ -82,7 +109,7 @@ export function Scene({ aircraft, rev }: { aircraft: AircraftId; rev: number }) 
         <CameraRig mobile={mobile} />
         {mobile && <TouchRig />}
         <DevHook />
-        {status === 'ready' && <AdaptiveResolution onSlow={() => setMaxDpr((d) => Math.max(1, Math.min(d, window.devicePixelRatio) - 0.25))} />}
+        {status === 'ready' && <AdaptiveResolution dpr={maxDpr} setDpr={setMaxDpr} />}
       </Canvas>
       {!mobile && <StepCallout />}
       {status === 'loading' && <Loader aircraft={aircraft} />}

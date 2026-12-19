@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { isAirbus, type AircraftId } from '../config';
-import { power, type SimState } from '../sim/sim';
+import { power, useSim, type SimState } from '../sim/sim';
 import { drawCdu, drawMfd, drawMfd2, drawPfd, drawStby } from './draw';
 import { drawFcuA380, drawMfdFms } from './drawA380';
 import { baroText, drawAbNd, drawAbPfd, drawEwd, drawFcu, drawIsis, drawLcd, drawSd } from './drawA320';
@@ -138,6 +138,10 @@ interface Screen {
   wasOn: boolean | null;
   /** The frame (see `frame`) in which the screen was last drawn by the 3D view. */
   seen: number;
+  /** Time (see `now`) of its next redraw. */
+  due: number;
+  /** The simulation state it was last redrawn from. */
+  stamp: object | null;
 }
 
 const screens = new Map<string, Screen>();
@@ -196,7 +200,7 @@ function make(aircraft: AircraftId, id: ScreenId, size?: [number, number]): Scre
   const material = new THREE.MeshBasicMaterial({ map: texture, toneMapped: false });
   material.name = `display:${id}`;
   const calls: unknown[] = [];
-  const scr: Screen = { aircraft, id, canvas, ctx, g: noting(ctx, calls), calls, drawn: null, texture, material, wasOn: null, seen: -Infinity };
+  const scr: Screen = { aircraft, id, canvas, ctx, g: noting(ctx, calls), calls, drawn: null, texture, material, wasOn: null, seen: -Infinity, due: 0, stamp: null };
   // Called only when a mesh with this material passed frustum culling and is being drawn.
   material.onBeforeRender = () => void (scr.seen = frame);
   return scr;
@@ -253,50 +257,72 @@ function drawA320(id: ScreenId, g: CanvasRenderingContext2D, W: number, H: numbe
   }
 }
 
-let cursor = 0;
-let owed = 0;
+/** Redraws a second per screen (the sim steps at 10 Hz; slow-changing screens need fewer). */
+const SCREEN_HZ: Partial<Record<ScreenId, number>> = {
+  pfd1: 12, pfd2: 12, nd1: 10, nd2: 10, mfd1: 8, mfd2: 8, stby: 10,
+  ewd: 5, sd: 4, cdu1: 8, cdu2: 8, fcu: 6, baro1: 4, baro2: 4, bat1: 2, bat2: 2,
+};
+/** At most this many redraws in one frame, however late the screens are: a slow frame brings no more work. */
+const MAX_PER_FRAME = 2;
+
+let now = 0;
+let lastUserRev = -1;
 
 /**
- * Redraw the displays of the current aircraft from the simulation state, each of them `hz` times a
- * second. They take turns, so the work is spread over the frames instead of coming in bursts.
- * Only the screens in view are redrawn; one that comes into view is brought up to date on its turn.
+ * Redraw the displays of the current aircraft from the simulation state, each at its own rate (SCREEN_HZ),
+ * the most overdue first and at most MAX_PER_FRAME a frame. A screen is not redrawn while it is out of
+ * view or while the simulation has not changed since its last redraw; after a pilot action (a click, a
+ * CDU key) every screen is due at once, so the result shows without waiting for the screen's turn.
  */
-export function drawDisplays(s: SimState, dt: number, hz: number) {
+export function drawDisplays(s: SimState, dt: number) {
   frame++;
-  const mine = [...screens.values()].filter((scr) => scr.aircraft === s.aircraft && frame - scr.seen <= UNSEEN_FRAMES);
-  if (!mine.length) return;
-  owed = Math.min(owed + mine.length * hz * dt, mine.length);
-  for (; owed >= 1; owed--) {
-    const scr = mine[cursor++ % mine.length];
-    const { id, ctx, canvas } = scr;
-    const on = powered(id, s);
-    if (!on) {
-      if (scr.wasOn !== false) {
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.fillStyle = '#020304';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        scr.texture.needsUpdate = true;
-        scr.drawn = null;
-      }
-      scr.wasOn = false;
-      continue;
+  now += dt;
+  // The store's state object changes with every tick and action: the same object, the same pictures.
+  const stamp: object = useSim.getState();
+  const acted = s.userRev !== lastUserRev;
+  lastUserRev = s.userRev;
+  if (acted) for (const c of screens.values()) c.due = 0;
+  for (let n = 0; n < MAX_PER_FRAME; n++) {
+    let scr: Screen | null = null;
+    for (const c of screens.values()) {
+      if (c.aircraft !== s.aircraft || c.stamp === stamp || c.due > now || frame - c.seen > UNSEEN_FRAMES) continue;
+      if (!scr || c.due < scr.due) scr = c;
     }
-    scr.wasOn = true;
-    const { g, calls } = scr;
-    calls.length = 0;
-    g.save();
-    if (isAirbus(s.aircraft)) drawA320(id, g, canvas.width, canvas.height, s);
-    else if (id === 'pfd1' || id === 'pfd2') drawPfd(g, canvas.width, canvas.height, s, id === 'pfd2');
-    else if (id === 'mfd1') drawMfd(g, canvas.width, canvas.height, s);
-    else if (id === 'mfd2') drawMfd2(g, canvas.width, canvas.height, s);
-    else if (id === 'stby') drawStby(g, canvas.width, canvas.height, s);
-    else drawCdu(g, canvas.width, canvas.height, s);
-    g.restore();
-    // The same picture as the one already in the texture: no upload (the uploads are the costly part).
-    if (scr.drawn && sameCalls(scr.drawn, calls)) continue;
-    scr.drawn = calls.slice();
-    scr.texture.needsUpdate = true;
+    if (!scr) break;
+    scr.stamp = stamp;
+    scr.due = now + 1 / (SCREEN_HZ[scr.id] ?? 6);
+    redraw(scr, s);
   }
+}
+
+function redraw(scr: Screen, s: SimState) {
+  const { id, ctx, canvas } = scr;
+  if (!powered(id, s)) {
+    if (scr.wasOn !== false) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = '#020304';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      scr.texture.needsUpdate = true;
+      scr.drawn = null;
+    }
+    scr.wasOn = false;
+    return;
+  }
+  scr.wasOn = true;
+  const { g, calls } = scr;
+  calls.length = 0;
+  g.save();
+  if (isAirbus(s.aircraft)) drawA320(id, g, canvas.width, canvas.height, s);
+  else if (id === 'pfd1' || id === 'pfd2') drawPfd(g, canvas.width, canvas.height, s, id === 'pfd2');
+  else if (id === 'mfd1') drawMfd(g, canvas.width, canvas.height, s);
+  else if (id === 'mfd2') drawMfd2(g, canvas.width, canvas.height, s);
+  else if (id === 'stby') drawStby(g, canvas.width, canvas.height, s);
+  else drawCdu(g, canvas.width, canvas.height, s);
+  g.restore();
+  // The same picture as the one already in the texture: no upload (the uploads are the costly part).
+  if (scr.drawn && sameCalls(scr.drawn, calls)) return;
+  scr.drawn = calls.slice();
+  scr.texture.needsUpdate = true;
 }
 
 function sameCalls(a: unknown[], b: unknown[]): boolean {

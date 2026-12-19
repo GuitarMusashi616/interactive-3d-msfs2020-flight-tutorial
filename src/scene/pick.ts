@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { shown } from './staticBatch';
 import { DATA, NODE_TO_CONTROL } from '../data/schema';
 import { currentStep, highlightActive, useTrainer, type ClickInfo } from '../store';
 import { isCoveringControl } from './cockpitConfig';
@@ -46,10 +47,7 @@ interface Hints {
   decal?: boolean;
 }
 
-function visible(o: THREE.Object3D | null): boolean {
-  for (; o; o = o.parent) if (!o.visible) return false;
-  return true;
-}
+const visible = shown;
 
 export function describe(obj: THREE.Object3D): ClickInfo {
   const { nodeName, path } = resolveNode(obj);

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { isMobile } from '../mobile';
-import { animatedNodes, batchStatic, normalizeClip, setClipFraction, touch } from './staticBatch';
+import { warmUp } from './warmUp';
+import { animatedNodes, batchStatic, drawnAgain, shown as isShown, normalizeClip, setClipFraction, touch } from './staticBatch';
 import { useTrainer } from '../store';
 import { compactTextures } from './compactTextures';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -358,6 +359,8 @@ export function Exterior({ aircraft }: { aircraft: AircraftId }) {
   const profile = PROFILES[aircraft];
   const gltf = useGLTF(`${import.meta.env.BASE_URL}assets-local/${profile.assets}/exterior.gltf?v=${encodeURIComponent(registry.version)}`, undefined, undefined, isMobile() ? compactTextures(aircraft) : undefined);
   const camera = useThree((s) => s.camera);
+  const gl = useThree((s) => s.gl);
+  const root = useThree((s) => s.scene);
   const scene = useMemo(() => {
     prepareExterior(gltf.scene, cfg);
     return gltf.scene;
@@ -376,6 +379,14 @@ export function Exterior({ aircraft }: { aircraft: AircraftId }) {
     return out;
   }, [gltf.animations, mixer, cfg]);
   useMemo(() => batchStatic(scene, animatedNodes(scene, [...actions.values()].map((a) => a.getClip()))), [scene, actions]);
+  useEffect(() => {
+    let stop = () => {};
+    const t = setTimeout(() => (stop = warmUp(gl, root, camera)), 1000);
+    return () => {
+      clearTimeout(t);
+      stop();
+    };
+  }, [gl, root, camera, scene]);
   const shown = useRef(new Map<string, number>());
   const spin = useRef(new Map<string, number>());
 
@@ -428,6 +439,7 @@ export function Exterior({ aircraft }: { aircraft: AircraftId }) {
         mesh.geometry.boundingBox!.getCenter(sprite.position);
       }
       o.add(sprite);
+      drawnAgain(sprite);
       out.push({ kind, sprite });
     });
     sprites.current = out;
@@ -442,11 +454,16 @@ export function Exterior({ aircraft }: { aircraft: AircraftId }) {
     };
   }, [scene, cfg]);
 
+  const clipNodes = useMemo(
+    () => new Map([...actions].map(([name, a]) => [name, [...animatedNodes(scene, [a.getClip()])]])),
+    [scene, actions],
+  );
+  const movedNodes = useRef<THREE.Object3D[]>([]).current;
   const camPos = useRef(new THREE.Vector3()).current;
   useFrame(({ clock }, dt) => {
     const s = getSimState();
     const goal = cfg.anims(s);
-    let changed = false;
+    movedNodes.length = 0;
     for (const [name, g] of Object.entries(goal)) {
       const a = actions.get(name);
       if (!a) continue;
@@ -457,7 +474,7 @@ export function Exterior({ aircraft }: { aircraft: AircraftId }) {
       if (next !== cur) {
         shown.current.set(name, next);
         setClipFraction(a, next);
-        changed = true;
+        movedNodes.push(...clipNodes.get(name)!);
       }
     }
     for (const [name, rps] of Object.entries(cfg.spin(s))) {
@@ -466,11 +483,11 @@ export function Exterior({ aircraft }: { aircraft: AircraftId }) {
       const phase = ((spin.current.get(name) ?? 0) + rps * dt) % 1;
       spin.current.set(name, phase);
       a.time = phase * a.getClip().duration;
-      changed = true;
+      movedNodes.push(...clipNodes.get(name)!);
     }
-    if (changed) {
+    if (movedNodes.length) {
       mixer.update(0);
-      touch(scene);
+      touch(scene, movedNodes);
     }
     const t = clock.elapsedTime;
     for (const l of sprites.current) l.sprite.visible = lightOn(l.kind, s, t);
@@ -487,7 +504,3 @@ export function Exterior({ aircraft }: { aircraft: AircraftId }) {
   );
 }
 
-function isShown(o: THREE.Object3D | null): boolean {
-  for (; o; o = o.parent) if (!o.visible) return false;
-  return true;
-}

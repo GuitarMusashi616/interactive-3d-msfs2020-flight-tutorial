@@ -139,19 +139,141 @@ export function batchStatic(root: THREE.Object3D, moving: Set<THREE.Object3D>) {
     root.add(merge(meshes, toRoot));
     for (const m of meshes) m.layers.set(PICK_LAYER);
   }
+  skipPickOnly(root);
+  splitShaderVariants(root);
 
   let dirty = true;
-  root.userData.touch = () => (dirty = true);
+  /** Nodes that moved since the last update (their subtrees need new matrices, nothing else does). */
+  const moved = new Set<THREE.Object3D>();
+  root.userData.touch = (nodes?: Iterable<THREE.Object3D>) => {
+    if (!nodes) dirty = true;
+    else if (!dirty) for (const n of nodes) moved.add(n);
+  };
+  const update = THREE.Object3D.prototype.updateMatrixWorld;
   // `force` is ignored: the scene passes it on every frame, though nothing above the model ever moves.
   root.updateMatrixWorld = function () {
-    if (!dirty) return;
-    dirty = false;
-    THREE.Object3D.prototype.updateMatrixWorld.call(this, true);
+    if (dirty) {
+      dirty = false;
+      moved.clear();
+      update.call(this, true);
+      return;
+    }
+    if (!moved.size) return;
+    // The parents of a moved node have not moved, so their world matrices are still right.
+    for (const n of moved) if (!hasAncestorIn(n, moved, root)) update.call(n, true);
+    moved.clear();
   };
 }
 
-/** Something inside a batched model moved, or was added to it. */
-export const touch = (root: THREE.Object3D | null) => (root?.userData.touch as (() => void) | undefined)?.();
+/**
+ * three.js keeps one shader choice per material, made from the material *and* the mesh drawing it (tangents,
+ * vertex colours, morph targets). A material drawn by meshes that differ there (a merged mesh has no
+ * tangents unless all its parts had them; a moving part keeps its own) is set up again for every draw,
+ * twice a frame. Each such variant gets its own copy of the material.
+ */
+function splitShaderVariants(root: THREE.Object3D) {
+  const copies = new Map<string, THREE.Material>();
+  const first = new Map<THREE.Material, string>();
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || !(m.layers.mask & 1) || Array.isArray(m.material)) return;
+    const mat = m.material as THREE.MeshStandardMaterial;
+    const g = m.geometry;
+    const key = [
+      !!g.attributes.tangent && (!!mat.normalMap || (mat as THREE.MeshPhysicalMaterial).anisotropy > 0),
+      mat.vertexColors && g.attributes.color?.itemSize === 4,
+      Object.keys(g.morphAttributes).join(),
+      g.morphAttributes.position?.length ?? 0,
+      !!(m as unknown as THREE.SkinnedMesh).isSkinnedMesh,
+    ].join('|');
+    const seen = first.get(mat);
+    if (seen === undefined) first.set(mat, key);
+    if (seen === undefined || seen === key) return;
+    const id = `${mat.uuid}|${key}`;
+    let copy = copies.get(id);
+    if (!copy) {
+      copy = mat.clone();
+      copies.set(id, copy);
+    }
+    m.material = copy;
+  });
+}
+
+const drawsItself = (o: THREE.Object3D) => {
+  const x = o as THREE.Object3D & { isMesh?: boolean; isSprite?: boolean; isLine?: boolean; isPoints?: boolean; isLight?: boolean };
+  return !!(x.isMesh || x.isSprite || x.isLine || x.isPoints || x.isLight) && (o.layers.mask & 1) !== 0;
+};
+
+/**
+ * The renderer visits every object of the scene each frame, including the thousands of original parts left
+ * on PICK_LAYER only for clicks, which it never draws. The largest branches holding nothing the view draws
+ * are hidden (`userData.pickOnly` says why): ray casts ignore `visible`, and `shown` treats them as shown.
+ * Anything drawn that is added inside such a branch later needs `drawnAgain`; the outline effect needs
+ * `revealPickOnly` for the parts it outlines.
+ */
+function skipPickOnly(root: THREE.Object3D) {
+  const draws = (o: THREE.Object3D): boolean => {
+    let any = drawsItself(o);
+    const skip: THREE.Object3D[] = [];
+    for (const c of o.children) {
+      if (!c.visible) continue;
+      if (draws(c)) any = true;
+      else skip.push(c);
+    }
+    // Only the top of a branch that draws nothing: the parent of a drawn part keeps its children visited.
+    if (any)
+      for (const c of skip) {
+        c.visible = false;
+        c.userData.pickOnly = true;
+      }
+    return any;
+  };
+  draws(root);
+}
+
+/** Visible, counting the click-only branches hidden from the renderer as visible. */
+export function shown(o: THREE.Object3D | null): boolean {
+  for (; o; o = o.parent) if (!o.visible && !o.userData.pickOnly) return false;
+  return true;
+}
+
+/** Something drawn was added at `o` inside a batched model: the renderer visits its branch again. */
+export function drawnAgain(o: THREE.Object3D) {
+  for (let p: THREE.Object3D | null = o; p; p = p.parent)
+    if (p.userData.pickOnly) {
+      p.userData.pickOnly = false;
+      p.visible = true;
+    }
+}
+
+/**
+ * The renderer visits the branches of these meshes while they are outlined (the outline effect draws them
+ * with the camera on its selection layer). Returns the undo.
+ */
+export function revealPickOnly(meshes: THREE.Object3D[]): () => void {
+  const opened: THREE.Object3D[] = [];
+  for (const m of meshes)
+    for (let p: THREE.Object3D | null = m; p; p = p.parent)
+      if (p.userData.pickOnly && !p.visible) {
+        p.visible = true;
+        opened.push(p);
+      }
+  return () => {
+    for (const p of opened) if (p.userData.pickOnly) p.visible = false;
+  };
+}
+
+function hasAncestorIn(o: THREE.Object3D, set: Set<THREE.Object3D>, root: THREE.Object3D): boolean {
+  for (let p = o.parent; p && p !== root; p = p.parent) if (set.has(p)) return true;
+  return false;
+}
+
+/**
+ * Something inside a batched model moved, or was added to it. With `nodes`, only those nodes (and what
+ * is inside them) moved: only their matrices are recomputed.
+ */
+export const touch = (root: THREE.Object3D | null, nodes?: Iterable<THREE.Object3D>) =>
+  (root?.userData.touch as ((nodes?: Iterable<THREE.Object3D>) => void) | undefined)?.(nodes);
 
 const normalized = new WeakSet<THREE.AnimationClip>();
 

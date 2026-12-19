@@ -8,6 +8,7 @@ import { cduControl, useNextCduKey } from '../ui/useNextCduKey';
 import { isMobile } from '../mobile';
 import type { OutlineEffect } from 'postprocessing';
 import { cameraOutside, meshesOf, registry } from './registry';
+import { drawnAgain, revealPickOnly } from './staticBatch';
 
 /**
  * Adds a glow "skin" to each mesh: a child mesh that shares the geometry and draws with an additive
@@ -36,6 +37,7 @@ function useGlowOverlay(meshes: THREE.Mesh[], color: string, pulse: boolean, bas
       o.raycast = () => {};
       o.renderOrder = 10;
       m.add(o);
+      drawnAgain(m);
       o.updateMatrixWorld(true);
       return o;
     });
@@ -59,6 +61,7 @@ export function TargetHighlight() {
     [active, step, clicked, nextKey],
   );
   const meshes = useMemo(() => (ready ? meshesOf(targets) : []), [targets, ready]);
+  useEffect(() => revealPickOnly(meshes), [meshes]);
   // From outside the aircraft the x-ray outline would shine through the fuselage: hide it there.
   const [outside, setOutside] = useState(false);
   useFrame(({ camera }) => {

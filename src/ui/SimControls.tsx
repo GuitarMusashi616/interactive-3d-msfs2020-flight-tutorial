@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { MAX_TIME_SCALE, useSim } from '../sim/sim';
 
-export const SPEEDS = [1, 2, 4, 8, 16];
+// Fast time is sub-stepped in the sim (useSim.tick: steps of at most 0.5 s), as the typed 1000× is.
+export const SPEEDS = [1, 2, 4, 8, 16, 32, 64, 128, 256];
 
 /** The next speed step up (dir 1) or down (dir -1) from the current one. */
 export function stepSpeed(dir: 1 | -1): number {

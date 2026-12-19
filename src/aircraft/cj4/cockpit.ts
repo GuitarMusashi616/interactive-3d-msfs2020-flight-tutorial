@@ -1,4 +1,5 @@
 /** The CJ4 cockpit model: screens, button lamps, levers and how each clip follows the simulator. */
+import { cabinClips } from '../../systems/cabin';
 import { screenMaterial } from '../../displays/displays';
 import { between, knob, type CockpitConfig } from '../../scene/cockpitConfig';
 import { mapRange } from '../../systems/map';
@@ -23,6 +24,7 @@ export const CJ4_COCKPIT: CockpitConfig = {
     LIGHTING_Push_Light_Strobe_1_SEQ1: (s) => s.lights.strobe,
     LIGHTING_Push_Light_Landing_1_SEQ1: (s) => s.lights.landing,
     LIGHTING_Push_Light_SeatBelt_SEQ1: (s) => s.lights.seatbelt,
+    LIGHTING_Push_Light_Safety_SEQ1: (s) => (s.sys.cabin?.noSmoking ?? 0) > 0,
     FUEL_Push_RunStop_1_SEQ1: (s) => s.eng[0].runStop,
     FUEL_Push_RunStop_2_SEQ1: (s) => s.eng[1].runStop,
     ENGINE_Push_Starter_1_SEQ1: (s) => s.eng[0].starting,
@@ -37,6 +39,11 @@ export const CJ4_COCKPIT: CockpitConfig = {
    * StickForeAft anims show at zero input (ANIM_LENGTH 200, bias 100).
    */
   anims: (s) => ({
+    ...cabinClips(s, {
+      sel: { LIGHTING_Knob_Cabin_1: 'cabin', LIGHTING_Knob_Cabin_2: 'cabin' },
+      dim: { LIGHTING_Knob_Master: 'integ', LIGHTING_Knob_Flood: 'flood' },
+      brt: { LIGHTING_Knob_PFD_1: 'pfd1', LIGHTING_Knob_PFD_2: 'pfd2', LIGHTING_Knob_Avionics_MFD_1: 'mfd1', LIGHTING_Knob_Avionics_MFD_2: 'mfd2' },
+    }),
     HANDLING_YOKE_Lever_StickLR: 0.5 + s.input.roll / 80,
     HANDLING_YOKE_Lever_StickForeAft: 0.5 + s.input.pitch / 80,
     HANDLING_RudderPedals: 0.5 + s.input.yaw / 130,

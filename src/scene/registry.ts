@@ -25,6 +25,10 @@ export const registry = {
   yokeInWay: [false, false] as [boolean, boolean],
   /** The camera is outside the aircraft this frame (for the sound mix). */
   outside: false,
+  /** The camera is in the passenger cabin, aft of the cockpit door (the PA is heard as a passenger). */
+  inCabin: false,
+  /** The cabin model, while it is shown. */
+  cabinRoot: null as THREE.Object3D | null,
 };
 
 /** Controls whose union is the pilot's CDU / MCDU unit (screen corner keys + bottom row). */

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer, useProgress } from '@react-three/drei';
 import * as THREE from 'three';
@@ -10,6 +10,8 @@ import { StepCallout, StepLabel } from './StepLabel';
 import { Sky } from './Sky';
 import { SimDriver } from './SimDriver';
 import { Exterior } from './Exterior';
+import { Cabin } from './Cabin';
+import { useConfig } from '../config';
 import { registry } from './registry';
 import { TouchRig } from './TouchRig';
 import { useMobile } from '../mobile';
@@ -20,6 +22,20 @@ import type { AircraftId } from '../config';
 // Loaded on their own: the outline brings the postprocessing library; the dev hook is for development only.
 const TargetHighlight = lazy(() => import('./TargetHighlight'));
 const DevHook = import.meta.env.DEV ? lazy(() => import('./DevHook').then((m) => ({ default: m.DevHook }))) : () => null;
+
+/** An optional part that fails to load (e.g. a cabin that was not built) is simply left out. */
+class Optional extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(e: unknown) {
+    console.warn('optional model part not loaded:', e);
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 
 function Loader({ aircraft }: { aircraft: AircraftId }) {
   const { progress, item } = useProgress();
@@ -137,6 +153,8 @@ export function Scene({ aircraft, rev }: { aircraft: AircraftId; rev: number }) 
   const mobile = useMobile();
   // Phones load the exterior model only once it is asked for (memory).
   const exterior = useTrainer((s) => s.exteriorAvailable && (!mobile || s.exteriorRequest > 0));
+  // The passenger cabin (menu option, off by default): after the cockpit has loaded.
+  const cabin = useConfig((s) => s.cabin) && !!PROFILES[aircraft].cabin && status === 'ready';
   // Resolution: the tier's pixel ratio, adjusted within it by AdaptiveResolution.
   const renderScale = useGraphics((s) => s.settings.renderScale);
   const maxDpr = useGraphics((s) => s.settings.maxDpr);
@@ -185,6 +203,13 @@ export function Scene({ aircraft, rev }: { aircraft: AircraftId; rev: number }) 
         </Suspense>
         {/* Separate boundary: the cockpit appears without waiting for the exterior. */}
         <Suspense fallback={null}>{exterior && <Exterior aircraft={aircraft} />}</Suspense>
+        {cabin && (
+          <Optional key={aircraft}>
+            <Suspense fallback={null}>
+              <Cabin aircraft={aircraft} />
+            </Suspense>
+          </Optional>
+        )}
         <Suspense fallback={null}>
           <TargetHighlight />
         </Suspense>

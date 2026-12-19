@@ -74,7 +74,8 @@ const YOKE_TARGETS = new Set(['yoke', 'trim_switch', 'sidestick']);
 const CDU_KEY_SET = new Set<string>(CDU_KEYS);
 const isYokeHider = (id?: string) => id === 'yoke_hider_l' || id === 'yoke_hider_r';
 /** Map display controls (`kind: "map"`): they work at any time, whatever the step asks for. */
-export const isMapControl = (id?: string) => !!id && DATA.controls[id]?.kind === 'map';
+/** Controls that work in any step: the map knobs and the cabin / interior-light controls. */
+export const isMapControl = (id?: string) => !!id && (DATA.controls[id]?.kind === 'map' || DATA.controls[id]?.kind === 'cabin');
 const isCduKey = (id?: string) => !!id && id.startsWith('cdu.') && CDU_KEY_SET.has(id.slice(4).toUpperCase());
 
 interface TrainerState {

@@ -61,6 +61,21 @@ export interface AircraftProfile {
   rangeNm: number;
   /** Arrow-key walking limits inside the cockpit (glTF metres; +X = left, +Z = forward). */
   walk: { min: [number, number, number]; max: [number, number, number] };
+  /**
+   * The passenger cabin (optional model part `cabin.gltf`, made by setup-assets for aircraft whose interior
+   * model has one), shown behind the cockpit door when the menu's cabin option is on.
+   */
+  cabin?: {
+    /** Walking limits in the cabin (glTF metres), joined to `walk` while the cockpit door is open. */
+    walk: { min: [number, number, number]; max: [number, number, number] };
+    /** Aft of this (z) the camera is in the cabin. */
+    doorZ: number;
+    /** Mesh name patterns (regular expressions) of the cabin lights and the passenger signs. */
+    lights?: string;
+    seatbelt?: string;
+    noSmoking?: string;
+    exit?: string;
+  };
   /** Approximate wingspan (m): ground shadow size. */
   span: number;
   /** Controls whose union is the pilot's CDU/MCDU unit (framing for CDU steps). */

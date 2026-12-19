@@ -8,6 +8,7 @@ import { yokeNode, type CockpitConfig } from './cockpitConfig';
 import { definitionOf } from '../aircraft/definitions';
 import { indexModel, registry } from './registry';
 import { useModel } from './models';
+import { useLivery } from './liveries';
 import { animatedNodes, batchStatic, PICK_LAYER, normalizeClip, setClipFraction, touch } from './staticBatch';
 import { buildPickTrees } from './fastPick';
 import { warmUp } from './warmUp';
@@ -78,6 +79,39 @@ function prepareMaterials(root: THREE.Object3D, cfg: CockpitConfig) {
 }
 
 const LAMP_ON = 2.2;
+/** ANN LT DIM: the lamps at this fraction of full brightness. */
+const LAMP_DIM = 0.4;
+
+/**
+ * Panel backlighting: the materials that glow by themselves (an emissive map, not a button lamp or a
+ * screen) follow the integral lighting knob and electrical power. Their model value is the knob's
+ * default position (0.8).
+ */
+function backlitMaterials(root: THREE.Object3D) {
+  const out = new Map<THREE.MeshStandardMaterial, number>();
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh || mesh.userData.lampMaterial) return;
+    for (const m of (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) as THREE.MeshStandardMaterial[]) {
+      if (!m.emissiveMap || !(m.emissiveIntensity > 0) || out.has(m)) continue;
+      out.set(m, m.userData.baseEmissive ?? (m.userData.baseEmissive = m.emissiveIntensity));
+    }
+  });
+  return out;
+}
+
+/** Dome and flood lights: two warm point lights in the cockpit, driven by their selector / knobs. */
+function interiorLights(eye: THREE.Vector3) {
+  const dome = new THREE.PointLight('#ffe2b8', 0, 0, 2);
+  dome.position.set(0, eye.y + 0.55, eye.z - 0.25);
+  const flood = new THREE.PointLight('#ffd9a8', 0, 0, 2);
+  flood.position.set(0, eye.y - 0.2, eye.z + 0.55);
+  for (const l of [dome, flood]) {
+    l.layers.enableAll();
+    l.raycast = () => {};
+  }
+  return { dome, flood };
+}
 
 /**
  * Button lamps: the `*_SEQ1` / `*_SEQ2` decal meshes carry the lit legend in an emissive map. In
@@ -136,6 +170,15 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
     return gltf.scene;
   }, [gltf.scene, cfg]);
   const lamps = useMemo(() => prepareLamps(scene, cfg.lamps), [scene, cfg]);
+  useLivery(aircraft, scene);
+  // After the lamps: their materials are their own copies, left out.
+  const backlit = useMemo(() => (lamps.length >= 0 ? backlitMaterials(scene) : new Map()), [scene, lamps]);
+  const lightsIn = useMemo(() => interiorLights(registry.eye), [scene]);
+  useEffect(() => {
+    scene.add(lightsIn.dome, lightsIn.flood);
+    return () => void scene.remove(lightsIn.dome, lightsIn.flood);
+  }, [scene, lightsIn]);
+  const backlight = useRef(-1);
 
   // One paused action per driven clip; its time is set from the sim every frame.
   const mixer = useMemo(() => new THREE.AnimationMixer(scene), [scene]);
@@ -225,8 +268,20 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
       }
       let fading = false;
       const powered = power.lamps(s);
+      const cab = s.sys.cabin;
+      // Panel backlighting, dome and flood lights.
+      const glow = powered ? (cab ? cab.integ / 0.8 : 1) : cab ? 0 : 1;
+      if (glow !== backlight.current) {
+        backlight.current = glow;
+        for (const [m, base] of backlit) m.emissiveIntensity = base * glow;
+      }
+      lightsIn.dome.intensity = powered && cab ? [0, 0.8, 2.4][cab.dome] : 0;
+      lightsIn.flood.intensity = powered && cab ? cab.flood * 2.2 : 0;
+      // ANN LT: TEST lights every lamp, DIM dims them.
+      const test = cab?.ann === 2;
+      const lampOn = cab?.ann === 0 ? LAMP_ON * LAMP_DIM : LAMP_ON;
       for (const l of lamps) {
-        const goal = powered && cfg.lamps[l.node](s) ? LAMP_ON : 0;
+        const goal = powered && (test || cfg.lamps[l.node](s)) ? lampOn : 0;
         const cur = l.mat.emissiveIntensity;
         if (cur === goal) continue;
         l.mat.emissiveIntensity = Math.abs(goal - cur) < 0.02 ? goal : cur + (goal - cur) * Math.min(1, dt * 18);

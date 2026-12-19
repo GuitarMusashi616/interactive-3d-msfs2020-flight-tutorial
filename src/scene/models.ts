@@ -49,14 +49,17 @@ function nativeNormals(scene: THREE.Object3D) {
   });
 }
 
+/** A model file of an aircraft (without .gltf): cockpit, exterior, the optional cabin, or a livery's extra parts. */
+export type ModelName = 'cockpit' | 'exterior' | 'cabin' | `liveries/models/${string}`;
+
 /** The URL of an aircraft's model: the texture set is part of it, so another set is another cache entry. */
-export function modelUrl(aircraft: AircraftId, name: 'cockpit' | 'exterior'): string {
+export function modelUrl(aircraft: AircraftId, name: ModelName): string {
   const set = textureSetFor(aircraft);
   return `${import.meta.env.BASE_URL}assets-local/${PROFILES[aircraft].assets}/${name}.gltf?v=${encodeURIComponent(registry.version)}&tex=${set}`;
 }
 
 /** useGLTF for an aircraft model. */
-export function useModel(aircraft: AircraftId, name: 'cockpit' | 'exterior') {
+export function useModel(aircraft: AircraftId, name: ModelName) {
   const gl = useThree((s) => s.gl);
   const url = modelUrl(aircraft, name);
   loaded.add(url);
@@ -70,6 +73,7 @@ export function useModel(aircraft: AircraftId, name: 'cockpit' | 'exterior') {
     loader.setKTX2Loader(ktx2 as never);
     loader.setMeshoptDecoder(MeshoptDecoder);
   });
+  gltfs.set(gltf.scene, gltf);
   if (!gltf.scene.userData.freeing) {
     gltf.scene.userData.freeing = true;
     freeAfterUpload(gltf.scene);
@@ -77,6 +81,13 @@ export function useModel(aircraft: AircraftId, name: 'cockpit' | 'exterior') {
   }
   return gltf;
 }
+
+const gltfs = new WeakMap<THREE.Object3D, ReturnType<typeof useGLTF>>();
+/** The glTF a model's scene came from (its parser maps textures to image names). */
+export const gltfOf = (scene: THREE.Object3D) => gltfs.get(scene) as unknown as { parser: { json: unknown; associations: Map<unknown, { textures?: number }> } } | undefined;
+
+/** The shared KTX2 loader (made by the first model load). */
+export const ktx2Loader = () => ktx2;
 
 /** Forget the loaded models except those of `keep` (another texture set was chosen: free their memory). */
 export function forgetModels(keep: (url: string) => boolean) {

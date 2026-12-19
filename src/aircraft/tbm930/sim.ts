@@ -5,6 +5,7 @@
  * In this model an engine's `n1` is its torque (%) and `n2` its gas generator speed (Ng %), so the
  * shared flight model (which works on `n1`) flies on torque.
  */
+import { cabin } from '../../systems/cabin';
 import { approachOf, planLegs } from '../../fms/plan';
 import type { PerfTables } from '../../fms/perf';
 import type { FmsState } from '../../fms/types';
@@ -202,7 +203,7 @@ export const TBM_MAP: MapSettings = {
 };
 
 /** The TBM's systems, in tick order. */
-const SYSTEMS = buildSystems([sourceElectrics(), pt6Engine(), movingMap(TBM_MAP)]);
+const SYSTEMS = buildSystems([sourceElectrics(), pt6Engine(), movingMap(TBM_MAP), cabin()]);
 
 // ───────────────────────────── speeds ─────────────────────────────
 

@@ -1,12 +1,61 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AIRCRAFT_IDS, PROFILES } from '../aircraft';
 import { DEFAULT_FLIGHT, DEFAULT_HELP, DEFAULT_SOUND, useConfig, type FlightSettings, type HelpMode, type LessonHelp, type SoundSettings } from '../config';
-import { AIRPORTS, bearingDeg, bestRunway, distanceNm, findAirport, maxCruiseFor } from '../sim/navdb';
+import { AIRPORTS, AIRPORT_REGIONS, bearingDeg, bestRunway, distanceNm, findAirport, maxCruiseFor } from '../sim/navdb';
 import { audio } from '../audio/engine';
 import { download, sizeMB, useModels } from '../localModels';
 import { useMobile } from '../mobile';
 import { LoadModels } from './LoadModels';
 import { GraphicsSection } from './GraphicsSettings';
+import { liveriesOf, type Livery } from '../scene/liveries';
+
+/** Livery and passenger cabin options of the aircraft picked in the menu (they apply at once). */
+function AircraftOptions({ aircraft }: { aircraft: FlightSettings['aircraft'] }) {
+  const profile = PROFILES[aircraft];
+  const cabin = useConfig((s) => s.cabin);
+  const setCabin = useConfig((s) => s.setCabin);
+  const chosen = useConfig((s) => s.liveries[aircraft] ?? '');
+  const setLivery = useConfig((s) => s.setLivery);
+  const [liveries, setLiveries] = useState<Livery[]>([]);
+  useEffect(() => {
+    let live = true;
+    setLiveries([]);
+    void liveriesOf(aircraft).then((l) => live && setLiveries(l));
+    return () => void (live = false);
+  }, [aircraft]);
+  if (!liveries.length && !profile.cabin) return null;
+  return (
+    <div className="aircraft-options">
+      {liveries.length > 0 && (
+        <label>
+          <span className="muted small">Livery</span>
+          <select value={chosen} onChange={(e) => setLivery(aircraft, e.target.value)}>
+            <option value="">Default ({profile.short})</option>
+            {liveries.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.name}
+                {l.by ? ` · ${l.by}` : ''}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {profile.cabin && (
+        <label className="check">
+          <input type="checkbox" checked={cabin} onChange={(e) => setCabin(e.target.checked)} />
+          <span>
+            Passenger cabin
+            <span className="muted small">
+              {' '}
+              · open the cockpit door and walk back (arrow keys{profile.cabin.walk.max[1] - profile.cabin.walk.min[1] > 2 ? ', PageUp / PageDown between the decks' : ''}). A large extra
+              download and millions more triangles: slower computers may stutter.
+            </span>
+          </span>
+        </label>
+      )}
+    </div>
+  );
+}
 
 /** Shortest trip the generated SID / airway / approach still fits in. */
 const MIN_TRIP_NM = 100;
@@ -19,6 +68,23 @@ function Slider({ label, value, onChange, disabled }: { label: string; value: nu
       <input type="range" min={0} max={1} step={0.05} value={value} disabled={disabled} onChange={(e) => onChange(Number(e.target.value))} />
       <span className="val">{Math.round(value * 100)}</span>
     </label>
+  );
+}
+
+/** The airports, grouped by region. */
+function AirportOptions() {
+  return (
+    <>
+      {AIRPORT_REGIONS.map((r) => (
+        <optgroup key={r} label={r}>
+          {AIRPORTS.filter((ap) => ap.region === r).map((ap) => (
+            <option key={ap.ident} value={ap.ident}>
+              {ap.ident} · {ap.city}
+            </option>
+          ))}
+        </optgroup>
+      ))}
+    </>
   );
 }
 
@@ -149,6 +215,7 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
         <section>
           <h3>Aircraft</h3>
           {cards}
+          <AircraftOptions aircraft={f.aircraft} />
         </section>
 
         <section>
@@ -157,11 +224,7 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
             <label>
               <span className="muted small">From</span>
               <select value={f.origin} onChange={(e) => set({ origin: e.target.value, depRwy: '' })}>
-                {AIRPORTS.map((ap) => (
-                  <option key={ap.ident} value={ap.ident}>
-                    {ap.ident} · {ap.city}
-                  </option>
-                ))}
+                <AirportOptions />
               </select>
             </label>
             <label>
@@ -178,11 +241,7 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
             <label>
               <span className="muted small">To</span>
               <select value={f.dest} onChange={(e) => set({ dest: e.target.value, arrRwy: '' })}>
-                {AIRPORTS.map((ap) => (
-                  <option key={ap.ident} value={ap.ident}>
-                    {ap.ident} · {ap.city}
-                  </option>
-                ))}
+                <AirportOptions />
               </select>
             </label>
             <label>

@@ -48,6 +48,13 @@ export interface Config {
   flight: FlightSettings;
   sound: SoundSettings;
   help: Record<HelpMode, LessonHelp>;
+  /**
+   * Show the passenger cabin behind the cockpit door (aircraft whose model has one). Off by default: it is
+   * a large extra download and several million more triangles to draw.
+   */
+  cabin: boolean;
+  /** Chosen livery per aircraft (an id from its liveries.json); none = the model's own paint. */
+  liveries: Partial<Record<AircraftId, string>>;
   /** Bumped whenever a new flight setup is applied: the trainer reloads its data and sim. */
   rev: number;
   menuOpen: boolean;
@@ -57,6 +64,8 @@ export interface Config {
   setSound: (p: Partial<SoundSettings>) => void;
   setHelp: (mode: HelpMode, p: Partial<LessonHelp>) => void;
   setMenuOpen: (v: boolean) => void;
+  setCabin: (v: boolean) => void;
+  setLivery: (id: AircraftId, livery: string) => void;
 }
 
 export const DEFAULT_FLIGHT: FlightSettings = {
@@ -86,7 +95,7 @@ export const DEFAULT_HELP: Record<HelpMode, LessonHelp> = {
 
 const KEY = 'cockpit-trainer-config-v1';
 
-type Saved = Pick<Config, 'flight' | 'sound' | 'help'>;
+type Saved = Pick<Config, 'flight' | 'sound' | 'help' | 'cabin' | 'liveries'>;
 
 function load(): Saved {
   try {
@@ -94,6 +103,8 @@ function load(): Saved {
       flight?: Partial<FlightSettings>;
       sound?: Partial<SoundSettings>;
       help?: Partial<Record<HelpMode, Partial<LessonHelp>>>;
+      cabin?: boolean;
+      liveries?: Partial<Record<AircraftId, string>>;
     } | null;
     if (raw)
       return {
@@ -103,16 +114,18 @@ function load(): Saved {
           learn: { ...DEFAULT_HELP.learn, ...raw.help?.learn },
           practice: { ...DEFAULT_HELP.practice, ...raw.help?.practice },
         },
+        cabin: raw.cabin === true,
+        liveries: { ...raw.liveries },
       };
   } catch {
     /* storage blocked or corrupt: defaults */
   }
-  return { flight: { ...DEFAULT_FLIGHT }, sound: { ...DEFAULT_SOUND }, help: structuredClone(DEFAULT_HELP) };
+  return { flight: { ...DEFAULT_FLIGHT }, sound: { ...DEFAULT_SOUND }, help: structuredClone(DEFAULT_HELP), cabin: false, liveries: {} };
 }
 
 function save(c: Saved) {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ flight: c.flight, sound: c.sound, help: c.help }));
+    localStorage.setItem(KEY, JSON.stringify({ flight: c.flight, sound: c.sound, help: c.help, cabin: c.cabin, liveries: c.liveries }));
   } catch {
     /* ignore */
   }
@@ -124,6 +137,8 @@ export const useConfig = create<Config>((set, get) => ({
   flight: initial.flight,
   sound: initial.sound,
   help: initial.help,
+  cabin: initial.cabin,
+  liveries: initial.liveries,
   rev: 0,
   menuOpen: true,
   firstRun: true,
@@ -137,6 +152,14 @@ export const useConfig = create<Config>((set, get) => ({
   },
   setHelp: (mode, p) => {
     set((s) => ({ help: { ...s.help, [mode]: { ...s.help[mode], ...p } } }));
+    save(get());
+  },
+  setCabin: (cabin) => {
+    set({ cabin });
+    save(get());
+  },
+  setLivery: (id, livery) => {
+    set((s) => ({ liveries: { ...s.liveries, [id]: livery } }));
     save(get());
   },
   setMenuOpen: (menuOpen) => {

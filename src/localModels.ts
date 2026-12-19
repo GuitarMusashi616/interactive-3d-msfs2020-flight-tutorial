@@ -25,12 +25,18 @@ function update(id: AircraftId, status: Status, progress = 0) {
   useModels.setState({ [id]: { status, progress } });
 }
 
-const setOf = (path: string) => /^tex-(\w+)\//.exec(path)?.[1] as TextureSet | undefined;
+const setOf = (path: string) => /(?:^|\/)tex-(\w+)\//.exec(path)?.[1] as TextureSet | undefined;
+/**
+ * Parts loaded only when asked for (the cabin interior, liveries): not in an aircraft's download. On the
+ * hosted site they are fetched when first used (the browser's cache keeps them).
+ */
+export const optionalPart = (path: string) => /^(cabin|liveries)[./-]|^liveries\.json$/.test(path);
 /** Texture sets there are for an aircraft: in the folder picked on this computer, else on the server. */
 export function textureSets(id: AircraftId): TextureSet[] {
   const local = new Set<TextureSet>();
   for (const key of files.keys()) if (key.startsWith(id + '/')) {
-    const set = setOf(key.slice(id.length + 1));
+    const rel = key.slice(id.length + 1);
+    const set = /^tex-(\w+)\//.exec(rel)?.[1] as TextureSet | undefined;
     if (set) local.add(set);
   }
   const sets = local.size ? [...local] : __TEXTURE_SETS__[id] ?? [];
@@ -45,7 +51,7 @@ export function textureSetFor(id: AircraftId, wanted = useGraphics.getState().se
 /** The hosted files an aircraft needs: the models plus one texture set. */
 const entriesFor = (id: AircraftId) => {
   const set = textureSetFor(id);
-  return __AIRCRAFT_FILES__[id].filter((e) => { const s = setOf(e.path); return !s || s === set; });
+  return __AIRCRAFT_FILES__[id].filter((e) => { const s = setOf(e.path); return !optionalPart(e.path) && (!s || s === set); });
 };
 export const sizeMB = (id: AircraftId) => Math.ceil(entriesFor(id).reduce((n, e) => n + e.size, 0) / 1e6);
 
@@ -55,7 +61,7 @@ THREE.DefaultLoadingManager.setURLModifier((url) => {
   const asked = decodeURIComponent(path);
   // The glTF files name the 1k textures: load the chosen set instead.
   const id = asked.split('/')[0] as AircraftId;
-  const rel = asked.replace(/^([^/]+)\/tex-\w+\//, `$1/tex-${textureSetFor(id)}/`);
+  const rel = asked.replace(/^([^/]+\/(?:[^/]+\/)*?)tex-\w+\//, `$1tex-${textureSetFor(id)}/`);
   const file = files.get(rel);
   if (!file) return rel === asked ? url : base + rel.split('/').map(encodeURIComponent).join('/') + (query === undefined ? '' : '?' + query);
   let blob = urls.get(rel);
@@ -98,10 +104,10 @@ export async function addLocalModels(picked: File[]) {
   return found;
 }
 
-export async function fetchModelMeta<T>(id: AircraftId): Promise<T> {
-  const file = files.get(id + '/meta.json');
+export async function fetchModelMeta<T>(id: AircraftId, name = 'meta.json'): Promise<T> {
+  const file = files.get(id + '/' + name);
   if (file) return JSON.parse(await file.text());
-  const response = await fetch(base + id + '/meta.json');
+  const response = await fetch(base + id + '/' + name);
   if (!response.ok) throw Error(String(response.status));
   return response.json();
 }

@@ -17,15 +17,26 @@
  *      set: tex-1k/, tex-2k/, tex-4k/ (KHR_texture_basisu; scripts/assets/textures.mjs). Needs the
  *      KTX-Software `ktx` tool: `npm run setup-ktx` fetches it.
  *   5. Writes meta.json (pilot eye from cameras.cfg, texture report), node-names.txt and anim-names.txt.
+ *   6. Optional parts, which the app loads only on demand:
+ *      - cabin: the passenger cabin behind the cockpit door (A320, A380), as cabin.gltf. Textures only the
+ *        cabin uses go to cabin/tex-*\/; the menu's "Cabin interior" option loads it.
+ *      - liveries: every livery installed for the aircraft (Community add-ons, official livery packages,
+ *        the package's own texture.* folders) whose textures replace some of the model's. They are written
+ *        to liveries/ with liveries.json listing them: the textures (shared ones once) and, for liveries
+ *        that add a model of their own (decal layers), that model.
  *
  * The game folder is treated as strictly read-only.
  *
  * Usage:
  *   npm run setup-assets -- [--aircraft cj4|a320|a380|all] [--source "/path/to/installation"] [--lod 0]
  *                           [--ext-lod N] [--texture-sets 1k,2k,4k] [--uastc-data] [--no-exterior]
+ *                           [--parts cockpit,exterior,cabin,liveries] [--livery-source "/path/to/Community"]
+ * `--parts` rebuilds only those parts (default: all) and leaves the others in place. `--livery-source` adds
+ * a folder of livery packages (repeatable); the sim's Community folders are always searched.
  * Environment: SIMULATOR_ROOT can be used instead of --source; KTX for another `ktx` binary.
  * Encoded textures are cached in .cache/ktx2/: a re-run only re-encodes what changed.
  */
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -42,7 +53,15 @@ const arg = (name, def) => {
   const i = args.indexOf(`--${name}`);
   return i >= 0 && args[i + 1] ? args[i + 1] : def;
 };
-const SIMULATOR_ROOT = arg('source', process.env.SIMULATOR_ROOT || '/mnt/d/Flight Simulator');
+/** The sim folder: --source, SIMULATOR_ROOT, or the first usual install location there is. */
+const SIMULATOR_ROOT = arg('source', process.env.SIMULATOR_ROOT || ['/mnt/d/Flight Simulator', '/mnt/d/MSFS 2020', '/mnt/c/MSFS 2020'].find((d) => fs.existsSync(d)) || '/mnt/d/Flight Simulator');
+const PARTS = new Set(arg('parts', 'cockpit,exterior,cabin,liveries').split(','));
+for (const p of PARTS) if (!['cockpit', 'exterior', 'cabin', 'liveries'].includes(p)) {
+  console.error(`Unknown part "${p}" (known: cockpit, exterior, cabin, liveries).`);
+  process.exit(1);
+}
+/** Every `--livery-source <dir>`. */
+const LIVERY_SOURCES = args.flatMap((a, i) => (a === '--livery-source' && args[i + 1] ? [args[i + 1]] : []));
 /** Texture sets to build (see scripts/assets/textures.mjs); the first is the one the glTF names. */
 const TEXTURE_SETS = arg('texture-sets', '1k,2k,4k').split(',').sort((a, b) => SET_SIZES[a] - SET_SIZES[b]);
 for (const set of TEXTURE_SETS) if (!SET_SIZES[set]) {
@@ -60,6 +79,8 @@ const WANT = arg('aircraft', 'all');
 const PKG_ROOT = path.join(SIMULATOR_ROOT, 'Updates/Official/Steam');
 /** Package roots searched for an aircraft's `dirs`: official packages, then Community add-ons. */
 const PKG_ROOTS = [PKG_ROOT, path.join(SIMULATOR_ROOT, 'Updates/Community'), path.join(SIMULATOR_ROOT, 'Community')];
+/** Where livery packages are looked for: the Community folders, the official packages, and --livery-source. */
+const LIVERY_ROOTS = [...LIVERY_SOURCES, path.join(SIMULATOR_ROOT, 'Updates/Community'), path.join(SIMULATOR_ROOT, 'Community'), PKG_ROOT];
 const lodArg = args.includes('--lod') ? String(arg('lod', '0')).padStart(2, '0') : null;
 const extLodArg = args.includes('--ext-lod') ? String(arg('ext-lod', '0')).padStart(2, '0') : null;
 
@@ -88,6 +109,10 @@ const AIRCRAFT = {
     textureFolders: ['texture.interior', 'texture', 'texture.exterior'],
     /** Keep only interior meshes forward of this glTF Z (metres): the cockpit, not the 180-seat cabin. */
     keepForwardOfZ: 10.6,
+    /** The cabin (optional part): LOD01 of the interior, aft of the cockpit (4 M triangles instead of 11). */
+    cabin: { folder: 'model.Interior', file: () => 'A320NEO_INT_LOD01.gltf', keepAftOfZ: 10.6 },
+    /** Livery texture folders of the package itself that are not liveries. */
+    notLiveries: /^texture\.(interior|exterior|gse)$/i,
   },
   tbm930: {
     title: 'Daher TBM 930',
@@ -108,6 +133,8 @@ const AIRCRAFT = {
     textureFolders: ['texture'],
     /** The upper-deck cockpit ends at its back wall (z ≈ 30.3 m); the crew rest and cabin are behind it. */
     keepForwardOfZ: 30.0,
+    /** The cabin (optional part): both decks, from the same model, aft of the cockpit wall. */
+    cabin: { folder: 'model', file: () => 'a380_cockpit.gltf', keepAftOfZ: 30.0 },
     /** The sidesticks are skinned meshes whose vertices are already in aircraft space. */
     keepSkins: /^(x0_YOKE_(LEFT|RIGHT)|YOKE_(LEFT|RIGHT)_LEATHER|Plane\.08[3-6]|Plane\.102)$/,
     /**
@@ -195,7 +222,13 @@ for (const id of ids) {
   }
   console.log(`\n=== ${ac.title} ===`);
   const OUT = path.join(REPO, 'assets-local', id);
-  fs.rmSync(OUT, { recursive: true, force: true });
+  // A full run starts from an empty folder; a run of some parts replaces only those parts.
+  if (PARTS.size === 4) fs.rmSync(OUT, { recursive: true, force: true });
+  else {
+    const gone = [...(PARTS.has('cabin') ? ['cabin', 'cabin-node-names.txt'] : []), ...(PARTS.has('liveries') ? ['liveries', 'liveries.json'] : [])];
+    for (const f of fs.existsSync(OUT) ? fs.readdirSync(OUT) : [])
+      if (gone.includes(f) || (PARTS.has('cabin') && /^cabin(\.\d+)?\.(gltf|bin)$/.test(f))) fs.rmSync(path.join(OUT, f), { recursive: true, force: true });
+  }
   fs.mkdirSync(OUT, { recursive: true });
 
   /** First existing <dir>/<rel> across the package overlays (case-insensitive file name). */
@@ -240,12 +273,22 @@ for (const id of ids) {
     }
   }
   const writtenTextures = new Map();
+  /** Folder (relative to OUT, '' = OUT) each written texture went to. */
+  const textureDirs = new Map();
+  /** Textures already in OUT/tex-*\/ from an earlier run (a run without the cockpit reuses them). */
+  const firstSet = path.join(OUT, setDir(TEXTURE_SETS[0]));
+  const rootTextures = new Set(!PARTS.has('cockpit') && fs.existsSync(firstSet) ? fs.readdirSync(firstSet).map((f) => f.replace(/\.ktx2$/, '')) : []);
 
   /**
    * Converts one aircraft model into `<name>.gltf` + `<name>.bin` in assets-local/<id>/, decoding its
    * textures into textures/.
    */
-  async function convertModel(srcGltf, name, { keepForwardOfZ, keepSkins = null, lean = false } = {}) {
+  async function convertModel(srcGltf, name, { keepForwardOfZ, keepAftOfZ, keepSkins = null, lean = false, outDir = OUT, subdir = '', textures = null } = {}) {
+    // `subdir`: where textures this model is the first to use go (relative to outDir). `textures`: another
+    // texture index and written-texture map (a livery's own model).
+    const idx = textures?.index ?? texIndex;
+    const written = textures?.written ?? writtenTextures;
+    const texDirOf = textures?.dirs ?? textureDirs;
     const gltf = JSON.parse(fs.readFileSync(srcGltf, 'utf8'));
     const binName = gltf.buffers[0].uri;
     const binPath = findFile(path.basename(path.dirname(srcGltf)), binName) ?? path.join(path.dirname(srcGltf), binName);
@@ -284,7 +327,7 @@ for (const id of ids) {
     // 2. Optional spatial prune: meshes whose centre is behind the cockpit (cabin) lose their mesh.
     let prunedTris = 0;
     let keptTris = 0;
-    if (keepForwardOfZ !== undefined) {
+    if (keepForwardOfZ !== undefined || keepAftOfZ !== undefined) {
       const world = worldMatrices(gltf);
       gltf.nodes.forEach((n, i) => {
         if (n.mesh === undefined) return;
@@ -294,12 +337,12 @@ for (const id of ids) {
         if (!m || !acc?.min) return;
         const c = [0, 1, 2].map((k) => (acc.min[k] + acc.max[k]) / 2);
         const wz = m[2] * c[0] + m[6] * c[1] + m[10] * c[2] + m[14];
-        if (wz < keepForwardOfZ) {
+        if (wz < (keepForwardOfZ ?? -Infinity) || wz >= (keepAftOfZ ?? Infinity)) {
           delete n.mesh;
           prunedTris += tris;
         } else keptTris += tris;
       });
-      console.log(`${name}: kept ${(keptTris / 1e6).toFixed(2)} M triangles forward of z=${keepForwardOfZ} m, dropped ${(prunedTris / 1e6).toFixed(2)} M (cabin).`);
+      console.log(`${name}: kept ${(keptTris / 1e6).toFixed(2)} M triangles ${keepAftOfZ !== undefined ? `aft of z=${keepAftOfZ}` : `forward of z=${keepForwardOfZ}`} m, dropped ${(prunedTris / 1e6).toFixed(2)} M.`);
     }
     if (skinned) console.log(`${name}: dropped ${skinned} skinned meshes.`);
 
@@ -554,7 +597,8 @@ for (const id of ids) {
     gltf.buffers = bins.map((b, i) => ({ uri: i ? `${name}.${i}.bin` : `${name}.bin`, byteLength: b.len }));
     gltf.buffers.push({ byteLength: fallbackLen, extensions: { EXT_meshopt_compression: { fallback: true } } });
     for (const bv of bufferViews) if (bv.buffer === -1) bv.buffer = gltf.buffers.length - 1;
-    bins.forEach((b, i) => fs.writeFileSync(path.join(OUT, gltf.buffers[i].uri), Buffer.concat(b.chunks, b.len)));
+    fs.mkdirSync(outDir, { recursive: true });
+    bins.forEach((b, i) => fs.writeFileSync(path.join(outDir, gltf.buffers[i].uri), Buffer.concat(b.chunks, b.len)));
     const total = bins.reduce((t, b) => t + b.len, 0);
     console.log(`${name}: ${accessors.length} accessors, ${(rawTotal / 1e6).toFixed(1)} MB → ${(total / 1e6).toFixed(1)} MB with meshopt (${gltf.buffers.slice(0, -1).map((b) => b.uri).join(', ')}).`);
     gltf.extensionsUsed = [...new Set([...(gltf.extensionsUsed || []), 'KHR_mesh_quantization', 'EXT_meshopt_compression'])];
@@ -599,21 +643,27 @@ for (const id of ids) {
       const base = img.uri.split(/[\\/]/).pop();
       const outName = base.replace(/\.(PNG|TIF|TGA|JPG)?\.?DDS$/i, '').toLowerCase();
       delete img.extras;
-      img.uri = `${setDir(TEXTURE_SETS[0])}/${outName}.ktx2`;
       img.mimeType = 'image/ktx2';
+      if (!written.has(outName) && !textures && rootTextures.has(outName)) {
+        written.set(outName, Promise.resolve({ image: base, status: 'ok', existing: true, bytes: {} }));
+        texDirOf.set(outName, '');
+      }
+      if (usedImages.has(i) && !written.has(outName)) texDirOf.set(outName, subdir);
+      const dir = texDirOf.get(outName) ?? subdir;
+      img.uri = `${dir ? dir + '/' : ''}${setDir(TEXTURE_SETS[0])}/${outName}.ktx2`;
       if (!usedImages.has(i)) continue;
-      if (!writtenTextures.has(outName)) {
-        const src = texIndex.get(base.toUpperCase());
-        writtenTextures.set(outName, !src
+      if (!written.has(outName)) {
+        const src = idx.get(base.toUpperCase());
+        written.set(outName, !src
           ? Promise.resolve({ image: base, status: 'missing' })
-          : encoder.encode(src, OUT, outName, imageKind.get(i)).then(
+          : encoder.encode(src, path.join(outDir, dir), outName, imageKind.get(i)).then(
             (r) => ({ image: base, status: 'ok', ...r, from: path.relative(PKG_ROOT, src) }),
             (e) => ({ image: base, status: 'failed', error: String(e.message || e) }),
           ).finally(() => {
             if (process.stdout.isTTY) process.stdout.write(`\r${name} textures: ${++done} encoded`);
           }));
       }
-      jobs.push(writtenTextures.get(outName).then((r) => {
+      jobs.push(written.get(outName).then((r) => {
         if (r.status !== 'ok') failedImages.add(i);
         return r;
       }));
@@ -662,23 +712,29 @@ for (const id of ids) {
     if (!gltf.extensionsUsed.length) delete gltf.extensionsUsed;
     if (!gltf.extensionsRequired.length) delete gltf.extensionsRequired;
 
-    fs.writeFileSync(path.join(OUT, `${name}.gltf`), JSON.stringify(gltf));
+    fs.writeFileSync(path.join(outDir, `${name}.gltf`), JSON.stringify(gltf));
     return { gltf, report, materialHints };
   }
 
-  const cockpitLod = lodArg ?? ac.cockpit.lod;
-  const srcCockpit = findFile(ac.cockpit.folder, ac.cockpit.file(cockpitLod));
-  if (!srcCockpit) {
-    console.error(`Missing ${ac.cockpit.folder}/${ac.cockpit.file(cockpitLod)}: skipped ${ac.title}.`);
-    continue;
+  let cockpit = null;
+  let exterior = null;
+  if (PARTS.has('cockpit')) {
+    const cockpitLod = lodArg ?? ac.cockpit.lod;
+    const srcCockpit = findFile(ac.cockpit.folder, ac.cockpit.file(cockpitLod));
+    if (!srcCockpit) {
+      console.error(`Missing ${ac.cockpit.folder}/${ac.cockpit.file(cockpitLod)}: skipped ${ac.title}.`);
+      continue;
+    }
+    cockpit = await convertModel(srcCockpit, 'cockpit', { keepForwardOfZ: ac.keepForwardOfZ, keepSkins: ac.keepSkins, lean: ac.lean });
+    cockpit.source = srcCockpit;
+    cockpit.lod = cockpitLod;
   }
-  const cockpit = await convertModel(srcCockpit, 'cockpit', { keepForwardOfZ: ac.keepForwardOfZ, keepSkins: ac.keepSkins, lean: ac.lean });
 
   // Exterior (fuselage, wings, engines, gear, control surfaces): the simulator shows it around the interior
   // too (model.cfg withInterior_showExterior), so it shares the cockpit's coordinate frame.
-  let exterior = null;
   let srcExterior = null;
-  if (args.includes('--no-exterior')) console.log('Exterior skipped (--no-exterior).');
+  if (!PARTS.has('exterior')) { /* kept as it is */ }
+  else if (args.includes('--no-exterior')) console.log('Exterior skipped (--no-exterior).');
   else {
     const want = [extLodArg ?? lodArg ?? ac.exterior.lod, '00', '01', '02', '03'];
     for (const lod of want) {
@@ -688,6 +744,215 @@ for (const id of ids) {
     }
     if (!srcExterior) console.warn('Exterior model not found: skipped.');
     else exterior = await convertModel(srcExterior, 'exterior', { keepSkins: ac.exterior.keepSkins, lean: ac.lean });
+  }
+
+  // Passenger cabin (optional, loaded only when the menu's "Cabin interior" is on): the part of the
+  // interior model aft of the cockpit wall. Textures the cockpit does not use go to cabin/tex-*/.
+  let cabin = null;
+  if (PARTS.has('cabin') && ac.cabin) {
+    const src = findFile(ac.cabin.folder, ac.cabin.file());
+    if (!src) console.warn(`Cabin model ${ac.cabin.folder}/${ac.cabin.file()} not found: skipped.`);
+    else {
+      cabin = await convertModel(src, 'cabin', { keepAftOfZ: ac.cabin.keepAftOfZ, lean: ac.lean, subdir: 'cabin' });
+      const names = cabin.gltf.nodes.map((n) => n.name).filter(Boolean).sort();
+      fs.writeFileSync(path.join(OUT, 'cabin-node-names.txt'), names.join('\n'));
+      fs.writeFileSync(path.join(OUT, 'cabin-anim-names.txt'), (cabin.gltf.animations || []).map((a) => a.name).sort().join('\n'));
+    }
+  }
+
+  if (PARTS.has('liveries')) await buildLiveries();
+
+  // ---------------------------------------------------------------- liveries
+  /**
+   * Every installed livery of this aircraft whose textures replace some of the converted models' textures
+   * (matched by file name). Shared texture files (a fleet's "Common Textures") are encoded once.
+   */
+  async function buildLiveries() {
+    const simObject = path.basename(ac.dirs[ac.dirs.length - 1]).toLowerCase();
+    const ciFind = (dir, name) => {
+      if (!fs.existsSync(dir)) return null;
+      const hit = fs.readdirSync(dir).find((f) => f.toLowerCase() === name.toLowerCase());
+      return hit ? path.join(dir, hit) : null;
+    };
+    const cfgValue = (block, key) => {
+      for (const m of block.matchAll(new RegExp(`^\\s*${key}\\s*=\\s*([^;\\n\\r]*)`, 'gim'))) {
+        const v = m[1].trim().replace(/^"(.*)"$/, '$1').trim();
+        if (v && !v.startsWith('TT:') && !v.startsWith('$$:')) return v;
+      }
+      return '';
+    };
+    /** [FLTSIM.n] sections of an aircraft.cfg. */
+    const fltsims = (cfgPath) => {
+      const text = fs.readFileSync(cfgPath, 'latin1');
+      return text.split(/^\s*\[fltsim\.\d+\]/im).slice(1).map((b) => b.split(/^\s*\[/m)[0])
+        .map((b) => ({ texture: cfgValue(b, 'texture'), model: cfgValue(b, 'model'), name: cfgValue(b, 'ui_variation') || cfgValue(b, 'title'),
+          atcId: cfgValue(b, 'atc_id'), by: cfgValue(b, 'ui_createdby') }));
+    };
+
+    // 1. Candidates: { key, name, by, atcId, pkg, texDir, modelDir }.
+    const found = [];
+    const own = new Set(ac.textureFolders.map((f) => f.toLowerCase()));
+    const ownNames = new Map();
+    for (const d of dirs) {
+      const cfg = ciFind(d, 'aircraft.cfg');
+      if (cfg) for (const f of fltsims(cfg)) if (f.texture) ownNames.set(`texture.${f.texture}`.toLowerCase(), f);
+    }
+    for (const d of dirs)
+      for (const f of fs.readdirSync(d)) {
+        const lower = f.toLowerCase();
+        if (!lower.startsWith('texture.') || own.has(lower) || ac.notLiveries?.test(f) || !fs.statSync(path.join(d, f)).isDirectory()) continue;
+        if (found.some((c) => c.key === lower)) continue;
+        const info = ownNames.get(lower);
+        found.push({ key: lower, own: true, name: info?.name || f.slice(8), by: info?.by || '', atcId: info?.atcId || '', pkg: path.basename(path.dirname(path.dirname(path.dirname(d)))), pkgRoot: d, texDir: path.join(d, f), modelDir: null });
+      }
+    for (const root of LIVERY_ROOTS) {
+      if (!fs.existsSync(root)) continue;
+      for (const pkg of fs.readdirSync(root)) {
+        const so = ciFind(path.join(root, pkg), 'SimObjects');
+        if (!so) continue;
+        for (const kind of fs.readdirSync(so)) {
+          const kindDir = path.join(so, kind);
+          if (!fs.statSync(kindDir).isDirectory()) continue;
+          for (const obj of fs.readdirSync(kindDir)) {
+            const cfg = ciFind(path.join(kindDir, obj), 'aircraft.cfg');
+            if (!cfg) continue;
+            const text = fs.readFileSync(cfg, 'latin1');
+            const base = /^\s*base_container\s*=\s*"?([^";\r\n]+)/im.exec(text)?.[1].trim();
+            if (!base || path.basename(base.replace(/\\/g, '/')).toLowerCase() !== simObject) continue;
+            for (const f of fltsims(cfg)) {
+              if (!f.texture) continue;
+              const texDir = ciFind(path.join(kindDir, obj), `texture.${f.texture}`);
+              if (!texDir) continue;
+              const key = `${pkg}/${obj}/${f.texture}`.toLowerCase();
+              if (found.some((c) => c.key === key || c.texDir === texDir)) continue;
+              found.push({ key, name: f.name || f.texture, by: f.by, atcId: f.atcId, pkg, pkgRoot: path.join(root, pkg), texDir,
+                modelDir: f.model ? ciFind(path.join(kindDir, obj), `model.${f.model}`) : null });
+            }
+          }
+        }
+      }
+    }
+    if (!found.length) {
+      console.log('Liveries: none installed.');
+      return;
+    }
+
+    // 2. The images the models use (by output name) and how (colour / normal / data).
+    const kindsOf = (g) => {
+      const out = new Map();
+      const slot = (obj) => {
+        if (!obj || typeof obj !== 'object') return;
+        for (const [k, v] of Object.entries(obj)) {
+          if (v && typeof v === 'object' && typeof v.index === 'number' && k.endsWith('Texture')) {
+            const src = g.textures?.[v.index]?.extensions?.KHR_texture_basisu?.source;
+            const uri = src === undefined ? null : g.images[src].uri;
+            if (uri) out.set(path.basename(uri, '.ktx2'), k === 'baseColorTexture' || k === 'emissiveTexture' ? 'color' : k === 'normalTexture' ? 'normal' : 'data');
+          } else slot(v);
+        }
+      };
+      for (const m of g.materials || []) slot(m);
+      return out;
+    };
+    // Only what is seen from outside or in the cabin: many livery folders are whole copies of the
+    // aircraft's textures, and the flight deck looks the same in every livery.
+    const kinds = new Map();
+    const usedBy = {};
+    for (const m of ['cockpit', 'exterior', 'cabin']) {
+      const file = path.join(OUT, `${m}.gltf`);
+      usedBy[m] = new Set();
+      if (fs.existsSync(file)) for (const [k, v] of kindsOf(JSON.parse(fs.readFileSync(file, 'utf8')))) {
+        usedBy[m].add(k);
+        if (m !== 'cockpit') kinds.set(k, v);
+      }
+    }
+    const outNameOf = (file) => file.replace(/\.(PNG|TIF|TGA|JPG)?\.?DDS$/i, '').toLowerCase();
+
+    // 3. A livery's own textures: its texture folder, then the texture.cfg fallbacks inside its package.
+    const liveryFiles = (c) => {
+      const order = [c.texDir];
+      try {
+        const cfg = fs.readFileSync(ciFind(c.texDir, 'texture.cfg'), 'utf8');
+        for (const m of cfg.matchAll(/fallback\.\d+\s*=\s*(.+)/gi)) {
+          const dir = path.resolve(c.texDir, ...m[1].trim().split(/[\\/]/).filter(Boolean));
+          if (dir.startsWith(c.pkgRoot + path.sep) && fs.existsSync(dir)) order.push(dir);
+        }
+      } catch { /* no texture.cfg */ }
+      const files = new Map();
+      for (const dir of order)
+        for (const f of fs.readdirSync(dir))
+          if (/\.dds$/i.test(f) && !files.has(outNameOf(f))) files.set(outNameOf(f), path.join(dir, f));
+      return files;
+    };
+
+    // 4. Liveries that add a model (decal layers): converted once per distinct source model.
+    const extraModels = new Map();
+    const baseModelNames = new Set();
+    for (const d of dirs) for (const f of fs.readdirSync(d)) {
+      if (!/^model/i.test(f) || !fs.statSync(path.join(d, f)).isDirectory()) continue;
+      for (const m of fs.readdirSync(path.join(d, f))) baseModelNames.add(m.toLowerCase());
+    }
+    const outLiv = path.join(OUT, 'liveries');
+    const pool = new Map(); // source file → pool name
+    const encodes = [];
+    const list = [];
+    for (const c of found) {
+      const files = liveryFiles(c);
+      const models = [];
+      if (c.modelDir && !dirs.some((d) => c.modelDir.startsWith(d)))
+        for (const f of fs.readdirSync(c.modelDir)) {
+          if (!/\.gltf$/i.test(f) || baseModelNames.has(f.toLowerCase()) || /_LOD0*[1-9]\d*\.gltf$/i.test(f)) continue;
+          const src = path.join(c.modelDir, f);
+          const bin = ciFind(c.modelDir, f.replace(/\.gltf$/i, '.bin'));
+          if (!bin) continue;
+          const sig = `${f.toLowerCase()}:${fs.statSync(src).size}:${fs.statSync(bin).size}`;
+          if (!extraModels.has(sig)) {
+            const name = f.replace(/\.gltf$/i, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+            const index = new Map(texIndex);
+            for (const [k, v] of files) index.set(path.basename(v).toUpperCase(), v);
+            const conv = await convertModel(src, name, { outDir: path.join(outLiv, 'models'), lean: ac.lean, textures: { index, written: new Map(), dirs: new Map() } });
+            for (const [mk, mv] of kindsOf(conv.gltf)) {
+              kinds.set(mk, mv);
+              usedBy.exterior.add(mk);
+            }
+            extraModels.set(sig, `models/${name}.gltf`);
+          }
+          models.push(extraModels.get(sig));
+        }
+      const textures = {};
+      for (const [outName, src] of files) {
+        const kind = kinds.get(outName);
+        // A texture folder of the aircraft's own package: its exterior textures only.
+        if (!kind || (c.own && !usedBy.exterior.has(outName))) continue;
+        const stat = fs.statSync(src);
+        // Identical files (the same livery shipped twice) are stored once.
+        const poolKey = `${outName}:${createHash('sha1').update(fs.readFileSync(src)).digest('hex')}`;
+        if (!pool.has(poolKey)) {
+          const name = `${outName}-${createHash('sha1').update(poolKey).digest('hex').slice(0, 8)}`;
+          pool.set(poolKey, name);
+          encodes.push(encoder.encode(src, outLiv, name, kind).then(
+            (r) => r,
+            (e) => { console.warn(`  livery texture ${path.basename(src)} failed: ${e.message || e}`); pool.set(poolKey, null); }));
+        }
+        textures[outName] = pool.get(poolKey);
+      }
+      if (!Object.keys(textures).length && !models.length) {
+        console.log(`  ${c.name}: no textures this model uses, skipped.`);
+        continue;
+      }
+      const id = c.key.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(-60);
+      list.push({ id, name: c.name, by: c.by || undefined, atcId: c.atcId || undefined, package: c.pkg, textures, models: models.length ? models : undefined });
+    }
+    console.log(`Liveries: encoding ${pool.size} textures for ${list.length} liveries…`);
+    await Promise.all(encodes);
+    for (const l of list) for (const [k, v] of Object.entries(l.textures)) if ([...pool.values()].indexOf(v) < 0 || v === null) delete l.textures[k];
+    list.sort((a, b) => a.name.localeCompare(b.name));
+    fs.writeFileSync(path.join(OUT, 'liveries.json'), JSON.stringify(list, null, 1));
+    for (const l of list) console.log(`  ${l.name}${l.atcId ? ` (${l.atcId})` : ''}: ${Object.keys(l.textures).length} textures${l.models ? `, ${l.models.length} model(s)` : ''}`);
+  }
+
+  if (!cockpit) {
+    console.log(`Wrote ${[...PARTS].join(', ')} to ${path.relative(REPO, OUT)}/.`);
+    continue;
   }
 
   // ---------------------------------------------------------------- camera / meta
@@ -712,9 +977,9 @@ for (const id of ids) {
     aircraft: id,
     title: ac.title,
     generatedAt: new Date().toISOString(),
-    source: path.relative(SIMULATOR_ROOT, srcCockpit),
+    source: path.relative(SIMULATOR_ROOT, cockpit.source),
     exterior: exterior ? { source: path.relative(SIMULATOR_ROOT, srcExterior), textures: exterior.report } : null,
-    lod: cockpitLod,
+    lod: cockpit.lod,
     textureSets: TEXTURE_SETS,
     pilotCamera: { eye, pitchDeg: pbh[0], headingDeg: pbh[1] ?? 0, cameraCfg: { eyepointFt: eyeFt, initialXyz: xyz, initialPbh: pbh } },
     materialHints: { ...cockpit.materialHints, ...(exterior?.materialHints ?? {}) },
@@ -728,7 +993,7 @@ for (const id of ids) {
   fs.writeFileSync(path.join(OUT, 'anim-names.txt'), (cockpit.gltf.animations || []).map((a) => a.name).sort().join('\n'));
   if (exterior) fs.writeFileSync(path.join(OUT, 'exterior-anim-names.txt'), (exterior.gltf.animations || []).map((a) => a.name).sort().join('\n'));
 
-  for (const [label, m] of [['Cockpit', cockpit], ['Exterior', exterior]]) {
+  for (const [label, m] of [['Cockpit', cockpit], ['Exterior', exterior], ['Cabin', cabin]]) {
     if (!m) continue;
     const ok = m.report.filter((r) => r.status === 'ok').length;
     console.log(`${label} textures: ${ok}/${m.report.length} converted`);
@@ -738,7 +1003,7 @@ for (const id of ids) {
   }
   console.log(`Pilot eye (glTF metres): ${eye.map((v) => v.toFixed(3)).join(', ')}  pitch ${meta.pilotCamera.pitchDeg}°`);
   const setBytes = (set) => [cockpit, exterior].flatMap((m) => m?.report ?? []).filter((r, i, all) => r.status === 'ok' && all.findIndex((x) => x.image === r.image) === i)
-    .reduce((t, r) => t + r.bytes[set], 0);
+    .reduce((t, r) => t + (r.bytes[set] ?? 0), 0);
   console.log(`Texture sets: ${TEXTURE_SETS.map((set) => `${set} ${(setBytes(set) / 1e6).toFixed(1)} MB`).join(', ')}`);
   console.log(`Wrote ${path.relative(REPO, OUT)}/.`);
 }

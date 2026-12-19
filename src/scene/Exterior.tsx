@@ -11,6 +11,7 @@ import type { AircraftId } from '../config';
 import { definitionOf } from '../aircraft/definitions';
 import type { ExteriorConfig, LightKind } from './exteriorConfig';
 import { registry } from './registry';
+import { LiveryParts, useLivery } from './liveries';
 
 /**
  * The aircraft exterior (fuselage, wings, engines, gear, control surfaces) from the flight model,
@@ -22,7 +23,7 @@ import { registry } from './registry';
 
 const isWindshield = (name: string) => /^windshield$/i.test(name);
 
-function prepareExterior(root: THREE.Object3D, cfg: ExteriorConfig) {
+export function prepareExterior(root: THREE.Object3D, cfg: ExteriorConfig) {
   root.traverse((o) => {
     const mesh = o as THREE.Mesh;
     const firstMat = mesh.isMesh ? (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) : undefined;
@@ -139,6 +140,7 @@ export function Exterior({ aircraft }: { aircraft: AircraftId }) {
     prepareExterior(gltf.scene, cfg);
     return gltf.scene;
   }, [gltf.scene, cfg]);
+  useLivery(aircraft, scene);
 
   const mixer = useMemo(() => new THREE.AnimationMixer(scene), [scene]);
   const actions = useMemo(() => {
@@ -274,6 +276,7 @@ export function Exterior({ aircraft }: { aircraft: AircraftId }) {
     <>
       <primitive object={scene} />
       <primitive object={ground} />
+      <LiveryParts aircraft={aircraft} parent={scene} />
     </>
   );
 }

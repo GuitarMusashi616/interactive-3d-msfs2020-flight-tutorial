@@ -87,7 +87,13 @@ with the aircraft's own.
 
 - **Shared modules:** `batterySwitch`, `electrical`, `apu`, `adirs`, `airConditioning`,
   `groundSpoilers`, `autobrake`, `lightSelectors`, `movingMap`, `turboprop` (free-turbine PT6A engines:
-  condition and propeller levers, starter, auto-ignition, generators, autofeather; the King Air).
+  condition and propeller levers, starter, auto-ignition, generators, autofeather; the King Air), and `cabin`
+  (`cabin.ts`, section `cabin`, every aircraft): passenger signs, cockpit lighting (dome, annunciator TEST / DIM,
+  integral and flood dimmers), cabin lights, display brightness knobs (settings: knob → screens), the cockpit
+  door and the PA briefing counter. Its controls have `kind: 'cabin'`: like `'map'` controls they work in any
+  step. `cabinClips()` gives a cockpit config the clip fractions of its knobs, `screenBrightness()` dims the
+  screen materials (`displays.ts`), and `Cockpit.tsx` turns the panel backlight / lamp / dome / flood state into
+  emissive intensities and two point lights.
 - **Family modules:** `fadecEngines`, `airbusGuidance` and `ecam` (`airbus/systems.ts`). The CJ4
   engines are in `cj4/sim.ts`. `fadecEngines` takes `startButtons` for a manual start (the A310).
 - **Aircraft modules:** the A310's thrust rating panel (`a310/systems.ts`, section `trp`); the TBM 930's
@@ -165,6 +171,14 @@ modules.
   - screen materials, lamps, unlit legends
   - clip fractions (`anims`) and `instant` knobs
 - `Exterior.tsx` does the same with `ExteriorConfig`: hidden parts, `anims`, `spin`, gear, lights.
+- `Cabin.tsx` (menu option `cabin` in `config.ts`, aircraft with a profile `cabin` trait) loads the optional
+  `cabin.gltf` in its own Suspense and error boundary, after the cockpit. It is not clickable and is drawn only
+  while the cockpit door is open or the camera is in it (`registry.inCabin`, which also makes the PA louder). The
+  trait's mesh patterns pick out the light strips and signs. Its `walk` box joins the cockpit's in the camera rig
+  while the door is open.
+- `liveries.ts`: `useLivery()` swaps the textures of the cockpit, exterior and cabin for the chosen livery's
+  (matched by image name through the glTF parser's associations; originals restored on change), and
+  `LiveryParts` adds a livery's extra models to the exterior.
 - Performance rules that are now built in:
   - `staticBatch.ts` merges static meshes. The original meshes stay hidden as pick-only (`userData.pickOnly`).
   - Only the nodes moved by changed clips get new matrices.
@@ -204,6 +218,8 @@ sim's package folders (layered: the most specific package wins). It then:
    This needs the `ktx` tool: `npm run setup-ktx`. Results are cached in `.cache/ktx2/`.
 4. writes `meta.json` (pilot eye from `cameras.cfg`), `node-names.txt` and `anim-names.txt` (plus
    `exterior-anim-names.txt`)
+5. optional parts (`--parts`): the passenger `cabin` (interior model aft of `cabin.keepAftOfZ`, its own textures in
+   `cabin/tex-*/`) and the `liveries` (texture pool `liveries/tex-*/`, extra models, `liveries.json`)
 
 The sim folder is treated as read-only.
 
@@ -220,7 +236,9 @@ transcoded in workers (BC7 on desktop, ASTC / ETC2 on phones), and meshopt is de
   - from any other branch, it publishes under `preview/<branch>/`
 - The hosted build copies the models and `HOSTED_TEXTURE_SETS` (1k, 2k) and writes a manifest. A local
   4k set is never deployed.
-- The browser downloads the models plus one texture set and caches them (Cache Storage).
+- The browser downloads the models plus one texture set and caches them (Cache Storage). The optional parts
+  (`cabin*`, `liveries*`: `optionalPart()` in `localModels.ts`) are in the manifest but not in that download;
+  they are fetched when used.
 
 ## Rules and invariants
 

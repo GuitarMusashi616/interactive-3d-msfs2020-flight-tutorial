@@ -66,6 +66,11 @@ function events(prev: SimState, s: SimState) {
     Math.abs(prev.flight.lat - s.flight.lat) > 0.01 ||
     Math.abs(prev.flight.lon - s.flight.lon) > 0.01 ||
     Math.abs(prev.flight.alt - s.flight.alt) > 600;
+  // The PA / crew briefing button: plays the briefing, or stops it if it is playing.
+  if (prev.sys.cabin && s.sys.cabin && s.sys.cabin.pa !== prev.sys.cabin.pa && prev.aircraft === s.aircraft) {
+    if (audio.paPlaying) audio.stopPa();
+    else if (power.lamps(s)) void audio.paBriefing(registry.inCabin);
+  }
   if (jumped) return;
 
   if (prev.gear !== s.gear && power.lamps(s)) audio.gear(s.gear === 'DOWN');
@@ -73,6 +78,7 @@ function events(prev: SimState, s: SimState) {
   if (prev.fgc.ap && !s.fgc.ap) audio.chime(ab ? 'cavalry' : 'apdisc');
   if (!prev.sys.ecam?.masterCaution && s.sys.ecam?.masterCaution) audio.chime(ab ? 'single' : 'caution');
   if (prev.lights.seatbelt !== s.lights.seatbelt && power.lamps(s)) audio.chime('seatbelt');
+  if (prev.sys.cabin && s.sys.cabin && prev.sys.cabin.noSmoking !== s.sys.cabin.noSmoking && power.lamps(s)) audio.chime('seatbelt');
   if (!prev.flight.onGround && s.flight.onGround) audio.touchdown(prev.flight.vs);
 
   // Altitude alert: entering 750 ft of the selected altitude (climb or descent, not on the ground).

@@ -3,7 +3,9 @@
  * packs is used). Continuous voices (engines, APU, wind, ground roll, avionics fans) follow the
  * simulator every frame; one-shots (switch clicks, chimes, the A320 "cavalry charge", gear and flap
  * motors, touchdown) are triggered by the AudioDriver when the simulator state changes.
- * Voice callouts use the browser's speech synthesis.
+ * Voice callouts use the browser's speech synthesis. The one recording is the captain's welcome and
+ * safety briefing (public/audio/crew-briefing.wav, made for this trainer with a text-to-speech voice),
+ * played through a cabin-PA filter when the crew briefing / PA button is pressed.
  *
  * Browsers only start audio after a user gesture, so the context is created on the first click/key.
  */
@@ -535,6 +537,82 @@ class AudioEngine {
     u.pitch = 0.85;
     u.volume = Math.max(0, Math.min(1, s.master * s.alerts * 1.3));
     synth.speak(u);
+  }
+
+  private pa: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
+  private paBuffer: Promise<AudioBuffer | null> | null = null;
+
+  /** The briefing recording, fetched and decoded once. */
+  private briefing(): Promise<AudioBuffer | null> {
+    this.paBuffer ??= fetch(`${import.meta.env.BASE_URL}audio/crew-briefing.wav`)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+      .then((b) => this.ctx!.decodeAudioData(b))
+      .catch(() => ((this.paBuffer = null), null));
+    return this.paBuffer;
+  }
+
+  /** The PA announcement is playing. */
+  get paPlaying() {
+    return !!this.pa;
+  }
+
+  /**
+   * The captain's PA: cabin chime, then the welcome and safety briefing, through a loudspeaker filter
+   * (300–3400 Hz band, a little drive) with a short cabin echo. `louder` when heard from the cabin.
+   */
+  async paBriefing(louder = false) {
+    this.resume();
+    if (!this.ctx || this.pa) return;
+    this.chime('seatbelt');
+    const buf = await this.briefing();
+    if (!buf || !this.ctx || this.pa) return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime + 1.6;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 320;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 3400;
+    const peak = ctx.createBiquadFilter();
+    peak.type = 'peaking';
+    peak.frequency.value = 1800;
+    peak.gain.value = 5;
+    const drive = ctx.createWaveShaper();
+    const curve = new Float32Array(1024);
+    for (let i = 0; i < curve.length; i++) {
+      const x = (i / (curve.length - 1)) * 2 - 1;
+      curve[i] = Math.tanh(2.2 * x) / Math.tanh(2.2);
+    }
+    drive.curve = curve;
+    const gain = ctx.createGain();
+    gain.gain.value = louder ? 0.75 : 0.45;
+    // Cabin echo: the same announcement from loudspeakers further away.
+    const delay = ctx.createDelay(0.5);
+    delay.delayTime.value = 0.09;
+    const echo = ctx.createGain();
+    echo.gain.value = 0.28;
+    src.connect(hp).connect(lp).connect(peak).connect(drive).connect(gain);
+    gain.connect(this.buses.alerts);
+    gain.connect(delay).connect(echo).connect(this.buses.alerts);
+    src.start(t);
+    this.pa = { src, gain };
+    src.onended = () => {
+      if (this.pa?.src === src) this.pa = null;
+      gain.disconnect();
+      echo.disconnect();
+    };
+  }
+
+  /** Stop the PA announcement. */
+  stopPa() {
+    if (!this.pa || !this.ctx) return;
+    const { src, gain } = this.pa;
+    gain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08);
+    src.stop(this.ctx.currentTime + 0.4);
+    this.pa = null;
   }
 
   /** Menu "Test" button. */

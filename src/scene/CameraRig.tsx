@@ -50,16 +50,24 @@ const CDU_VIEW_DIR = new THREE.Vector3(0.08, 0.78, -0.62).normalize();
 /**
  * Walking (arrow keys): the cabin interior the eye may move in, in glTF metres (+Z forward, +X left).
  * The camera only stops at a limit when moving outward, so a framing outside it (above the CDU)
- * never snaps. Outside the cabin (the exterior view) there are no limits.
+ * never snaps. Outside the cabin (the exterior view) there are no limits. With the passenger cabin shown
+ * and the cockpit door open, the cabin's aisle is joined on behind the cockpit.
  */
-function walkLimits() {
-  const w = PROFILES[getSimState().aircraft].walk;
+type Box = { min: THREE.Vector3; max: THREE.Vector3; box: THREE.Box3 };
+const boxOf = (w: { min: [number, number, number]; max: [number, number, number] }): Box => {
   const min = new THREE.Vector3(...w.min);
   const max = new THREE.Vector3(...w.max);
   return { min, max, box: new THREE.Box3(min.clone().subScalar(0.05), max.clone().addScalar(0.05)) };
+};
+function walkLimits(): Box[] {
+  const s = getSimState();
+  const p = PROFILES[s.aircraft];
+  const out = [boxOf(p.walk)];
+  if (p.cabin && registry.cabinRoot && (s.sys.cabin?.door || registry.inCabin)) out.push(boxOf(p.cabin.walk));
+  return out;
 }
 const WALK_SPEED = 1.1; // m/s (Shift: ×2)
-const ARROWS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+const ARROWS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown']);
 const UP = new THREE.Vector3(0, 1, 0);
 const isField = (el: EventTarget | null) =>
   el instanceof HTMLElement && (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) || el.isContentEditable);
@@ -105,7 +113,9 @@ function useWalking(ref: React.RefObject<CameraControls | null>) {
     if (!c || !(k.size || stick.x || stick.y || stick.z)) return;
     const f = (k.has('ArrowUp') ? 1 : 0) - (k.has('ArrowDown') ? 1 : 0) + stick.y;
     const r = (k.has('ArrowRight') ? 1 : 0) - (k.has('ArrowLeft') ? 1 : 0) + stick.x;
-    if (!f && !r && !stick.z) return;
+    // PageUp / PageDown: up and down (the A380's stairs between its decks).
+    const z = stick.z + (k.has('PageUp') ? 1.6 : 0) - (k.has('PageDown') ? 1.6 : 0);
+    if (!f && !r && !z) return;
     c.getPosition(pos);
     c.getTarget(tgt);
     const look = tgt.clone().sub(pos);
@@ -120,15 +130,28 @@ function useWalking(ref: React.RefObject<CameraControls | null>) {
     fwd.normalize();
     const right = new THREE.Vector3().crossVectors(fwd, UP).normalize();
     const step = WALK_SPEED * (fast.current ? 2 : 1) * Math.min(dt, 0.1);
-    const delta = fwd.multiplyScalar(f * step).addScaledVector(right, r * step).addScaledVector(UP, stick.z * step * 0.6);
-    const walk = walkLimits();
-    const inside = walk.box.containsPoint(pos);
+    const delta = fwd.multiplyScalar(f * step).addScaledVector(right, r * step).addScaledVector(UP, z * step * 0.6);
+    const boxes = walkLimits();
+    const inside = boxes.some((b) => b.box.containsPoint(pos));
     // The joystick has no Shift: outside, where distances are long, it simply moves faster.
     if (!k.size && cameraOutside(c.camera)) delta.multiplyScalar(6);
     const next = pos.clone().add(delta);
     // Inside the cabin: stay inside. Outside (the ✈ Outside view): walk around freely.
-    for (const a of ['x', 'y', 'z'] as const) {
-      if (inside && ((next[a] < walk.min[a] && delta[a] < 0) || (next[a] > walk.max[a] && delta[a] > 0))) next[a] = pos[a];
+    // Each axis on its own: a step is kept if it ends within one of the boxes (or does not move outward).
+    if (inside) {
+      const at = pos.clone();
+      for (const a of ['x', 'y', 'z'] as const) {
+        const v = at[a];
+        at[a] = next[a];
+        // Within a box across this axis, and not moving out of it along this one.
+        const ok = boxes.some(
+          (b) =>
+            !((at[a] < b.min[a] && delta[a] < 0) || (at[a] > b.max[a] && delta[a] > 0)) &&
+            (['x', 'y', 'z'] as const).every((q) => q === a || (b.box.min[q] <= at[q] && at[q] <= b.box.max[q])),
+        );
+        if (!ok) at[a] = v;
+      }
+      next.copy(at);
     }
     delta.subVectors(next, pos);
     tgt.add(delta);

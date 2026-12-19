@@ -1,4 +1,5 @@
 /** The A380 cockpit model: screens, button lamps, levers and how each clip follows the simulator. */
+import { cabinClips } from '../../systems/cabin';
 import * as THREE from 'three';
 import { screenMaterial, type ScreenId } from '../../displays/displays';
 import { knob, remapUvs, uvFrame, type CockpitConfig } from '../../scene/cockpitConfig';
@@ -176,6 +177,12 @@ export const A380_COCKPIT: CockpitConfig = {
     SWITCH_OVHD_EXTLT_NOSE: fwdFirst3(abSys(s).extLights.nose),
     // OFF / AUTO / ON: the trainer has OFF and ON.
     SWITCH_OVHD_INTLT_SEATBELT: onFwd(s.lights.seatbelt),
+    ...cabinClips(s, {
+      sel: { SWITCH_OVHD_INTLT_NOSMOKING: 'noSmoking', SWITCH_OVHD_INTLT_EMEREXIT: 'emerExit', SWITCH_OVHD_INTLT_ANNLT: 'ann' },
+      dim: { LIGHTING_Knob_Panel: 'integ', LIGHTING_Knob_Glareshield: 'flood', LIGHTING_Knob_Pedestal: 'flood' },
+      door: ['COCKPITDOOR_OPEN_ANIM'],
+      fwdFirst: true,
+    }),
     KNOB_FCU_SPEED: knob(s.fgc.spd, 1),
     KNOB_FCU_HDG: knob(s.fgc.hdgBug, 1),
     KNOB_FCU_ALT: knob(s.fgc.altSel, 100),

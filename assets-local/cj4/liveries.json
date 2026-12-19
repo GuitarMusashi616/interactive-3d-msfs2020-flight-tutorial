@@ -1,0 +1,106 @@
+[
+ {
+  "id": "rbongold-4k-working-title-asobo-cj4-carbongold-4k-carbongold",
+  "name": "Carbon Gold",
+  "by": "Asobo Studio",
+  "atcId": "ASXGS",
+  "package": "slinky-livery-cj4-carbongold-4k-working-title",
+  "textures": {
+   "cessna_cj4_airframe_engine_albd": "cessna_cj4_airframe_engine_albd-0099341d",
+   "cessna_cj4_airframe_engine_comp": "cessna_cj4_airframe_engine_comp-3701a99c",
+   "cessna_cj4_airframe_engine_norm": "cessna_cj4_airframe_engine_norm-3d0e4110",
+   "cessna_cj4_airframe_fuselage_albd": "cessna_cj4_airframe_fuselage_albd-67ea9125",
+   "cessna_cj4_airframe_fuselage_comp": "cessna_cj4_airframe_fuselage_comp-881a4aca",
+   "cessna_cj4_airframe_fuselage_norm": "cessna_cj4_airframe_fuselage_norm-7ae65f48",
+   "cessna_cj4_airframe_livery_albd": "cessna_cj4_airframe_livery_albd-37670a6e",
+   "cessna_cj4_airframe_prop_blur_albd": "cessna_cj4_airframe_prop_blur_albd-c9699349",
+   "cessna_cj4_airframe_prop_slow_albd": "cessna_cj4_airframe_prop_slow_albd-cdce53c4",
+   "cessna_cj4_airframe_wing_albd": "cessna_cj4_airframe_wing_albd-46d2c78c",
+   "cessna_cj4_airframe_wing_comp": "cessna_cj4_airframe_wing_comp-3eb27232",
+   "cessna_cj4_airframe_wing_norm": "cessna_cj4_airframe_wing_norm-59872c93"
+  }
+ },
+ {
+  "id": "rcraft-cj4-livery-aviators-asobo-cj4-liveryaviators-aviators",
+  "name": "Cessna CJ4 Citation Aviators Club Livery",
+  "by": "Asobo Studio",
+  "atcId": "ASXGS",
+  "package": "asobo-aircraft-cj4-livery-aviators",
+  "textures": {
+   "cessna_cj4_airframe_engine_albd": "cessna_cj4_airframe_engine_albd-eb9805d3",
+   "cessna_cj4_airframe_frontgear_albd": "cessna_cj4_airframe_frontgear_albd-86ef20f9",
+   "cessna_cj4_airframe_fuselage_albd": "cessna_cj4_airframe_fuselage_albd-826ecc69",
+   "cessna_cj4_airframe_lod6_albd": "cessna_cj4_airframe_lod6_albd-4b3e5911",
+   "cessna_cj4_airframe_lod6_comp": "cessna_cj4_airframe_lod6_comp-2ffee81e",
+   "cessna_cj4_airframe_wing_albd": "cessna_cj4_airframe_wing_albd-ded50ce6"
+  }
+ },
+ {
+  "id": "bo-aircraft-cj4-livery-global-asobo-cj4-livery-global-global",
+  "name": "Cessna CJ4 Citation Global Livery",
+  "by": "Asobo Studio",
+  "package": "asobo-aircraft-cj4-livery-global",
+  "textures": {
+   "cessna_cj4_airframe_lod6_albd": "cessna_cj4_airframe_lod6_albd-f5ad26e9"
+  }
+ },
+ {
+  "id": "aircraft-cj4-livery-kenmore-asobo-cj4-livery-kenmore-kenmore",
+  "name": "Cessna CJ4 Citation Kenmore Livery",
+  "by": "Asobo Studio",
+  "package": "asobo-aircraft-cj4-livery-kenmore",
+  "textures": {
+   "cessna_cj4_airframe_lod6_albd": "cessna_cj4_airframe_lod6_albd-75f2dad0"
+  }
+ },
+ {
+  "id": "asobo-aircraft-cj4-livery-orbit-asobo-cj4-livery-orbit-orbit",
+  "name": "Cessna CJ4 Citation Orbit Livery",
+  "by": "Asobo Studio",
+  "package": "asobo-aircraft-cj4-livery-orbit",
+  "textures": {
+   "cessna_cj4_airframe_lod6_albd": "cessna_cj4_airframe_lod6_albd-bdccde7a"
+  }
+ },
+ {
+  "id": "craft-cj4-livery-pacifica-asobo-cj4-livery-pacifica-pacifica",
+  "name": "Cessna CJ4 Citation PAacifica",
+  "by": "Asobo Studio",
+  "package": "asobo-aircraft-cj4-livery-pacifica",
+  "textures": {
+   "cessna_cj4_airframe_lod6_albd": "cessna_cj4_airframe_lod6_albd-556d729c"
+  }
+ },
+ {
+  "id": "livery-xbox-aviators-asobo-cj4-livery-xbox-aviators-aviators",
+  "name": "Cessna CJ4 Citation Xbox Aviators Club Livery",
+  "by": "Asobo Studio",
+  "atcId": "ASXGS",
+  "package": "asobo-aircraft-cj4-livery-xbox-aviators",
+  "textures": {
+   "cessna_cj4_airframe_engine_albd": "cessna_cj4_airframe_engine_albd-eb9805d3",
+   "cessna_cj4_airframe_frontgear_albd": "cessna_cj4_airframe_frontgear_albd-86ef20f9",
+   "cessna_cj4_airframe_fuselage_albd": "cessna_cj4_airframe_fuselage_albd-826ecc69",
+   "cessna_cj4_airframe_lod6_albd": "cessna_cj4_airframe_lod6_albd-ff52e601",
+   "cessna_cj4_airframe_lod6_comp": "cessna_cj4_airframe_lod6_comp-2ffee81e",
+   "cessna_cj4_airframe_wing_albd": "cessna_cj4_airframe_wing_albd-ded50ce6"
+  }
+ },
+ {
+  "id": "liveries-cj4-n325cj-asobo-cj4-n325cj-n325cj",
+  "name": "N325CJ",
+  "by": "Asobo Studio",
+  "atcId": "N325CJ",
+  "package": "liveries-cj4-N325CJ",
+  "textures": {
+   "cessna_cj4_airframe_engine_albd": "cessna_cj4_airframe_engine_albd-aaab6e81",
+   "cessna_cj4_airframe_engine_comp": "cessna_cj4_airframe_engine_comp-117080b6",
+   "cessna_cj4_airframe_frontgear_albd": "cessna_cj4_airframe_frontgear_albd-c37c29bd",
+   "cessna_cj4_airframe_fuselage_albd": "cessna_cj4_airframe_fuselage_albd-4dc8eb6a",
+   "cessna_cj4_airframe_fuselage_comp": "cessna_cj4_airframe_fuselage_comp-3f0a6455",
+   "cessna_cj4_airframe_livery_albd": "cessna_cj4_airframe_livery_albd-451711a3",
+   "cessna_cj4_airframe_lod6_albd": "cessna_cj4_airframe_lod6_albd-a65010e1",
+   "cessna_cj4_airframe_wing_albd": "cessna_cj4_airframe_wing_albd-cb049f78"
+  }
+ }
+]

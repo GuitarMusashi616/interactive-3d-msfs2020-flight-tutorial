@@ -12,6 +12,7 @@ import { airConditioning } from '../../systems/air';
 import { groundSpoilers } from '../../systems/spoilers';
 import { autobrake } from '../../systems/autobrake';
 import { lightSelectors } from '../../systems/lights';
+import { cabin } from '../../systems/cabin';
 import { movingMap } from '../../systems/map';
 
 export const A320_SPEC: AirbusSpec = {
@@ -58,6 +59,7 @@ const SYSTEMS = buildSystems([
   airConditioning(['air.pack1', 'air.pack2']),
   groundSpoilers(),
   lightSelectors(),
+  cabin({ brightness: { 'brt.pfd1': ['pfd1'], 'brt.nd1': ['nd1'], 'brt.pfd2': ['pfd2'], 'brt.nd2': ['nd2'], 'brt.ewd': ['ewd'], 'brt.sd': ['sd'] } }),
   airbusGuidance(),
   ecam(),
   autobrake({

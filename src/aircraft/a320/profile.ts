@@ -20,5 +20,4 @@ export const A320_PROFILE: AircraftProfile = {
   engines: 2,
   engineLever: [0, 1],
   audio: { ...AIRBUS_AUDIO, fanHz: 66, fanGain: 0.09 },
-  phoneTextures: { color: 512, data: 256 },
 };

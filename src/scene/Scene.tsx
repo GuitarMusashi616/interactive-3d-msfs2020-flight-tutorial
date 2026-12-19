@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Environment, Lightformer, useProgress } from '@react-three/drei';
 import * as THREE from 'three';
@@ -13,6 +13,7 @@ import { Exterior } from './Exterior';
 import { registry } from './registry';
 import { TouchRig } from './TouchRig';
 import { useMobile } from '../mobile';
+import { useGraphics } from '../graphics';
 import { PROFILES } from '../aircraft';
 import type { AircraftId } from '../config';
 
@@ -33,12 +34,13 @@ function Loader({ aircraft }: { aircraft: AircraftId }) {
 }
 
 /**
- * Lowers the render resolution step by step (never below 1 px per CSS px) while the frame rate stays
- * low, and only as long as that helps: a step that does not raise the frame rate is undone, and no more
- * are tried for a minute (a slow frame is not always a slow GPU: the display-upload stall was not). It
- * starts a few seconds after loading, whose hiccups say nothing about the graphics card.
+ * Adjusts the render resolution within the graphics tier: from the tier's pixel ratio (`top`) down to
+ * `floor`. A step down is tried while the frame rate stays low, and kept only if it helps: a step that does
+ * not raise the frame rate by 10 % is undone, and no more are tried for a minute (a slow frame is not
+ * always a slow GPU: the display-upload stall was not). While the frame rate is high it steps back up.
+ * It starts a few seconds after loading, whose hiccups say nothing about the graphics card.
  */
-function AdaptiveResolution({ dpr, setDpr }: { dpr: number; setDpr: (d: number) => void }) {
+function AdaptiveResolution({ dpr, top, floor, setDpr }: { dpr: number; top: number; floor: number; setDpr: (d: number) => void }) {
   const w = useRef({ t: 0, frames: 0, start: performance.now() + 5000, tried: null as null | { from: number; fps: number }, quietUntil: 0 });
   useFrame(() => {
     const m = w.current;
@@ -59,11 +61,11 @@ function AdaptiveResolution({ dpr, setDpr }: { dpr: number; setDpr: (d: number) 
       m.tried = null;
       return;
     }
-    const lower = Math.max(1, Math.min(dpr, window.devicePixelRatio) - 0.25);
-    if (fps < 45 && lower < Math.min(dpr, window.devicePixelRatio)) {
+    const lower = Math.max(floor, dpr - 0.25);
+    if (fps < 45 && lower < dpr) {
       m.tried = { from: dpr, fps };
       setDpr(lower);
-    }
+    } else if (fps > 100 && dpr < top) setDpr(Math.min(top, dpr + 0.25));
   });
   return null;
 }
@@ -77,7 +79,14 @@ export function Scene({ aircraft, rev }: { aircraft: AircraftId; rev: number }) 
   const mobile = useMobile();
   // Phones load the exterior model only once it is asked for (memory).
   const exterior = useTrainer((s) => s.exteriorAvailable && (!mobile || s.exteriorRequest > 0));
-  const [maxDpr, setMaxDpr] = useState(mobile ? 1.75 : 2);
+  // Resolution: the tier's pixel ratio, adjusted within it by AdaptiveResolution.
+  const renderScale = useGraphics((s) => s.settings.renderScale);
+  const maxDpr = useGraphics((s) => s.settings.maxDpr);
+  const envMapSize = useGraphics((s) => s.settings.envMapSize);
+  const top = Math.max(0.5, Math.min(window.devicePixelRatio || 1, maxDpr) * renderScale);
+  const floor = Math.min(top, Math.max(0.5, renderScale));
+  const [dpr, setDpr] = useState(top);
+  useEffect(() => setDpr(top), [top]);
   return (
     // Right mouse is the look-around button: no browser context menu over the 3D view.
     <div className={`scene ${inspector ? 'inspecting' : ''}`} onContextMenu={(e) => e.preventDefault()}>
@@ -85,7 +94,7 @@ export function Scene({ aircraft, rev }: { aircraft: AircraftId; rev: number }) 
         camera={{ fov: 55, near: 0.01, far: 200, position: registry.eye.toArray() }}
         // No antialias here: the post-processing composer multisamples its own buffer.
         gl={{ antialias: false, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
-        dpr={[1, maxDpr]}
+        dpr={dpr}
       >
         {/* On every layer: the outline effect draws with the camera on its own layer, and a pass that
             finds other lights makes three.js set up every lit material again (twice a frame). */}
@@ -93,7 +102,7 @@ export function Scene({ aircraft, rev }: { aircraft: AircraftId; rev: number }) 
         <directionalLight ref={allLayers} position={[2, 6, 10]} intensity={1.6} />
         <directionalLight ref={allLayers} position={[-3, 3, -4]} intensity={0.4} />
         {/* Local studio-style environment for reflections: no network fetch for an HDRI. */}
-        <Environment resolution={128} frames={1} background={false}>
+        <Environment key={envMapSize} resolution={envMapSize} frames={1} background={false}>
           <Lightformer form="rect" intensity={2.5} position={[0, 4, 8]} scale={[10, 4, 1]} />
           <Lightformer form="rect" intensity={1.2} position={[-6, 2, 2]} rotation-y={Math.PI / 2} scale={[8, 3, 1]} />
           <Lightformer form="rect" intensity={1.2} position={[6, 2, 2]} rotation-y={-Math.PI / 2} scale={[8, 3, 1]} />
@@ -116,7 +125,7 @@ export function Scene({ aircraft, rev }: { aircraft: AircraftId; rev: number }) 
         <Suspense fallback={null}>
           <DevHook />
         </Suspense>
-        {status === 'ready' && <AdaptiveResolution dpr={maxDpr} setDpr={setMaxDpr} />}
+        {status === 'ready' && <AdaptiveResolution dpr={dpr} top={top} floor={floor} setDpr={setDpr} />}
       </Canvas>
       {!mobile && <StepCallout />}
       {status === 'loading' && <Loader aircraft={aircraft} />}

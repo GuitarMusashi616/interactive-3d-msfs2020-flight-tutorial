@@ -2,9 +2,12 @@ import * as THREE from 'three';
 import { create } from 'zustand';
 import { AIRCRAFT_IDS } from './aircraft';
 import type { AircraftId } from './config';
+import { TEXTURE_SETS, useGraphics, type TextureSet } from './graphics';
 
 type Entry = { path: string; size: number; hash: string };
 declare const __AIRCRAFT_FILES__: Record<AircraftId, Entry[]>;
+/** Texture sets (tex-1k/, tex-2k/, tex-4k/) the server has for each aircraft. */
+declare const __TEXTURE_SETS__: Record<AircraftId, TextureSet[]>;
 const base = `${import.meta.env.BASE_URL}assets-local/`;
 const files = new Map<string, Blob>();
 const urls = new Map<string, string>();
@@ -21,13 +24,40 @@ export const useModels = create<Record<AircraftId, Model>>(() => ({ cj4: initial
 function update(id: AircraftId, status: Status, progress = 0) {
   useModels.setState({ [id]: { status, progress } });
 }
-export const sizeMB = (id: AircraftId) => Math.ceil(__AIRCRAFT_FILES__[id].reduce((n, e) => n + e.size, 0) / 1e6);
+
+const setOf = (path: string) => /^tex-(\w+)\//.exec(path)?.[1] as TextureSet | undefined;
+/** Texture sets there are for an aircraft: in the folder picked on this computer, else on the server. */
+export function textureSets(id: AircraftId): TextureSet[] {
+  const local = new Set<TextureSet>();
+  for (const key of files.keys()) if (key.startsWith(id + '/')) {
+    const set = setOf(key.slice(id.length + 1));
+    if (set) local.add(set);
+  }
+  const sets = local.size ? [...local] : __TEXTURE_SETS__[id] ?? [];
+  return TEXTURE_SETS.filter((s) => sets.includes(s));
+}
+/** The texture set an aircraft loads: the graphics setting, or the nearest smaller (else larger) one there is. */
+export function textureSetFor(id: AircraftId, wanted = useGraphics.getState().settings.textureSet): TextureSet {
+  const sets = textureSets(id);
+  const i = TEXTURE_SETS.indexOf(wanted);
+  return [...sets].reverse().find((s) => TEXTURE_SETS.indexOf(s) <= i) ?? sets[0] ?? '1k';
+}
+/** The hosted files an aircraft needs: the models plus one texture set. */
+const entriesFor = (id: AircraftId) => {
+  const set = textureSetFor(id);
+  return __AIRCRAFT_FILES__[id].filter((e) => { const s = setOf(e.path); return !s || s === set; });
+};
+export const sizeMB = (id: AircraftId) => Math.ceil(entriesFor(id).reduce((n, e) => n + e.size, 0) / 1e6);
 
 THREE.DefaultLoadingManager.setURLModifier((url) => {
   if (!url.startsWith(base)) return url;
-  const rel = decodeURIComponent(url.slice(base.length).split('?')[0]);
+  const [path, query] = url.slice(base.length).split('?');
+  const asked = decodeURIComponent(path);
+  // The glTF files name the 1k textures: load the chosen set instead.
+  const id = asked.split('/')[0] as AircraftId;
+  const rel = asked.replace(/^([^/]+)\/tex-\w+\//, `$1/tex-${textureSetFor(id)}/`);
   const file = files.get(rel);
-  if (!file) return url;
+  if (!file) return rel === asked ? url : base + rel.split('/').map(encodeURIComponent).join('/') + (query === undefined ? '' : '?' + query);
   let blob = urls.get(rel);
   if (!blob) urls.set(rel, (blob = URL.createObjectURL(file)));
   return blob;
@@ -89,7 +119,7 @@ async function inspect(id: AircraftId) {
     const cache = await storage();
     if (!cache) return;
     const folder = new Map<string, Blob>();
-    for (const entry of __AIRCRAFT_FILES__[id]) {
+    for (const entry of entriesFor(id)) {
       const url = key(id, entry);
       const current = await cache.match(url);
       const old = url.split('?')[0];
@@ -116,7 +146,7 @@ for (const id of AIRCRAFT_IDS) void inspect(id);
 export async function download(id: AircraftId) {
   if (!['idle', 'error'].includes(useModels.getState()[id].status)) return;
   update(id, 'downloading');
-  const entries = __AIRCRAFT_FILES__[id];
+  const entries = entriesFor(id);
   const total = entries.reduce((sum, entry) => sum + entry.size, 0);
   const folder = new Map<string, Blob>();
   const cache = await storage();
@@ -168,7 +198,7 @@ export async function download(id: AircraftId) {
     install(id, folder, persistent ? 'cached' : 'session');
     // Drop copies left over from earlier deployments of this aircraft.
     if (cache) try {
-      const current = new Set(entries.map(entry => new URL(key(id, entry), location.href).href));
+      const current = new Set(__AIRCRAFT_FILES__[id].map(entry => new URL(key(id, entry), location.href).href));
       for (const request of await cache.keys())
         if (request.url.includes('/assets-local/' + id + '/') && !current.has(request.url)) await cache.delete(request);
     } catch { /* Cleanup is best effort. */ }

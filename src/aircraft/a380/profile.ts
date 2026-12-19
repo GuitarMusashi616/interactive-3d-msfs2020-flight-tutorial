@@ -22,5 +22,4 @@ export const A380_PROFILE: AircraftProfile = {
   engines: 4,
   engineLever: [0, 0, 1, 1],
   audio: { ...AIRBUS_AUDIO, fanHz: 50, fanGain: 0.12 },
-  phoneTextures: { color: 512, data: 256 },
 };

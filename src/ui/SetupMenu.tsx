@@ -6,6 +6,7 @@ import { audio } from '../audio/engine';
 import { download, sizeMB, useModels } from '../localModels';
 import { useMobile } from '../mobile';
 import { LoadModels } from './LoadModels';
+import { GraphicsSection } from './GraphicsSettings';
 
 /** Shortest trip the generated SID / airway / approach still fits in. */
 const MIN_TRIP_NM = 100;
@@ -216,6 +217,8 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
             training (fictional, not for real-world or in-sim navigation).
           </p>
         </section>
+
+        <GraphicsSection />
 
         <section>
           <h3>Sound</h3>

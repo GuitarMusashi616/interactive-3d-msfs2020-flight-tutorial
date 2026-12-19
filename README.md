@@ -15,7 +15,7 @@ Created in [T3 Code](https://t3.codes).
 ## Run it locally
 
 You need [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 22 or newer. All three aircraft are already in the
-repository (`assets-local/`, about 450 MB), so there is nothing to download in the app and no simulator is needed.
+repository (`assets-local/`, about 490 MB), so there is nothing to download in the app and no simulator is needed.
 
 ```bash
 git clone https://github.com/guitarmusashi616/interactive-3d-msfs2020-flight-tutorial.git
@@ -45,19 +45,26 @@ the `gh-pages` branch, which GitHub Pages serves. A failing test or build leaves
 On `main` the script replaces the site. On any other branch it publishes a **preview** at
 `…/interactive-3d-msfs2020-flight-tutorial/preview/<branch>/` and leaves the site itself alone.
 
-The deployment includes both aircraft folders from `assets-local`. Select a plane to download it.
+The deployment includes the aircraft folders from `assets-local` with the 1k and 2k texture sets (not the 4k
+set, which is only built locally). Select a plane to download it: the models plus the texture set your graphics
+setting uses (see [Graphics settings](#graphics-settings)).
 The illustration and progress bar fill with color during the download. Select the ready plane to
 start the tutorial. Your browser reuses cached files on later visits unless site data is cleared
 or evicted. You can also choose **Open assets-local folder** to use files from disk for this visit.
 
 ## Rebuilding the aircraft files (optional)
 
-Only needed to convert the models again, for example in another quality. It takes Node.js ≥ 22 (Linux / WSL) and a
-compatible aircraft installation.
+Only needed to convert the models again, or to build the 4k texture set (not in the repository). It takes Node.js ≥ 22
+(Linux / WSL), a compatible aircraft installation and the Khronos KTX-Software `ktx` encoder:
 
 ```bash
-npm run setup-assets              # builds assets-local/<aircraft>/ for every installed aircraft (CJ4 ≈6 s, A320 ≈75 s, A380 ≈2 min)
+npm run setup-ktx                 # downloads KTX-Software 4.4.2 into .tools/ktx/ (Linux x86-64; SHA-256 checked)
+npm run setup-assets              # builds assets-local/<aircraft>/ for every installed aircraft
 ```
+
+Elsewhere, install [KTX-Software 4.4](https://github.com/KhronosGroup/KTX-Software/releases) and set `KTX` to its
+`ktx` binary. A first run with all three texture sets takes about 1 min for the CJ4 and several minutes for each
+Airbus (32 threads); encoded textures are cached in `.cache/ktx2/`, so later runs only re-encode what changed.
 
 Options for the asset step:
 
@@ -66,7 +73,8 @@ npm run setup-assets -- --source "/path/to/flight-simulator"
 npm run setup-assets -- --aircraft a320                    # one aircraft only (cj4 | a320 | a380 | all)
 npm run setup-assets -- --lod 1                            # lighter cockpit model (LOD00 is the default)
 npm run setup-assets -- --ext-lod 1                        # exterior LOD (CJ4 and A380 default 00, A320 default 02)
-npm run setup-assets -- --max-size 2048                    # full-res textures (default 1024)
+npm run setup-assets -- --texture-sets 1k,2k               # texture sets to build (default 1k,2k,4k)
+npm run setup-assets -- --uastc-data                       # normal / occlusion-roughness-metal maps as UASTC (sharper, ~5× larger)
 npm run setup-assets -- --no-exterior                      # cockpit only (no ✈ Outside view)
 ```
 
@@ -286,8 +294,8 @@ portrait and landscape. Add `?ui=mobile` or `?ui=desktop` to the address to forc
 | **CDU** / **MCDU** | keypad sheet; in Learn mode the next key is outlined |
 | Eye button | hides every panel |
 
-To fit a phone's memory, textures are scaled down while loading and the exterior model loads at the first
-trip outside. The CJ4 is much lighter than the A320.
+To fit a phone's memory, phones get the Medium graphics tier (1k textures, compressed on the GPU: ASTC or ETC2)
+and the exterior model loads at the first trip outside. The CJ4 is much lighter than the A320.
 
 ### Keyboard: walking
 
@@ -444,11 +452,22 @@ It reads from the game folder **read-only** and writes only to `assets-local/<ai
    - triangles are wound clockwise (D3D), so the script flips them for three.js;
    - normals and tangents are int8 and UVs are half-floats, so the script de-quantizes them to float32;
      `COLOR_0` (source masks) is dropped.
-   The rewritten data goes in a second buffer, `cockpit-attr.bin` / `exterior-attr.bin`.
+   The data still used is repacked into `cockpit.bin` / `exterior.bin` (split into `.1.bin`… past 64 MB),
+   **compressed with meshoptimizer** (`EXT_meshopt_compression`): positions and UVs through the exponential
+   filter (floats again once decoded, 20 / 16 bits of mantissa, so no node transform changes), normals and
+   tangents as 8-bit octahedral directions (`KHR_mesh_quantization`), indices with the triangle codec,
+   animation data losslessly. The models shrink to about a third (A320 146 → 41 MB).
 3. **Textures**: decodes every DDS (BC1 / BC3 / BC7 via `texture2ddecoder.js`, signed BC5 normal maps
-   with a built-in decoder, green flipped DirectX→OpenGL) and saves WebP. Missing textures are looked up in the
-   `texture.cfg` fallback folders (`fs-base/texture/*`). Any texture that can't be decoded is dropped,
-   and that material falls back to flat colour.
+   with a built-in decoder, green flipped DirectX→OpenGL) and encodes it as **KTX2 / Basis Universal**
+   (`KHR_texture_basisu`, [`scripts/assets/textures.mjs`](scripts/assets/textures.mjs)) in up to three
+   **texture sets**: `tex-1k/`, `tex-2k/`, `tex-4k/` (at most 1024 / 2048 / 4096 px a side, never more than the
+   source). ETC1S everywhere: colour maps (base colour, emissive) sRGB at quality 192, normal and
+   occlusion / roughness / metal maps linear at quality 255. The browser transcodes them in a worker to the GPU's
+   own format (BC7 on desktops, ASTC / ETC2 on phones): 1 byte a pixel in graphics memory instead of 4, mipmaps
+   included, no decoding or shrinking on the main thread. The glTF names the 1k files; the app loads the set the
+   graphics settings ask for. Missing textures are looked up in the `texture.cfg` fallback folders
+   (`fs-base/texture/*`). Any texture that can't be decoded is dropped, and that material falls back to flat
+   colour. Textures only an `ASOBO_*` material extension uses are left out.
 4. Strips `MSFT_texture_dds` / `ASOBO_*` extensions and keeps the useful hints (`glass`, `invisible`, `decal`)
    in material `extras`. (The real PFD/MFD/FMS are HTML/JS gauges; the trainer draws its own, see above.)
 5. Writes `meta.json` (pilot eye from `cameras.cfg`, texture reports, whether the exterior was converted)
@@ -457,6 +476,33 @@ It reads from the game folder **read-only** and writes only to `assets-local/<ai
 The app checks for `assets-local/<aircraft>/meta.json` to know which aircraft are available.
 
 Vite serves `assets-local/` at `/assets-local/` in dev and preview.
+
+**What is committed.** The models and the 1k and 2k texture sets are in the repository (about 7 + 36 + 44 MB of 1k
+and 21 + 86 + 143 MB of 2k textures for the CJ4, A320 and A380); `tex-4k/` is in `.gitignore` and built locally with
+`npm run setup-assets` (it would add several hundred MB to every clone). The hosted build publishes only the
+committed sets (`HOSTED_TEXTURE_SETS` in `vite.config.ts`).
+
+## Graphics settings
+
+**Flight setup → Graphics** ([`src/graphics.ts`](src/graphics.ts)): one store with four presets and individual
+overrides, applied at once (a texture set change reloads the 3D view). With **Auto** the tier comes from the
+graphics card: High for desktop GPUs, Medium for phones and integrated graphics, Low for software renderers, GPUs
+without a compressed texture format and phones with little memory (Ultra is never picked automatically).
+`?graphics=low|medium|high|ultra` in the address forces a tier for one visit.
+
+| Setting | Low | Medium | High | Ultra |
+|---|---|---|---|---|
+| Resolution (of the device pixel ratio) / highest pixel ratio | 75 % / 1 | 100 % / 1.75 | 100 % / 2 | 100 % / 3 |
+| Anti-aliasing (MSAA) | off | 2× | 4× | 8× |
+| Textures | 1k | 1k | 2k | 4k |
+| Display screens (canvas resolution) | 75 % | 100 % | 100 % | 150 % |
+| Reflections (environment map) | 64 px | 128 px | 128 px | 256 px |
+| Clouds (layers) / airports drawn up to | 5 / 30 km | 10 / 70 km | 10 / 70 km | 14 / 120 km |
+
+If a texture set is not installed (4k on the hosted site), the nearest smaller one is used. While the frame rate
+stays low, the resolution is lowered within the tier, a step at a time, and a step that does not raise the frame
+rate is undone; it climbs back while the frame rate is high. Sun shadows, bloom and ambient occlusion are in the
+settings but not implemented yet (plan phase 7).
 
 ## Rendering performance
 
@@ -578,7 +624,8 @@ Three kinds of step:
 ## Project layout
 
 ```
-scripts/setup-assets.mjs     source → assets-local/<aircraft>/ converter 
+scripts/setup-assets.mjs     source → assets-local/<aircraft>/ converter (scripts/assets/: DDS decoding,
+                             KTX2 texture sets, the ktx tool download)
 scripts/check-controls.mjs   mapping sanity check (overlays resolved by lesson-files.mjs)
 scripts/compare-lesson-data.mjs  resolved lesson data vs. an earlier commit
 scripts/test-procedures.mjs  runs every procedure against the simulation on several routes

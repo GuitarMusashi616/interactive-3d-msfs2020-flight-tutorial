@@ -85,8 +85,6 @@ export interface AircraftProfile {
     /** Stereo position of the parking brake handle. */
     parkingBrakePan: number;
   };
-  /** Largest texture sizes on phones (colour / data maps): decoded memory. */
-  phoneTextures: { color: number; data: number };
 }
 
 /**

@@ -8,6 +8,7 @@ import type { AircraftId } from '../config';
 import { useSim, type SimState } from '../sim/sim';
 import { definitionOf } from '../aircraft/definitions';
 import type { ScreenId } from './types';
+import { useGraphics } from '../graphics';
 
 export type { ScreenId } from './types';
 
@@ -26,6 +27,9 @@ interface Screen {
   id: ScreenId;
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
+  /** Size the drawing code works in; the canvas is this times `scale` (graphics setting). */
+  size: [number, number];
+  scale: number;
   /** `ctx` for the drawing code: also notes every call in `calls`. */
   g: CanvasRenderingContext2D;
   calls: unknown[];
@@ -78,8 +82,9 @@ let frame = 0;
 /** Screens not in view for this many frames are not redrawn (the camera looks elsewhere). */
 const UNSEEN_FRAMES = 20;
 
-function make(aircraft: AircraftId, id: ScreenId, size?: [number, number]): Screen {
-  const [w, h] = size ?? DEFAULT_SIZES[id] ?? [512, 512];
+/** A canvas (and its texture) of `size` × `scale` pixels for a screen. */
+function surface(size: [number, number], scale: number) {
+  const [w, h] = size.map((v) => Math.max(1, Math.round(v * scale)));
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
@@ -95,14 +100,37 @@ function make(aircraft: AircraftId, id: ScreenId, size?: [number, number]): Scre
   texture.anisotropy = 8;
   // The pictures are opaque: taken as stored (premultiplied), the upload skips a per-pixel conversion.
   texture.premultiplyAlpha = true;
+  return { canvas, ctx, texture };
+}
+
+function make(aircraft: AircraftId, id: ScreenId, size?: [number, number]): Screen {
+  const base = size ?? DEFAULT_SIZES[id] ?? [512, 512];
+  const scale = useGraphics.getState().settings.displayScale;
+  const { canvas, ctx, texture } = surface(base, scale);
   const material = new THREE.MeshBasicMaterial({ map: texture, toneMapped: false });
   material.name = `display:${id}`;
   const calls: unknown[] = [];
-  const scr: Screen = { aircraft, id, canvas, ctx, g: noting(ctx, calls), calls, drawn: null, texture, material, wasOn: null, seen: -Infinity, due: 0, stamp: null };
+  const scr: Screen = { aircraft, id, canvas, ctx, size: base, scale, g: noting(ctx, calls), calls, drawn: null, texture, material, wasOn: null, seen: -Infinity, due: 0, stamp: null };
   // Called only when a mesh with this material passed frustum culling and is being drawn.
   material.onBeforeRender = () => void (scr.seen = frame);
   return scr;
 }
+
+/** The display resolution setting changed: new canvases and textures at the new size, drawn at once. */
+function rescale(scale: number) {
+  for (const scr of screens.values()) {
+    if (scr.scale === scale) continue;
+    const old = scr.texture;
+    const { canvas, ctx, texture } = surface(scr.size, scale);
+    Object.assign(scr, { canvas, ctx, texture, scale, g: noting(ctx, scr.calls), drawn: null, wasOn: null, stamp: null, due: 0 });
+    scr.material.map = texture;
+    scr.material.needsUpdate = true;
+    old.dispose();
+  }
+}
+useGraphics.subscribe((s, prev) => {
+  if (s.settings.displayScale !== prev.settings.displayScale) rescale(s.settings.displayScale);
+});
 
 /** The display material for a screen (created on first use, at `size` pixels if given). */
 export function screenMaterial(id: ScreenId, aircraft: AircraftId = 'cj4', size?: [number, number]): THREE.MeshBasicMaterial {
@@ -172,7 +200,8 @@ function redraw(scr: Screen, s: SimState) {
   const { g, calls } = scr;
   calls.length = 0;
   g.save();
-  set.draw(id, g, canvas.width, canvas.height, s);
+  if (scr.scale !== 1) g.scale(scr.scale, scr.scale);
+  set.draw(id, g, scr.size[0], scr.size[1], s);
   g.restore();
   // The same picture as the one already in the texture: no upload (the uploads are the costly part).
   if (scr.drawn && sameCalls(scr.drawn, calls)) return;

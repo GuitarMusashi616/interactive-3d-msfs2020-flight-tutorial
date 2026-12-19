@@ -10,23 +10,28 @@
  *   2. Drops what the trainer never shows: skinned meshes (ground crew, wires, rudder-pedal brushes)
  *      and, for the A320, the ~10 M-triangle passenger cabin behind the cockpit door.
  *   3. Un-optimizes the source glTF (optimized asset format: shared index ranges, D3D winding, int8
- *      normals, half-float UVs) and repacks every accessor that is still used into ONE compact .bin.
- *   4. Decodes every texture still referenced (BC1/BC3/BC5-signed/BC7 DDS) to WebP, resolving the source format's
- *      texture.cfg fallback folders.
+ *      normals, half-float UVs) and repacks every accessor that is still used into compact .bin files,
+ *      compressed with meshoptimizer (EXT_meshopt_compression, KHR_mesh_quantization).
+ *   4. Decodes every texture still referenced (BC1/BC3/BC5-signed/BC7 DDS), resolving the source
+ *      format's texture.cfg fallback folders, and encodes it as KTX2 / Basis Universal in each texture
+ *      set: tex-1k/, tex-2k/, tex-4k/ (KHR_texture_basisu; scripts/assets/textures.mjs). Needs the
+ *      KTX-Software `ktx` tool: `npm run setup-ktx` fetches it.
  *   5. Writes meta.json (pilot eye from cameras.cfg, texture report), node-names.txt and anim-names.txt.
  *
  * The game folder is treated as strictly read-only.
  *
  * Usage:
  *   npm run setup-assets -- [--aircraft cj4|a320|a380|all] [--source "/path/to/installation"] [--lod 0]
- *                           [--ext-lod N] [--max-size 1024] [--no-exterior]
- * Environment: SIMULATOR_ROOT can be used instead of --source.
+ *                           [--ext-lod N] [--texture-sets 1k,2k,4k] [--uastc-data] [--no-exterior]
+ * Environment: SIMULATOR_ROOT can be used instead of --source; KTX for another `ktx` binary.
+ * Encoded textures are cached in .cache/ktx2/: a re-run only re-encodes what changed.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import sharp from 'sharp';
-import { Texture2DDecoder } from 'texture2ddecoder.js';
+import { MeshoptEncoder } from 'meshoptimizer';
+import { findKtx } from './assets/get-ktx.mjs';
+import { SET_SIZES, setDir, textureEncoder } from './assets/textures.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(__dirname, '..');
@@ -38,7 +43,19 @@ const arg = (name, def) => {
   return i >= 0 && args[i + 1] ? args[i + 1] : def;
 };
 const SIMULATOR_ROOT = arg('source', process.env.SIMULATOR_ROOT || '/mnt/d/Flight Simulator');
-const MAX_SIZE = Number(arg('max-size', '1024'));
+/** Texture sets to build (see scripts/assets/textures.mjs); the first is the one the glTF names. */
+const TEXTURE_SETS = arg('texture-sets', '1k,2k,4k').split(',').sort((a, b) => SET_SIZES[a] - SET_SIZES[b]);
+for (const set of TEXTURE_SETS) if (!SET_SIZES[set]) {
+  console.error(`Unknown texture set "${set}" (known: ${Object.keys(SET_SIZES).join(', ')}).`);
+  process.exit(1);
+}
+const KTX = findKtx();
+if (!KTX) {
+  console.error('The KTX-Software `ktx` tool is needed for the textures: run `npm run setup-ktx` (Linux x86-64 / WSL), or install KTX-Software 4.4 and set KTX to its ktx binary.');
+  process.exit(1);
+}
+await MeshoptEncoder.ready;
+const encoder = textureEncoder({ ktx: KTX, sets: TEXTURE_SETS, cacheDir: path.join(REPO, '.cache/ktx2'), uastcData: args.includes('--uastc-data') });
 const WANT = arg('aircraft', 'all');
 const PKG_ROOT = path.join(SIMULATOR_ROOT, 'Updates/Official/Steam');
 /** Package roots searched for an aircraft's `dirs`: official packages, then Community add-ons. */
@@ -98,129 +115,6 @@ for (const id of ids) if (!AIRCRAFT[id]) {
   process.exit(1);
 }
 
-// ---------------------------------------------------------------- DDS decoding
-const FOURCC = (s) => s.charCodeAt(0) | (s.charCodeAt(1) << 8) | (s.charCodeAt(2) << 16) | (s.charCodeAt(3) << 24);
-
-function parseDds(buf) {
-  if (buf.readUInt32LE(0) !== 0x20534444) throw new Error('not a DDS file');
-  const height = buf.readUInt32LE(12);
-  const width = buf.readUInt32LE(16);
-  const mips = Math.max(1, buf.readUInt32LE(28));
-  const fourcc = buf.readUInt32LE(84);
-  let offset = 128;
-  let format;
-  if (fourcc === FOURCC('DX10')) {
-    const dxgi = buf.readUInt32LE(128);
-    offset = 148;
-    format = { 71: 'BC1', 72: 'BC1', 77: 'BC3', 78: 'BC3', 80: 'BC4', 83: 'BC5', 84: 'BC5S', 98: 'BC7', 99: 'BC7' }[dxgi] || `DXGI_${dxgi}`;
-  } else {
-    format = { [FOURCC('DXT1')]: 'BC1', [FOURCC('DXT5')]: 'BC3', [FOURCC('ATI1')]: 'BC4', [FOURCC('BC4U')]: 'BC4',
-      [FOURCC('ATI2')]: 'BC5', [FOURCC('BC5U')]: 'BC5', [FOURCC('BC5S')]: 'BC5S' }[fourcc] ||
-      buf.toString('latin1', 84, 88);
-  }
-  return { width, height, mips, format, offset };
-}
-
-const blockBytes = (fmt) => (fmt === 'BC1' || fmt === 'BC4' ? 8 : 16);
-
-/** Pick the largest mip level whose size is ≤ MAX_SIZE and return its compressed bytes. */
-function selectMip(buf, dds) {
-  const bb = blockBytes(dds.format);
-  let off = dds.offset;
-  let w = dds.width;
-  let h = dds.height;
-  for (let level = 0; level < dds.mips; level++) {
-    const size = Math.max(1, Math.ceil(w / 4)) * Math.max(1, Math.ceil(h / 4)) * bb;
-    if ((w <= MAX_SIZE && h <= MAX_SIZE) || level === dds.mips - 1) {
-      return { data: new Uint8Array(buf.buffer, buf.byteOffset + off, size), w, h };
-    }
-    off += size;
-    w = Math.max(1, w >> 1);
-    h = Math.max(1, h >> 1);
-  }
-  throw new Error('no mip');
-}
-
-/** Signed BC5 (BC5_SNORM) → tangent-space normal map RGBA, with green flipped (DirectX → OpenGL/glTF). */
-function decodeBc5Signed(data, w, h) {
-  const out = new Uint8Array(w * h * 4);
-  const bw = Math.ceil(w / 4);
-  const bh = Math.ceil(h / 4);
-  const ch = new Float32Array(16 * 2);
-  const pal = new Float32Array(8);
-  for (let by = 0; by < bh; by++) {
-    for (let bx = 0; bx < bw; bx++) {
-      const base = (by * bw + bx) * 16;
-      for (let c = 0; c < 2; c++) {
-        const o = base + c * 8;
-        const r0 = (data[o] << 24) >> 24; // signed int8
-        const r1 = (data[o + 1] << 24) >> 24;
-        const a = Math.max(-127, r0) / 127;
-        const b = Math.max(-127, r1) / 127;
-        pal[0] = a;
-        pal[1] = b;
-        if (r0 > r1) for (let i = 1; i < 7; i++) pal[i + 1] = ((7 - i) * a + i * b) / 7;
-        else {
-          for (let i = 1; i < 5; i++) pal[i + 1] = ((5 - i) * a + i * b) / 5;
-          pal[6] = -1;
-          pal[7] = 1;
-        }
-        // 48 bits of 3-bit indices
-        let bits = 0n;
-        for (let i = 0; i < 6; i++) bits |= BigInt(data[o + 2 + i]) << BigInt(8 * i);
-        for (let p = 0; p < 16; p++) ch[p * 2 + c] = pal[Number((bits >> BigInt(3 * p)) & 7n)];
-      }
-      for (let p = 0; p < 16; p++) {
-        const x = bx * 4 + (p & 3);
-        const y = by * 4 + (p >> 2);
-        if (x >= w || y >= h) continue;
-        const nx = ch[p * 2];
-        const ny = -ch[p * 2 + 1];
-        const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
-        const i = (y * w + x) * 4;
-        out[i] = Math.round((nx * 0.5 + 0.5) * 255);
-        out[i + 1] = Math.round((ny * 0.5 + 0.5) * 255);
-        out[i + 2] = Math.round((nz * 0.5 + 0.5) * 255);
-        out[i + 3] = 255;
-      }
-    }
-  }
-  return out;
-}
-
-const bgraToRgba = (px) => {
-  for (let i = 0; i < px.length; i += 4) {
-    const b = px[i];
-    px[i] = px[i + 2];
-    px[i + 2] = b;
-  }
-  return px;
-};
-
-async function decodeDds(file) {
-  const buf = fs.readFileSync(file);
-  const dds = parseDds(buf);
-  const { data, w, h } = selectMip(buf, dds);
-  const wasm = { BC1: 'decodeBc1', BC3: 'decodeBc3', BC4: 'decodeBc4', BC5: 'decodeBc5', BC7: 'decodeBc7' }[dds.format];
-  let rgba;
-  if (dds.format === 'BC5S') rgba = decodeBc5Signed(data, w, h);
-  else if (!wasm) throw new Error(`unsupported DDS format ${dds.format}`);
-  else {
-    // Decode in strips of block rows: a texture without mipmaps (e.g. 4096² with a single level)
-    // would need more memory than the decoder's WebAssembly heap has in one go.
-    rgba = new Uint8Array(w * h * 4);
-    const rowBytes = Math.max(1, Math.ceil(w / 4)) * blockBytes(dds.format);
-    const stripRows = Math.max(4, Math.floor(1048576 / Math.max(1, w)) & ~3);
-    for (let y = 0; y < h; y += stripRows) {
-      const sh = Math.min(stripRows, h - y);
-      const part = data.subarray((y / 4) * rowBytes, (y / 4) * rowBytes + Math.ceil(sh / 4) * rowBytes);
-      const px = bgraToRgba(await Texture2DDecoder[wasm](part, w, Math.ceil(sh / 4) * 4));
-      rgba.set(px.subarray(0, w * sh * 4), y * w * 4);
-    }
-  }
-  return { rgba: Buffer.from(rgba.buffer, rgba.byteOffset, rgba.byteLength), w, h, dds };
-}
-
 // ---------------------------------------------------------------- glTF helpers
 const NC = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
 const CS = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 };
@@ -273,9 +167,8 @@ for (const id of ids) {
   }
   console.log(`\n=== ${ac.title} ===`);
   const OUT = path.join(REPO, 'assets-local', id);
-  const OUT_TEX = path.join(OUT, 'textures');
   fs.rmSync(OUT, { recursive: true, force: true });
-  fs.mkdirSync(OUT_TEX, { recursive: true });
+  fs.mkdirSync(OUT, { recursive: true });
 
   /** First existing <dir>/<rel> across the package overlays (case-insensitive file name). */
   const findFile = (folder, name) => {
@@ -456,7 +349,9 @@ for (const id of ids) {
         out[i + 1] = out[i + 2];
         out[i + 2] = t;
       }
-      prim.indices = newAccessor(out, 5125, 'SCALAR', count);
+      let max = 0;
+      for (let i = 0; i < count; i++) if (out[i] > max) max = out[i];
+      prim.indices = max < 65536 ? newAccessor(Uint16Array.from(out), 5123, 'SCALAR', count) : newAccessor(out, 5125, 'SCALAR', count);
     };
     const usedMeshes = new Set(gltf.nodes.filter((n) => n.mesh !== undefined).map((n) => n.mesh));
     for (const mi of usedMeshes) {
@@ -493,23 +388,93 @@ for (const id of ids) {
     const bins = [{ chunks: [], len: 0 }];
     let chunks = bins[0].chunks;
     let byteLen = 0;
-    const take = (ai, target) => {
+    // Every buffer view is compressed with meshoptimizer (EXT_meshopt_compression): positions and UVs
+    // through the exponential filter (still floats once decoded, with 20 / 16 bits of mantissa: no node
+    // transforms change), normals and tangents as 8-bit octahedral directions (KHR_mesh_quantization),
+    // indices with the triangle codec, animation data losslessly. The `.bin` files hold only the
+    // compressed bytes; the views' nominal buffer is a fallback buffer with no data.
+    const floatsOf = (ai) => {
+      const acc = gltf.accessors[ai];
+      const nc = NC[acc.type];
+      const rep = replaced.get(ai);
+      if (rep?.array instanceof Float32Array) return rep.array;
+      const out = new Float32Array(acc.count * nc);
+      if (rep) {
+        // Lean 8-bit normals, padded to 4 bytes.
+        for (let i = 0; i < acc.count; i++) for (let c = 0; c < nc; c++) out[i * nc + c] = rep.array[i * (rep.stride ?? nc) + c] / 127;
+        return out;
+      }
+      const bv = gltf.bufferViews[acc.bufferView];
+      const cs = CS[acc.componentType];
+      const stride = bv.byteStride || nc * cs;
+      const base = (bv.byteOffset || 0) + (acc.byteOffset || 0);
+      for (let i = 0; i < acc.count; i++)
+        for (let c = 0; c < nc; c++) {
+          const p = base + i * stride + c * cs;
+          out[i * nc + c] = acc.componentType === 5126 ? bin.readFloatLE(p)
+            : cs === 1 ? (acc.componentType === 5120 ? Math.max(-1, bin.readInt8(p) / 127) : bin.readUInt8(p) / 255)
+            : acc.componentType === 5122 ? Math.max(-1, bin.readInt16LE(p) / 32767) : bin.readUInt16LE(p) / 65535;
+        }
+      return out;
+    };
+    const rawBytesOf = (ai) => {
+      const acc = gltf.accessors[ai];
+      const rep = replaced.get(ai);
+      if (rep) return Buffer.from(rep.array.buffer, rep.array.byteOffset, rep.array.byteLength);
+      const bv = gltf.bufferViews[acc.bufferView];
+      const elem = NC[acc.type] * CS[acc.componentType];
+      const stride = bv.byteStride || elem;
+      const base = (bv.byteOffset || 0) + (acc.byteOffset || 0);
+      if (stride === elem) return bin.subarray(base, base + elem * acc.count);
+      const bytes = Buffer.alloc(elem * acc.count);
+      for (let i = 0; i < acc.count; i++) bin.copy(bytes, i * elem, base + i * stride, base + i * stride + elem);
+      return bytes;
+    };
+    /** The compressed form of accessor `ai` used as `role`: { data, stride, mode, filter?, accessor changes }. */
+    const compress = (ai, role) => {
+      const acc = gltf.accessors[ai];
+      const nc = NC[acc.type];
+      const n = acc.count;
+      const rep = replaced.get(ai);
+      const isFloat = acc.componentType === 5126 && !(rep && !(rep.array instanceof Float32Array));
+      if (role === 'index') {
+        const raw = rawBytesOf(ai);
+        const size = CS[acc.componentType];
+        return { data: MeshoptEncoder.encodeGltfBuffer(new Uint8Array(raw.buffer, raw.byteOffset, raw.byteLength), n, size, 'TRIANGLES'), stride: size, mode: 'TRIANGLES', raw: raw.length };
+      }
+      if (role === 'NORMAL' || role === 'TANGENT') {
+        const f = floatsOf(ai);
+        const four = new Float32Array(n * 4);
+        for (let i = 0; i < n; i++) {
+          let [x, y, z] = [f[i * nc], f[i * nc + 1], f[i * nc + 2]];
+          const len = Math.hypot(x, y, z) || 1;
+          four[i * 4] = x / len;
+          four[i * 4 + 1] = y / len;
+          four[i * 4 + 2] = z / len;
+          four[i * 4 + 3] = role === 'TANGENT' ? (f[i * nc + 3] < 0 ? -1 : 1) : 0;
+        }
+        const filtered = MeshoptEncoder.encodeFilterOct(four, n, 4, 8);
+        return { data: MeshoptEncoder.encodeGltfBuffer(filtered, n, 4, 'ATTRIBUTES'), stride: 4, mode: 'ATTRIBUTES', filter: 'OCTAHEDRAL',
+          accessor: { componentType: 5120, normalized: true }, raw: n * 4 };
+      }
+      if ((role === 'POSITION' || role === 'TEXCOORD') && isFloat) {
+        const f = floatsOf(ai);
+        const filtered = MeshoptEncoder.encodeFilterExp(f, n, nc * 4, role === 'POSITION' ? 20 : 16, 'Separate');
+        return { data: MeshoptEncoder.encodeGltfBuffer(filtered, n, nc * 4, 'ATTRIBUTES'), stride: nc * 4, mode: 'ATTRIBUTES', filter: 'EXPONENTIAL', raw: n * nc * 4 };
+      }
+      const raw = rawBytesOf(ai);
+      const elem = raw.length / n;
+      if (elem % 4 || elem > 256) return { data: raw, stride: elem, plain: true, raw: raw.length };
+      return { data: MeshoptEncoder.encodeGltfBuffer(new Uint8Array(raw.buffer, raw.byteOffset, raw.byteLength), n, elem, 'ATTRIBUTES'), stride: elem, mode: 'ATTRIBUTES', raw: raw.length };
+    };
+    let fallbackLen = 0;
+    let rawTotal = 0;
+    const take = (ai, target, role) => {
       if (accRemap.has(ai)) return accRemap.get(ai);
       const acc = gltf.accessors[ai];
-      let bytes;
-      const rep = replaced.get(ai);
-      if (rep) bytes = Buffer.from(rep.array.buffer, rep.array.byteOffset, rep.array.byteLength);
-      else {
-        const bv = gltf.bufferViews[acc.bufferView];
-        const elem = NC[acc.type] * CS[acc.componentType];
-        const stride = bv.byteStride || elem;
-        const base = (bv.byteOffset || 0) + (acc.byteOffset || 0);
-        if (stride === elem) bytes = bin.subarray(base, base + elem * acc.count);
-        else {
-          bytes = Buffer.alloc(elem * acc.count);
-          for (let i = 0; i < acc.count; i++) bin.copy(bytes, i * elem, base + i * stride, base + i * stride + elem);
-        }
-      }
+      const c = compress(ai, role);
+      rawTotal += c.raw;
+      const bytes = c.data;
       if (byteLen > 0 && byteLen + bytes.length > SPLIT) {
         bins[bins.length - 1].len = byteLen;
         bins.push({ chunks: [], len: 0 });
@@ -521,11 +486,22 @@ for (const id of ids) {
         chunks.push(Buffer.alloc(pad));
         byteLen += pad;
       }
-      const stride = rep?.stride;
-      bufferViews.push({ buffer: bins.length - 1, byteOffset: byteLen, byteLength: bytes.length, ...(stride ? { byteStride: stride } : {}), ...(target ? { target } : {}) });
-      chunks.push(bytes);
+      const vertexStride = target === 34962 ? { byteStride: c.stride } : {};
+      if (c.plain) bufferViews.push({ buffer: bins.length - 1, byteOffset: byteLen, byteLength: bytes.length, ...vertexStride, ...(target ? { target } : {}) });
+      else {
+        const length = c.stride * acc.count;
+        bufferViews.push({ buffer: -1, byteOffset: fallbackLen, byteLength: length, ...vertexStride, ...(target ? { target } : {}),
+          extensions: { EXT_meshopt_compression: { buffer: bins.length - 1, byteOffset: byteLen, byteLength: bytes.length, byteStride: c.stride,
+            mode: c.mode, ...(c.filter ? { filter: c.filter } : {}), count: acc.count } } });
+        fallbackLen += length + ((4 - (length % 4)) % 4);
+      }
+      chunks.push(Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength));
       byteLen += bytes.length;
-      const out = { ...acc, bufferView: bufferViews.length - 1 };
+      const out = { ...acc, ...(c.accessor ?? {}), bufferView: bufferViews.length - 1 };
+      if (c.accessor) {
+        delete out.min;
+        delete out.max;
+      }
       delete out.byteOffset;
       delete out.name;
       delete out.sparse;
@@ -533,37 +509,43 @@ for (const id of ids) {
       accRemap.set(ai, accessors.length - 1);
       return accessors.length - 1;
     };
+    const roleOf = (attr) => (attr === 'POSITION' || attr === 'NORMAL' || attr === 'TANGENT' ? attr : attr.startsWith('TEXCOORD_') ? 'TEXCOORD' : 'other');
     for (const m of gltf.meshes)
       for (const p of m.primitives) {
-        if (p.indices !== undefined) p.indices = take(p.indices, 34963);
-        for (const k of Object.keys(p.attributes)) p.attributes[k] = take(p.attributes[k], 34962);
+        if (p.indices !== undefined) p.indices = take(p.indices, 34963, 'index');
+        for (const k of Object.keys(p.attributes)) p.attributes[k] = take(p.attributes[k], 34962, roleOf(k));
       }
     for (const a of gltf.animations || [])
       for (const s of a.samplers) {
-        s.input = take(s.input);
-        s.output = take(s.output);
+        s.input = take(s.input, undefined, 'anim');
+        s.output = take(s.output, undefined, 'anim');
       }
     gltf.accessors = accessors;
     gltf.bufferViews = bufferViews;
     bins[bins.length - 1].len = byteLen;
     gltf.buffers = bins.map((b, i) => ({ uri: i ? `${name}.${i}.bin` : `${name}.bin`, byteLength: b.len }));
+    gltf.buffers.push({ byteLength: fallbackLen, extensions: { EXT_meshopt_compression: { fallback: true } } });
+    for (const bv of bufferViews) if (bv.buffer === -1) bv.buffer = gltf.buffers.length - 1;
     bins.forEach((b, i) => fs.writeFileSync(path.join(OUT, gltf.buffers[i].uri), Buffer.concat(b.chunks, b.len)));
     const total = bins.reduce((t, b) => t + b.len, 0);
-    console.log(`${name}: repacked ${accessors.length} accessors into ${gltf.buffers.map((b) => b.uri).join(', ')} (${(total / 1e6).toFixed(1)} MB).`);
-    if (lean) {
-      gltf.extensionsUsed = [...new Set([...(gltf.extensionsUsed || []), 'KHR_mesh_quantization'])];
-      gltf.extensionsRequired = [...new Set([...(gltf.extensionsRequired || []), 'KHR_mesh_quantization'])];
-    }
+    console.log(`${name}: ${accessors.length} accessors, ${(rawTotal / 1e6).toFixed(1)} MB → ${(total / 1e6).toFixed(1)} MB with meshopt (${gltf.buffers.slice(0, -1).map((b) => b.uri).join(', ')}).`);
+    gltf.extensionsUsed = [...new Set([...(gltf.extensionsUsed || []), 'KHR_mesh_quantization', 'EXT_meshopt_compression'])];
+    gltf.extensionsRequired = [...new Set([...(gltf.extensionsRequired || []), 'KHR_mesh_quantization', 'EXT_meshopt_compression'])];
 
     // 5. Images still used by a material that a kept mesh uses.
     const usedMaterials = new Set();
     for (const m of gltf.meshes) for (const p of m.primitives) if (p.material !== undefined) usedMaterials.add(p.material);
-    const usedTextures = new Set();
+    // Texture slot → kind: base colour and emissive are sRGB colour; the rest are linear data. Textures
+    // only an ASOBO_* material extension uses are left out (those extensions are dropped below).
+    const textureKind = new Map();
     const collectTex = (obj) => {
       if (!obj || typeof obj !== 'object') return;
       for (const [k, v] of Object.entries(obj)) {
-        if (v && typeof v === 'object' && typeof v.index === 'number' && k.endsWith('Texture')) usedTextures.add(v.index);
-        else collectTex(v);
+        if (k === 'extensions') continue;
+        if (v && typeof v === 'object' && typeof v.index === 'number' && k.endsWith('Texture')) {
+          const kind = k === 'baseColorTexture' || k === 'emissiveTexture' ? 'color' : k === 'normalTexture' ? 'normal' : 'data';
+          if (!textureKind.has(v.index)) textureKind.set(v.index, kind);
+        } else collectTex(v);
       }
     };
     for (const mi of usedMaterials) collectTex(gltf.materials[mi]);
@@ -572,55 +554,53 @@ for (const id of ids) {
       if (ext && tex.source === undefined) tex.source = ext.source;
       delete tex.extensions;
     }
-    const usedImages = new Set([...usedTextures].map((t) => gltf.textures[t]?.source).filter((s) => s !== undefined));
+    const imageKind = new Map();
+    for (const [t, kind] of textureKind) {
+      const src = gltf.textures[t]?.source;
+      if (src === undefined) continue;
+      if (imageKind.has(src) && imageKind.get(src) !== kind) console.warn(`${name}: image ${src} used as ${imageKind.get(src)} and ${kind}`);
+      if (!imageKind.has(src)) imageKind.set(src, kind);
+    }
+    const usedImages = new Set(imageKind.keys());
 
-    const report = [];
+    // KTX2 files, one per texture set (see scripts/assets/textures.mjs), encoded in parallel.
     const failedImages = new Set();
     let done = 0;
+    const jobs = [];
     for (const [i, img] of (gltf.images || []).entries()) {
       const base = img.uri.split(/[\\/]/).pop();
-      const outName = base.replace(/\.(PNG|TIF|TGA|JPG)?\.?DDS$/i, '').toLowerCase() + '.webp';
+      const outName = base.replace(/\.(PNG|TIF|TGA|JPG)?\.?DDS$/i, '').toLowerCase();
       delete img.extras;
-      img.uri = `textures/${outName}`;
-      img.mimeType = 'image/webp';
+      img.uri = `${setDir(TEXTURE_SETS[0])}/${outName}.ktx2`;
+      img.mimeType = 'image/ktx2';
       if (!usedImages.has(i)) continue;
-      const src = texIndex.get(base.toUpperCase());
-      const outPath = path.join(OUT_TEX, outName);
-      ++done;
-      if (writtenTextures.has(outName)) {
-        const prev = writtenTextures.get(outName);
-        report.push(prev);
-        if (prev.status !== 'ok') failedImages.add(i);
-        continue;
+      if (!writtenTextures.has(outName)) {
+        const src = texIndex.get(base.toUpperCase());
+        writtenTextures.set(outName, !src
+          ? Promise.resolve({ image: base, status: 'missing' })
+          : encoder.encode(src, OUT, outName, imageKind.get(i)).then(
+            (r) => ({ image: base, status: 'ok', ...r, from: path.relative(PKG_ROOT, src) }),
+            (e) => ({ image: base, status: 'failed', error: String(e.message || e) }),
+          ).finally(() => {
+            if (process.stdout.isTTY) process.stdout.write(`\r${name} textures: ${++done} encoded`);
+          }));
       }
-      if (process.stdout.isTTY) process.stdout.write(`\r[${done}/${usedImages.size}] ${base.slice(0, 60).padEnd(60)}`);
-      if (!src) {
-        report.push({ image: base, status: 'missing' });
-        writtenTextures.set(outName, report[report.length - 1]);
-        failedImages.add(i);
-        continue;
-      }
-      try {
-        const { rgba, w, h, dds } = await decodeDds(src);
-        const isNormal = /_NORM\./i.test(base);
-        let img = sharp(rgba, { raw: { width: w, height: h, channels: 4 } });
-        // A texture without a small enough mipmap is scaled down here.
-        if (w > MAX_SIZE || h > MAX_SIZE) img = img.resize({ width: Math.min(w, MAX_SIZE), height: Math.min(h, MAX_SIZE), fit: 'fill' });
-        await img
-          .webp({ quality: isNormal ? 95 : 88, alphaQuality: 90 })
-          .toFile(outPath);
-        report.push({ image: base, status: 'ok', format: dds.format, size: `${dds.width}→${Math.min(w, MAX_SIZE)}`, from: path.relative(PKG_ROOT, src) });
-      } catch (e) {
-        report.push({ image: base, status: 'failed', error: String(e.message || e) });
-        failedImages.add(i);
-      }
-      writtenTextures.set(outName, report[report.length - 1]);
+      jobs.push(writtenTextures.get(outName).then((r) => {
+        if (r.status !== 'ok') failedImages.add(i);
+        return r;
+      }));
     }
+    const report = await Promise.all(jobs);
     if (process.stdout.isTTY) process.stdout.write('\n');
+    for (const tex of gltf.textures || []) {
+      if (tex.source === undefined) continue;
+      tex.extensions = { KHR_texture_basisu: { source: tex.source } };
+      delete tex.source;
+    }
 
     // Textures whose image failed or was never written: drop references (flat material fallback).
     const badTextures = new Set(
-      (gltf.textures || []).map((t, i) => (failedImages.has(t.source) || !usedImages.has(t.source) ? i : -1)).filter((i) => i >= 0),
+      (gltf.textures || []).map((t, i) => { const src = t.extensions?.KHR_texture_basisu?.source; return failedImages.has(src) || !usedImages.has(src) ? i : -1; }).filter((i) => i >= 0),
     );
     const stripBadTex = (obj) => {
       if (!obj || typeof obj !== 'object') return;
@@ -648,8 +628,9 @@ for (const id of ids) {
     }
     for (const coll of ['meshes', 'nodes']) for (const o of gltf[coll] || []) delete o.extensions;
     delete gltf.asset.extensions;
-    gltf.extensionsUsed = (gltf.extensionsUsed || []).filter((e) => e.startsWith('KHR_'));
-    gltf.extensionsRequired = (gltf.extensionsRequired || []).filter((e) => e.startsWith('KHR_'));
+    const keep = (e) => e.startsWith('KHR_') || e === 'EXT_meshopt_compression';
+    gltf.extensionsUsed = [...new Set([...(gltf.extensionsUsed || []).filter(keep), 'KHR_texture_basisu'])];
+    gltf.extensionsRequired = [...new Set([...(gltf.extensionsRequired || []).filter(keep), 'KHR_texture_basisu'])];
     if (!gltf.extensionsUsed.length) delete gltf.extensionsUsed;
     if (!gltf.extensionsRequired.length) delete gltf.extensionsRequired;
 
@@ -701,7 +682,7 @@ for (const id of ids) {
     source: path.relative(SIMULATOR_ROOT, srcCockpit),
     exterior: exterior ? { source: path.relative(SIMULATOR_ROOT, srcExterior), textures: exterior.report } : null,
     lod: cockpitLod,
-    maxTextureSize: MAX_SIZE,
+    textureSets: TEXTURE_SETS,
     pilotCamera: { eye, pitchDeg: pbh[0], headingDeg: pbh[1] ?? 0, cameraCfg: { eyepointFt: eyeFt, initialXyz: xyz, initialPbh: pbh } },
     materialHints: { ...cockpit.materialHints, ...(exterior?.materialHints ?? {}) },
     textures: cockpit.report,
@@ -723,5 +704,9 @@ for (const id of ids) {
     if (bad.length > 12) console.log(`  … and ${bad.length - 12} more (see meta.json)`);
   }
   console.log(`Pilot eye (glTF metres): ${eye.map((v) => v.toFixed(3)).join(', ')}  pitch ${meta.pilotCamera.pitchDeg}°`);
+  const setBytes = (set) => [cockpit, exterior].flatMap((m) => m?.report ?? []).filter((r, i, all) => r.status === 'ok' && all.findIndex((x) => x.image === r.image) === i)
+    .reduce((t, r) => t + r.bytes[set], 0);
+  console.log(`Texture sets: ${TEXTURE_SETS.map((set) => `${set} ${(setBytes(set) / 1e6).toFixed(1)} MB`).join(', ')}`);
   console.log(`Wrote ${path.relative(REPO, OUT)}/.`);
 }
+encoder.close();

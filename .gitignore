@@ -6,3 +6,7 @@ dist/
 # Editor / OS
 .DS_Store
 *.log
+# Asset pipeline: downloaded tools, encoder cache, and the texture set only built locally (see README)
+.tools/
+.cache/
+assets-local/*/tex-4k/

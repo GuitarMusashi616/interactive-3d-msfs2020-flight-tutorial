@@ -7,9 +7,13 @@
  *
  *   node scripts/perf.mjs [--aircraft a380,cj4] [--scenarios taxi,approach] [--seconds 5] [--mobile]
  *                         [--compare <ref>[,<ref>…] | --refs <ref>[,<ref>…]] [--json out.json] [--shots <dir>] [--profile] [--eval <page script>]
+ *                         [--graphics low|medium|high|ultra] [--query <extra page query, e.g. textures=1k>]
  *
+ * Scenarios: lessons, cold, taxi, takeoff, cruise, approach, free-idle, free-input (default) and outside.
  * --shots saves a screenshot per scenario; --profile adds the top functions by self time (CDP Profiler);
  * --eval runs a script in the page once the cockpit is ready and prints its result (no measurements).
+ * --graphics forces a graphics tier (otherwise the one detected for the GPU). Each run also reports the load time
+ * (flight start → cockpit ready) and the estimated graphics memory of the model textures.
  *
  * --compare also measures git refs (each from a temporary git worktree with its own Vite server) and shows
  * them side by side; --refs measures only those refs, not the working tree.
@@ -58,15 +62,25 @@ async function serve(root, port, cacheDir) {
   return { server, url: server.resolvedUrls.local[0] };
 }
 
-/** A checkout of `ref` without its models (they are linked from this tree). */
+/**
+ * A checkout of `ref`. Its models are linked from this tree when they are the same; otherwise (another
+ * asset format, e.g. before the KTX2 / meshopt pipeline) the ref's own committed models are checked out.
+ */
 function worktree(ref) {
   const dir = mkdtempSync(path.join(tmpdir(), 'perf-ref-'));
   const git = (...a) => execFileSync('git', a, { cwd: ROOT, stdio: ['ignore', 'pipe', 'inherit'] });
+  let sameAssets = true;
+  try {
+    execFileSync('git', ['diff', '--quiet', ref, '--', 'assets-local'], { cwd: ROOT });
+  } catch {
+    sameAssets = false;
+  }
   git('worktree', 'add', '--detach', '--no-checkout', dir, ref);
-  execFileSync('git', ['sparse-checkout', 'set', '--no-cone', '/*', '!/assets-local/'], { cwd: dir });
+  if (sameAssets) execFileSync('git', ['sparse-checkout', 'set', '--no-cone', '/*', '!/assets-local/'], { cwd: dir });
+  else console.error(`${ref}: its models differ from this tree's, checking them out`);
   execFileSync('git', ['checkout', '--quiet'], { cwd: dir });
   symlinkSync(path.join(ROOT, 'node_modules'), path.join(dir, 'node_modules'));
-  symlinkSync(path.join(ROOT, 'assets-local'), path.join(dir, 'assets-local'));
+  if (sameAssets) symlinkSync(path.join(ROOT, 'assets-local'), path.join(dir, 'assets-local'));
   return {
     dir,
     remove: () => {
@@ -102,6 +116,7 @@ const trees = compare.map(worktree);
 targets.unshift(...compare.map((name, i) => ({ name, root: trees[i].dir })));
 
 const all = {};
+const loads = {};
 try {
   for (const [i, t] of targets.entries()) {
     const { server, url } = await serve(t.root, 5191 + i, path.join(t.root === ROOT ? ROOT : t.root, 'node_modules/.vite-perf-' + i));
@@ -113,12 +128,13 @@ try {
           const shotDir = shots && (wsl && !process.env.CHROME ? winPath(path.resolve(shots)) : path.resolve(shots));
           const tag = t.name.replace(/[^\w.-]/g, '_');
           const evalFile = opt('--eval') && (wsl && !process.env.CHROME ? winPath(path.resolve(opt('--eval'))) : path.resolve(opt('--eval')));
-          const r = await runBrowser({ url, chrome, aircraft, scenarios: SCENARIOS, seconds, settle: 5, mobile, shots: shotDir, tag, profile: args.includes('--profile'), evalFile });
+          const r = await runBrowser({ url, chrome, aircraft, scenarios: SCENARIOS, seconds, settle: 5, mobile, shots: shotDir, tag, profile: args.includes('--profile'), evalFile, graphics: opt('--graphics'), query: opt('--query') });
           if (evalFile) {
             console.log(`${t.name} ${key}:`, JSON.stringify(r.eval, null, 1));
             continue;
           }
           ((all[key] ??= {})[t.name] = r.results);
+          ((loads[key] ??= {})[t.name] = r.load);
           all.gpu = r.gpu;
         }
     } finally {
@@ -148,8 +164,11 @@ for (const [key, byTarget] of Object.entries(all)) {
     const before = refs.map((n) => `${f(byTarget[n]?.[sc]?.fps)} | `).join('');
     console.log(`| ${sc} | ${before}${cells(cur).join(' | ')} |`);
   }
+  const l = (n) => loads[key]?.[n];
+  const mem = (m) => (m ? `${f(m.modelMB)} MB (${m.textures} textures; displays ${f(m.displaysMB)} MB)` : '—');
+  for (const n of names) if (l(n)) console.log(`${n}: cockpit ready in ${f(l(n).seconds, 1)} s; model textures at load ${mem(l(n).memAtLoad)}, at the end ${mem(l(n).memAtEnd)}`);
   console.log();
   for (const sc of SCENARIOS)
     for (const n of names) if (byTarget[n]?.[sc]?.hot) console.log(`${n} ${sc}:\n  ${byTarget[n][sc].hot.join('\n  ')}\n`);
 }
-if (jsonOut) writeFileSync(jsonOut, JSON.stringify(all, null, 1));
+if (jsonOut) writeFileSync(jsonOut, JSON.stringify({ ...all, loads }, null, 1));

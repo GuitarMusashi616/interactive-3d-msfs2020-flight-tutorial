@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import type { OutlineEffect } from 'postprocessing';
 import { currentStep, highlightActive, highlightTargets, useTrainer } from '../store';
 import { cduControl, useNextCduKey } from '../ui/useNextCduKey';
-import { isMobile } from '../mobile';
+import { useGraphics } from '../graphics';
 import { cameraOutside, meshesOf } from './registry';
 import { revealPickOnly } from './staticBatch';
 
@@ -21,6 +21,7 @@ export function TargetHighlight() {
   const clicked = useTrainer((s) => s.clickedTargets);
   const ready = useTrainer((s) => s.modelStatus === 'ready');
   const nextKey = useNextCduKey();
+  const msaa = useGraphics((s) => s.settings.msaa);
   const targets = useMemo(
     () => (nextKey ? [cduControl(nextKey)] : active && step && step.kind !== 'cdu' ? highlightTargets(step, clicked) : []),
     [active, step, clicked, nextKey],
@@ -45,7 +46,7 @@ export function TargetHighlight() {
   }, []);
 
   return (
-    <EffectComposer multisampling={isMobile() ? 2 : 4} autoClear={false}>
+    <EffectComposer multisampling={msaa} autoClear={false}>
       <Outline
         ref={outline}
         selection={outside ? [] : meshes}

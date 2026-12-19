@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { useGLTF } from '@react-three/drei';
-import { isMobile } from '../mobile';
 import { warmUp } from './warmUp';
 import { animatedNodes, batchStatic, drawnAgain, shown as isShown, normalizeClip, setClipFraction, touch } from './staticBatch';
 import { useTrainer } from '../store';
-import { compactTextures } from './compactTextures';
+import { useModel } from './models';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { getSimState, power, type SimState } from '../sim/sim';
@@ -133,7 +131,7 @@ function makeGround(center: THREE.Vector3, groundY: number, span: number) {
 export function Exterior({ aircraft }: { aircraft: AircraftId }) {
   const cfg = definitionOf(aircraft).exterior;
   const profile = PROFILES[aircraft];
-  const gltf = useGLTF(`${import.meta.env.BASE_URL}assets-local/${profile.assets}/exterior.gltf?v=${encodeURIComponent(registry.version)}`, undefined, undefined, isMobile() ? compactTextures(aircraft) : undefined);
+  const gltf = useModel(aircraft, 'exterior');
   const camera = useThree((s) => s.camera);
   const gl = useThree((s) => s.gl);
   const root = useThree((s) => s.scene);

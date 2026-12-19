@@ -6,16 +6,32 @@ import path from 'node:path';
 import { AIRCRAFT_IDS } from './src/aircraft/ids';
 
 /**
+ * Texture sets (assets-local/<id>/tex-<set>/, made by setup-assets) that are committed and published on
+ * the hosted site. The others (tex-4k) are only built locally: they are in .gitignore.
+ */
+const HOSTED_TEXTURE_SETS = ['1k', '2k'];
+
+/**
  * Serves the local `assets-local/` folder at `/assets-local/` in dev and preview.
  */
 function localAssets(): Plugin {
   const root = path.resolve(import.meta.dirname, 'assets-local');
   const hosted = process.env.VITE_HOSTED === '1';
+  /** Texture sets of each aircraft the app may use. */
+  const textureSets = Object.fromEntries(AIRCRAFT_IDS.map((id) => {
+    const dir = path.join(root, id);
+    const sets = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /^tex-\w+$/.test(f)).map((f) => f.slice(4)) : [];
+    return [id, sets.filter((set) => !hosted || HOSTED_TEXTURE_SETS.includes(set))];
+  }));
+  const published = (id: string, name: string) => {
+    const set = /^tex-(\w+)[\\/]/.exec(name)?.[1];
+    return !set || textureSets[id].includes(set);
+  };
   const manifests = Object.fromEntries(AIRCRAFT_IDS.map((id) => {
     const dir = path.join(root, id);
     if (!hosted) return [id, []];
     const entries = fs.readdirSync(dir, { recursive: true, encoding: 'utf8' })
-      .filter((name) => fs.statSync(path.join(dir, name)).isFile() && name !== 'manifest.json')
+      .filter((name) => fs.statSync(path.join(dir, name)).isFile() && name !== 'manifest.json' && published(id, name))
       .map((name) => {
         const data = fs.readFileSync(path.join(dir, name));
         return { path: name.split(path.sep).join('/'), size: data.length,
@@ -29,6 +45,7 @@ function localAssets(): Plugin {
     '.gltf': 'model/gltf+json',
     '.bin': 'application/octet-stream',
     '.webp': 'image/webp',
+    '.ktx2': 'image/ktx2',
     '.png': 'image/png',
     '.json': 'application/json',
     '.txt': 'text/plain; charset=utf-8',
@@ -48,12 +65,12 @@ function localAssets(): Plugin {
   };
   return {
     name: 'local-aircraft-assets',
-    config: () => ({ define: { __AIRCRAFT_FILES__: JSON.stringify(manifests) } }),
+    config: () => ({ define: { __AIRCRAFT_FILES__: JSON.stringify(manifests), __TEXTURE_SETS__: JSON.stringify(textureSets) } }),
     writeBundle(options) {
       if (!hosted || !options.dir) return;
       for (const [id, entries] of Object.entries(manifests)) {
         const dest = path.join(options.dir, 'assets-local', id);
-        fs.cpSync(path.join(root, id), dest, { recursive: true });
+        fs.cpSync(path.join(root, id), dest, { recursive: true, filter: (src) => published(id, path.relative(path.join(root, id), src) + path.sep) });
         fs.writeFileSync(path.join(dest, 'manifest.json'), JSON.stringify(entries.map((entry) => entry.path)));
       }
     },

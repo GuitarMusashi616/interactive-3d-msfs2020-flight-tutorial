@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { useGLTF } from '@react-three/drei';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useTrainer, yokeNeeded } from '../store';
@@ -8,7 +7,7 @@ import { PROFILES } from '../aircraft';
 import type { CockpitConfig } from './cockpitConfig';
 import { definitionOf } from '../aircraft/definitions';
 import { indexModel, registry } from './registry';
-import { compactTextures } from './compactTextures';
+import { useModel } from './models';
 import { animatedNodes, batchStatic, PICK_LAYER, normalizeClip, setClipFraction, touch } from './staticBatch';
 import { buildPickTrees } from './fastPick';
 import { warmUp } from './warmUp';
@@ -117,7 +116,7 @@ function pick(e: ThreeEvent<PointerEvent | MouseEvent | WheelEvent>, touch = fal
 export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
   const cfg = definitionOf(aircraft).cockpit;
   const mobile = isMobile();
-  const gltf = useGLTF(`${import.meta.env.BASE_URL}assets-local/${PROFILES[aircraft].assets}/cockpit.gltf?v=${encodeURIComponent(registry.version)}`, undefined, undefined, mobile ? compactTextures(aircraft) : undefined);
+  const gltf = useModel(aircraft, 'cockpit');
   const setModelStatus = useTrainer((s) => s.setModelStatus);
   const click = useTrainer((s) => s.click);
   const wheel = useTrainer((s) => s.wheel);

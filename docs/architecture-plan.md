@@ -7,7 +7,7 @@ The first findings came from reading the code (December 2026). The A380 was then
 (see [Measurements](#measurements-december-2026)): that found the worst problem, the display texture uploads, which
 is now fixed, and changed the order of the rest. Phase 0 turns that one-off profiling into a repeatable tool.
 
-**Progress (18 December 2026):** Phases 0, 1, 1b (partly), 2, 3, 4 and 5 are done. See
+**Progress (18 December 2026):** Phases 0, 1, 1b (partly), 2, 3, 4, 5 and 6 are done. See
 [Progress](#progress) for what changed, what the measurements showed and what is left. The sections below
 describe the state before that work.
 
@@ -512,6 +512,102 @@ their disclaimer in all twelve files (a per-aircraft default for top-level field
 CJ4 is a family of one and has no base; other id sets in shared code (`YOKE_TARGETS`, the yoke hiders,
 `COVERING` in `cockpitConfig.ts`, `profile.cduFrame`) could become control kinds too; `location` stays per
 plane even where the A320 and A380 texts are the same (10 controls).
+
+### Phase 6 (done)
+
+- **Meshes: meshoptimizer** (`EXT_meshopt_compression`, written by the repack step of
+  `scripts/setup-assets.mjs`). Positions and UVs go through the exponential filter, so they are plain
+  floats again once decoded (20 / 16 bits of mantissa: no node transforms change, which the clips,
+  picking and batching rely on); normals and tangents are 8-bit octahedral (`KHR_mesh_quantization`);
+  indices use the triangle codec (16-bit where they fit); animation data is lossless. The `.bin` files
+  hold only compressed bytes, behind a data-less fallback buffer. Decoded in workers
+  (`MeshoptDecoder.useWorkers`).
+- **Textures: KTX2 / Basis Universal** (`KHR_texture_basisu`, `scripts/assets/textures.mjs`), one file
+  per texture set: `tex-1k/`, `tex-2k/`, `tex-4k/` (at most 1024 / 2048 / 4096 px, never above the
+  source). ETC1S for everything: colour maps (base colour, emissive; picked by material slot, not by
+  file name) sRGB at quality 192, normal and occlusion / roughness / metal maps linear at quality 255
+  without RDO; `--uastc-data` switches the linear maps to UASTC (sharper, ~5× larger; ETC1S measured
+  PSNR ≈ 28 dB on a packed comp map vs. 41 for UASTC, 42 dB on normal maps). Encoded with the Khronos
+  `ktx` tool (KTX-Software 4.4.2: `npm run setup-ktx` downloads it into `.tools/ktx/` and checks its
+  SHA-256; the npm WASM encoders cap at 12 Mpix and were ~5× slower), cached in `.cache/ktx2/` by source,
+  kind, size and codec, so a re-run only copies. Textures only an `ASOBO_*` extension used are no longer
+  converted. DDS decoding moved to `scripts/assets/dds.mjs` (signed BC5 without BigInt: 4K normal maps
+  decode in a fraction of the time).
+- **Runtime** (`src/scene/models.ts`): `useModel()` replaces `compactTextures` (deleted, with
+  `profile.phoneTextures`). The KTX2 loader (transcoder found by Vite through `import.meta.url`)
+  transcodes in up to 8 workers to BC7 on desktops, ASTC / ETC2 on phones; the textures' data is dropped
+  from main memory once uploaded. The glTF names the 1k files; the loading manager's URL modifier
+  (`localModels.ts`) loads the chosen set, or the nearest smaller one that exists (`textureSets()`,
+  `textureSetFor()`). The 8-bit normals are 3 components in 4 bytes, not a Direct3D vertex format:
+  handed to WebGL as 4 components of the same bytes (`nativeNormals`).
+- **Graphics settings** (`src/graphics.ts`, Flight setup → Graphics, `src/ui/GraphicsSettings.tsx`): one
+  zustand store, persisted, with Low / Medium / High / Ultra presets plus per-setting overrides: render
+  scale and highest DPR (`Scene`), MSAA (the outline composer and the outside world's render target),
+  texture set (reloads: the `Scene` key includes the effective set, and the old set's models are dropped
+  from the loader cache), display canvas scale (`displays.ts` rebuilds canvases and textures; the drawing
+  code keeps its sizes through a `scale()`), environment-map size, airport draw distance and cloud slices
+  (`Sky`, with the slice opacity scaled so density stays the same). Each part subscribes to its own
+  setting only. Shadows, bloom and AO are in the store (on in Ultra) but nothing reads them yet (Phase
+  7). The default tier comes from the GPU (`detectTier`): High for desktop GPUs, Medium for phones and
+  integrated graphics, Low for software renderers, no compressed texture format or phones with < 4 GB;
+  Ultra only by choice. Medium is the phone layout's old fixed settings, High the desktop's plus 2k
+  textures. `?graphics=<tier>` and `?textures=<set>` force them for a visit (`perf --graphics`,
+  `--query`). `AdaptiveResolution` now works between the tier's pixel ratio and its floor (render scale ×
+  1 CSS px), still undoes a step that did not help, and steps back up while the frame rate is above 100.
+- **Hosting and the repository:** the models and the 1k and 2k sets are committed; `tex-4k/` is in
+  `.gitignore` and built locally. `HOSTED_TEXTURE_SETS` in `vite.config.ts` limits the hosted build (and
+  its manifest) to the committed sets, so a local 4k set never gets deployed. A hosted download fetches
+  the models plus one set (the one the graphics setting asks for); `?v=` cache cleanup keeps the other
+  sets' cached files.
+- **Perf runner:** reports load time (flight start → cockpit ready) and the estimated graphics memory of
+  the model textures (from sizes and formats); `outside` scenario; `--graphics`, `--query`; `--compare`
+  checks out a ref's own models when they differ from the working tree (old code cannot read the new
+  ones).
+
+Sizes (MB; meshes = `.bin` + `.gltf`):
+
+| | CJ4 | A320 | A380 |
+|---|---|---|---|
+| meshes before → after | 34.6 → 11.6 | 149.3 → 46.5 | 198.4 → 92.3 |
+| WebP 1k before | 8.7 | 38.5 | 40.5 |
+| KTX2 1k / 2k / 4k | 7.3 / 20.7 / 20.7 | 35.8 / 86.0 / 127.8 | 44.3 / 143.3 / 507.8 |
+| hosted download, High (models + 2k) before → after | 43.3 → 32.4 | 188.0 → 132.8 | 239.2 → 235.8 |
+| hosted download, Medium / phones (models + 1k) | 19.0 | 82.6 | 136.9 |
+
+`assets-local/` in the repository: 470 → 488 MB (models + 1k + 2k; the new files add up to that much
+history, less the textures that are the same file in both sets); the 4k sets add 656 MB locally. First full `setup-assets` run (32 threads, all sets): CJ4 32 s, A320 + A380 16 min; re-runs
+hit the cache.
+
+Measurements (`npm run perf -- --compare 0b05260`, RTX 4090 via ANGLE/D3D11, default tier High,
+means of 3 runs for the cockpit scenarios; run-to-run noise is about ±8 %):
+
+| fps, 0b05260 → now | cold | takeoff | approach | free-input | outside |
+|---|---|---|---|---|---|
+| CJ4 | 653 → 654 | 615 → 608 | 544 → 541 | 720 → 771 | 566 → 514 |
+| A320 | 413 → 407 | 288 → 273 | 247 → 238 | 341 → 319 | 151 → 143 |
+| A380 | 349 → 336 | 240 → 238 | 226 → 221 | 290 → 280 | 73 → 74 |
+| A380 phone (`--mobile`) | 531 → 531 | 376 → 362 | 376 → 356 | 401 → 350 | |
+
+| | load time (s) | model texture memory (MB, estimate) |
+|---|---|---|
+| CJ4 | 3.3 → 3.5 | 365 → 316 |
+| A320 | 5.2 → 6.0 | 1933 → 1413 |
+| A380 | 6.4 → 8.0 | 1767 → 1738 |
+| A380 phone | 6.6 → 4.9 | 241 → 315 (the old phone path halved some textures below 1k) |
+
+Draw calls and GL calls per frame are identical. The Airbus cockpits are still 1–6 % slower than
+before (mostly within noise, but consistently so). New code with the old assets measured the same as
+before, so the cost is in the mesh data (quantized attributes). 4-component int8 normals
+(`nativeNormals` in `src/scene/models.ts`) halved the gap; the rest was not tracked down. Screenshots of
+every aircraft (cold, takeoff, approach, lessons, free flight, outside, A380 phone) match the old
+build; mean brightness differs by < 1/255. Decals on the A380 overhead have slightly less contrast
+(ETC1S). `npm test`: 36 snapshots, 0 differences.
+
+Left for later: Phase 7 features behind the tiers (shadows, bloom, AO are settings only); a
+quality pass on ETC1S comp maps (UASTC for them would roughly double the 1k / 2k sizes); the A380 load
+time (+1.6 s, KTX2 transcode); the remaining 1–6 % Airbus frame-rate gap; the hosted site does not download another texture set when the setting changes (it then loads
+that set from the network, uncached); the graphics settings were not tried on a real phone; the
+main bundle grew by ~92 KB (KTX2 loader, zstd and meshopt decoders) and could load them lazily.
 
 ## Adding a plane after Phases 2–5
 

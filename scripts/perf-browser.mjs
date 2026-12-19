@@ -38,9 +38,11 @@ try {
       };
     }
   }, job.aircraft);
-  await page.goto(job.url + (job.mobile ? '?ui=mobile' : ''));
+  const query = [job.mobile && 'ui=mobile', job.graphics && `graphics=${job.graphics}`, job.query].filter(Boolean).join('&');
+  await page.goto(job.url + (query ? `?${query}` : ''));
   // The picker comes first: start the flight through the app's own config store (same module as the app's).
   await page.waitForFunction(() => document.querySelector('#root')?.childElementCount, null, { timeout: 60000 });
+  const loadStart = Date.now();
   await page.evaluate(async () => {
     const { useConfig } = await import('/src/config.ts');
     const c = useConfig.getState();
@@ -54,7 +56,35 @@ try {
   });
   log('GPU:', gpu);
   await page.waitForFunction(() => window.__trainer.store.getState().modelStatus === 'ready', null, { timeout: 180000 });
+  const loadSeconds = (Date.now() - loadStart) / 1000;
+  log(`cockpit ready after ${loadSeconds.toFixed(1)} s`);
   await page.waitForTimeout(3000);
+  /**
+   * Graphics memory of the model textures (estimate from sizes and formats: compressed BC1 / ETC1 / ETC2 RGB
+   * 4 bits a pixel, other compressed formats 8, uncompressed RGBA 32; a third more for the mipmaps).
+   * Display canvases are counted separately.
+   */
+  const textureMemory = () => page.evaluate(() => {
+    const scene = window.__trainer.three?.scene;
+    if (!scene) return null;
+    const seen = new Set();
+    let model = 0, displays = 0, count = 0;
+    scene.traverse((o) => {
+      for (const m of [o.material ?? []].flat())
+        for (const t of Object.values(m)) {
+          if (!t?.isTexture || seen.has(t.source ?? t)) continue;
+          seen.add(t.source ?? t);
+          const img = t.image ?? {};
+          const w = img.width ?? 0, h = img.height ?? 0;
+          if (t.isCanvasTexture) { displays += w * h * 4; continue; }
+          const bpp = t.isCompressedTexture ? ([33776, 33777, 36196, 37492].includes(t.format) ? 4 : 8) : 32;
+          model += (w * h * bpp) / 8 * (t.generateMipmaps || t.mipmaps?.length > 1 || t.isCompressedTexture ? 4 / 3 : 1);
+          count++;
+        }
+    });
+    return { modelMB: model / 1e6, displaysMB: displays / 1e6, textures: count };
+  });
+  const memAtLoad = await textureMemory();
 
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Performance.enable');
@@ -70,6 +100,13 @@ try {
     approach: (T) => T.store.getState().selectProcedure('approach'),
     'free-idle': (T) => T.store.getState().startFree('runway'),
     'free-input': (T) => T.store.getState().startFree('runway'),
+    // The ✈ Outside view (loads the exterior model on phones), from free flight so no lesson step
+    // steers the camera back to its target.
+    outside: async (T) => {
+      T.store.getState().startFree('runway');
+      await new Promise((r) => setTimeout(r, 1500));
+      T.store.getState().viewExterior();
+    },
   };
 
   // --eval: run a script (an expression, may be a promise) in the page and print its result.
@@ -165,7 +202,9 @@ try {
     results[sc] = r;
     log(`${sc}: ${r.fps.toFixed(0)} fps`);
   }
-  console.log('RESULT ' + JSON.stringify({ gpu, results }));
+  const memAtEnd = await textureMemory();
+  log('texture memory:', JSON.stringify(memAtEnd));
+  console.log('RESULT ' + JSON.stringify({ gpu, results, load: { seconds: loadSeconds, memAtLoad, memAtEnd } }));
 } finally {
   await browser.close();
 }

@@ -11,7 +11,7 @@ import { AIRPORTS, currentRoute, localEN, type Airport, type Runway } from '../s
 import { PROFILES } from '../aircraft';
 import { getSimState } from '../sim/sim';
 import { runwayM, taxiInfo, toRunway, type P } from '../sim/taxi';
-import { isMobile } from '../mobile';
+import { useGraphics } from '../graphics';
 import { registry } from './registry';
 import { buildAirport, type AirportModel } from './world/airport';
 import { AIRPORT_SLOTS, buildClouds, buildLandscape, buildSky, CLOUD_BASE_M, HORIZON, SUN, WORLD_TILE } from './world/terrain';
@@ -73,6 +73,10 @@ const lerpAngle = (a: number, b: number, t: number) => a + ((((b - a) % 360) + 5
 
 export function Sky() {
   const gl = useThree((s) => s.gl);
+  // Graphics settings: multisampling of the world picture, cloud slices (rebuild), airport draw distance.
+  const msaa = useGraphics((s) => s.settings.msaa);
+  const cloudSlices = useGraphics((s) => s.settings.cloudSlices);
+  const drawDistance = useGraphics((s) => s.settings.drawDistanceKm) * 1000;
   const scene = useThree((s) => s.scene);
   const env = useMemo(() => {
     const world = new THREE.Scene();
@@ -88,7 +92,7 @@ export function Sky() {
     sun.position.copy(SUN).multiplyScalar(1000);
     level.add(sun, sun.target);
     const land = buildLandscape();
-    const clouds = buildClouds(land);
+    const clouds = buildClouds(land, cloudSlices);
     level.add(buildSky(land.uniforms.uNoise.value), land.group, clouds.group);
     const route = currentRoute();
     const inUse = (ap: Airport) => (ap.ident === route.dest.ident ? route.arrRwy : ap.ident === route.origin.ident ? route.depRwy : undefined);
@@ -110,9 +114,9 @@ export function Sky() {
       };
     });
     return { world, fog, attitude, level, land, clouds, airports, camera: new THREE.PerspectiveCamera() };
-  }, []);
+  }, [cloudSlices]);
 
-  const target = useMemo(() => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: isMobile() ? 2 : 4 }), []);
+  const target = useMemo(() => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: Math.min(4, msaa) }), [msaa]);
   useEffect(() => {
     const prev = scene.background;
     scene.background = target.texture;
@@ -133,6 +137,8 @@ export function Sky() {
   const motion = useRef({ from: null as Pose | null, to: null as Pose | null, at: 0, flight: null as unknown });
   const key = useRef(new Float64Array(41)).current;
   const lastAirport = useRef('');
+  /** What the last picture was drawn with (a graphics setting change draws it again). */
+  const drawn = useRef<{ env: object | null; target: object | null; dist: number }>({ env: null, target: null, dist: 0 });
   const size = useRef(new THREE.Vector2()).current;
 
   useFrame(({ camera, clock }) => {
@@ -174,8 +180,9 @@ export function Sky() {
       if (k[i] !== r) changed = true;
       k[i++] = r;
     };
-    let changed = lastAirport.current !== f.airport;
+    let changed = lastAirport.current !== f.airport || drawn.current.env !== env || drawn.current.target !== target || drawn.current.dist !== drawDistance;
     lastAirport.current = f.airport;
+    drawn.current = { env, target, dist: drawDistance };
     put(p.e, 1e2), put(p.n, 1e2), put(p.alt, 10), put(p.hdg, 1e3), put(p.pitch, 1e3), put(p.roll, 1e3);
     put(w, 1), put(h, 1), put(route?.length ?? -1, 1);
     for (const v of main.matrixWorld.elements) put(v, 1e5);
@@ -204,7 +211,7 @@ export function Sky() {
     const eye = Math.max(0, f.onGround ? 0 : p.alt * FT - ground) + wheels;
     const u = env.land.uniforms;
     near.forEach((a, i) => {
-      const show = a.d < 70000 && i < AIRPORT_SLOTS;
+      const show = a.d < drawDistance && i < AIRPORT_SLOTS;
       if (i < AIRPORT_SLOTS) {
         u.uAp.value[i].set(a.x, a.z, -Math.sin(rad(a.rw.hdg)), Math.cos(rad(a.rw.hdg)));
         u.uApX.value[i].copy(a.coast);

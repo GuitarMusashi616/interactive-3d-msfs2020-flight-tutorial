@@ -121,6 +121,14 @@ export function handFly(model: AircraftModel, s: S, dt: number, n1: number) {
   f.ias = clamp(f.ias + acceleration(model, s, n1) * dt, 60, model.performance.maxSpeed);
 }
 
+const notch = (v: number) => clamp(Math.round(v / STICK_STEP) * STICK_STEP, -STICK_MAX, STICK_MAX);
+
+/** The stick notch that holds the flight path the aircraft is flying now (what a pilot would hold). */
+export function heldPitch(f: S['flight']): number {
+  const path = (Math.asin(clamp(f.vs / (Math.max(60, f.gs) * FPM_PER_KT), -0.3, 0.3)) * 180) / Math.PI;
+  return notch(pathToStick(path));
+}
+
 /** Take over from the autopilot / flight director, starting from what the aircraft is doing now. */
 function takeOver(s: S): string | void {
   if (s.flight.onGround || (byHand(s) && s.manual)) return;
@@ -130,12 +138,9 @@ function takeOver(s: S): string | void {
     s.fgc.apDiscAt = s.t;
   }
   if (!byHand(s) || wasAp || !s.manual) {
-    const f = s.flight;
-    const path = (Math.asin(clamp(f.vs / (Math.max(60, f.gs) * FPM_PER_KT), -0.3, 0.3)) * 180) / Math.PI;
-    const notch = (v: number) => clamp(Math.round(v / STICK_STEP) * STICK_STEP, -STICK_MAX, STICK_MAX);
     if (wasAp || s.assist) {
-      s.input.pitch = notch(pathToStick(path));
-      s.input.roll = notch(f.roll);
+      s.input.pitch = heldPitch(s.flight);
+      s.input.roll = notch(s.flight.roll);
     }
   }
   s.manual = true;
@@ -246,9 +251,9 @@ export function roll(model: AircraftModel, s: S, dt: number, drive: number, extr
     f.vs = 500;
     s.taxi.arrived = false;
     // In a lesson the flight director is followed from here, until the pilot moves the stick again.
+    // The stick stays back as the pilot pulled it (the sim then shows the notch that holds the climb).
     if (s.assist && s.fgc.fd) {
       s.manual = false;
-      i.pitch = 0;
       i.roll = 0;
     } else s.manual = true;
     i.yaw = 0;

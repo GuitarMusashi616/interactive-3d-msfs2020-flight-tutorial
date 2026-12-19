@@ -239,6 +239,16 @@
         "fms.wt.appSent": true
       },
       "why": "Puts the REF and AP (approach speed) bugs on the PFD for the landing."
+    },
+    {
+      "id": "tod",
+      "title": "Top of descent",
+      "kind": "check",
+      "instruction": "Find TOD on the MFD map: the top of descent, {todBeforeNm} NM before {iaf}. From the level-off it is about {todCruiseNm} NM, roughly {todCruiseMin} min at cruise speed.",
+      "frame": [
+        "display.mfd1"
+      ],
+      "why": "The FMS plans the descent backwards from the {iaf} constraint ({iafAltText} ft) on a 3° path. The descent lesson sets it up before the aircraft gets there."
     }
   ]
 }

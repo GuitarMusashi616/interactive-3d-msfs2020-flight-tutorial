@@ -36,7 +36,7 @@
       "id": "tod",
       "title": "Top of descent",
       "kind": "check",
-      "instruction": "At the top of descent the FMA shows THR IDLE | DES.",
+      "instruction": "The descent begins at T/D (the arrow on the ND, {todBeforeNm} NM before {iaf}: about {todDescentNm} NM or {todDescentMin} min from the start of this lesson). There the FMA shows THR IDLE | DES.",
       "frame": [
         "display.pfd1"
       ],

@@ -36,7 +36,7 @@
       "id": "vpath",
       "title": "Top of descent",
       "kind": "check",
-      "instruction": "VPATH is armed (white) until the top of descent; watch it turn green as the descent starts.",
+      "instruction": "Begin the descent at TOD (on the MFD map, {todBeforeNm} NM before {iaf}: about {todDescentNm} NM or {todDescentMin} min from the start of this lesson). VPATH is armed (white) until then; watch it turn green as the descent starts.",
       "frame": [
         "display.pfd1"
       ],

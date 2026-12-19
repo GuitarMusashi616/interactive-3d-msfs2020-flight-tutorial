@@ -6,6 +6,7 @@
  */
 import { bearingDeg, currentRoute, distanceNm, localEN, type Airport } from '../../sim/navdb';
 import { planLegs } from '../../fms/plan';
+import { topOfDescent } from '../../fms/descent';
 import { perfOf } from '../../fms/perf';
 import { mcduOf } from './mcdu';
 import { ilsGeometry, power, type SimState } from '../../sim/sim';
@@ -481,6 +482,21 @@ export function drawAbNd(g: G, W: number, H: number, s: SimState, fo = false) {
   };
   if (s.fms.mod) drawPlan(planLegs(s.fms.mod), C.Y, null, true);
   drawPlan(legs, C.G, f.onGround ? null : toIdx);
+  // Top of descent: the level-then-down arrow on the track, magenta with managed descent armed.
+  const tod = topOfDescent(s.fms, f, legs);
+  if (tod) {
+    const p = toXY(tod);
+    const c = s.fgc.vnav ? C.M : C.W;
+    line(g, [[p.x - 22, p.y - 10], [p.x - 4, p.y - 10], [p.x + 7, p.y + 3]], c, 3);
+    g.fillStyle = c;
+    g.beginPath();
+    g.moveTo(p.x + 13, p.y + 10);
+    g.lineTo(p.x + 1, p.y + 5);
+    g.lineTo(p.x + 9, p.y - 2);
+    g.closePath();
+    g.fill();
+    text(g, 'T/D', p.x + 16, p.y - 12, c, 16);
+  }
   // ILS course in LS mode / approach.
   const il = ilsGeometry(s);
   if (il && (mode === 0 || s.fgc.appr || s.fgc.ls)) {

@@ -6,7 +6,9 @@
 import type { AircraftId } from '../config';
 import { movePoint, type RouteInfo } from '../sim/navdb';
 import { definitionOf } from '../aircraft/definitions';
-import { todPoint } from '../sim/routeplan';
+import { cruiseStart, descentStart, standardLegs, standardPlan, todPoint } from '../sim/routeplan';
+import { topOfDescent } from '../fms/descent';
+import { PROFILES } from '../aircraft';
 import { fromRunway, standPosition } from '../sim/taxi';
 
 const r100 = (v: number) => Math.round(v / 100) * 100;
@@ -31,6 +33,16 @@ export function routeVars(r: RouteInfo, aircraft: AircraftId): Vars {
   const lineUp = fromRunway(r.depRwy, { x: 0, z: 70 });
   const stand = standPosition(r.arrRwy);
   const r6 = (v: number) => Math.round(v * 1e6) / 1e6;
+  // Top of descent (the FMS core's, as on the ND) from where the cruise and descent lessons start, and
+  // the time to it at the aircraft's cruise speed (ground speed as the simulator computes it, no wind).
+  const legs = standardLegs(r);
+  const plan = standardPlan(r);
+  const todFrom = (p: { lat: number; lon: number; legIndex: number }) => topOfDescent({ crzAlt: r.cruiseAlt, activeLeg: p.legIndex, act: plan }, p, legs);
+  const crzGs = PROFILES[aircraft].presetSpeeds.cruise * (1 + (r.cruiseAlt / 1000) * 0.017);
+  const todCruise = todFrom(cruiseStart(r));
+  const todDescent = todFrom(descentStart(r));
+  const nm = (v: number | undefined) => Math.round(v ?? 0);
+  const min = (v: number | undefined) => Math.max(1, Math.round(((v ?? 0) / crzGs) * 60));
   return {
     origin: r.origin.ident,
     dest: r.dest.ident,
@@ -82,6 +94,12 @@ export function routeVars(r: RouteInfo, aircraft: AircraftId): Vars {
     todLat: Math.round(tod.lat * 1e5) / 1e5,
     todLon: Math.round(tod.lon * 1e5) / 1e5,
     todLeg,
+    /** T/D: NM before the IAF, and distance / minutes to it from the cruise and descent lessons' starts. */
+    todBeforeNm: nm(todCruise?.beforeNm ?? todDescent?.beforeNm),
+    todCruiseNm: nm(todCruise?.distNm),
+    todCruiseMin: min(todCruise?.distNm),
+    todDescentNm: nm(todDescent?.distNm),
+    todDescentMin: min(todDescent?.distNm),
     minsLat: Math.round(mins.lat * 1e5) / 1e5,
     minsLon: Math.round(mins.lon * 1e5) / 1e5,
     minsAlt: Math.round(r.arrRwy.elevFt + 50 + 0.55 * 318),

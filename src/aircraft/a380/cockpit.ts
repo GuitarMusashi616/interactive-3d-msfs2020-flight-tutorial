@@ -202,6 +202,8 @@ export const A380_COCKPIT: CockpitConfig = {
     KNOB_EFIS_CS_ROSE: ndMode(s),
     KNOB_EFIS_CS_RANGE: ndRange(s),
   }),
+  // The cockpit door swings open and shut in about 1.4 s.
+  slow: { COCKPITDOOR_OPEN_ANIM: 0.7 },
   instant: new Set(['KNOB_FCU_SPEED', 'KNOB_FCU_HDG', 'KNOB_FCU_ALT', 'KNOB_FCU_UPDN', 'KNOB_EFIS_CS_BARO1']),
   dynamicNodes: A380_MFD_LSK,
   updateParts: (root, s) => updateAnchors.get(root)?.(s),

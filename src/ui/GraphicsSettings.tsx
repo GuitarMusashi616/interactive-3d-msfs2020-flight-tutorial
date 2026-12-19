@@ -33,14 +33,14 @@ function Choice<K extends keyof GraphicsSettings>({ label, k, options, format }:
 }
 
 /** Graphics: the tier (or the one detected for this GPU) and the individual settings. Applied at once. */
-export function GraphicsSection() {
+export function GraphicsSection({ title = true }: { title?: boolean }) {
   const g = useGraphics();
   const aircraft = useConfig((s) => s.flight.aircraft);
   const sets = textureSets(aircraft);
   const pct = (v: number) => `${Math.round(v * 100)} %`;
   return (
     <section>
-      <h3>Graphics</h3>
+      {title && <h3>Graphics</h3>}
       <div className="route-grid">
         <label>
           <span className="muted small">Quality</span>

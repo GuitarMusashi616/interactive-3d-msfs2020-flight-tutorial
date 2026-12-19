@@ -127,5 +127,7 @@ export const A320_COCKPIT: CockpitConfig = {
     ND_MAP_MODE_CPT: ndMode(s),
     ND_MAP_RANGE_CPT: ndRange(s),
   }),
+  // The cockpit door swings open and shut in about 1.4 s.
+  slow: { COCKPITDOOR: 0.7 },
   instant: new Set(['FCU_SPD', 'FCU_HDG', 'FCU_ALT', 'FCU_VS', 'QNH_CPT']),
 };

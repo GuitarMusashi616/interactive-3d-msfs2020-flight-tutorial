@@ -13,6 +13,8 @@ import { isAdjustable } from '../ui/controlPad';
 import { QUICK_ZOOM, zoomReset } from './quickZoom';
 import { yokeNode } from './cockpitConfig';
 import { definitionOf } from '../aircraft/definitions';
+import { actionHeld, isField, matches, type BindingId } from '../keybindings';
+import { useConfig } from '../config';
 
 const ACTION = CameraControlsImpl.ACTION;
 
@@ -66,55 +68,44 @@ function walkLimits(): Box[] {
   if (p.cabin && registry.cabinRoot && (s.sys.cabin?.door || registry.inCabin)) out.push(boxOf(p.cabin.walk));
   return out;
 }
-const WALK_SPEED = 1.1; // m/s (Shift: ×2)
-const ARROWS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown']);
+const WALK_SPEED = 1.1; // m/s (the "faster" key: ×3)
+const FAST = 3;
 const UP = new THREE.Vector3(0, 1, 0);
-const isField = (el: EventTarget | null) =>
-  el instanceof HTMLElement && (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) || el.isContentEditable);
+/** The camera's keys (see keybindings.ts; the menu's Controls page changes them). */
+const MOVE_KEYS: BindingId[] = ['walkForward', 'walkBack', 'walkLeft', 'walkRight', 'camUp', 'camDown'];
 
-/** Arrow keys walk (forward / back / sidestep, level with the floor); Ctrl+Space returns to the seat. */
+/**
+ * The walking keys (forward / back / sidestep, level with the floor, and up / down: the A380's stairs between
+ * its decks), held; the "faster" key speeds them up; "back to the seat" returns to the eye point.
+ */
 function useWalking(ref: React.RefObject<CameraControls | null>) {
-  const held = useRef(new Set<string>());
-  const fast = useRef(false);
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (e.ctrlKey && e.code === 'Space') {
+      if (isField(e.target)) return;
+      if (matches(e, 'seat')) {
         e.preventDefault();
-        held.current.clear();
         useTrainer.getState().backToSeat();
         return;
       }
-      if (!ARROWS.has(e.key) || e.ctrlKey || e.metaKey || e.altKey || isField(e.target)) return;
-      e.preventDefault();
-      held.current.add(e.key);
-      fast.current = e.shiftKey;
+      // The arrows would scroll the page, Page Up / Down too.
+      if (MOVE_KEYS.some((id) => matches(e, id))) e.preventDefault();
     };
-    const up = (e: KeyboardEvent) => {
-      held.current.delete(e.key);
-      fast.current = e.shiftKey;
-    };
-    const clear = () => held.current.clear();
     window.addEventListener('keydown', down);
-    window.addEventListener('keyup', up);
-    window.addEventListener('blur', clear);
-    return () => {
-      window.removeEventListener('keydown', down);
-      window.removeEventListener('keyup', up);
-      window.removeEventListener('blur', clear);
-    };
+    return () => window.removeEventListener('keydown', down);
   }, []);
 
   const pos = useRef(new THREE.Vector3()).current;
   const tgt = useRef(new THREE.Vector3()).current;
   useFrame((_, dt) => {
     const c = ref.current;
-    const k = held.current;
     const stick = walkStick;
-    if (!c || !(k.size || stick.x || stick.y || stick.z)) return;
-    const f = (k.has('ArrowUp') ? 1 : 0) - (k.has('ArrowDown') ? 1 : 0) + stick.y;
-    const r = (k.has('ArrowRight') ? 1 : 0) - (k.has('ArrowLeft') ? 1 : 0) + stick.x;
-    // PageUp / PageDown: up and down (the A380's stairs between its decks).
-    const z = stick.z + (k.has('PageUp') ? 1.6 : 0) - (k.has('PageDown') ? 1.6 : 0);
+    if (!c || useConfig.getState().menuOpen) return;
+    const key = (id: BindingId) => (actionHeld(id) ? 1 : 0);
+    const keys = MOVE_KEYS.some((id) => actionHeld(id));
+    if (!(keys || stick.x || stick.y || stick.z)) return;
+    const f = key('walkForward') - key('walkBack') + stick.y;
+    const r = key('walkRight') - key('walkLeft') + stick.x;
+    const z = stick.z + 1.6 * (key('camUp') - key('camDown'));
     if (!f && !r && !z) return;
     c.getPosition(pos);
     c.getTarget(tgt);
@@ -129,12 +120,12 @@ function useWalking(ref: React.RefObject<CameraControls | null>) {
     if (fwd.lengthSq() < 1e-12) return; // looking straight up / down
     fwd.normalize();
     const right = new THREE.Vector3().crossVectors(fwd, UP).normalize();
-    const step = WALK_SPEED * (fast.current ? 2 : 1) * Math.min(dt, 0.1);
+    const step = WALK_SPEED * (actionHeld('fast') || stick.fast ? FAST : 1) * Math.min(dt, 0.1);
     const delta = fwd.multiplyScalar(f * step).addScaledVector(right, r * step).addScaledVector(UP, z * step * 0.6);
     const boxes = walkLimits();
     const inside = boxes.some((b) => b.box.containsPoint(pos));
-    // The joystick has no Shift: outside, where distances are long, it simply moves faster.
-    if (!k.size && cameraOutside(c.camera)) delta.multiplyScalar(6);
+    // Outside, where distances are long, the joystick simply moves faster.
+    if (!keys && cameraOutside(c.camera)) delta.multiplyScalar(6);
     const next = pos.clone().add(delta);
     // Inside the cabin: stay inside. Outside (the ✈ Outside view): walk around freely.
     // Each axis on its own: a step is kept if it ends within one of the boxes (or does not move outward).

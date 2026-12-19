@@ -79,6 +79,8 @@ export interface AircraftProfile {
   };
   /** Approximate wingspan (m): ground shadow size. */
   span: number;
+  /** No pop-out CDU button on the desktop panel (the A380: its MFD is worked on the screen and the KCCU). */
+  noCduPopout?: boolean;
   /** Controls whose union is the pilot's CDU/MCDU unit (framing for CDU steps). */
   cduFrame: string[];
   /**

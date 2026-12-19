@@ -47,8 +47,11 @@ export const useTouch = create<TouchState>((set) => ({
   select: (selected) => set({ selected }),
 }));
 
-/** Joystick deflection, −1…1 (x: right, y: forward, z: up). Read every frame by the camera rig. */
-export const walkStick = { x: 0, y: 0, z: 0 };
+/**
+ * Joystick deflection, −1…1 (x: right, y: forward, z: up), and its Fast toggle (the on-screen "hold Shift").
+ * Read every frame by the camera rig.
+ */
+export const walkStick = { x: 0, y: 0, z: 0, fast: false };
 
 /** Screen px covered at the top / bottom, so the camera can centre targets in what is left. */
 export const insets = { top: 0, bottom: 0 };

@@ -7,6 +7,8 @@ import { download, sizeMB, useModels } from '../localModels';
 import { useMobile } from '../mobile';
 import { LoadModels } from './LoadModels';
 import { GraphicsSection } from './GraphicsSettings';
+import { ControlsSection } from './ControlsSettings';
+import { keyLabel } from '../keybindings';
 import { liveriesOf, type Livery } from '../scene/liveries';
 
 /** Livery and passenger cabin options of the aircraft picked in the menu (they apply at once). */
@@ -47,7 +49,7 @@ function AircraftOptions({ aircraft }: { aircraft: FlightSettings['aircraft'] })
             Passenger cabin
             <span className="muted small">
               {' '}
-              · open the cockpit door and walk back (arrow keys{profile.cabin.walk.max[1] - profile.cabin.walk.min[1] > 2 ? ', PageUp / PageDown between the decks' : ''}). A large extra
+              · click the cockpit door to open it and walk back (arrow keys{profile.cabin.walk.max[1] - profile.cabin.walk.min[1] > 2 ? `, ${keyLabel('camUp')} / ${keyLabel('camDown')} between the decks` : ''}). A large extra
               download and millions more triangles: slower computers may stutter.
             </span>
           </span>
@@ -56,6 +58,13 @@ function AircraftOptions({ aircraft }: { aircraft: FlightSettings['aircraft'] })
     </div>
   );
 }
+
+type SubPage = 'controls' | 'graphics' | 'sound';
+const SUB_PAGES: [SubPage, string, string][] = [
+  ['controls', 'Controls', 'Keyboard keys for moving the camera and flying'],
+  ['graphics', 'Graphics', 'Quality, resolution, textures, clouds'],
+  ['sound', 'Sound', 'Volume of engines, switches, alerts and callouts'],
+];
 
 /** Shortest trip the generated SID / airway / approach still fits in. */
 const MIN_TRIP_NM = 100;
@@ -135,13 +144,17 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
     if (clamped !== f.cruiseAlt) set({ cruiseAlt: clamped });
   }, [ceiling, dist, f.cruiseAlt]);
 
+  /** A settings page open over the flight setup. */
+  const [sub, setSub] = useState<SubPage | null>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !firstRun) cfg.setMenuOpen(false);
+      if (e.key !== 'Escape') return;
+      if (sub) setSub(null);
+      else if (!firstRun) cfg.setMenuOpen(false);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [cfg, firstRun]);
+  }, [cfg, firstRun, sub]);
 
   const start = () => {
     if (problem) return;
@@ -204,6 +217,60 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
       </div>
     </main>
   );
+
+  if (sub) {
+    const [, title] = SUB_PAGES.find(([id]) => id === sub)!;
+    return (
+      <div className="menu-backdrop" role="dialog" aria-modal="true" aria-label={title}>
+        <div className="menu menu-sub">
+          <header className="menu-head">
+            <div className="menu-crumbs">
+              <button className="link" onClick={() => setSub(null)}>
+                ‹ Flight setup
+              </button>
+              <h2>{title}</h2>
+            </div>
+            <button className="icon" onClick={() => cfg.setMenuOpen(false)} aria-label="Close the menu">×</button>
+          </header>
+          {sub === 'controls' && <ControlsSection />}
+          {sub === 'graphics' && <GraphicsSection title={false} />}
+          {sub === 'sound' && (
+            <section>
+              <div className="sound-grid">
+                <label className="toggle">
+                  <input type="checkbox" checked={sound.enabled} onChange={(e) => setSound({ enabled: e.target.checked })} /> Sound on
+                </label>
+                <label className="toggle">
+                  <input type="checkbox" checked={sound.callouts} disabled={!sound.enabled} onChange={(e) => setSound({ callouts: e.target.checked })} />{' '}
+                  Voice callouts
+                </label>
+                <Slider label="Master" value={sound.master} disabled={!sound.enabled} onChange={(v) => setSound({ master: v })} />
+                <Slider label="Engines & wind" value={sound.engines} disabled={!sound.enabled} onChange={(v) => setSound({ engines: v })} />
+                <Slider label="Switches & levers" value={sound.cockpit} disabled={!sound.enabled} onChange={(v) => setSound({ cockpit: v })} />
+                <Slider label="Alerts" value={sound.alerts} disabled={!sound.enabled} onChange={(v) => setSound({ alerts: v })} />
+                <Slider label="Trainer feedback" value={sound.ui} disabled={!sound.enabled} onChange={(v) => setSound({ ui: v })} />
+                <div className="btns">
+                  <button onClick={() => setSound({ ...DEFAULT_SOUND })}>Defaults</button>
+                  <button onClick={() => audio.test()} disabled={!sound.enabled}>
+                    Test
+                  </button>
+                </div>
+              </div>
+              <p className="muted small">All sounds are synthesized in the browser (no recordings from the sim).</p>
+            </section>
+          )}
+          <footer className="menu-foot">
+            <span className="muted small">{sub === 'controls' ? 'Keys are kept in this browser.' : 'Changes apply at once.'}</span>
+            <div className="btns">
+              <button className="primary" onClick={() => setSub(null)}>
+                Done
+              </button>
+            </div>
+          </footer>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="menu-backdrop" role="dialog" aria-modal="true" aria-label="Flight setup">
@@ -282,8 +349,6 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
           </p>
         </section>
 
-        <GraphicsSection />
-
         <section>
           <h3>Lessons</h3>
           <p className="muted small">When you jump to another step or lesson (the step list, Skip, the next lesson):</p>
@@ -329,28 +394,15 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
         </section>
 
         <section>
-          <h3>Sound</h3>
-          <div className="sound-grid">
-            <label className="toggle">
-              <input type="checkbox" checked={sound.enabled} onChange={(e) => setSound({ enabled: e.target.checked })} /> Sound on
-            </label>
-            <label className="toggle">
-              <input type="checkbox" checked={sound.callouts} disabled={!sound.enabled} onChange={(e) => setSound({ callouts: e.target.checked })} />{' '}
-              Voice callouts
-            </label>
-            <Slider label="Master" value={sound.master} disabled={!sound.enabled} onChange={(v) => setSound({ master: v })} />
-            <Slider label="Engines & wind" value={sound.engines} disabled={!sound.enabled} onChange={(v) => setSound({ engines: v })} />
-            <Slider label="Switches & levers" value={sound.cockpit} disabled={!sound.enabled} onChange={(v) => setSound({ cockpit: v })} />
-            <Slider label="Alerts" value={sound.alerts} disabled={!sound.enabled} onChange={(v) => setSound({ alerts: v })} />
-            <Slider label="Trainer feedback" value={sound.ui} disabled={!sound.enabled} onChange={(v) => setSound({ ui: v })} />
-            <div className="btns">
-              <button onClick={() => setSound({ ...DEFAULT_SOUND })}>Defaults</button>
-              <button onClick={() => audio.test()} disabled={!sound.enabled}>
-                Test
+          <h3>Settings</h3>
+          <div className="settings-links">
+            {SUB_PAGES.map(([id, title, hint]) => (
+              <button key={id} onClick={() => setSub(id)}>
+                <b>{title} ›</b>
+                <span className="muted small">{hint}</span>
               </button>
-            </div>
+            ))}
           </div>
-          <p className="muted small">All sounds are synthesized in the browser (no recordings from the sim).</p>
         </section>
 
         <footer className="menu-foot">

@@ -10,6 +10,7 @@ import { APRON, connectors, RWY_WIDTH, standPoint, taxiInfo, TWY_WIDTH, TWY_X } 
 import { currentStep, useTrainer } from '../store';
 import { cduKeyboardOn } from './CduPopout';
 import { stepSpeed } from './SimControls';
+import { actionHeld, isField, isKeyOf, keyLabel, matches, useKeys, type BindingId } from '../keybindings';
 
 const fly = (action: string, dir?: 1 | -1, value?: number) => useTrainer.getState().fly(action, dir, value);
 
@@ -32,54 +33,44 @@ export function toggleFlightPad(shown: boolean) {
 }
 
 /**
- * Keyboard: W / S push and pull, A / D bank, Q / E rudder and nose wheel (10° per press, 2° with Shift),
- * X centres, R / F thrust (Shift: next detent), B brakes while held, , / . slower / faster simulation
- * (1×, 2×, 4× … 256×). The number pad works as in the simulator. Off while the keyboard types on the CDU.
+ * Keyboard (defaults; the menu's Controls page changes them): W / S push and pull, A / D bank, Q / E rudder and
+ * nose wheel (10° per press, 2° with Shift), X centres, R / F thrust (Shift: next detent), B brakes while held,
+ * , / . slower / faster simulation (1×, 2×, 4× … 256×). The number pad works as in the simulator. Off while the
+ * keyboard types on the CDU.
  */
 export function useFlightKeys() {
   useEffect(() => {
     const onDown = (e: KeyboardEvent) => {
       const t = useTrainer.getState();
-      if (e.ctrlKey || e.metaKey || e.altKey || t.modelStatus !== 'ready' || useConfig.getState().menuOpen || cduKeyboardOn()) return;
-      const el = e.target as HTMLElement | null;
-      if (el && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
+      if (t.modelStatus !== 'ready' || useConfig.getState().menuOpen || cduKeyboardOn() || isField(e.target)) return;
       const amount = e.shiftKey ? 2 : 10;
       const thrust = (dir: 1 | -1) => (e.shiftKey ? !e.repeat && fly('detent', dir) : fly('thrust', dir, 0.1));
       const once = (fn: () => void) => () => void (!e.repeat && fn());
       const speed = (dir: 1 | -1) => {
         const n = stepSpeed(dir);
-        useTrainer.setState({ feedback: { kind: 'info', text: `Simulation speed ${n}× (, slower · . faster)`, at: Date.now() } });
+        useTrainer.setState({ feedback: { kind: 'info', text: `Simulation speed ${n}× (${keyLabel('simSlower')} slower · ${keyLabel('simFaster')} faster)`, at: Date.now() } });
       };
-      const keys: Record<string, () => void> = {
-        KeyS: once(() => fly('pitch', 1, amount)),
-        KeyW: once(() => fly('pitch', -1, amount)),
-        KeyA: once(() => fly('roll', -1, amount)),
-        KeyD: once(() => fly('roll', 1, amount)),
-        KeyQ: once(() => fly('yaw', -1, amount)),
-        KeyE: once(() => fly('yaw', 1, amount)),
-        KeyX: once(() => fly('center')),
-        KeyR: () => thrust(1),
-        KeyF: () => thrust(-1),
-        KeyB: once(() => fly('brake', undefined, 1)),
-        Comma: once(() => speed(-1)),
-        Period: once(() => speed(1)),
-        Numpad2: once(() => fly('pitch', 1, amount)),
-        Numpad8: once(() => fly('pitch', -1, amount)),
-        Numpad4: once(() => fly('roll', -1, amount)),
-        Numpad6: once(() => fly('roll', 1, amount)),
-        Numpad0: once(() => fly('yaw', -1, amount)),
-        NumpadEnter: once(() => fly('yaw', 1, amount)),
-        Numpad5: once(() => fly('center')),
-        NumpadAdd: () => thrust(1),
-        NumpadSubtract: () => thrust(-1),
-      };
-      const act = keys[e.code];
+      const keys: [BindingId, () => void][] = [
+        ['pitchUp', once(() => fly('pitch', 1, amount))],
+        ['pitchDown', once(() => fly('pitch', -1, amount))],
+        ['rollLeft', once(() => fly('roll', -1, amount))],
+        ['rollRight', once(() => fly('roll', 1, amount))],
+        ['yawLeft', once(() => fly('yaw', -1, amount))],
+        ['yawRight', once(() => fly('yaw', 1, amount))],
+        ['center', once(() => fly('center'))],
+        ['thrustUp', () => thrust(1)],
+        ['thrustDown', () => thrust(-1)],
+        ['brakes', once(() => fly('brake', undefined, 1))],
+        ['simSlower', once(() => speed(-1))],
+        ['simFaster', once(() => speed(1))],
+      ];
+      const act = keys.find(([id]) => matches(e, id))?.[1];
       if (!act) return;
       e.preventDefault();
       act();
     };
     const release = () => useSim.getState().input.brake && fly('brake', undefined, 0);
-    const onUp = (e: KeyboardEvent) => void (e.code === 'KeyB' && release());
+    const onUp = (e: KeyboardEvent) => void (isKeyOf(e.code, ['brakes']) && !actionHeld('brakes') && release());
     window.addEventListener('keydown', onDown);
     window.addEventListener('keyup', onUp);
     window.addEventListener('blur', release);
@@ -207,7 +198,8 @@ export function FlightPad() {
         : 'You have control';
   // Little room on a phone: steering while taxiing, the stick for the rest.
   const taxiing = ground && v.gs < 40;
-  const key = (k: string) => (mobile ? null : <kbd>{k}</kbd>);
+  useKeys((k) => k.bindings); // the key hints follow the Controls page
+  const key = (id: BindingId) => (mobile || !keyLabel(id) ? null : <kbd>{keyLabel(id)}</kbd>);
   return (
     <section className={`flight-pad ${mobile ? 'm-card' : ''}`} aria-label="Flight controls">
       <header>
@@ -242,13 +234,13 @@ export function FlightPad() {
 
         {(!mobile || !taxiing) && <div className="fp-group">
           <div className="fp-stick">
-            <button className="n" onClick={() => fly('pitch', -1)} title="Push forward 10°: nose down">▲ <small>Push</small>{key('W')}</button>
-            <button className="w" onClick={() => fly('roll', -1)} title="Bank left 10°">◀{key('A')}</button>
+            <button className="n" onClick={() => fly('pitch', -1)} title="Push forward 10°: nose down">▲ <small>Push</small>{key('pitchDown')}</button>
+            <button className="w" onClick={() => fly('roll', -1)} title="Bank left 10°">◀{key('rollLeft')}</button>
             <button className="c" onClick={() => fly('center_stick')} title="Centre the stick: straight and level">
               <StickDot pitch={v.stickPitch} roll={v.stickRoll} />
             </button>
-            <button className="e" onClick={() => fly('roll', 1)} title="Bank right 10°">▶{key('D')}</button>
-            <button className="s" onClick={() => fly('pitch', 1)} title="Pull back 10°: nose up">▼ <small>Pull</small>{key('S')}</button>
+            <button className="e" onClick={() => fly('roll', 1)} title="Bank right 10°">▶{key('rollRight')}</button>
+            <button className="s" onClick={() => fly('pitch', 1)} title="Pull back 10°: nose up">▼ <small>Pull</small>{key('pitchUp')}</button>
           </div>
           <small>{v.stickPitch || !v.stickRoll ? deg(v.stickPitch, 'back', 'forward') : ''}{v.stickPitch && v.stickRoll ? ' · ' : ''}{v.stickRoll ? deg(v.stickRoll, 'right', 'left') : ''}</small>
         </div>}
@@ -256,9 +248,9 @@ export function FlightPad() {
         {(!mobile || ground) && <div className="fp-group fp-yaw">
           <div className="fp-bar" aria-hidden="true"><i style={{ left: `${50 + (v.yaw / (ground ? STEER_MAX : STICK_MAX)) * 46}%` }} /></div>
           <div className="fp-row">
-            <button onClick={() => fly('yaw', -1)} title={ground ? 'Steer left 10°' : 'Left rudder 10°'}>↶{key('Q')}</button>
+            <button onClick={() => fly('yaw', -1)} title={ground ? 'Steer left 10°' : 'Left rudder 10°'}>↶{key('yawLeft')}</button>
             <button onClick={() => fly('center_yaw')} title="Centre the rudder and nose wheel">●</button>
-            <button onClick={() => fly('yaw', 1)} title={ground ? 'Steer right 10°' : 'Right rudder 10°'}>↷{key('E')}</button>
+            <button onClick={() => fly('yaw', 1)} title={ground ? 'Steer right 10°' : 'Right rudder 10°'}>↷{key('yawRight')}</button>
           </div>
           <small>{ground ? 'Nose wheel' : 'Rudder'}: {deg(v.yaw, 'right', 'left')}</small>
           <button
@@ -272,7 +264,7 @@ export function FlightPad() {
             onContextMenu={(e) => e.preventDefault()}
             title="Wheel brakes, while held"
           >
-            Hold: brakes{key('B')}
+            Hold: brakes{key('brakes')}
           </button>
         </div>}
 
@@ -289,9 +281,9 @@ export function FlightPad() {
               ))}
           </div>
           <div className="fp-fine">
-            <Repeat label="A little more thrust" onFire={() => fly('thrust', 1, 0.1)}>＋{key('R')}</Repeat>
+            <Repeat label="A little more thrust" onFire={() => fly('thrust', 1, 0.1)}>＋{key('thrustUp')}</Repeat>
             <b>{v.n1}%<small>N1</small></b>
-            <Repeat label="A little less thrust" onFire={() => fly('thrust', -1, 0.1)}>−{key('F')}</Repeat>
+            <Repeat label="A little less thrust" onFire={() => fly('thrust', -1, 0.1)}>−{key('thrustDown')}</Repeat>
           </div>
           <small>{v.leverText} · {v.thrustNote}</small>
         </div>

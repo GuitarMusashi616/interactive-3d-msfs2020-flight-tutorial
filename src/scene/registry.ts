@@ -10,6 +10,11 @@ import { getSimState } from '../sim/sim';
 export const registry = {
   root: null as THREE.Object3D | null,
   nodeNames: new Set<string>(),
+  /**
+   * three.js drops the characters it reserves for animation paths from node names ("Door_low.003" is
+   * "Door_low003" in the scene): the glTF name of each such node.
+   */
+  sanitized: new Map<string, string>(),
   byName: new Map<string, THREE.Object3D>(),
   byControl: new Map<string, THREE.Object3D[]>(),
   eye: new THREE.Vector3(0.341, 1.391, 3.64),
@@ -50,10 +55,16 @@ export function cameraOutside(camera: THREE.Camera): boolean {
 export function indexModel(root: THREE.Object3D, gltfNodeNames: string[]): string[] {
   registry.root = root;
   registry.nodeNames = new Set(gltfNodeNames);
+  registry.sanitized.clear();
+  for (const n of gltfNodeNames) {
+    const clean = THREE.PropertyBinding.sanitizeNodeName(n);
+    if (clean !== n && !registry.nodeNames.has(clean)) registry.sanitized.set(clean, n);
+  }
   registry.byName.clear();
   registry.byControl.clear();
   root.traverse((o) => {
-    if (o.name && registry.nodeNames.has(o.name) && !registry.byName.has(o.name)) registry.byName.set(o.name, o);
+    const name = gltfName(o);
+    if (name && !registry.byName.has(name)) registry.byName.set(name, o);
   });
   const missing: string[] = [];
   for (const [id, c] of Object.entries(DATA.controls)) {
@@ -64,15 +75,23 @@ export function indexModel(root: THREE.Object3D, gltfNodeNames: string[]): strin
   return missing;
 }
 
+/** The glTF node name of a scene object (undefined: not a node of the model, e.g. a mesh primitive). */
+export function gltfName(o: THREE.Object3D): string | undefined {
+  if (!o.name) return undefined;
+  if (registry.nodeNames.has(o.name)) return o.name;
+  return registry.sanitized.get(o.name);
+}
+
 /** Nearest ancestor (or self) that is a real glTF node, plus the chain of named nodes up to the root. */
 export function resolveNode(obj: THREE.Object3D): { nodeName: string; path: string[] } {
   const path: string[] = [];
   let o: THREE.Object3D | null = obj;
   let nodeName = '';
   while (o && o !== registry.root) {
-    if (o.name && registry.nodeNames.has(o.name)) {
-      if (!nodeName) nodeName = o.name;
-      path.push(o.name);
+    const name = gltfName(o);
+    if (name) {
+      if (!nodeName) nodeName = name;
+      path.push(name);
     }
     o = o.parent;
   }

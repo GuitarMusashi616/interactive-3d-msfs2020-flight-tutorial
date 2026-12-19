@@ -11,7 +11,7 @@ import { progressText } from './progress';
 import { PROFILES } from '../aircraft';
 import { useConfig } from '../config';
 import { currentRoute } from '../sim/navdb';
-import { useMobile } from '../mobile';
+import { useMobile, useTouch } from '../mobile';
 
 export function SidePanel() {
   const s = useTrainer();
@@ -31,6 +31,7 @@ export function SidePanel() {
   const profile = PROFILES[aircraft];
   const route = currentRoute();
   const mobile = useMobile();
+  const walkPad = useTouch((t) => t.joystick);
   /** On phones the panel is a drawer: it gets out of the way once something is chosen. */
   const closeDrawer = () => mobile && useTrainer.setState({ panelCollapsed: true });
   const openMenu = () => {
@@ -266,8 +267,14 @@ export function SidePanel() {
             {yokesHidden ? 'Show yokes' : 'Hide yokes'}
           </button>
         )}
-        <button className={s.cduPopout ? 'on' : ''} onClick={() => { s.toggleCduPopout(); closeDrawer(); }} title={`Pop-out ${profile.cduName} with keyboard entry`}>
-          {profile.cduName} ⧉
+        {/* The A380's MFD is worked with the KCCU and the screen itself: its pop-out is left out for Move. */}
+        {!profile.noCduPopout && (
+          <button className={s.cduPopout ? 'on' : ''} onClick={() => { s.toggleCduPopout(); closeDrawer(); }} title={`Pop-out ${profile.cduName} with keyboard entry`}>
+            {profile.cduName} ⧉
+          </button>
+        )}
+        <button className={walkPad ? 'on' : ''} aria-pressed={walkPad} onClick={() => { useTouch.setState({ joystick: !walkPad }); closeDrawer(); }} title="On-screen controls to move the camera: walk, up / down, fast">
+          Move
         </button>
         <button className={pad ? 'on' : ''} onClick={() => { toggleFlightPad(pad); closeDrawer(); }} title="Stick, rudder, thrust and brakes (they work in every mode)">
           Fly

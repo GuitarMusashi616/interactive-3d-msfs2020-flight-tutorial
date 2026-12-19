@@ -1,0 +1,28 @@
+{
+  "extends": "airbus/02-mcdu-setup",
+  "summary": "Program the flight in the MCDU: INIT, the F-PLN with departure and airway, the weights on INIT page 2 and the TAKE OFF page.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A310 practice (iniBuilds A310-300 in flight simulator); for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds A310 documentation and the aircraft checklist as the reference.",
+  "steps": {
+    "remove": [
+      "flaps"
+    ],
+    "change": {
+      "initb": {
+        "title": "INIT page 2",
+        "instruction": "Press INIT, then the → (slew right) key for the second INIT page (weights and fuel)."
+      },
+      "perf": {
+        "title": "TAKE OFF page",
+        "instruction": "Press PERF: the TAKE OFF page."
+      },
+      "flex": {
+        "instruction": "Type {flex}, then press LSK 4R (FLEX TO TEMP). The same temperature goes into the thrust rating panel before takeoff.",
+        "why": "A flexible (assumed temperature) takeoff uses less than full thrust when the runway is long enough: it saves the engines."
+      },
+      "check": {
+        "title": "TAKE OFF page complete",
+        "instruction": "Check the TAKE OFF page: V1, VR, V2 and the FLEX temperature in blue. The speeds appear on the EADI speed scale. (The takeoff slats / flaps, 15/15, are set with the lever before taxi.)"
+      }
+    }
+  }
+}

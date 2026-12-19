@@ -2,7 +2,7 @@
 /**
  * Flies every aircraft by hand through the flight-control actions (the same ones the keyboard, the pad and
  * the cockpit use): taxi to the runway, takeoff, climb, turn, level off, taxi in. Also checks climb rates.
- *   node scripts/test-flying.mjs [--aircraft cj4|a320|a380] [--verbose]
+ *   node scripts/test-flying.mjs [--aircraft cj4|a320|a380|a310] [--verbose]
  */
 import { createServer } from 'vite';
 
@@ -18,6 +18,7 @@ for (const id of (await load('/src/aircraft/ids.ts')).AIRCRAFT_IDS) await loadAi
 const taxi = await load('/src/sim/taxi.ts');
 const lnav = await load('/src/sim/lnav.ts');
 const navdb = await load('/src/sim/navdb.ts');
+const { PROFILES, AIRCRAFT_IDS } = await load('/src/aircraft/index.ts');
 
 let problems = 0;
 const check = (ok, text) => {
@@ -61,9 +62,14 @@ function taxiAlong(goal) {
   return { t, off };
 }
 
-const airbus = (a) => a === 'a320' || a === 'a380';
+// Airbus logic (thrust-lever detents with IDLE at 1, A/THR, the FCU) by the profile's family; the FCU
+// buttons by what the type has: the A310's NAV and PROFILE pushbuttons, or the A320-style knob pushes.
+const airbus = (a) => PROFILES[a].family === 'airbus';
+const has = (id) => id in modelOf(getSimState()).actions;
+const navButton = () => (has('fcu.nav') ? 'fcu.nav' : 'fcu.hdg');
+const desButton = () => (has('fcu.profile') ? 'fcu.profile' : 'fcu.alt');
 const only = process.argv.includes('--aircraft') ? process.argv[process.argv.indexOf('--aircraft') + 1] : null;
-for (const aircraft of ['cj4', 'a320', 'a380'].filter((a) => !only || a === only)) {
+for (const aircraft of AIRCRAFT_IDS.filter((a) => !only || a === only)) {
   for (const [origin, dest] of [['KJFK', 'KBOS'], ['PAOM', 'PANC'], ['PAKT', 'PAOM']]) {
     config.useConfig.setState({ flight: { aircraft, origin, dest, depRwy: '', arrRwy: '', cruiseAlt: 10000 } });
     syncRoute();
@@ -138,12 +144,13 @@ for (const aircraft of ['cj4', 'a320', 'a380'].filter((a) => !only || a === only
   console.log(`  climb from ${Math.round(5431 + 1500)} ft: ${Object.entries(marks).map(([a, v]) => `FL${a / 100} ${v}`).join(', ')}`);
   if (aircraft === 'a320') check(t / 60 > 14 && t / 60 < 28, `A320 to FL345 in ${(t / 60).toFixed(1)} min`);
   if (aircraft === 'a380') check(t / 60 > 16 && t / 60 < 34, `A380 to FL345 in ${(t / 60).toFixed(1)} min`);
+  if (aircraft === 'a310') check(t / 60 > 16 && t / 60 < 32, `A310 to FL345 in ${(t / 60).toFixed(1)} min`);
 
   // ── The thrust sets the speed ──
   config.useConfig.setState({ flight: { ...config.DEFAULT_FLIGHT, aircraft } });
   syncRoute();
   schema.loadData(aircraft);
-  const a320 = airbus(aircraft); // Airbus logic (A320 / A380)
+  const a320 = airbus(aircraft); // Airbus logic (A320 / A380 / A310)
   const act = (id, kind = 'click', dir) => sim().apply(id, kind, { node: '', dir });
   const fgc = (p) => useSim.setState((s) => ({ fgc: { ...s.fgc, ...p } }));
   const level = (throttle, patch = {}) => {
@@ -205,7 +212,7 @@ for (const aircraft of ['cj4', 'a320', 'a380'].filter((a) => !only || a === only
   const c0 = lnav.trackOf(getSimState().flight, leg0).course;
   useSim.setState((s) => ({ flight: { ...s.flight, ...navdb.movePoint(s.flight, c0 + 90, 6), hdg: (c0 + 120) % 360 } }));
   fgc({ lat: 'HDG' });
-  act(a320 ? 'fcu.hdg' : 'ap.nav');
+  act(a320 ? navButton() : 'ap.nav');
   run(420);
   const x = lnav.trackOf(getSimState().flight, lnav.activeLeg(getSimState().fms)).xtk;
   check(Math.abs(x) < 0.2, `NAV captures the route from 6 NM away (${x.toFixed(2)} NM off after 7 min)`);
@@ -229,7 +236,7 @@ for (const aircraft of ['cj4', 'a320', 'a380'].filter((a) => !only || a === only
   const iaf = lnav.activeLegs(t0.fms).find((l, i) => i >= t0.fms.activeLeg && l.alt && l.src !== 'sid');
   check(!t0.flight.onGround && t0.flight.alt === navdb.currentRoute().cruiseAlt && t0.fgc.ap, `top of descent: level at ${t0.flight.alt} ft`);
   fgc({ altSel: iaf.alt.ft });
-  act(a320 ? 'fcu.alt' : 'ap.vnav');
+  act(a320 ? desButton() : 'ap.vnav');
   let fast = 0;
   const wait = run(300, (s) => { fast = Math.max(fast, Math.abs(s.flight.ias - t0.flight.ias)); return s.fgc.vert === 'VPTH'; });
   check(wait != null && fast < 15, `the descent starts after ${wait?.toFixed(0)} s (speed within ${fast.toFixed(0)} kt)`);

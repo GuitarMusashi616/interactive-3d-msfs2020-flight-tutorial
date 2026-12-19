@@ -1,0 +1,225 @@
+{
+  "extends": "airbus/03-engine-start",
+  "summary": "Manual start of engine 2 then engine 1: start selector to START, the ENG START pushbutton opens the start valve, and the fuel lever goes ON once N2 passes 15 %.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A310 practice (iniBuilds A310-300 in flight simulator); for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds A310 documentation and the aircraft checklist as the reference.",
+  "steps": [
+    {
+      "id": "beacon",
+      "title": "Beacon on",
+      "instruction": "Switch the BEACON on (EXT LT panel).",
+      "targets": [
+        "lights.beacon"
+      ],
+      "expect": {
+        "lights.beacon": true
+      },
+      "why": "The red flashing beacon tells the ground crew that the engines are about to start."
+    },
+    {
+      "id": "idle",
+      "kind": "check",
+      "title": "Thrust levers IDLE",
+      "instruction": "Check both thrust levers are at IDLE.",
+      "frame": [
+        "throttle_l"
+      ],
+      "expect": {
+        "levers.0": 1,
+        "levers.1": 1
+      },
+      "why": "An engine must never start with its lever forward: it would accelerate straight past idle."
+    },
+    {
+      "id": "bleed",
+      "kind": "check",
+      "title": "APU bleed on",
+      "instruction": "Check APU BLEED is ON: the starters turn with its air.",
+      "frame": [
+        "apu.bleed"
+      ],
+      "expect": {
+        "sys.apu.bleed": true,
+        "sys.apu.avail": true
+      },
+      "why": "The A310's starters are air turbines: no bleed air, no start."
+    },
+    {
+      "id": "mode",
+      "title": "Start selector START",
+      "instruction": "Turn the ENG start selector (overhead, below the fuel panel) to START (left-click). Press ENG on the ECAM control panel to watch the engine page.",
+      "targets": [
+        "eng.mode"
+      ],
+      "frame": [
+        "eng.mode",
+        "display.sd"
+      ],
+      "expect": {
+        "sys.engStart.mode": 2
+      },
+      "why": "START arms the start valves and the ignition. On the A310 the crew runs the start: there is no automatic sequence as on the A320."
+    },
+    {
+      "id": "s2",
+      "title": "ENG 2 START pushbutton",
+      "instruction": "Press ENG 2 START: its start valve opens and N2 starts to rise.",
+      "targets": [
+        "eng.start2"
+      ],
+      "frame": [
+        "eng.start2",
+        "display.eng"
+      ],
+      "expect": {
+        "sys.engStart.valve.1": true
+      },
+      "why": "Engine 2 first: it drives the yellow hydraulic system with the parking brake, and the first officer watches its side."
+    },
+    {
+      "id": "n2_2",
+      "kind": "check",
+      "title": "N2 above 15 %",
+      "instruction": "Watch N2 of engine 2 on the engine gauges: wait for 15 % or more.",
+      "frame": [
+        "display.eng"
+      ],
+      "expect": {
+        "eng.1.n2": {
+          "min": 15
+        }
+      },
+      "set": {
+        "eng.1.n2": 16,
+        "eng.1.n1": 2.4
+      },
+      "why": "Below 15 % N2 the engine turns too slowly to light up cleanly: fuel now would give a hot start."
+    },
+    {
+      "id": "f2",
+      "title": "ENG 2 fuel lever ON",
+      "instruction": "Move the ENG 2 fuel lever (behind the thrust levers) to ON: fuel and ignition, the EGT rises.",
+      "targets": [
+        "eng.master2"
+      ],
+      "expect": {
+        "eng.1.runStop": true
+      },
+      "why": "Light-up should come within about 20 seconds. Watch the EGT: abort with the fuel lever if it races towards the red line."
+    },
+    {
+      "id": "w2",
+      "kind": "check",
+      "title": "Engine 2 stabilised",
+      "instruction": "Watch the engine gauges: EGT peak, the start valve closes at about 50 % N2 (ENG 2 START light out), then N1 ~22 % and N2 ~60 % at idle.",
+      "frame": [
+        "display.eng"
+      ],
+      "expect": {
+        "eng.1.running": true
+      },
+      "set": {
+        "eng.1.running": true
+      },
+      "why": "About 40 seconds. A stable idle shows a good start."
+    },
+    {
+      "id": "s1",
+      "title": "ENG 1 START pushbutton",
+      "instruction": "Press ENG 1 START.",
+      "targets": [
+        "eng.start1"
+      ],
+      "frame": [
+        "eng.start1",
+        "display.eng"
+      ],
+      "expect": {
+        "sys.engStart.valve.0": true
+      },
+      "why": "One engine at a time: each start needs the full flow of bleed air from the APU."
+    },
+    {
+      "id": "n2_1",
+      "kind": "check",
+      "title": "N2 above 15 %",
+      "instruction": "Wait for engine 1 N2 to pass 15 %.",
+      "frame": [
+        "display.eng"
+      ],
+      "expect": {
+        "eng.0.n2": {
+          "min": 15
+        }
+      },
+      "set": {
+        "eng.0.n2": 16,
+        "eng.0.n1": 2.4
+      },
+      "why": "The same rule for every start: fuel only when the engine turns fast enough."
+    },
+    {
+      "id": "f1",
+      "title": "ENG 1 fuel lever ON",
+      "instruction": "Move the ENG 1 fuel lever to ON.",
+      "targets": [
+        "eng.master1"
+      ],
+      "expect": {
+        "eng.0.runStop": true
+      },
+      "why": "Light-up within about 20 seconds; watch the EGT."
+    },
+    {
+      "id": "w1",
+      "kind": "check",
+      "title": "Engine 1 stabilised",
+      "instruction": "Wait for engine 1 to reach idle.",
+      "frame": [
+        "display.eng"
+      ],
+      "expect": {
+        "eng.0.running": true
+      },
+      "set": {
+        "eng.0.running": true
+      },
+      "why": "Both engines at idle: the engine generators take over the electrics."
+    },
+    {
+      "id": "norm",
+      "title": "Start selector NORM",
+      "instruction": "Turn the ENG start selector back to NORM (right-click).",
+      "targets": [
+        "eng.mode"
+      ],
+      "expect": {
+        "sys.engStart.mode": 1
+      },
+      "why": "NORM closes the ignition circuits for flight (they come on automatically when needed)."
+    },
+    {
+      "id": "apu_bleed_off",
+      "title": "APU BLEED off",
+      "instruction": "Switch APU BLEED off.",
+      "targets": [
+        "apu.bleed"
+      ],
+      "expect": {
+        "sys.apu.bleed": false
+      },
+      "why": "The engines now supply the bleed air for the packs; APU bleed with the engines running would only waste fuel."
+    },
+    {
+      "id": "apu_off",
+      "title": "APU MASTER off",
+      "instruction": "Switch the APU MASTER off to shut the APU down.",
+      "targets": [
+        "apu.master"
+      ],
+      "expect": {
+        "sys.apu.master": false
+      },
+      "why": "The engine generators carry the electrical load now; the APU cools down and stops."
+    }
+  ]
+}

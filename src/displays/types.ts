@@ -17,6 +17,10 @@ export type ScreenId =
   | 'baro2'
   | 'bat1'
   | 'bat2'
+  | 'eng'
+  | 'trp'
+  | 'fuel'
+  | 'irs'
   | 'blank';
 
 /** One aircraft's displays (see src/aircraft/<id>/displays.ts). */

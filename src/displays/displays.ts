@@ -148,6 +148,7 @@ export function screenCanvas(id: ScreenId, aircraft: AircraftId = 'cj4'): HTMLCa
 const SCREEN_HZ: Partial<Record<ScreenId, number>> = {
   pfd1: 12, pfd2: 12, nd1: 10, nd2: 10, mfd1: 8, mfd2: 8, stby: 10,
   ewd: 5, sd: 4, cdu1: 8, cdu2: 8, fcu: 6, baro1: 4, baro2: 4, bat1: 2, bat2: 2,
+  eng: 6, trp: 3, fuel: 2, irs: 2,
 };
 /** At most this many redraws in one frame, however late the screens are: a slow frame brings no more work. */
 const MAX_PER_FRAME = 2;

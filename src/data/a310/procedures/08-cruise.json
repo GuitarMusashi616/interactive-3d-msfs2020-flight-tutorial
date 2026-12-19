@@ -1,0 +1,18 @@
+{
+  "extends": "airbus/08-cruise",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A310 practice (iniBuilds A310-300 in flight simulator); for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds A310 documentation and the aircraft checklist as the reference.",
+  "steps": {
+    "change": {
+      "level": {
+        "instruction": "Watch the EADI: ALT* (capturing) then PROFILE ALT at {crzText}."
+      },
+      "perf": {
+        "title": "PERF APPROACH page",
+        "instruction": "Press PERF, then NEXT PHASE (LSK 6R) twice: the APPROACH page."
+      },
+      "vapp": {
+        "instruction": "Read VAPP on the APPROACH page: the final approach speed the autothrottle will fly with slats / flaps 30/40."
+      }
+    }
+  }
+}

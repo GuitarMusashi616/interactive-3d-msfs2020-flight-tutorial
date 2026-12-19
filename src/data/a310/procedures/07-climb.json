@@ -1,0 +1,35 @@
+{
+  "extends": "airbus/07-climb",
+  "summary": "Thrust levers to CL, autopilot on, clean up the aircraft and follow the PROFILE climb.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A310 practice (iniBuilds A310-300 in flight simulator); for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds A310 documentation and the aircraft checklist as the reference.",
+  "steps": {
+    "change": {
+      "clb": {
+        "instruction": "Move both thrust levers back to CL (right-click once: they move together). The autothrottle becomes active: THR on the EADI."
+      },
+      "ap": {
+        "title": "AP 1 CMD",
+        "instruction": "Engage autopilot 1: press the AP 1 CMD switch on the FCU.",
+        "why": "The autopilot flies the aircraft while you clean up and talk to ATC."
+      },
+      "flaps0": {
+        "title": "Slats / flaps retract",
+        "instruction": "Above the retraction speeds, retract the SLATS/FLAPS lever to 0 (right-click until 0)."
+      },
+      "alt": {
+        "instruction": "Set the FCU altitude to {crzAlt} (scroll the ALT knob, Shift = 1,000 ft)."
+      },
+      "push": {
+        "title": "PROFILE climb",
+        "instruction": "Press PROFILE on the FCU: PROFILE CLB on the EADI, the FMS speeds (250 kt below 10,000 ft).",
+        "targets": [
+          "fcu.profile"
+        ],
+        "why": "PROFILE hands the vertical path and the speeds to the flight management system: it climbs to the FCU altitude with climb thrust."
+      },
+      "fl100": {
+        "instruction": "Climb through 10,000 ft: the PROFILE speed increases."
+      }
+    }
+  }
+}

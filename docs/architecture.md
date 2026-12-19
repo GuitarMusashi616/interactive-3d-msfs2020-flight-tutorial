@@ -32,7 +32,7 @@ src/aircraft/   ids.ts            the one aircraft list (AIRCRAFT_IDS → Aircra
                 load.ts           loadAircraft(): definition + lesson data
                 <id>/             profile.ts, index.ts (the definition), sim.ts, displays.ts, draw.ts,
                                   cockpit.ts, exterior.ts, plus its FMS front end if it has its own
-                airbus/           family code shared by the A320 / A380 (not an aircraft: no index.ts)
+                airbus/           family code shared by the A320 / A380 / A310 (not an aircraft: no index.ts)
 src/systems/    shared system modules and buildSystems()
 src/fms/        FMS core (plan, perf, unit dispatch); front ends live in the aircraft folders
 src/displays/   display scheduler (displays.ts), instrument library (lib.ts), CDU text grid (cdu.ts)
@@ -88,7 +88,8 @@ with the aircraft's own.
 - **Shared modules:** `batterySwitch`, `electrical`, `apu`, `adirs`, `airConditioning`,
   `groundSpoilers`, `autobrake`, `lightSelectors`, `movingMap`.
 - **Family modules:** `fadecEngines`, `airbusGuidance` and `ecam` (`airbus/systems.ts`). The CJ4
-  engines are in `cj4/sim.ts`.
+  engines are in `cj4/sim.ts`. `fadecEngines` takes `startButtons` for a manual start (the A310).
+- **Aircraft modules:** the A310's thrust rating panel (`a310/systems.ts`, section `trp`).
 
 State sections are typed in `SysState`, and readable settings in `SysSettings` (`src/systems/types.ts`).
 An aircraft has only its own modules' sections, so shared code reads them with `?.`.
@@ -106,7 +107,7 @@ modules.
 - **Front ends** implement `FmsFrontEnd`: `key` (their section of `FmsState`), `init`, `press`,
   `render`, `keyboard`, the pop-out `pad`, and `scratchBox`. There are two today:
   - `cj4/cdu.ts` (`WT_CDU`, section `fms.wt`)
-  - `airbus/mcdu.ts` (`AIRBUS_MCDU`, section `fms.mcdu`), used by the A320 and the A380. The A380's MFD
+  - `airbus/mcdu.ts` (`AIRBUS_MCDU`, section `fms.mcdu`), used by the A320, the A380 and the A310. The A380's MFD
     is a different *view* of the same MCDU (`a380/mfd.ts`), not a separate front end.
 - `profile.fms.kind` and `fms.startPage` stay in the profile, because the placeholder state needs them
   before the aircraft's code has loaded.
@@ -340,6 +341,8 @@ assume `[a-z0-9]+`).
   A320 sense). Decide early which parts of `airbus/` (`makeAirbus`, `AirbusSpec`, the ECAM module)
   really fit. Reuse those through settings and keep the rest A310-specific, instead of adding A310
   branches to the family code.
+  (Done this way: the A310 uses `makeAirbus`, the family modules, the MCDU and the Airbus lesson base as
+  overlays; its FCU, control column, TRP module, displays and the manual engine start are its own or settings.)
 
 ### 4. FMS front end
 

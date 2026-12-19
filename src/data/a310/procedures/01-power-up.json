@@ -1,0 +1,62 @@
+{
+  "extends": "airbus/01-power-up",
+  "summary": "Three batteries, external power, IRS alignment, APU start and APU bleed: from a dark cockpit to a powered aircraft.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A310 practice (iniBuilds A310-300 in flight simulator); for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds A310 documentation and the aircraft checklist as the reference.",
+  "steps": {
+    "change": {
+      "bat1": {
+        "instruction": "Press BAT 1 at the aft end of the overhead ELEC panel (the left one of the three battery pushbuttons): the OFF legend goes out."
+      },
+      "bat2": {
+        "instruction": "Press BAT 2, the middle one."
+      },
+      "displays": {
+        "instruction": "The EADI, EHSI, both ECAM screens and the MCDU light up. (The CRTs take a moment to warm up in the real aircraft.)"
+      },
+      "adirs": {
+        "title": "IRS 1, 2, 3 to NAV",
+        "instruction": "Turn the three IRS mode selectors (overhead, IRS panel) to NAV (left-click each).",
+        "why": "The inertial reference systems must align before the aircraft moves: they need the aircraft still for several minutes. The IRS display shows the alignment."
+      },
+      "nav": {
+        "title": "NAV lights on",
+        "instruction": "Switch the NAV lights on (EXT LT panel, overhead)."
+      },
+      "apu_master": {
+        "title": "APU MASTER on",
+        "instruction": "Switch the APU MASTER on (APU panel, overhead). Press APU on the ECAM control panel to watch the APU page on the right ECAM."
+      },
+      "apu_start": {
+        "instruction": "Press APU START: the START legend lights while the APU spools up."
+      },
+      "apu_avail": {
+        "instruction": "Wait for AVAIL on the APU START pushbutton and APU N at 100 % on the ECAM."
+      },
+      "apu_bleed": {
+        "instruction": "Switch APU BLEED ON."
+      },
+      "align": {
+        "instruction": "Wait for the IRS to align (the EADI attitude and the EHSI heading appear)."
+      }
+    },
+    "insert": [
+      {
+        "after": "bat2",
+        "steps": [
+          {
+            "id": "bat3",
+            "title": "BAT 3 on",
+            "instruction": "Press BAT 3, the right one.",
+            "targets": [
+              "elec.bat3"
+            ],
+            "expect": {
+              "sys.elec.bat.2": true
+            },
+            "why": "The third battery feeds the APU starter, so a start does not pull the main batteries down."
+          }
+        ]
+      }
+    ]
+  }
+}

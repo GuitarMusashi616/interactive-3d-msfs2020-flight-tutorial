@@ -1,0 +1,261 @@
+{
+  "id": "engine-start",
+  "title": "Engine start",
+  "phase": "Engine start",
+  "order": 3,
+  "summary": "Start both PT6A turboprops, right engine first: starter, condition lever at 12 % Ng, watch ITT, generators on.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general King Air 350 practice and the MSFS King Air 350i checklist; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, V-speeds, torque / RPM settings and all numbers are illustrative examples. Use the in-sim checklist and the aircraft's documentation as the reference.",
+  "steps": [
+    {
+      "id": "avionics_off",
+      "title": "AVIONICS MASTER off",
+      "instruction": "Switch the AVIONICS MASTER off for the start.",
+      "targets": [
+        "elec.avionics"
+      ],
+      "expect": {
+        "sys.power.avionics": false
+      },
+      "why": "The starter draws a lot of current and the voltage dips: the avionics are protected by switching them off. The flight plan is kept."
+    },
+    {
+      "id": "beacon",
+      "title": "BEACON on",
+      "instruction": "Turn the BEACON on.",
+      "targets": [
+        "lights.beacon"
+      ],
+      "expect": {
+        "lights.beacon": true
+      },
+      "why": "The red beacon warns the ground crew that the engines are about to start."
+    },
+    {
+      "id": "idle",
+      "title": "Power levers IDLE",
+      "kind": "check",
+      "instruction": "Confirm both power levers are at IDLE.",
+      "frame": [
+        "throttle_l",
+        "throttle_r"
+      ],
+      "expect": {
+        "levers.0": 1,
+        "levers.1": 1
+      },
+      "why": "Starting with the power levers forward would load the engine and overheat it."
+    },
+    {
+      "id": "props",
+      "title": "Propeller levers FULL FORWARD",
+      "instruction": "Move both propeller levers full forward (1,700 RPM).",
+      "targets": [
+        "eng.prop_l",
+        "eng.prop_r"
+      ],
+      "expect": {
+        "sys.turboprop.prop.0": 1700,
+        "sys.turboprop.prop.1": 1700
+      },
+      "match": "all",
+      "why": "Out of feather the propeller governs at its maximum RPM once the engine runs."
+    },
+    {
+      "id": "cutoff",
+      "title": "Condition levers CUT OFF",
+      "kind": "check",
+      "instruction": "Check both condition levers are at FUEL CUT OFF.",
+      "frame": [
+        "eng.cond_l",
+        "eng.cond_r"
+      ],
+      "expect": {
+        "sys.turboprop.cond.0": 0,
+        "sys.turboprop.cond.1": 0
+      },
+      "why": "Fuel goes in only once the starter has the gas generator turning fast enough."
+    },
+    {
+      "id": "start_r",
+      "title": "RIGHT IGNITION & ENGINE START ON",
+      "instruction": "Set the RIGHT IGNITION AND ENGINE START switch to ON.",
+      "targets": [
+        "eng.start_r"
+      ],
+      "expect": {
+        "eng.1.starting": true
+      },
+      "detail": "Up = ON, down = STARTER ONLY (a dry motoring run, no ignition).",
+      "why": "The starter turns the gas generator and the igniters fire. The right engine goes first (the MSFS checklist order)."
+    },
+    {
+      "id": "ng12_r",
+      "title": "Ng 12 %",
+      "kind": "check",
+      "instruction": "Watch the engine strip: wait until the right Ng passes 12 %.",
+      "frame": [
+        "display.eis"
+      ],
+      "expect": {
+        "eng.1.n1": {
+          "min": 12
+        }
+      },
+      "set": {
+        "eng.1.n1": 13
+      },
+      "why": "Below 12 % there is not enough air to light the fuel cleanly: that is how hot starts happen."
+    },
+    {
+      "id": "cond_r",
+      "title": "RIGHT condition lever LOW IDLE",
+      "instruction": "Move the RIGHT condition lever up to LOW IDLE.",
+      "targets": [
+        "eng.cond_r"
+      ],
+      "expect": {
+        "sys.turboprop.cond.1": 1
+      },
+      "why": "Fuel on: the engine lights off. Watch the ITT rise (it must stay below 1,000 °C) and the Ng accelerate."
+    },
+    {
+      "id": "wait_r",
+      "title": "Right engine stabilises",
+      "kind": "check",
+      "instruction": "Watch Ng and ITT on the engine strip until the right engine is running at idle (Ng ≈ 62 %), with oil pressure.",
+      "frame": [
+        "display.eis"
+      ],
+      "expect": {
+        "eng.1.running": true
+      },
+      "detail": "About 20 seconds. Use the ⏱ speed selector to go faster.",
+      "why": "A stable idle and oil pressure: the start is complete."
+    },
+    {
+      "id": "starter_off_r",
+      "title": "RIGHT start switch OFF",
+      "instruction": "Set the RIGHT IGNITION AND ENGINE START switch back to OFF (Ng above 50 %).",
+      "targets": [
+        "eng.start_r"
+      ],
+      "expect": {
+        "sys.turboprop.starter.1": 0
+      },
+      "why": "Above 50 % Ng the engine sustains itself; the starter would only drain the battery."
+    },
+    {
+      "id": "gen_r",
+      "title": "GEN 2 ON",
+      "instruction": "Switch GEN 2 (right generator) ON.",
+      "targets": [
+        "elec.gen_r"
+      ],
+      "expect": {
+        "sys.turboprop.gen.1": true
+      },
+      "why": "The right generator now powers the aircraft and helps the battery start the left engine."
+    },
+    {
+      "id": "start_l",
+      "title": "LEFT IGNITION & ENGINE START ON",
+      "instruction": "Set the LEFT IGNITION AND ENGINE START switch to ON.",
+      "targets": [
+        "eng.start_l"
+      ],
+      "expect": {
+        "eng.0.starting": true
+      },
+      "why": "Same sequence for the left engine."
+    },
+    {
+      "id": "ng12_l",
+      "title": "Ng 12 %",
+      "kind": "check",
+      "instruction": "Wait until the left Ng passes 12 %.",
+      "frame": [
+        "display.eis"
+      ],
+      "expect": {
+        "eng.0.n1": {
+          "min": 12
+        }
+      },
+      "set": {
+        "eng.0.n1": 13
+      },
+      "why": "Fuel only with enough airflow."
+    },
+    {
+      "id": "cond_l",
+      "title": "LEFT condition lever LOW IDLE",
+      "instruction": "Move the LEFT condition lever up to LOW IDLE.",
+      "targets": [
+        "eng.cond_l"
+      ],
+      "expect": {
+        "sys.turboprop.cond.0": 1
+      },
+      "why": "Light-off: watch the left ITT peak and settle."
+    },
+    {
+      "id": "wait_l",
+      "title": "Left engine stabilises",
+      "kind": "check",
+      "instruction": "Watch until the left engine is running at idle.",
+      "frame": [
+        "display.eis"
+      ],
+      "expect": {
+        "eng.0.running": true
+      },
+      "why": "Both engines at a stable idle before the electrical load goes on."
+    },
+    {
+      "id": "starter_off_l",
+      "title": "LEFT start switch OFF",
+      "instruction": "Set the LEFT IGNITION AND ENGINE START switch back to OFF.",
+      "targets": [
+        "eng.start_l"
+      ],
+      "expect": {
+        "sys.turboprop.starter.0": 0
+      },
+      "why": "The start is complete."
+    },
+    {
+      "id": "gen_l",
+      "title": "GEN 1 ON",
+      "instruction": "Switch GEN 1 (left generator) ON.",
+      "targets": [
+        "elec.gen_l"
+      ],
+      "expect": {
+        "sys.turboprop.gen.0": true
+      },
+      "why": "Both generators share the electrical load."
+    },
+    {
+      "id": "avionics",
+      "title": "AVIONICS MASTER on",
+      "instruction": "Switch the AVIONICS MASTER back on.",
+      "targets": [
+        "elec.avionics"
+      ],
+      "expect": {
+        "sys.power.avionics": true
+      },
+      "why": "The starts are over: the MFD and the copilot's PFD come back with the flight plan."
+    },
+    {
+      "id": "after",
+      "title": "After start",
+      "kind": "check",
+      "instruction": "Check the engine strip: both Ng ≈ 62 %, ITT stable, propellers turning, no warnings.",
+      "frame": [
+        "display.eis"
+      ],
+      "why": "A quick scan of the engine indications catches a problem while you are still parked."
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "id": "power-up",
+  "title": "Cold & dark → power up",
+  "phase": "Preflight",
+  "order": 1,
+  "start": "gate",
+  "summary": "Bring a cold-and-dark King Air to life: battery, avionics, first lights.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general King Air 350 practice and the MSFS King Air 350i checklist; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, V-speeds, torque / RPM settings and all numbers are illustrative examples. Use the in-sim checklist and the aircraft's documentation as the reference.",
+  "steps": [
+    {
+      "id": "brake",
+      "title": "Parking brake set",
+      "instruction": "Make sure the parking brake is set (handle pulled out).",
+      "targets": [
+        "parking_brake"
+      ],
+      "expect": {
+        "parkBrake": true
+      },
+      "detail": "In this scenario it is already set: the step checks itself off. Click the handle to confirm it sooner.",
+      "why": "The brakes must hold the aircraft before anything is powered or started."
+    },
+    {
+      "id": "battery",
+      "title": "BATTERY on",
+      "instruction": "Switch the BATTERY on (left subpanel).",
+      "targets": [
+        "elec.battery"
+      ],
+      "expect": {
+        "sys.power.battery": "ON"
+      },
+      "why": "The battery powers the triple-fed bus: the pilot's PFD and the standby attitude display wake up."
+    },
+    {
+      "id": "stby",
+      "title": "Displays waking up",
+      "kind": "check",
+      "instruction": "Check that the standby attitude display and the pilot's PFD come on.",
+      "frame": [
+        "display.stby",
+        "display.pfd1"
+      ],
+      "why": "Confirms the battery is connected and gives you attitude and altitude before anything else."
+    },
+    {
+      "id": "avionics",
+      "title": "AVIONICS MASTER on",
+      "instruction": "Switch the AVIONICS MASTER on.",
+      "targets": [
+        "elec.avionics"
+      ],
+      "expect": {
+        "sys.power.avionics": true
+      },
+      "detail": "On the real aircraft the flight plan is often entered after the engines run; the trainer does it first, as on the other aircraft.",
+      "why": "Powers the avionics bus: the MFD and the copilot's PFD. On battery power only for the flight plan entry: it goes off again for the engine start."
+    },
+    {
+      "id": "nav",
+      "title": "NAV lights on",
+      "instruction": "Turn the NAV (position) lights on.",
+      "targets": [
+        "lights.nav"
+      ],
+      "expect": {
+        "lights.nav": true
+      },
+      "why": "Position lights show other traffic and the ground crew that the aircraft is powered."
+    },
+    {
+      "id": "all_on",
+      "title": "All screens on",
+      "kind": "check",
+      "instruction": "Check: both PFDs and the MFD (engine strip, map and flight plan pane) are showing data.",
+      "frame": [
+        "display.pfd1",
+        "cdu.screen",
+        "display.pfd2"
+      ],
+      "why": "If a screen stays dark, an electrical switch is still off: fix it before programming the flight plan."
+    }
+  ]
+}

@@ -15,6 +15,11 @@ export interface CockpitConfig {
   hidden: (name: string, parentName: string) => boolean;
   /** Nodes shown / hidden or otherwise changed while running (besides the animated ones). */
   dynamicNodes?: string[];
+  /**
+   * The nodes hidden with the pilot's / copilot's yoke (default HANDLING_Yoke_Hider_1 / _2, which hold
+   * the whole yoke in the Asobo / Working Title models).
+   */
+  yokes?: [string, string];
   /** Invisible click-box meshes that must stay raycastable. */
   hitboxNodes: Set<string>;
   /** Replacement material for a screen mesh (null = hide the mesh, undefined = not a screen). */
@@ -34,6 +39,9 @@ export interface CockpitConfig {
    */
   addParts?: (root: THREE.Object3D) => string[];
 }
+
+/** The node hidden with yoke `n` (1 = pilot, 2 = copilot). */
+export const yokeNode = (cfg: CockpitConfig, n: 1 | 2) => cfg.yokes?.[n - 1] ?? `HANDLING_Yoke_Hider_${n}`;
 
 /** Value for a lever between two detents. */
 export const between = (at: readonly number[], v: number) => {

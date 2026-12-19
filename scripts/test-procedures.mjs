@@ -3,7 +3,7 @@
  * Walks every procedure of every aircraft (for a few routes) through the real simulation code:
  * click / CDU steps are performed with the cockpit actions and MCDU / CDU keys, check steps tick the
  * simulation, and each step's `expect` must become true. Loads the TypeScript sources through Vite.
- *   node scripts/test-procedures.mjs [--aircraft cj4|a320|a380|a310] [--route KJFK-KBOS] [--verbose]
+ *   node scripts/test-procedures.mjs [--aircraft cj4|a320|a380|a310|kingair] [--route KJFK-KBOS] [--verbose]
  */
 import { createServer } from 'vite';
 
@@ -13,7 +13,7 @@ const verbose = args.includes('--verbose');
 const ROUTES = opt('--route')
   ? [opt('--route').split('-')]
   : [['KJFK', 'KBOS'], ['EGLL', 'LFPG'], ['KSFO', 'KLAX'], ['KDEN', 'KORD'], ['PANC', 'PAFA']];
-const AIRCRAFT = opt('--aircraft') ? [opt('--aircraft')] : ['cj4', 'a320', 'a380', 'a310'];
+const AIRCRAFT = opt('--aircraft') ? [opt('--aircraft')] : ['cj4', 'a320', 'a380', 'a310', 'kingair'];
 
 const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
 const load = (p) => server.ssrLoadModule(p);

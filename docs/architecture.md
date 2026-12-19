@@ -86,7 +86,8 @@ can add, replace or remove actions, or wrap the tick. `withSystemActions()` merg
 with the aircraft's own.
 
 - **Shared modules:** `batterySwitch`, `electrical`, `apu`, `adirs`, `airConditioning`,
-  `groundSpoilers`, `autobrake`, `lightSelectors`, `movingMap`.
+  `groundSpoilers`, `autobrake`, `lightSelectors`, `movingMap`, `turboprop` (free-turbine PT6A engines:
+  condition and propeller levers, starter, auto-ignition, generators, autofeather; the King Air).
 - **Family modules:** `fadecEngines`, `airbusGuidance` and `ecam` (`airbus/systems.ts`). The CJ4
   engines are in `cj4/sim.ts`. `fadecEngines` takes `startButtons` for a manual start (the A310).
 - **Aircraft modules:** the A310's thrust rating panel (`a310/systems.ts`, section `trp`).
@@ -106,10 +107,13 @@ modules.
   - `unit.ts`: scratchpad and page helpers, `pressFms` / `renderFms` / `initialFms`
   - `types.ts`: `FmsState`, `CDU_KEYS`, the `FmsFrontEnd` interface
 - **Front ends** implement `FmsFrontEnd`: `key` (their section of `FmsState`), `init`, `press`,
-  `render`, `keyboard`, the pop-out `pad`, and `scratchBox`. There are two today:
+  `render`, `keyboard`, the pop-out `pad`, and `scratchBox`. There are three today:
   - `cj4/cdu.ts` (`WT_CDU`, section `fms.wt`)
   - `airbus/mcdu.ts` (`AIRBUS_MCDU`, section `fms.mcdu`), used by the A320, the A380 and the A310. The A380's MFD
     is a different *view* of the same MCDU (`a380/mfd.ts`), not a separate front end.
+  - `kingair/g3x.ts` (`G3X`, section `fms.g3x`): the King Air's G3X Touch flight plan pane on the MFD.
+    Its touch rows are the line-select keys L1–R6 (no MOD / EXEC); `kingair/layout.ts` places them, and
+    the cockpit lays invisible `TOUCH_*` click boxes over them (`addParts`).
 - `profile.fms.kind` and `fms.startPage` stay in the profile, because the placeholder state needs them
   before the aircraft's code has loaded.
 
@@ -234,7 +238,7 @@ transcoded in workers (BC7 on desktop, ASTC / ETC2 on phones), and meshopt is de
 - **What `check-controls` enforces** (it runs in `npm test`):
   - overlays resolve (known family, base and step ids), and no overlay entry merely repeats its base
   - every family control is used by some aircraft, and every family base is extended by some aircraft
-  - every control's `nodes` exist in `assets-local/<id>/node-names.txt`
+  - every control's `nodes` exist in `assets-local/<id>/node-names.txt` (click boxes a cockpit's `addParts` generates are exempt: the A380's `MFD_CPT_LSK*`, the King Air's `TOUCH_*`)
   - step targets and frames are known controls; CDU steps have valid key tokens and an `expect`
   - `expect` / `set` paths start with a known state section; procedure `order` values are unique
   - the two code rules above (id checks, static imports)

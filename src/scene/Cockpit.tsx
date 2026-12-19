@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { useTrainer, yokeNeeded } from '../store';
 import { getSimState, power, useSim } from '../sim/sim';
 import { PROFILES } from '../aircraft';
-import type { CockpitConfig } from './cockpitConfig';
+import { yokeNode, type CockpitConfig } from './cockpitConfig';
 import { definitionOf } from '../aircraft/definitions';
 import { indexModel, registry } from './registry';
 import { useModel } from './models';
@@ -235,8 +235,8 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
       idle.settled = !movedNodes.length && !fading;
     }
     if (!PROFILES[aircraft].hideableYokes) return;
-    const y1 = registry.byName.get('HANDLING_Yoke_Hider_1');
-    const y2 = registry.byName.get('HANDLING_Yoke_Hider_2');
+    const y1 = registry.byName.get(yokeNode(cfg, 1));
+    const y2 = registry.byName.get(yokeNode(cfg, 2));
     if (y1) y1.visible = !(s.yokeHidden[0] || registry.yokeInWay[0]) || yokeNeeded(useTrainer.getState());
     if (y2) y2.visible = !(s.yokeHidden[1] || registry.yokeInWay[1]);
   });

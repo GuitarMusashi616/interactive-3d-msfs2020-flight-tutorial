@@ -1,0 +1,138 @@
+{
+  "id": "landing",
+  "title": "Landing",
+  "phase": "Arrival",
+  "order": 11,
+  "start": "final",
+  "summary": "Minimums, disconnect, flare, touchdown, BETA / reverse, stop.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general King Air 350 practice and the MSFS King Air 350i checklist; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, V-speeds, torque / RPM settings and all numbers are illustrative examples. Use the in-sim checklist and the aircraft's documentation as the reference.",
+  "steps": [
+    {
+      "id": "stable",
+      "title": "Stable approach",
+      "kind": "check",
+      "instruction": "Check: on the localizer and glideslope, gear down, flaps DOWN, speed VAPP.",
+      "frame": [
+        "display.pfd1",
+        "cdu.screen"
+      ],
+      "why": "If anything is wrong at 500 ft, go around."
+    },
+    {
+      "id": "mins",
+      "title": "Minimums",
+      "kind": "check",
+      "instruction": "Watch the altitude go down to minimums (200 ft above the runway).",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "flight.agl": {
+          "max": 250
+        }
+      },
+      "set": {
+        "flight.lat": "{minsLat}",
+        "flight.lon": "{minsLon}",
+        "flight.alt": "{minsAlt}"
+      },
+      "why": "Runway in sight: continue."
+    },
+    {
+      "id": "disc",
+      "title": "Autopilot off",
+      "instruction": "Press the AP DISC button.",
+      "targets": [
+        "ap.ap_disc"
+      ],
+      "expect": {
+        "fgc.ap": false
+      },
+      "why": "Hand-flown landing."
+    },
+    {
+      "id": "idle",
+      "title": "Power IDLE",
+      "instruction": "Pull both power levers back to IDLE in the flare.",
+      "targets": [
+        "throttle_l",
+        "throttle_r"
+      ],
+      "expect": {
+        "levers.0": 1,
+        "levers.1": 1
+      },
+      "match": "all",
+      "why": "The propellers at flight idle make a lot of drag: the aircraft slows quickly."
+    },
+    {
+      "id": "touch",
+      "title": "Touchdown",
+      "kind": "check",
+      "instruction": "Flare and let the main wheels touch down.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "flight.onGround": true
+      },
+      "set": {
+        "flight.alt": "{arrElev}",
+        "flight.vs": 0,
+        "flight.ias": 100
+      },
+      "view": "outside",
+      "why": "Main wheels first, then lower the nose."
+    },
+    {
+      "id": "reverse",
+      "title": "BETA / reverse",
+      "instruction": "Lift the power levers over the IDLE gate into BETA / REVERSE.",
+      "targets": [
+        "throttle_l",
+        "throttle_r"
+      ],
+      "expect": {
+        "levers.0": 0,
+        "levers.1": 0
+      },
+      "match": "all",
+      "why": "The propeller blades go to a negative angle and brake the aircraft: saves the wheel brakes."
+    },
+    {
+      "id": "stop",
+      "title": "Slow down",
+      "kind": "check",
+      "instruction": "Brake gently down to taxi speed.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "flight.ias": {
+          "max": 40
+        }
+      },
+      "set": {
+        "flight.ias": 30
+      },
+      "fly": true,
+      "view": "outside",
+      "why": "Reverse is most effective at high speed."
+    },
+    {
+      "id": "rev_idle",
+      "title": "Power levers IDLE",
+      "instruction": "Bring the power levers back to IDLE below 40 kt.",
+      "targets": [
+        "throttle_l",
+        "throttle_r"
+      ],
+      "expect": {
+        "levers.0": 1,
+        "levers.1": 1
+      },
+      "match": "all",
+      "why": "At low speed reverse blows stones and dirt into the propellers."
+    }
+  ]
+}

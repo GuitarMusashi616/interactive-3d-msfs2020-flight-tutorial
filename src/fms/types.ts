@@ -2,11 +2,12 @@
  * The simulated FMS in two layers: the shared core (flight plan, legs, direct-to, performance: see
  * plan.ts and perf.ts) and one front end per cockpit (the pages and keyboard of its CDU / MCDU / MFD,
  * under src/aircraft/). The state is the core's fields plus one section for the front end
- * (`fms.wt` for the Working Title CDU, `fms.mcdu` for the Airbus MCDU); an aircraft has only its own.
+ * (`fms.wt` for the Working Title CDU, `fms.mcdu` for the Airbus MCDU, `fms.g3x` for the King Air's G3X); an aircraft has only its own.
  */
 import type { AircraftId } from '../aircraft/ids';
 import type { WtFms } from '../aircraft/cj4/cdu';
 import type { McduFms } from '../aircraft/airbus/mcdu';
+import type { G3xFms } from '../aircraft/kingair/g3x';
 
 export interface AltConstraint {
   ft: number;
@@ -44,6 +45,7 @@ export interface Leg {
 export interface FmsSections {
   wt?: WtFms;
   mcdu?: McduFms;
+  g3x?: G3xFms;
 }
 
 export interface FmsState extends FmsSections {
@@ -89,6 +91,8 @@ export const CDU_KEYS = [
   'CLR', 'DIV', 'DOT', 'SP', 'PLUSMINUS', 'MFDADV', 'MFDDATA', 'DSPLMENU', 'BRTDIM',
   // Airbus MCDU
   'INIT', 'PROG', 'DATA', 'RADNAV', 'FUELPRED', 'SECFPLN', 'ATCCOMM', 'MENU', 'AIRPORT', 'UP', 'DOWN', 'OVFY',
+  // Garmin G3X Touch (King Air)
+  'PROC',
 ] as const;
 export type CduKey = (typeof CDU_KEYS)[number];
 

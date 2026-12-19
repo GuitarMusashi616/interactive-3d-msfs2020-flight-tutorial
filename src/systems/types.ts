@@ -105,6 +105,22 @@ export interface MapState {
   data?: boolean;
 }
 
+/** Turboprop engines (src/systems/turboprop.ts), one entry per engine. */
+export interface TurbopropState {
+  /** Condition levers: 0 CUT OFF, 1 LOW IDLE, 2 HIGH IDLE. */
+  cond: number[];
+  /** Propeller levers: governor RPM selected; 0 = FEATHER. */
+  prop: number[];
+  /** IGNITION AND ENGINE START switches: 0 OFF, 1 ON, 2 STARTER ONLY. */
+  starter: number[];
+  autoIgn: boolean[];
+  gen: boolean[];
+  autofeather: boolean;
+  /** Propeller RPM and torque (%), as the gauges show them. */
+  rpm: number[];
+  torque: number[];
+}
+
 /** One section per system module; an aircraft has only the sections of its modules. */
 export interface SysState {
   power?: PowerState;
@@ -119,6 +135,7 @@ export interface SysState {
   ecam?: EcamState;
   map?: MapState;
   trp?: TrpState;
+  turboprop?: TurbopropState;
 }
 export type SysKey = keyof SysState;
 
@@ -126,6 +143,7 @@ export type SysKey = keyof SysState;
 export interface SysSettings {
   autobrake: import('./autobrake').AutobrakeSettings;
   map: import('./map').MapSettings;
+  turboprop: import('./turboprop').TurbopropSettings;
 }
 
 export interface SystemModule<K extends SysKey = SysKey> {

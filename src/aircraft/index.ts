@@ -5,11 +5,12 @@ import { CJ4_PROFILE } from './cj4/profile';
 import { A320_PROFILE } from './a320/profile';
 import { A380_PROFILE } from './a380/profile';
 import { A310_PROFILE } from './a310/profile';
+import { KINGAIR_PROFILE } from './kingair/profile';
 
 export { AIRCRAFT_IDS, type AircraftId } from './ids';
 export type { AircraftProfile } from './types';
 
-export const PROFILES: Record<AircraftId, AircraftProfile> = { cj4: CJ4_PROFILE, a320: A320_PROFILE, a380: A380_PROFILE, a310: A310_PROFILE };
+export const PROFILES: Record<AircraftId, AircraftProfile> = { cj4: CJ4_PROFILE, a320: A320_PROFILE, a380: A380_PROFILE, a310: A310_PROFILE, kingair: KINGAIR_PROFILE };
 
 /** The profile of the aircraft a state belongs to. */
 export const profileOf = (s: { aircraft: AircraftId }): AircraftProfile => PROFILES[s.aircraft];

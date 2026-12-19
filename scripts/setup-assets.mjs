@@ -117,6 +117,14 @@ const AIRCRAFT = {
     exterior: { folder: 'model.Pax', file: (lod) => `A310_EXTERIOR_LOD${Math.max(1, Number(lod))}.gltf`, lod: '01' },
     textureFolders: ['texture.Airbus', 'texture'],
   },
+  kingair: {
+    title: 'Beechcraft King Air 350i',
+    dirs: ['asobo-aircraft-kingair350/SimObjects/Airplanes/Asobo_KingAir350'],
+    // One-digit LODs (LOD0, LOD1…): map the two-digit LOD string.
+    cockpit: { folder: 'model', file: (lod) => `KINGAIR_350I_interior_LOD${Number(lod)}.gltf`, lod: '00' },
+    exterior: { folder: 'model', file: (lod) => `KINGAIR_350I_LOD${Number(lod)}.gltf`, lod: '00' },
+    textureFolders: ['TEXTURE'],
+  },
 };
 
 const ids = WANT === 'all' ? Object.keys(AIRCRAFT) : WANT.split(',');

@@ -1,0 +1,124 @@
+{
+  "id": "before-takeoff",
+  "title": "Before takeoff",
+  "phase": "Departure",
+  "order": 5,
+  "start": "runway",
+  "summary": "Final setup, lined up on runway {depRwy}.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general King Air 350 practice and the MSFS King Air 350i checklist; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, V-speeds, torque / RPM settings and all numbers are illustrative examples. Use the in-sim checklist and the aircraft's documentation as the reference.",
+  "steps": [
+    {
+      "id": "alt",
+      "title": "Altitude {initAltText} ft",
+      "instruction": "Set the ALT selector to {initAltText} ft (the departure's first altitude).",
+      "targets": [
+        "ap.alt_knob"
+      ],
+      "expect": {
+        "fgc.altSel": "{initAlt}"
+      },
+      "why": "The flight director will level off at this altitude."
+    },
+    {
+      "id": "hdg",
+      "title": "Heading {depHdg3}",
+      "instruction": "Set the heading bug to the runway heading, {depHdg3}.",
+      "targets": [
+        "hdg_knob"
+      ],
+      "expect": {
+        "fgc.hdgBug": "{depHdg}"
+      },
+      "why": "If you need HDG right after takeoff, the bug is already right."
+    },
+    {
+      "id": "autofeather",
+      "title": "AUTOFEATHER ARM",
+      "instruction": "Set the AUTOFEATHER switch to ARM.",
+      "targets": [
+        "eng.autofeather"
+      ],
+      "expect": {
+        "sys.turboprop.autofeather": true
+      },
+      "why": "If an engine fails during takeoff, its propeller feathers by itself: much less drag on the dead side."
+    },
+    {
+      "id": "autoign",
+      "title": "AUTO IGNITION ARM",
+      "instruction": "Set both AUTO IGNITION switches to ARM.",
+      "targets": [
+        "eng.ign_l",
+        "eng.ign_r"
+      ],
+      "expect": {
+        "sys.turboprop.autoIgn.0": true,
+        "sys.turboprop.autoIgn.1": true
+      },
+      "match": "all",
+      "why": "Relights an engine at once if it flames out (heavy rain, ice)."
+    },
+    {
+      "id": "vspeeds",
+      "title": "V-speed bugs",
+      "kind": "check",
+      "instruction": "Check the VR and V2 bugs on the PFD airspeed tape.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fms.g3x.toSent": true
+      },
+      "why": "You turned them on in the flight plan lesson; they come from the takeoff weight."
+    },
+    {
+      "id": "fma",
+      "title": "Flight director modes",
+      "kind": "check",
+      "instruction": "Check the mode line at the top of the PFD: TO / TO.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fgc.lat": "TO",
+        "fgc.vert": "TO"
+      },
+      "why": "The takeoff modes give a pitch-up attitude and wings level."
+    },
+    {
+      "id": "landing",
+      "title": "LANDING lights on",
+      "instruction": "Turn the LANDING lights on.",
+      "targets": [
+        "landing_lights"
+      ],
+      "expect": {
+        "lights.landing": true
+      },
+      "why": "Makes you visible on the runway and the climb-out."
+    },
+    {
+      "id": "strobe",
+      "title": "STROBE on",
+      "instruction": "Turn the STROBE lights on.",
+      "targets": [
+        "strobe_lights"
+      ],
+      "expect": {
+        "lights.strobe": true
+      },
+      "why": "Strobes on when you enter the runway."
+    },
+    {
+      "id": "final",
+      "title": "Ready",
+      "kind": "check",
+      "instruction": "Final check: flaps APPROACH, trim set, autofeather armed, flight plan on the MFD.",
+      "frame": [
+        "display.pfd1",
+        "cdu.screen"
+      ],
+      "why": "The last look before the power goes up."
+    }
+  ]
+}

@@ -20,7 +20,7 @@ const storage = async () => {
 type Status = 'checking' | 'idle' | 'downloading' | 'cached' | 'local' | 'session' | 'error';
 type Model = { status: Status; progress: number };
 const initial: Model = { status: 'checking', progress: 0 };
-export const useModels = create<Record<AircraftId, Model>>(() => ({ cj4: initial, a320: initial, a380: initial, a310: initial }));
+export const useModels = create<Record<AircraftId, Model>>(() => ({ cj4: initial, a320: initial, a380: initial, a310: initial, kingair: initial }));
 function update(id: AircraftId, status: Status, progress = 0) {
   useModels.setState({ [id]: { status, progress } });
 }

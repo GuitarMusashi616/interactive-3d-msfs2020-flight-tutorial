@@ -1,0 +1,152 @@
+{
+  "id": "climb",
+  "title": "Climb with the autopilot",
+  "phase": "Departure",
+  "order": 7,
+  "start": "climb",
+  "summary": "Heading, FLC climb, NAV and the autopilot; watch the mode line.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general King Air 350 practice and the MSFS King Air 350i checklist; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, V-speeds, torque / RPM settings and all numbers are illustrative examples. Use the in-sim checklist and the aircraft's documentation as the reference.",
+  "steps": [
+    {
+      "id": "hdg_set",
+      "title": "Heading {vectorHdg3}",
+      "instruction": "Turn the HDG knob to {vectorHdg3} (a vector from departure control).",
+      "targets": [
+        "hdg_knob"
+      ],
+      "expect": {
+        "fgc.hdgBug": "{vectorHdg}"
+      },
+      "why": "Controllers often give a heading after takeoff."
+    },
+    {
+      "id": "hdg_mode",
+      "title": "HDG mode",
+      "instruction": "Press HDG.",
+      "targets": [
+        "ap.hdg"
+      ],
+      "expect": {
+        "fgc.lat": "HDG"
+      },
+      "why": "The flight director turns to the bug."
+    },
+    {
+      "id": "alt_set",
+      "title": "Altitude {climbAltText} ft",
+      "instruction": "Set the ALT selector to {climbAltText} ft.",
+      "targets": [
+        "ap.alt_knob"
+      ],
+      "expect": {
+        "fgc.altSel": "{climbAlt}"
+      },
+      "why": "The cleared altitude: the climb stops there."
+    },
+    {
+      "id": "flc",
+      "title": "FLC mode",
+      "instruction": "Press FLC.",
+      "targets": [
+        "ap.flc"
+      ],
+      "expect": {
+        "fgc.vert": "FLC"
+      },
+      "why": "Flight level change: climb power stays set and the pitch holds the speed."
+    },
+    {
+      "id": "spd",
+      "title": "Climb speed 160 kt",
+      "instruction": "Set the IAS knob to 160 kt.",
+      "targets": [
+        "ap.speed_knob"
+      ],
+      "expect": {
+        "fgc.spd": 160
+      },
+      "why": "A good cruise-climb speed for the King Air: visibility over the nose and engine cooling."
+    },
+    {
+      "id": "ap",
+      "title": "Autopilot on",
+      "instruction": "Press AP.",
+      "targets": [
+        "ap.ap_engage"
+      ],
+      "expect": {
+        "fgc.ap": true
+      },
+      "why": "The autopilot flies the flight director's commands."
+    },
+    {
+      "id": "nav",
+      "title": "NAV mode",
+      "instruction": "Press NAV to follow the flight plan (GPS).",
+      "targets": [
+        "ap.nav"
+      ],
+      "expect": {
+        "fgc.lat": "NAV"
+      },
+      "why": "The autopilot leaves the heading and joins the route."
+    },
+    {
+      "id": "level",
+      "title": "Level off",
+      "kind": "check",
+      "instruction": "Watch the mode line: ALTS (capture), then ALT at {climbAltText} ft.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fgc.vert": "ALT",
+        "flight.alt": {
+          "min": "{climbAltMin}"
+        }
+      },
+      "set": {
+        "flight.alt": "{climbAlt}",
+        "fgc.holdAlt": "{climbAlt}",
+        "flight.vs": 0
+      },
+      "why": "Climb power still set: the speed will grow in level flight."
+    },
+    {
+      "id": "alt_crz",
+      "title": "Cruise altitude {crzText}",
+      "instruction": "Cleared to {crzText}: set the ALT selector to {crzAlt} ft.",
+      "targets": [
+        "ap.alt_knob"
+      ],
+      "expect": {
+        "fgc.altSel": "{crzAlt}"
+      },
+      "why": "The next clearance."
+    },
+    {
+      "id": "flc2",
+      "title": "FLC again",
+      "instruction": "Press FLC.",
+      "targets": [
+        "ap.flc"
+      ],
+      "expect": {
+        "fgc.vert": "FLC"
+      },
+      "why": "Climb on to the cruise altitude."
+    },
+    {
+      "id": "spd2",
+      "title": "Climb speed 170 kt",
+      "instruction": "Set the IAS knob to 170 kt.",
+      "targets": [
+        "ap.speed_knob"
+      ],
+      "expect": {
+        "fgc.spd": 170
+      },
+      "why": "A little faster higher up: the true airspeed builds."
+    }
+  ]
+}

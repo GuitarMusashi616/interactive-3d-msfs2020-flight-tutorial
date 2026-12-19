@@ -1,0 +1,172 @@
+{
+  "id": "takeoff",
+  "title": "Takeoff",
+  "phase": "Departure",
+  "order": 6,
+  "start": "runway",
+  "summary": "Power levers to takeoff power, rotate at VR, gear and flaps up, climb power.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general King Air 350 practice and the MSFS King Air 350i checklist; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, V-speeds, torque / RPM settings and all numbers are illustrative examples. Use the in-sim checklist and the aircraft's documentation as the reference.",
+  "steps": [
+    {
+      "id": "to",
+      "title": "Takeoff power",
+      "instruction": "Push both power levers to the takeoff detent (TO).",
+      "targets": [
+        "throttle_l",
+        "throttle_r"
+      ],
+      "expect": {
+        "levers.0": 4,
+        "levers.1": 4
+      },
+      "match": "all",
+      "why": "Watch torque and ITT come up together on the engine strip; the propellers stay at 1,700 RPM."
+    },
+    {
+      "id": "vr",
+      "title": "Accelerate to VR",
+      "kind": "check",
+      "instruction": "Keep straight with the rudder pedals and watch the speed reach VR.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "flight.ias": {
+          "min": "vr"
+        }
+      },
+      "set": {
+        "flight.ias": "=vr+1"
+      },
+      "view": "outside",
+      "fly": true,
+      "why": "A turboprop yaws left at full power: a little right rudder."
+    },
+    {
+      "id": "rotate",
+      "title": "Rotate",
+      "instruction": "Pull the control wheel back gently to about 10° nose up.",
+      "targets": [
+        "yoke"
+      ],
+      "expect": {
+        "flight.onGround": false
+      },
+      "set": {
+        "flight.vs": 1500,
+        "flight.alt": "{liftAlt}",
+        "flight.pitch": 10
+      },
+      "fly": true,
+      "view": "outside",
+      "why": "The aircraft lifts off at about 10° pitch."
+    },
+    {
+      "id": "posrate",
+      "title": "Positive rate",
+      "kind": "check",
+      "instruction": "Check the climb on the PFD: altitude going up, vertical speed positive.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "flight.vs": {
+          "min": 300
+        },
+        "flight.agl": {
+          "min": 50
+        }
+      },
+      "view": "outside",
+      "why": "Only with a positive climb does the gear come up."
+    },
+    {
+      "id": "gear",
+      "title": "Gear up",
+      "instruction": "Raise the landing gear handle.",
+      "targets": [
+        "gear_lever"
+      ],
+      "expect": {
+        "gear": "UP"
+      },
+      "why": "Less drag: a better climb."
+    },
+    {
+      "id": "yd",
+      "title": "Yaw damper on",
+      "instruction": "Press YD on the autopilot panel.",
+      "targets": [
+        "ap.yd"
+      ],
+      "expect": {
+        "fgc.yd": true
+      },
+      "why": "The yaw damper keeps the tail from wagging (Dutch roll) and is required above 17,000 ft."
+    },
+    {
+      "id": "accel",
+      "title": "Accelerate",
+      "kind": "check",
+      "instruction": "Climb to 1,000 ft above the ground and let the speed build to V2 + 15 kt.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "flight.agl": {
+          "min": 1000
+        },
+        "flight.ias": {
+          "min": "v2+15"
+        }
+      },
+      "set": {
+        "flight.alt": "{accelAlt}",
+        "flight.ias": "=v2+16"
+      },
+      "why": "Enough speed and height before the flaps come up."
+    },
+    {
+      "id": "flaps",
+      "title": "Flaps UP",
+      "instruction": "Raise the flaps to UP.",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 0
+      },
+      "why": "Clean wing: the climb configuration."
+    },
+    {
+      "id": "clb",
+      "title": "Climb power",
+      "instruction": "Pull both power levers back to the climb detent (CLB).",
+      "targets": [
+        "throttle_l",
+        "throttle_r"
+      ],
+      "expect": {
+        "levers.0": 3,
+        "levers.1": 3
+      },
+      "match": "all",
+      "why": "Climb torque: less ITT and engine wear than takeoff power."
+    },
+    {
+      "id": "rpm",
+      "title": "Propellers 1,600 RPM",
+      "instruction": "Pull both propeller levers back to 1,600 RPM.",
+      "targets": [
+        "eng.prop_l",
+        "eng.prop_r"
+      ],
+      "expect": {
+        "sys.turboprop.prop.0": 1600,
+        "sys.turboprop.prop.1": 1600
+      },
+      "match": "all",
+      "why": "Climb RPM: quieter, and the propellers more efficient."
+    }
+  ]
+}

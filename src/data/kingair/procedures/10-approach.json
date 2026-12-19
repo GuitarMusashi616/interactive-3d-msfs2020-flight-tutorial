@@ -1,0 +1,153 @@
+{
+  "id": "approach",
+  "title": "ILS approach",
+  "phase": "Arrival",
+  "order": 10,
+  "start": "approach",
+  "summary": "Tune the ILS, CDI to LOC1, arm APR, configure on the glideslope.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general King Air 350 practice and the MSFS King Air 350i checklist; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, V-speeds, torque / RPM settings and all numbers are illustrative examples. Use the in-sim checklist and the aircraft's documentation as the reference.",
+  "steps": [
+    {
+      "id": "tune",
+      "title": "Tune the ILS {ilsFreq}",
+      "kind": "cdu",
+      "instruction": "Touch RADIOS, type {ilsFreq}, then touch NAV1 ACTIVE.",
+      "targets": [
+        "cdu.tun",
+        "cdu.l2"
+      ],
+      "keys": [
+        "TUN",
+        "{ilsFreq}",
+        "L2"
+      ],
+      "expect": {
+        "fms.nav1": "{ilsFreq}"
+      },
+      "why": "The ILS for runway {arrRwy} ({ilsIdent})."
+    },
+    {
+      "id": "cdi",
+      "title": "CDI to LOC1",
+      "instruction": "Touch CDI on the PFD until it shows LOC1.",
+      "targets": [
+        "pfd.cdi"
+      ],
+      "expect": {
+        "fgc.navSource": "LOC1"
+      },
+      "why": "The course needle and the autopilot now follow the localizer instead of the GPS flight plan."
+    },
+    {
+      "id": "appr",
+      "title": "APR",
+      "instruction": "Press APR on the autopilot panel.",
+      "targets": [
+        "ap.appr"
+      ],
+      "expect": {
+        "fgc.appr": true
+      },
+      "why": "Arms the localizer and the glideslope."
+    },
+    {
+      "id": "loc",
+      "title": "Localizer captured",
+      "kind": "check",
+      "instruction": "Watch the mode line: LOC turns green.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fgc.lat": "LOC"
+      },
+      "why": "The aircraft turns onto the final course."
+    },
+    {
+      "id": "flaps14",
+      "title": "Flaps APPROACH",
+      "instruction": "Set the flaps to APPROACH.",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 14
+      },
+      "why": "Slower and steadier for the approach (below 200 kt)."
+    },
+    {
+      "id": "gs",
+      "title": "Glideslope captured",
+      "kind": "check",
+      "instruction": "Watch the mode line: GS captured, the aircraft starts down.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fgc.vert": "GS"
+      },
+      "why": "The 3° path to the runway."
+    },
+    {
+      "id": "gear",
+      "title": "Gear down",
+      "instruction": "Lower the landing gear.",
+      "targets": [
+        "gear_lever"
+      ],
+      "expect": {
+        "gear": "DOWN"
+      },
+      "why": "Three green lights."
+    },
+    {
+      "id": "props",
+      "title": "Propellers FULL FORWARD",
+      "instruction": "Push both propeller levers full forward (1,700 RPM).",
+      "targets": [
+        "eng.prop_l",
+        "eng.prop_r"
+      ],
+      "expect": {
+        "sys.turboprop.prop.0": 1700,
+        "sys.turboprop.prop.1": 1700
+      },
+      "match": "all",
+      "why": "Full power is available at once for a go-around."
+    },
+    {
+      "id": "flaps35",
+      "title": "Flaps DOWN",
+      "instruction": "Set the flaps to DOWN.",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 35
+      },
+      "why": "Landing flaps."
+    },
+    {
+      "id": "missed",
+      "title": "Missed approach altitude",
+      "instruction": "Set the ALT selector to {cfAlt} ft for a go-around.",
+      "targets": [
+        "ap.alt_knob"
+      ],
+      "expect": {
+        "fgc.altSel": "{cfAlt}"
+      },
+      "why": "If you go around, the flight director climbs to this altitude."
+    },
+    {
+      "id": "speed",
+      "title": "Approach speed",
+      "kind": "check",
+      "instruction": "Hold VAPP with the power levers; keep the speed bug on the tape.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "why": "No autothrottle: the power levers are yours all the way down."
+    }
+  ]
+}

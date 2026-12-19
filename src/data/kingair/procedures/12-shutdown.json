@@ -1,0 +1,230 @@
+{
+  "id": "shutdown",
+  "title": "After landing & shutdown",
+  "phase": "After landing",
+  "order": 12,
+  "start": "rollout",
+  "summary": "Clean up, park, feather and shut down.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general King Air 350 practice and the MSFS King Air 350i checklist; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, V-speeds, torque / RPM settings and all numbers are illustrative examples. Use the in-sim checklist and the aircraft's documentation as the reference.",
+  "steps": [
+    {
+      "id": "flaps",
+      "title": "Flaps UP",
+      "instruction": "Raise the flaps.",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 0
+      },
+      "why": "After landing flow."
+    },
+    {
+      "id": "strobe",
+      "title": "STROBE off",
+      "instruction": "Turn the STROBE lights off.",
+      "targets": [
+        "strobe_lights"
+      ],
+      "expect": {
+        "lights.strobe": false
+      },
+      "why": "Off the runway."
+    },
+    {
+      "id": "landing",
+      "title": "LANDING lights off",
+      "instruction": "Turn the LANDING lights off.",
+      "targets": [
+        "landing_lights"
+      ],
+      "expect": {
+        "lights.landing": false
+      },
+      "why": "Do not dazzle others."
+    },
+    {
+      "id": "autofeather",
+      "title": "AUTOFEATHER OFF",
+      "instruction": "Set the AUTOFEATHER switch to OFF.",
+      "targets": [
+        "eng.autofeather"
+      ],
+      "expect": {
+        "sys.turboprop.autofeather": false
+      },
+      "why": "Not needed on the ground."
+    },
+    {
+      "id": "autoign",
+      "title": "AUTO IGNITION OFF",
+      "instruction": "Set both AUTO IGNITION switches to OFF.",
+      "targets": [
+        "eng.ign_l",
+        "eng.ign_r"
+      ],
+      "expect": {
+        "sys.turboprop.autoIgn.0": false,
+        "sys.turboprop.autoIgn.1": false
+      },
+      "match": "all",
+      "why": "Saves the igniters."
+    },
+    {
+      "id": "taxi",
+      "title": "Taxi to the stand",
+      "kind": "check",
+      "instruction": "Follow the green line to the stand and stop.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "taxi.atStand": true
+      },
+      "set": {
+        "flight.lat": "{standLat}",
+        "flight.lon": "{standLon}",
+        "flight.hdg": "{standHdg}",
+        "flight.ias": 0,
+        "flight.gs": 0
+      },
+      "fly": true,
+      "view": "outside",
+      "why": "Skip parks you at the stand."
+    },
+    {
+      "id": "brake",
+      "title": "Parking brake set",
+      "instruction": "Set the parking brake.",
+      "targets": [
+        "parking_brake"
+      ],
+      "expect": {
+        "parkBrake": true
+      },
+      "why": "Parked."
+    },
+    {
+      "id": "avionics",
+      "title": "AVIONICS MASTER off",
+      "instruction": "Switch the AVIONICS MASTER off.",
+      "targets": [
+        "elec.avionics"
+      ],
+      "expect": {
+        "sys.power.avionics": false
+      },
+      "why": "Before the generators go off line."
+    },
+    {
+      "id": "feather",
+      "title": "Propellers FEATHER",
+      "instruction": "Pull both propeller levers back to FEATHER.",
+      "targets": [
+        "eng.prop_l",
+        "eng.prop_r"
+      ],
+      "expect": {
+        "sys.turboprop.prop.0": 0,
+        "sys.turboprop.prop.1": 0
+      },
+      "match": "all",
+      "why": "The blades turn edge-on to the wind: the engines stop quicker."
+    },
+    {
+      "id": "cutoff",
+      "title": "Condition levers CUT OFF",
+      "instruction": "Pull both condition levers back to FUEL CUT OFF.",
+      "targets": [
+        "eng.cond_l",
+        "eng.cond_r"
+      ],
+      "expect": {
+        "sys.turboprop.cond.0": 0,
+        "sys.turboprop.cond.1": 0
+      },
+      "match": "all",
+      "why": "Fuel off: the engines stop. Watch the ITT go down."
+    },
+    {
+      "id": "spool",
+      "title": "Engines stopping",
+      "kind": "check",
+      "instruction": "Watch Ng and the propellers wind down on the engine strip.",
+      "frame": [
+        "display.eis"
+      ],
+      "expect": {
+        "eng.0.n1": {
+          "max": 5
+        },
+        "eng.1.n1": {
+          "max": 5
+        }
+      },
+      "set": {
+        "eng.0.n1": 0,
+        "eng.1.n1": 0,
+        "eng.0.n2": 0,
+        "eng.1.n2": 0,
+        "sys.turboprop.rpm.0": 0,
+        "sys.turboprop.rpm.1": 0
+      },
+      "why": "Wait until they stop before switching the electrics off."
+    },
+    {
+      "id": "gens",
+      "title": "Generators OFF",
+      "instruction": "Switch GEN 1 and GEN 2 OFF.",
+      "targets": [
+        "elec.gen_l",
+        "elec.gen_r"
+      ],
+      "expect": {
+        "sys.turboprop.gen.0": false,
+        "sys.turboprop.gen.1": false
+      },
+      "match": "all",
+      "why": "The engines are stopped."
+    },
+    {
+      "id": "beacon",
+      "title": "BEACON off",
+      "instruction": "Turn the BEACON off.",
+      "targets": [
+        "lights.beacon"
+      ],
+      "expect": {
+        "lights.beacon": false
+      },
+      "why": "The engines are stopped: safe for the ground crew."
+    },
+    {
+      "id": "lights",
+      "title": "Lights off",
+      "instruction": "Turn the NAV and TAXI lights off.",
+      "targets": [
+        "lights.nav",
+        "lights.taxi"
+      ],
+      "expect": {
+        "lights.nav": false,
+        "lights.taxi": false
+      },
+      "match": "all",
+      "why": "Everything off before the battery."
+    },
+    {
+      "id": "battery",
+      "title": "BATTERY off",
+      "instruction": "Switch the BATTERY off.",
+      "targets": [
+        "elec.battery"
+      ],
+      "expect": {
+        "sys.power.battery": "OFF"
+      },
+      "why": "Cold and dark again."
+    }
+  ]
+}

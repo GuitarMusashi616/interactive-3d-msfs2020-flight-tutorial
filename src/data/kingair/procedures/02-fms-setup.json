@@ -1,0 +1,242 @@
+{
+  "id": "fms-setup",
+  "title": "Flight plan setup (G3X Touch)",
+  "phase": "Preflight",
+  "order": 2,
+  "summary": "Enter the flight plan on the MFD's touch screen: origin, destination, departure, route, cruise altitude, weights and V-speed bugs.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general King Air 350 practice and the MSFS King Air 350i checklist; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, V-speeds, torque / RPM settings and all numbers are illustrative examples. Use the in-sim checklist and the aircraft's documentation as the reference.",
+  "steps": [
+    {
+      "id": "fpln",
+      "title": "FPL page",
+      "kind": "cdu",
+      "instruction": "Touch FPL under the MFD's flight plan pane.",
+      "targets": [
+        "cdu.fpln"
+      ],
+      "keys": [
+        "FPLN"
+      ],
+      "expect": {
+        "fms.page": "FPL"
+      },
+      "why": "The ACTIVE FLIGHT PLAN page: origin and destination at the top, the departure, route, cruise altitude and approach below."
+    },
+    {
+      "id": "origin",
+      "title": "Origin {origin}",
+      "kind": "cdu",
+      "instruction": "Type {origin}, then touch the ORIGIN field.",
+      "targets": [
+        "cdu.l1"
+      ],
+      "keys": [
+        "{origin}",
+        "L1"
+      ],
+      "expect": {
+        "fms.act.origin": "{origin}"
+      },
+      "detail": "Type on your keyboard (or the on-screen pad), then touch the field.",
+      "why": "Unlike the CJ4's CDU there is no EXEC on the G3X: an entry goes into the active flight plan at once."
+    },
+    {
+      "id": "dest",
+      "title": "Destination {dest}",
+      "kind": "cdu",
+      "instruction": "Type {dest}, then touch the DESTINATION field.",
+      "targets": [
+        "cdu.r1"
+      ],
+      "keys": [
+        "{dest}",
+        "R1"
+      ],
+      "expect": {
+        "fms.act.dest": "{dest}"
+      },
+      "why": "The destination gives the flight plan its end and the approach list."
+    },
+    {
+      "id": "dep",
+      "title": "DEPARTURE page",
+      "kind": "cdu",
+      "instruction": "Touch the DEPARTURE field.",
+      "targets": [
+        "cdu.r2"
+      ],
+      "keys": [
+        "R2"
+      ],
+      "expect": {
+        "fms.page": "DEP"
+      },
+      "why": "Lists the origin's runways (right) and departures (left)."
+    },
+    {
+      "id": "rwy",
+      "title": "Runway {depRwy}",
+      "kind": "cdu",
+      "instruction": "Touch RW{depRwy} in the RUNWAY list.",
+      "targets": [
+        "cdu.{depRwyLskLower}"
+      ],
+      "keys": [
+        "{depRwyLsk}"
+      ],
+      "expect": {
+        "fms.act.depRwy": "{depRwy}"
+      },
+      "why": "The runway you were given; it decides which departures can be flown."
+    },
+    {
+      "id": "sid",
+      "title": "Departure {sid}",
+      "kind": "cdu",
+      "instruction": "Touch {sid} in the DEPARTURE list.",
+      "targets": [
+        "cdu.{g3xSidLskLower}"
+      ],
+      "keys": [
+        "{g3xSidLsk}"
+      ],
+      "expect": {
+        "fms.act.sid": "{sid}"
+      },
+      "why": "The published departure from RW{depRwy}: its fixes and altitude constraints become the start of the route."
+    },
+    {
+      "id": "fpln2",
+      "title": "Back to FPL",
+      "kind": "cdu",
+      "instruction": "Touch FPL >.",
+      "targets": [
+        "cdu.r6"
+      ],
+      "keys": [
+        "R6"
+      ],
+      "expect": {
+        "fms.page": "FPL"
+      },
+      "why": "Back to the flight plan for the en-route part."
+    },
+    {
+      "id": "via",
+      "title": "Airway {airway}",
+      "kind": "cdu",
+      "instruction": "Type {airway}, then touch + AIRWAY (VIA).",
+      "targets": [
+        "cdu.l3"
+      ],
+      "keys": [
+        "{airway}",
+        "L3"
+      ],
+      "expect": {
+        "fms.act.route.0.via": "{airway}"
+      },
+      "why": "The airway joins the end of the departure ({sidEnd})."
+    },
+    {
+      "id": "to",
+      "title": "To {iaf}",
+      "kind": "cdu",
+      "instruction": "Type {iaf}, then touch the TO field next to it.",
+      "targets": [
+        "cdu.r3"
+      ],
+      "keys": [
+        "{iaf}",
+        "R3"
+      ],
+      "expect": {
+        "fms.act.route.0.to": "{iaf}"
+      },
+      "why": "Where you leave the airway: the start of the approach into {dest}."
+    },
+    {
+      "id": "crz",
+      "title": "Cruise altitude {crzText}",
+      "kind": "cdu",
+      "instruction": "Type {crzFl}, then touch the CRUISE ALT field.",
+      "targets": [
+        "cdu.l6"
+      ],
+      "keys": [
+        "{crzFl}",
+        "L6"
+      ],
+      "expect": {
+        "fms.crzAlt": "{crzAlt}"
+      },
+      "why": "The cruise altitude sets the top of climb and the VNAV descent profile."
+    },
+    {
+      "id": "perf",
+      "title": "V-SPD / W&B page",
+      "kind": "cdu",
+      "instruction": "Touch V-SPD / W&B.",
+      "targets": [
+        "cdu.perf"
+      ],
+      "keys": [
+        "PERF"
+      ],
+      "expect": {
+        "fms.page": "VSPD"
+      },
+      "why": "Weight and balance: the takeoff and landing speeds follow from the weight."
+    },
+    {
+      "id": "pax",
+      "title": "Passengers",
+      "kind": "cdu",
+      "instruction": "Type 2, then touch PASSENGERS.",
+      "targets": [
+        "cdu.l2"
+      ],
+      "keys": [
+        "2",
+        "L2"
+      ],
+      "expect": {
+        "fms.g3x.pax": 2
+      },
+      "why": "Two passengers at the standard weight."
+    },
+    {
+      "id": "cargo",
+      "title": "Cargo",
+      "kind": "cdu",
+      "instruction": "Type 100, then touch CARGO.",
+      "targets": [
+        "cdu.l3"
+      ],
+      "keys": [
+        "100",
+        "L3"
+      ],
+      "expect": {
+        "fms.g3x.cargo": 100
+      },
+      "why": "Baggage in pounds. The takeoff weight below now includes everything."
+    },
+    {
+      "id": "bugs",
+      "title": "Takeoff bugs ON",
+      "kind": "cdu",
+      "instruction": "Touch TAKEOFF BUGS to show VR and V2 on the PFD speed tape.",
+      "targets": [
+        "cdu.r5"
+      ],
+      "keys": [
+        "R5"
+      ],
+      "expect": {
+        "fms.g3x.toSent": true
+      },
+      "why": "The speed bugs mark when to rotate and the speed to climb at with an engine out."
+    }
+  ]
+}

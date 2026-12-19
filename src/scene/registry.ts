@@ -32,6 +32,11 @@ export function cduFrame(): string[] {
   return PROFILES[getSimState().aircraft].cduFrame;
 }
 
+/** The CDU is a screen on the main panel, seen from the pilot's eye (profile `cduOnPanel`). */
+export function cduOnPanel(): boolean {
+  return !!PROFILES[getSimState().aircraft].cduOnPanel;
+}
+
 const _camPos = new THREE.Vector3();
 /** The camera is outside the aircraft (✈ Outside view): no cockpit callouts / target outlines. */
 export function cameraOutside(camera: THREE.Camera): boolean {
@@ -70,6 +75,12 @@ export function resolveNode(obj: THREE.Object3D): { nodeName: string; path: stri
   return { nodeName: nodeName || obj.name || '(unnamed)', path };
 }
 
+/**
+ * A mesh that is drawn (or batched): click-only parts the static batcher hid from the renderer
+ * (`userData.pickOnly`, e.g. the A310's root-level switches) count as visible, hidden ones do not.
+ */
+const outlinable = (m: THREE.Object3D) => (m as THREE.Mesh).isMesh && (m.visible || !!m.userData.pickOnly) && !m.userData.hitbox;
+
 /** World-space bounding box of a control's visible meshes. */
 export function controlBox(controlId: string): THREE.Box3 | null {
   const objs = registry.byControl.get(controlId);
@@ -79,7 +90,7 @@ export function controlBox(controlId: string): THREE.Box3 | null {
   for (const obj of objs) {
     obj.updateWorldMatrix(true, true);
     obj.traverse((m) => {
-      if ((m as THREE.Mesh).isMesh && m.visible && !m.userData.hitbox) {
+      if (outlinable(m)) {
         const mesh = m as THREE.Mesh;
         if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
         tmp.copy(mesh.geometry.boundingBox!).applyMatrix4(mesh.matrixWorld);
@@ -95,7 +106,7 @@ export function meshesOf(controlIds: string[]): THREE.Mesh[] {
   for (const id of controlIds)
     for (const obj of registry.byControl.get(id) ?? [])
       obj.traverse((m) => {
-        if ((m as THREE.Mesh).isMesh && m.visible && !m.userData.hitbox) out.push(m as THREE.Mesh);
+        if (outlinable(m)) out.push(m as THREE.Mesh);
       });
   return out;
 }

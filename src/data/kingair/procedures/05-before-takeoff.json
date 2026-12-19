@@ -34,14 +34,15 @@
     {
       "id": "autofeather",
       "title": "AUTOFEATHER ARM",
-      "instruction": "Set the AUTOFEATHER switch to ARM.",
+      "instruction": "Set the AUTOFEATHER switch up to ARM (from OFF, the centre position).",
       "targets": [
         "eng.autofeather"
       ],
       "expect": {
         "sys.turboprop.autofeather": true
       },
-      "why": "If an engine fails during takeoff, its propeller feathers by itself: much less drag on the dead side."
+      "why": "If an engine fails during takeoff, its propeller feathers by itself: much less drag on the dead side.",
+      "detail": "Up = ARM, centre = OFF, down = TEST (held for the ground test of the system)."
     },
     {
       "id": "autoign",

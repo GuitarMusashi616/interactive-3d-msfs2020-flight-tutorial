@@ -209,14 +209,14 @@ no autothrottle and no speedbrakes):
 |---|---|---|
 | 1 | Cold & dark → power up | BATTERY, standby and pilot's PFD, AVIONICS MASTER, NAV lights |
 | 2 | Flight plan setup (G3X Touch) | FPL: origin / destination, DEPARTURE (runway, SID), airway, cruise altitude; V-SPD / W&B: passengers, cargo, takeoff bugs. Entries go into the active plan at once (no EXEC) |
-| 3 | Engine start | AVIONICS off, BEACON, power levers IDLE, propeller levers full forward, condition levers CUT OFF; right engine first: IGNITION & ENGINE START ON, condition lever LOW IDLE at 12 % Ng, watch ITT, starter OFF, GEN ON; then the left engine; AVIONICS on |
+| 3 | Engine start | BEACON (the AVIONICS stay on: the MFD shows the engine strip), power levers IDLE, propeller levers full forward, condition levers CUT OFF; right engine first: IGNITION & ENGINE START ON, condition lever LOW IDLE at 12 % Ng, watch ITT, starter OFF, GEN ON; then the left engine |
 | 4 | Before taxi & taxi | pitot heat, flaps APPROACH, trim, FD, taxi light |
 | 5 | Before takeoff | ALT / HDG, AUTOFEATHER and AUTO IGNITION ARM, V-speed bugs, lights |
 | 6 | Takeoff | power levers TO, VR, gear, YD, flaps UP, CLB power, propellers 1,600 RPM |
 | 7 | Climb | HDG, FLC at 160 / 170 kt, AP, NAV |
 | 8 | Cruise & arrival setup | CRZ power, 1,500 RPM, PROC → approach and transition, landing bugs |
 | 9 | VNAV descent | ALT, VNAV, power levers back (you hold the speed) |
-| 10 | ILS approach | RADIOS (NAV1), CDI to LOC1 on the PFD, APR, flaps APPROACH, gear, propellers full forward, flaps DOWN |
+| 10 | ILS approach | RADIOS (NAV1), CDI to LOC1 on the PFD, APPR, flaps APPROACH, gear, propellers full forward, flaps DOWN |
 | 11 | Landing | AP DISC, IDLE, touchdown, BETA / reverse, IDLE below 40 kt |
 | 12 | After landing & shutdown | AUTOFEATHER / AUTO IGNITION off, propellers FEATHER, condition levers CUT OFF, generators, BATTERY off |
 

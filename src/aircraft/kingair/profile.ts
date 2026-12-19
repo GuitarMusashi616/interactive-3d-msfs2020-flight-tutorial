@@ -30,6 +30,7 @@ export const KINGAIR_PROFILE: AircraftProfile = {
   walk: { min: [-0.6, 0.5, -3.5], max: [0.6, 1.35, 2.2] },
   span: 17.6,
   cduFrame: ['cdu.screen', 'cdu.fpln', 'cdu.l1', 'cdu.r6'],
+  cduOnPanel: true,
   hideableYokes: true,
   engines: 2,
   engineLever: [0, 1],

@@ -22,7 +22,7 @@ export interface TurbopropSettings {
   autoIgnition?: string[];
   /** Generator switches. */
   generators: string[];
-  /** AUTOFEATHER switch (ARM / OFF). */
+  /** AUTOFEATHER switch (ARM up / OFF centre / TEST down). */
   autofeather?: string;
   /** Electrical power for the starters (battery or a generator). */
   starterPower(s: St): boolean;
@@ -101,7 +101,20 @@ export function turboprop(settings: TurbopropSettings): SystemModule<'turboprop'
   });
   settings.autoIgnition?.forEach((id, i) => (actions[id] = { click: (s) => void (tp(s).autoIgn[i] = !tp(s).autoIgn[i]) }));
   settings.generators.forEach((id, i) => (actions[id] = { click: (s) => void (tp(s).gen[i] = !tp(s).gen[i]) }));
-  if (settings.autofeather) actions[settings.autofeather] = { click: (s) => void (tp(s).autofeather = !tp(s).autofeather) };
+  if (settings.autofeather) {
+    // Up = ARM, centre = OFF, down = TEST. Click: ARM / OFF; right-click: TEST / OFF.
+    const order = ['ARM', 'OFF', 'TEST'] as const;
+    const pos = (s: S) => (tp(s).autofeather ? 'ARM' : tp(s).autofeatherTest ? 'TEST' : 'OFF');
+    const put = (s: S, p: (typeof order)[number]) => {
+      tp(s).autofeather = p === 'ARM';
+      tp(s).autofeatherTest = p === 'TEST';
+    };
+    actions[settings.autofeather] = {
+      click: (s) => put(s, pos(s) === 'OFF' ? 'ARM' : 'OFF'),
+      rclick: (s) => put(s, pos(s) === 'OFF' ? 'TEST' : 'OFF'),
+      wheel: (s, a) => put(s, order[clamp(order.indexOf(pos(s)) + (a.dir ?? 1), 0, 2)]),
+    };
+  }
 
   return {
     name: 'turboprop engines',
@@ -113,6 +126,7 @@ export function turboprop(settings: TurbopropSettings): SystemModule<'turboprop'
       autoIgn: Array(n).fill(false),
       gen: Array(n).fill(false),
       autofeather: false,
+      autofeatherTest: false,
       rpm: Array(n).fill(0),
       torque: Array(n).fill(0),
     }),
@@ -166,6 +180,7 @@ export function turboprop(settings: TurbopropSettings): SystemModule<'turboprop'
     },
     patched(s, written) {
       const t = tp(s);
+      if (t.autofeather) t.autofeatherTest = false;
       s.eng.forEach((e, i) => {
         if (written.has(`sys.turboprop.cond.${i}`) && t.cond[i] === 0) {
           e.running = false;

@@ -5,7 +5,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { currentStep, highlightActive, highlightTargets, useTrainer, yokeNeeded, type CameraMode } from '../store';
 import { WHEEL_CONTROLS } from '../sim/sim';
-import { cameraOutside, cduFrame, controlBox, pilotForward, registry } from './registry';
+import { cameraOutside, cduFrame, cduOnPanel, controlBox, pilotForward, registry } from './registry';
 import { PROFILES } from '../aircraft';
 import { getSimState } from '../sim/sim';
 import { insets, walkStick } from '../mobile';
@@ -254,6 +254,12 @@ export function CameraRig({ mobile = false }: { mobile?: boolean }) {
   useFrame(() => {
     const c = ref.current;
     if (mobile && c && cameraMode === 'look') c.azimuthRotateSpeed = c.polarRotateSpeed = -0.45 / camera.zoom;
+    // A degenerate glide (position and target together) leaves a NaN pose, and the whole view black until
+    // the user drags: put the camera back at the eye point instead.
+    if (c && !(Number.isFinite(camera.position.x + camera.position.y + camera.position.z) && Number.isFinite(camera.quaternion.w))) {
+      const look = registry.eye.clone().add(pilotForward().multiplyScalar(0.001));
+      void c.setLookAt(registry.eye.x, registry.eye.y, registry.eye.z, look.x, look.y, look.z, false);
+    }
   });
 
   useEffect(() => {
@@ -341,7 +347,9 @@ export function CameraRig({ mobile = false }: { mobile?: boolean }) {
     // Approach from the pilot's eye direction, so the view stays familiar ("leaning in").
     // The CDU is looked at from straight above the pedestal instead: from the eye, the
     // pilot's yoke sits in the line of sight.
-    const dir = cduView ? CDU_VIEW_DIR.clone() : registry.eye.clone().sub(center).normalize();
+    // (A CDU on the main panel, the King Air's MFD, is seen from the eye like any panel.)
+    const fromAbove = cduView && !cduOnPanel();
+    const dir = fromAbove ? CDU_VIEW_DIR.clone() : registry.eye.clone().sub(center).normalize();
     let dist = cduView ? THREE.MathUtils.clamp(size * 1.9, 0.25, 0.5) : THREE.MathUtils.clamp(size * 3.5, 0.28, 0.75);
     // Displays: lean in just enough to read them; a whole row of displays is seen from the seat.
     if (checkView) dist = Math.min(registry.eye.distanceTo(center), THREE.MathUtils.clamp(size * 1.6, 0.3, 1.2));

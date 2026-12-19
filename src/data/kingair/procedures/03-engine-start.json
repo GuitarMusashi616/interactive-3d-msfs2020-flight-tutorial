@@ -7,18 +7,6 @@
   "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general King Air 350 practice and the MSFS King Air 350i checklist; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, V-speeds, torque / RPM settings and all numbers are illustrative examples. Use the in-sim checklist and the aircraft's documentation as the reference.",
   "steps": [
     {
-      "id": "avionics_off",
-      "title": "AVIONICS MASTER off",
-      "instruction": "Switch the AVIONICS MASTER off for the start.",
-      "targets": [
-        "elec.avionics"
-      ],
-      "expect": {
-        "sys.power.avionics": false
-      },
-      "why": "The starter draws a lot of current and the voltage dips: the avionics are protected by switching them off. The flight plan is kept."
-    },
-    {
       "id": "beacon",
       "title": "BEACON on",
       "instruction": "Turn the BEACON on.",
@@ -28,7 +16,7 @@
       "expect": {
         "lights.beacon": true
       },
-      "why": "The red beacon warns the ground crew that the engines are about to start."
+      "why": "The red beacon warns the ground crew that the engines are about to start. The AVIONICS MASTER stays on, so the engine strip on the MFD shows Ng and ITT through the whole start."
     },
     {
       "id": "idle",
@@ -78,14 +66,15 @@
     {
       "id": "start_r",
       "title": "RIGHT IGNITION & ENGINE START ON",
-      "instruction": "Set the RIGHT IGNITION AND ENGINE START switch to ON.",
+      "instruction": "Set the RIGHT IGNITION AND ENGINE START switch up to ON (it rests in the centre, OFF).",
       "targets": [
         "eng.start_r"
       ],
       "expect": {
-        "eng.1.starting": true
+        "eng.1.starting": true,
+        "sys.turboprop.starter.1": 1
       },
-      "detail": "Up = ON, down = STARTER ONLY (a dry motoring run, no ignition).",
+      "detail": "Up = ON, centre = OFF, down = STARTER ONLY (a dry motoring run, no ignition).",
       "why": "The starter turns the gas generator and the igniters fire. The right engine goes first (the MSFS checklist order)."
     },
     {
@@ -135,7 +124,7 @@
     {
       "id": "starter_off_r",
       "title": "RIGHT start switch OFF",
-      "instruction": "Set the RIGHT IGNITION AND ENGINE START switch back to OFF (Ng above 50 %).",
+      "instruction": "Set the RIGHT IGNITION AND ENGINE START switch back down to OFF, the centre position (Ng above 50 %).",
       "targets": [
         "eng.start_r"
       ],
@@ -159,12 +148,13 @@
     {
       "id": "start_l",
       "title": "LEFT IGNITION & ENGINE START ON",
-      "instruction": "Set the LEFT IGNITION AND ENGINE START switch to ON.",
+      "instruction": "Set the LEFT IGNITION AND ENGINE START switch up to ON.",
       "targets": [
         "eng.start_l"
       ],
       "expect": {
-        "eng.0.starting": true
+        "eng.0.starting": true,
+        "sys.turboprop.starter.0": 1
       },
       "why": "Same sequence for the left engine."
     },
@@ -214,7 +204,7 @@
     {
       "id": "starter_off_l",
       "title": "LEFT start switch OFF",
-      "instruction": "Set the LEFT IGNITION AND ENGINE START switch back to OFF.",
+      "instruction": "Set the LEFT IGNITION AND ENGINE START switch back down to OFF, the centre position.",
       "targets": [
         "eng.start_l"
       ],
@@ -234,18 +224,6 @@
         "sys.turboprop.gen.0": true
       },
       "why": "Both generators share the electrical load."
-    },
-    {
-      "id": "avionics",
-      "title": "AVIONICS MASTER on",
-      "instruction": "Switch the AVIONICS MASTER back on.",
-      "targets": [
-        "elec.avionics"
-      ],
-      "expect": {
-        "sys.power.avionics": true
-      },
-      "why": "The starts are over: the MFD and the copilot's PFD come back with the flight plan."
     },
     {
       "id": "after",

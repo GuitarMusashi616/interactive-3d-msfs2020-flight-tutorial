@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 260">
+ <defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#164975"/><stop offset="1" stop-color="#96d9f5"/></linearGradient>
+ <linearGradient id="body" x2="0" y2="1"><stop stop-color="#edfaff"/><stop offset=".32" stop-color="#fff"/><stop offset=".65" stop-color="#d6e1ed"/><stop offset="1" stop-color="#728ca9"/></linearGradient>
+ <linearGradient id="wing" x2=".3" y2="1"><stop stop-color="#f9ffff"/><stop offset="1" stop-color="#69819c"/></linearGradient>
+ </defs>
+ <path fill="url(#sky)" d="M0 0H600V260H0Z"/>
+ <circle cx="470" cy="54" r="95" fill="#fff" opacity=".09"/>
+ <path fill="#fff" opacity=".18" d="M0 205Q30 170 92 189Q118 151 202 199L289 222H0ZM340 228Q384 203 425 209Q510 146 552 187Q581 168 600 173V260H0V242Z"/>
+ <g transform="rotate(5 300 130)">
+  <path fill="url(#wing)" d="M214 132L372 84L390 84L320 131Z"/>
+  <path fill="#1d1f24" d="M190 118Q200 112 230 112H300Q308 118 300 124H228Z"/>
+  <path fill="url(#body)" d="M440 104L478 26H498L500 104Z"/>
+  <path fill="#1d1f24" d="M456 70L488 28H498L499 70Z"/>
+  <path fill="#c8102e" d="M462 62L486 32L490 32L466 62Z"/>
+  <path fill="url(#wing)" d="M452 30L548 20L552 27L470 38Z"/>
+  <path fill="url(#body)" d="M42 141Q44 133 62 127Q86 106 128 104L170 101H410L486 98L512 104Q518 110 506 114L416 140Q392 152 360 152H124Q40 151 42 141Z"/>
+  <path fill="#1d1f24" d="M58 144Q160 146 300 140Q420 134 508 110L511 114Q420 142 360 151Q300 154 124 152Q66 151 58 144Z"/>
+  <path fill="#c8102e" d="M62 138Q170 139 300 133Q420 126 506 104L508 108Q420 131 300 138Q170 143 60 141Z"/>
+  <path fill="#152e47" d="M64 126L84 112H100L96 125ZM100 125L105 112H122L124 121L116 125Z"/>
+  <path fill="url(#wing)" d="M200 147L318 143L440 206L420 212L282 172Z"/>
+  <path fill="url(#body)" stroke="#607a98" d="M150 166Q156 154 186 152H300Q312 162 300 172H186Q156 176 150 166Z"/>
+  <path fill="#1d1f24" d="M156 170Q180 174 230 172H300L296 176H186Q160 178 156 170Z"/>
+  <path fill="#c8102e" d="M210 158H300L302 161H210Z"/>
+  <ellipse cx="146" cy="165" rx="5" ry="50" fill="#dfe9f2" opacity=".28"/>
+  <path fill="#1d1f24" d="M152 158Q136 160 134 165Q136 170 152 172Z"/>
+  <path fill="#9aa7b4" d="M145 117L149 117L148 160H146ZM146 170H148L150 213L146 213Z"/><ellipse cx="170" cy="119" rx="5" ry="7" fill="#1d3c59"/><ellipse cx="194" cy="119" rx="5" ry="7" fill="#1d3c59"/><ellipse cx="218" cy="119" rx="5" ry="7" fill="#1d3c59"/><ellipse cx="242" cy="119" rx="5" ry="7" fill="#1d3c59"/><ellipse cx="266" cy="119" rx="5" ry="7" fill="#1d3c59"/><ellipse cx="290" cy="119" rx="5" ry="7" fill="#1d3c59"/><ellipse cx="314" cy="119" rx="5" ry="7" fill="#1d3c59"/><ellipse cx="338" cy="119" rx="5" ry="7" fill="#1d3c59"/>
+</g></svg>

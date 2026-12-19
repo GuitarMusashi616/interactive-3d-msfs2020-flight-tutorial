@@ -41,6 +41,8 @@ interface Screen {
   wasOn: boolean | null;
   /** The frame (see `frame`) in which the screen was last drawn by the 3D view. */
   seen: number;
+  /** It was out of view at the last `drawDisplays`: when it comes back it is redrawn and uploaded at once. */
+  away: boolean;
   /** Time (see `now`) of its next redraw. */
   due: number;
   /** The simulation state it was last redrawn from. */
@@ -111,7 +113,7 @@ function make(aircraft: AircraftId, id: ScreenId, size?: [number, number]): Scre
   const material = new THREE.MeshBasicMaterial({ map: texture, toneMapped: false });
   material.name = `display:${id}`;
   const calls: unknown[] = [];
-  const scr: Screen = { aircraft, id, canvas, ctx, size: base, scale, g: noting(ctx, calls), calls, drawn: null, texture, material, wasOn: null, seen: -Infinity, due: 0, stamp: null };
+  const scr: Screen = { aircraft, id, canvas, ctx, size: base, scale, g: noting(ctx, calls), calls, drawn: null, texture, material, wasOn: null, seen: -Infinity, away: true, due: 0, stamp: null };
   // Called only when a mesh with this material passed frustum culling and is being drawn.
   material.onBeforeRender = () => void (scr.seen = frame);
   return scr;
@@ -171,6 +173,13 @@ export function drawDisplays(s: SimState, dt: number) {
   const acted = s.userRev !== lastUserRev;
   lastUserRev = s.userRev;
   if (acted) for (const c of screens.values()) c.due = 0;
+  for (const c of screens.values()) {
+    const away = frame - c.seen > UNSEEN_FRAMES;
+    // Back in view (the camera returned to the seat): whatever happened meanwhile, draw it now and
+    // upload it, rather than trust the picture left in the texture.
+    if (c.away && !away) Object.assign(c, { stamp: null, due: 0, drawn: null, wasOn: null });
+    c.away = away;
+  }
   for (let n = 0; n < MAX_PER_FRAME; n++) {
     let scr: Screen | null = null;
     for (const c of screens.values()) {

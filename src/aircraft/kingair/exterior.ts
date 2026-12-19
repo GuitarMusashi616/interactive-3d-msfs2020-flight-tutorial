@@ -3,9 +3,11 @@ import { wheelRps, type ExteriorConfig } from '../../scene/exteriorConfig';
 
 export const KA_EXTERIOR: ExteriorConfig = {
   // Frost overlays, the blurred / slow propeller and wheel variants (the still blades turn instead),
-  // ground service pipes.
+  // ground service pipes. The spinner (`ENGINE_Propeller_Blurred_N_Cone`, a still part despite its name)
+  // stays: without it the propeller has no nose.
   hidden: (name, _atRoot, mat) =>
-    /FROST|^FX_|DRONE_COLLISION|^GROUND_|_Blurred|_Slow_|Propeller_Still_\d$/.test(name) || mat === 'FROST' || mat === 'prop_blur' || mat === 'wheel_blur',
+    (/FROST|^FX_|DRONE_COLLISION|^GROUND_|_Blurred|_Slow_|Propeller_Still_\d$/.test(name) && !/^ENGINE_Propeller_Blurred_\d_Cone$/.test(name)) ||
+    mat === 'FROST' || mat === 'prop_blur' || mat === 'wheel_blur',
   anims: (s) => {
     const gear = s.gear === 'DOWN' ? 1 : 0;
     return {

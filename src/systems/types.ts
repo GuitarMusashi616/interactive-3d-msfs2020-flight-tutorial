@@ -115,7 +115,10 @@ export interface TurbopropState {
   starter: number[];
   autoIgn: boolean[];
   gen: boolean[];
+  /** AUTOFEATHER switch at ARM (up). */
   autofeather: boolean;
+  /** AUTOFEATHER switch held at TEST (down); neither = OFF (centre). */
+  autofeatherTest: boolean;
   /** Propeller RPM and torque (%), as the gauges show them. */
   rpm: number[];
   torque: number[];

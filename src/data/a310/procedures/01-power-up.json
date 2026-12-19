@@ -24,13 +24,19 @@
       },
       "apu_master": {
         "title": "APU MASTER on",
-        "instruction": "Switch the APU MASTER on (APU panel, overhead). Press APU on the ECAM control panel to watch the APU page on the right ECAM."
+        "instruction": "Switch the APU MASTER on (APU panel, front edge of the overhead). Then press APU on the ECAM control panel to watch the APU page on the right ECAM.",
+        "frame": [
+          "apu.master"
+        ]
       },
       "apu_start": {
         "instruction": "Press APU START: the START legend lights while the APU spools up."
       },
       "apu_avail": {
-        "instruction": "Wait for AVAIL on the APU START pushbutton and APU N at 100 % on the ECAM."
+        "instruction": "Wait for AVAIL beside the APU START pushbutton (APU N reaches 100 % on the ECAM APU page).",
+        "frame": [
+          "apu.start"
+        ]
       },
       "apu_bleed": {
         "instruction": "Switch APU BLEED ON."

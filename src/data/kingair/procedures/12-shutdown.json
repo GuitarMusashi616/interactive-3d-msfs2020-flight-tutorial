@@ -46,14 +46,16 @@
     {
       "id": "autofeather",
       "title": "AUTOFEATHER OFF",
-      "instruction": "Set the AUTOFEATHER switch to OFF.",
+      "instruction": "Set the AUTOFEATHER switch from ARM (up) back to OFF, the centre position.",
       "targets": [
         "eng.autofeather"
       ],
       "expect": {
-        "sys.turboprop.autofeather": false
+        "sys.turboprop.autofeather": false,
+        "sys.turboprop.autofeatherTest": false
       },
-      "why": "Not needed on the ground."
+      "why": "Not needed on the ground.",
+      "detail": "Up = ARM, centre = OFF, down = TEST."
     },
     {
       "id": "autoign",

@@ -94,7 +94,7 @@
       "instructions": "Scroll to move the heading bug (Shift = 10°). Click (push) to sync the bug to your heading."
     },
     "ap.appr": {
-      "label": "APR button",
+      "label": "APPR button",
       "panel": "Autopilot panel (glareshield)",
       "location": "right of centre on the autopilot panel, between HDG and ALT",
       "nodes": [
@@ -241,7 +241,7 @@
       "nodes": [
         "ENGINE_Switch_Starter_1"
       ],
-      "instructions": "Click: ON (up: starter and igniters) / OFF. Right-click: STARTER ONLY (down). Scroll to move through the three positions."
+      "instructions": "Three positions: ON (up: starter and igniters), OFF (centre), STARTER ONLY (down). Click: ON / OFF. Right-click: STARTER ONLY / OFF. Scroll to move through the three positions."
     },
     "eng.start_r": {
       "label": "RIGHT IGNITION & ENGINE START switch",
@@ -250,7 +250,7 @@
       "nodes": [
         "ENGINE_Switch_Starter_2"
       ],
-      "instructions": "Click: ON (up: starter and igniters) / OFF. Right-click: STARTER ONLY (down). Scroll to move through the three positions."
+      "instructions": "Three positions: ON (up: starter and igniters), OFF (centre), STARTER ONLY (down). Click: ON / OFF. Right-click: STARTER ONLY / OFF. Scroll to move through the three positions."
     },
     "eng.ign_l": {
       "label": "LEFT AUTO IGNITION switch",
@@ -273,11 +273,11 @@
     "eng.autofeather": {
       "label": "AUTOFEATHER switch",
       "panel": "Pilot's left subpanel",
-      "location": "on the pilot's left subpanel, lower row, right of the IGNITION AND ENGINE START switches",
+      "location": "on the pilot's left subpanel, lower row, right of the IGNITION AND ENGINE START switches: the AUTOFEATHER switch (ARM up, OFF centre, TEST down)",
       "nodes": [
         "ENGINE_Switch_AutoFeather"
       ],
-      "instructions": "Click to toggle ARM / OFF."
+      "instructions": "Three positions: ARM (up), OFF (centre), TEST (down). Click: ARM / OFF. Right-click: TEST / OFF. Scroll to move through the three positions."
     },
     "elec.battery": {
       "label": "BATTERY switch",

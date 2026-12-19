@@ -4,7 +4,7 @@
   "phase": "Arrival",
   "order": 10,
   "start": "approach",
-  "summary": "Tune the ILS, CDI to LOC1, arm APR, configure on the glideslope.",
+  "summary": "Tune the ILS, CDI to LOC1, arm APPR, configure on the glideslope.",
   "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general King Air 350 practice and the MSFS King Air 350i checklist; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, V-speeds, torque / RPM settings and all numbers are illustrative examples. Use the in-sim checklist and the aircraft's documentation as the reference.",
   "steps": [
     {
@@ -40,8 +40,8 @@
     },
     {
       "id": "appr",
-      "title": "APR",
-      "instruction": "Press APR on the autopilot panel.",
+      "title": "APPR",
+      "instruction": "Press APPR on the autopilot panel.",
       "targets": [
         "ap.appr"
       ],

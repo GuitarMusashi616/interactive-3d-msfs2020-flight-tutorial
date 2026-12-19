@@ -501,6 +501,7 @@ function eis(g: G, s: SimState) {
   text(g, gen(0), 20, 768, t.gen[0] && e1.running ? COL.G : COL.A, 18);
   text(g, gen(1), MFD.eis.x1 - 20, 768, t.gen[1] && e2.running ? COL.G : COL.A, 18, 'right');
   if (t.autofeather) text(g, 'AF ARM', x, 768, COL.G, 18, 'center');
+  else if (t.autofeatherTest) text(g, 'AF TEST', x, 768, COL.Y, 18, 'center');
   if (e1.starting || e2.starting) text(g, `START ${e1.starting ? 'L' : ''}${e2.starting ? ' R' : ''}`, x, 550, COL.Y, 18, 'center');
 }
 

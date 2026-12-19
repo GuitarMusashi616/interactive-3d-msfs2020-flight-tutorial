@@ -54,6 +54,10 @@ function addTouchBoxes(root: THREE.Object3D): string[] {
 
 /** Two-position switches: the clip's end is the up (ON) position. */
 const sw = (on: boolean) => (on ? 1 : 0);
+/** Three-position switches (start, autofeather): their clips run the other way, from up (0) to down (1). */
+const sw3 = (pos: 'up' | 'centre' | 'down') => (pos === 'up' ? 0 : pos === 'down' ? 1 : 0.5);
+/** IGNITION AND ENGINE START: ON up, OFF centre, STARTER ONLY down. */
+const starterAnim = (v: number) => sw3(v === 1 ? 'up' : v === 2 ? 'down' : 'centre');
 /** Propeller lever: FEATHER at the bottom, the governor range above it. */
 const propAnim = (rpm: number) => (rpm === 0 ? 0 : 0.45 + ((rpm - 1500) / 200) * 0.55);
 
@@ -88,11 +92,12 @@ export const KA_COCKPIT: CockpitConfig = {
       ENGINE_Lever_Propeller_2: propAnim(t.prop[1]),
       FUEL_Lever_Mixture_1: t.cond[0] / 2,
       FUEL_Lever_Mixture_2: t.cond[1] / 2,
-      ENGINE_Switch_Starter_1: t.starter[0] === 1 ? 1 : t.starter[0] === 2 ? 0 : 0.5,
-      ENGINE_Switch_Starter_2: t.starter[1] === 1 ? 1 : t.starter[1] === 2 ? 0 : 0.5,
+      ENGINE_Switch_Starter_1: starterAnim(t.starter[0]),
+      ENGINE_Switch_Starter_2: starterAnim(t.starter[1]),
       ENGINE_Switch_Ignition_1: sw(t.autoIgn[0]),
       ENGINE_Switch_Ignition_2: sw(t.autoIgn[1]),
-      ENGINE_Switch_AutoFeather: sw(t.autofeather),
+      // ARM up, OFF centre, TEST down.
+      ENGINE_Switch_AutoFeather: sw3(t.autofeather ? 'up' : t.autofeatherTest ? 'down' : 'centre'),
       ELECTRICAL_Switch_Alternator_1: sw(t.gen[0]),
       ELECTRICAL_Switch_Alternator_2: sw(t.gen[1]),
       ELECTRICAL_Switch_Battery_Master_1: sw(s.sys.power?.battery !== 'OFF'),

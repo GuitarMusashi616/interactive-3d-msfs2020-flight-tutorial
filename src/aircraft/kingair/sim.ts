@@ -255,7 +255,7 @@ const ACTIONS: Record<string, ControlAction> = {
         if (s.fgc.vert === 'GS') setVert(s, 'ALT');
         return;
       }
-      if (s.fgc.navSource !== 'LOC1') return 'APR (ILS) needs the CDI on LOC1: touch CDI on the PFD first (GPS approaches are not simulated in this trainer).';
+      if (s.fgc.navSource !== 'LOC1') return 'APPR (ILS) needs the CDI on LOC1: touch CDI on the PFD first (GPS approaches are not simulated in this trainer).';
       fdOn(s);
       s.fgc.appr = true;
       if (s.fgc.lat !== 'LOC') s.fgc.latArmed = 'LOC';
@@ -341,7 +341,8 @@ export const KINGAIR: AircraftModel = {
   performance: {
     idleN1: 62,
     climbN1: 92,
-    climb: [[0, 2600], [10000, 2100], [20000, 1400], [30000, 650], [35000, 250]],
+    // Enough at the top to reach the FL350 ceiling at the lessons' 170 kt FLC climb (about 500 ft/min there).
+    climb: [[0, 2600], [10000, 2100], [20000, 1400], [30000, 800], [35000, 750]],
     climbSpeed: (alt) => Math.min(160, 160 - (alt - 20000) * 0.002),
     glideSpeed: 135,
     glide: 11,

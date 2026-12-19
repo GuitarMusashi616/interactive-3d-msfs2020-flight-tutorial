@@ -150,10 +150,35 @@ on the first visit.
 **Start flight** reloads the cockpit and restarts the lessons for the new aircraft and route. Your choice is
 saved in the browser.
 
-Every route except KJFK → KBOS is **generated**: the trainer builds a fictional SID, an airway (`EX1`), an
-approach transition fix and an ILS for the chosen runways (see [`src/sim/navdb.ts`](src/sim/navdb.ts)).
+- **Route** (optional): a flight plan string such as `SUMMR2.MCKEY Q480 IGN DCT ORW CREAM.POLI1C`: a SID
+  (with its transition after a dot or as the next word) first, then airways with their exit fixes and fixes
+  (a fix alone, or after `DCT`, is a direct leg), then a STAR (`TRANS.STAR`). Leave it empty and the
+  trainer picks a route; an entry it can't fly is reported and the automatic route is used.
+
+Routes are **real** (see [Navigation data](#navigation-data)): the trainer picks the departure runway and a
+SID with its transition, finds airways to the STAR, and picks the STAR, its transition and an ILS approach
+([`src/sim/route.ts`](src/sim/route.ts), airways by [`src/sim/routefind.ts`](src/sim/routefind.ts)).
 The procedures are templates (`{origin}`, `{sid}`, `{crzAlt}`, `{vr}`…, filled by
-[`src/data/vars.ts`](src/data/vars.ts)), so every lesson works on any route.
+[`src/data/vars.ts`](src/data/vars.ts)), and the FMS lessons repeat their route steps for each airway or
+fix of the route, so every lesson works on any route.
+
+### Navigation data
+
+The FMS units use the **MSFS 2020 navigation data**, converted once into `public/navdata/` by
+`npm run setup-navdata` (it reads the BGL files of the sim's `fs-base-nav` and `fs-base-genericairports`
+packages; `-- --source <folder>` points it at another install):
+
+- `fixes.bin`: every waypoint, VOR, NDB and airport in the world (about 145,000), looked up by name with
+  a binary search. Typing `PRETY` finds it; when several fixes share a name the **SELECT DESIRED WPT** page
+  lists them, nearest first.
+- `airways.bin`: every airway (about 31,000 pieces), for airway entries (`Q480 IGN`) and the route finder.
+- `airports.json`: the menu airports' real runways and ILS, and their SIDs, STARs and approaches with
+  transitions. Simplified: fix legs are kept, a climb to an altitude becomes a point such as `(640)`, a leg
+  that ends in radar vectors is followed by a discontinuity; holds and arcs are left out.
+
+Without the files (or for an airport without an ILS approach) the trainer falls back to a **generated**
+example (fictional SID, airway `EX1`, approach fixes and ILS). The data is frozen at the sim's AIRAC
+cycle: never use it for real navigation.
 
 ## Using the trainer
 
@@ -435,9 +460,8 @@ A320 MCDU pages: INIT A / INIT B, F-PLN (lateral revision → DEPARTURE / ARRIVA
 flight plan with INSERT / ERASE, PERF (TAKE OFF, CLB, CRZ, DES, APPR), FUEL PRED, PROG, RAD NAV, DIR TO,
 DATA and MENU.
 
-**Navigation data is a small built-in example** ([`src/sim/navdb.ts`](src/sim/navdb.ts)): 22 airports with
-simplified runways, a few VORs and, for each flight, a generated fictional SID, airway and approach. V-speeds
-come from a made-up formula. None of it is real data.
+**Navigation data comes from MSFS 2020** (see [Navigation data](#navigation-data)), simplified and frozen at
+the sim's AIRAC cycle. V-speeds come from a made-up formula. Not for real navigation.
 
 ### Cabin signs, lighting and PA
 
@@ -784,6 +808,8 @@ step-by-step guide to adding an aircraft are in [docs/architecture.md](docs/arch
 ```
 scripts/setup-assets.mjs     source → assets-local/<aircraft>/ converter (scripts/assets/: DDS decoding,
                              KTX2 texture sets, the ktx tool download)
+scripts/setup-navdata.mjs    MSFS 2020 BGL nav data → public/navdata/ (scripts/navdata/bgl.mjs: the reader)
+scripts/show-routes.mjs      prints the route the trainer builds for airport pairs (KLAX-RJTT …)
 scripts/check-controls.mjs   mapping sanity check (overlays resolved by lesson-files.mjs)
 scripts/compare-lesson-data.mjs  resolved lesson data vs. an earlier commit
 scripts/test-procedures.mjs  runs every procedure against the simulation on several routes
@@ -809,7 +835,8 @@ src/data/<aircraft>/         controls.json, procedures/*.json (12 phases), one l
 src/fms/                     FMS core shared by every front end: flight plan, legs, SID / approach,
                              direct-to, activation (plan.ts), speed and fuel formulas over each aircraft's
                              tables (perf.ts), scratchpad / screen helpers and front-end dispatch (unit.ts)
-src/sim/                     simulation (sim.ts, state.ts), hand flying and ground handling (flying.ts), taxi layout and route (taxi.ts), nav DB + route generator (navdb.ts, routeplan.ts)
+src/sim/                     simulation (sim.ts, state.ts), hand flying and ground handling (flying.ts), taxi layout and route (taxi.ts), nav DB (navdb.ts; navdata.ts loads public/navdata),
+                             route builder (route.ts, airways: routefind.ts, landmarks: routeplan.ts)
 src/displays/                display scheduler (displays.ts), instrument library (lib.ts), CDU text grid (cdu.ts)
 src/audio/                   Web Audio engine and the driver that turns sim events into sounds
 src/store.ts                 zustand trainer state (steps, modes, click checking, fast-forward)

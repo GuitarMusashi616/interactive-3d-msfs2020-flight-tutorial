@@ -77,83 +77,116 @@
       "id": "rwy",
       "title": "Runway {depRwy}",
       "kind": "cdu",
-      "instruction": "Touch RW{depRwy} in the RUNWAY list.",
-      "targets": [
-        "cdu.{depRwyLskLower}"
-      ],
+      "instruction": "Touch RW{depRwy} in the RUNWAY column ({rwyKeyText}).",
       "keys": [
-        "{depRwyLsk}"
+        "{rwyKeys}"
+      ],
+      "targets": [
+        "{rwyTarget}"
       ],
       "expect": {
         "fms.act.depRwy": "{depRwy}"
       },
-      "why": "The runway you were given; it decides which departures can be flown."
+      "why": "The runway sets the start of the route; the DEPARTURE column then lists only the SIDs for it."
     },
     {
       "id": "sid",
-      "title": "Departure {sid}",
-      "kind": "cdu",
-      "instruction": "Touch {sid} in the DEPARTURE list.",
-      "targets": [
-        "cdu.{g3xSidLskLower}"
-      ],
-      "keys": [
-        "{g3xSidLsk}"
-      ],
-      "expect": {
-        "fms.act.sid": "{sid}"
-      },
-      "why": "The published departure from RW{depRwy}: its fixes and altitude constraints become the start of the route."
+      "when": "{hasSid}",
+      "steps": [
+        {
+          "id": "sid",
+          "title": "Departure {sid}",
+          "kind": "cdu",
+          "instruction": "Touch {sid} in the DEPARTURE column ({sidKeyText}).",
+          "keys": [
+            "{sidKeys}"
+          ],
+          "targets": [
+            "{sidTarget}"
+          ],
+          "expect": {
+            "fms.act.sid": "{sid}"
+          },
+          "why": "A SID is the published path from the runway to the airways. Once chosen, the column shows it first and its transitions below."
+        }
+      ]
+    },
+    {
+      "id": "sidtrans",
+      "when": "{hasSidTrans}",
+      "steps": [
+        {
+          "id": "sidtrans",
+          "title": "Transition {sidTrans}",
+          "kind": "cdu",
+          "instruction": "Touch the {sidTrans} transition ({sidTransKeyText}).",
+          "keys": [
+            "{sidTransKeys}"
+          ],
+          "targets": [
+            "{sidTransTarget}"
+          ],
+          "expect": {
+            "fms.act.sidTrans": "{sidTrans}"
+          },
+          "why": "The transition connects the end of the SID to the route ({sidEnd})."
+        }
+      ]
     },
     {
       "id": "fpln2",
-      "title": "Back to FPL",
+      "title": "Back to the flight plan",
       "kind": "cdu",
-      "instruction": "Touch FPL >.",
-      "targets": [
-        "cdu.r6"
-      ],
+      "instruction": "Touch FPL > (LSK 6R).",
       "keys": [
         "R6"
+      ],
+      "targets": [
+        "cdu.r6"
       ],
       "expect": {
         "fms.page": "FPL"
       },
-      "why": "Back to the flight plan for the en-route part."
+      "why": "The route to enter: {routeText}."
     },
     {
-      "id": "via",
-      "title": "Airway {airway}",
-      "kind": "cdu",
-      "instruction": "Type {airway}, then touch + AIRWAY (VIA).",
-      "targets": [
-        "cdu.l3"
-      ],
-      "keys": [
-        "{airway}",
-        "L3"
-      ],
-      "expect": {
-        "fms.act.route.0.via": "{airway}"
-      },
-      "why": "The airway joins the end of the departure ({sidEnd})."
-    },
-    {
-      "id": "to",
-      "title": "To {iaf}",
-      "kind": "cdu",
-      "instruction": "Type {iaf}, then touch the TO field next to it.",
-      "targets": [
-        "cdu.r3"
-      ],
-      "keys": [
-        "{iaf}",
-        "R3"
-      ],
-      "expect": {
-        "fms.act.route.0.to": "{iaf}"
-      },
-      "why": "Where you leave the airway: the start of the approach into {dest}."
+      "id": "route",
+      "each": "route",
+      "steps": [
+        {
+          "id": "via",
+          "title": "Airway {via}",
+          "kind": "cdu",
+          "instruction": "{nextText}ype {via}, then touch the VIA field ({viaLsk}).",
+          "keys": [
+            "{viaKeys}"
+          ],
+          "targets": [
+            "{viaTarget}"
+          ],
+          "expect": {
+            "fms.act.route.{i}.via": "{via}"
+          },
+          "why": "An airway must contain the waypoint before it.",
+          "when": "{awy}"
+        },
+        {
+          "id": "to",
+          "title": "To {to}",
+          "kind": "cdu",
+          "instruction": "{nextText}ype {to}, then touch the TO field ({toLsk}).{selText}",
+          "keys": [
+            "{toKeys}"
+          ],
+          "targets": [
+            "{toTarget}"
+          ],
+          "expect": {
+            "fms.act.route.{i}.to": "{to}"
+          },
+          "why": "On an airway the G3X fills in the waypoints up to {to}; on an empty line it is a direct leg."
+        }
+      ]
     },
     {
       "id": "crz",

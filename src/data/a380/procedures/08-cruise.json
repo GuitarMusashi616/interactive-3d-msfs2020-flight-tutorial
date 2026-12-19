@@ -18,8 +18,8 @@
         "why": "The ILS tunes automatically. Check the landing system on POSITION → NAVAIDS."
       },
       "via": {
-        "instruction": "Choose {iaf} from VIA.",
-        "keyHint": "Choose {iaf} from VIA."
+        "instruction": "Choose {appTransAb} from VIA.",
+        "keyHint": "Choose {appTransAb} from VIA."
       },
       "insert": {
         "instruction": "Review the temporary arrival and select INSERT*.",

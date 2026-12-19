@@ -92,35 +92,85 @@
     },
     {
       "id": "ils",
-      "title": "{appr}",
+      "title": "Approach {appr}",
       "kind": "cdu",
-      "instruction": "Select {appr} with LSK 1R.",
+      "instruction": "Select {appr} in the APPROACHES column with {apprKeyText}.",
       "keys": [
-        "R1"
+        "{apprKeys}"
       ],
       "targets": [
-        "cdu.r1"
+        "{apprTarget}"
       ],
       "expect": {
         "fmsWork.approach": "{appr}"
       },
-      "why": "The airport announces the approach in use on its weather broadcast (ATIS). Loading it also tunes the ILS."
+      "why": "Choose the approach first: the STARS column then lists only the arrivals to its runway."
     },
     {
       "id": "trans",
-      "title": "Transition {iaf}",
-      "kind": "cdu",
-      "instruction": "Select the {iaf} transition with LSK 3L.",
-      "keys": [
-        "L3"
-      ],
-      "targets": [
-        "cdu.l3"
-      ],
-      "expect": {
-        "fmsWork.appTrans": "{iaf}"
-      },
-      "why": "The transition links your route (ending at {iaf}) to the approach."
+      "when": "{hasAppTrans}",
+      "steps": [
+        {
+          "id": "trans",
+          "title": "Transition {appTrans}",
+          "kind": "cdu",
+          "instruction": "Select the {appTrans} transition with {appTransKeyText}.",
+          "keys": [
+            "{appTransKeys}"
+          ],
+          "targets": [
+            "{appTransTarget}"
+          ],
+          "expect": {
+            "fmsWork.appTrans": "{appTrans}"
+          },
+          "why": "The approach transition joins the arrival to the final approach."
+        }
+      ]
+    },
+    {
+      "id": "star",
+      "when": "{hasStar}",
+      "steps": [
+        {
+          "id": "star",
+          "title": "STAR {star}",
+          "kind": "cdu",
+          "instruction": "Select the {star} arrival in the STARS column with {starKeyText}.",
+          "keys": [
+            "{starKeys}"
+          ],
+          "targets": [
+            "{starTarget}"
+          ],
+          "expect": {
+            "fmsWork.star": "{star}"
+          },
+          "why": "A STAR (standard terminal arrival) is the published path from the airways to the approach."
+        }
+      ]
+    },
+    {
+      "id": "startrans",
+      "when": "{hasStarTrans}",
+      "steps": [
+        {
+          "id": "startrans",
+          "title": "STAR transition {starTrans}",
+          "kind": "cdu",
+          "instruction": "Select the {starTrans} transition with {starTransKeyText}.",
+          "keys": [
+            "{starTransKeys}"
+          ],
+          "targets": [
+            "{starTransTarget}"
+          ],
+          "expect": {
+            "fmsWork.starTrans": "{starTrans}"
+          },
+          "why": "The STAR transition starts where the route ends ({lastTo})."
+        }
+      ]
     },
     {
       "id": "exec",
@@ -137,7 +187,7 @@
         "fms.act.approach": "{appr}",
         "fmsMod": false
       },
-      "why": "Until EXEC it is only a draft. Once active, VNAV can work out where the descent begins."
+      "why": "EXEC adds the arrival and approach to the active flight plan."
     },
     {
       "id": "legs",

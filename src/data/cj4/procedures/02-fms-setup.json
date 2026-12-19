@@ -4,7 +4,7 @@
   "phase": "Preflight",
   "order": 2,
   "summary": "Program the FMS: position, origin / destination, departure, route, performance and V-speeds.",
-  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 (CJ4) practice; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, V-speeds and all numbers are illustrative examples. Use the in-sim checklist and the CJ4 User Guide as the reference.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general CJ4 practice; for training reference only. The {origin}→{dest} route ({sidText}, {routeText}) is built by the trainer and is not an ATC clearance; V-speeds and all numbers are illustrative examples. The route comes from the MSFS 2020 navigation data (real SIDs, airways, STARs and approaches, simplified: vector legs end in a discontinuity, heading-to-altitude legs become a point such as (640)). When that data is missing the trainer falls back to a generated example. Use the in-sim checklist and the CJ4 User Guide as the reference.",
   "steps": [
     {
       "id": "idx",
@@ -158,33 +158,62 @@
       "id": "rwy",
       "title": "Runway {depRwy}",
       "kind": "cdu",
-      "instruction": "Select RW{depRwy} with LSK {depRwyLskText}.",
+      "instruction": "Select RW{depRwy} in the RUNWAYS column with {rwyKeyText}.",
       "keys": [
-        "{depRwyLsk}"
+        "{rwyKeys}"
       ],
       "targets": [
-        "cdu.{depRwyLskLower}"
+        "{rwyTarget}"
       ],
       "expect": {
         "fmsWork.depRwy": "{depRwy}"
       },
-      "why": "The runway sets the start of the route and the takeoff performance."
+      "why": "The runway sets the start of the route and the takeoff performance; the DEPARTURES column then lists only the SIDs for it.",
+      "detail": "More runways than fit? NEXT shows the next page of both columns."
     },
     {
       "id": "sid",
-      "title": "SID {sid}",
-      "kind": "cdu",
-      "instruction": "Select the {sid} departure with LSK 1L.",
-      "keys": [
-        "L1"
-      ],
-      "targets": [
-        "cdu.l1"
-      ],
-      "expect": {
-        "fmsWork.sid": "{sid}"
-      },
-      "why": "A SID (standard instrument departure) is the published path from the runway to the en-route structure. {sid} is a fictional example."
+      "when": "{hasSid}",
+      "steps": [
+        {
+          "id": "sid",
+          "title": "SID {sid}",
+          "kind": "cdu",
+          "instruction": "Select the {sid} departure with {sidKeyText}.",
+          "keys": [
+            "{sidKeys}"
+          ],
+          "targets": [
+            "{sidTarget}"
+          ],
+          "expect": {
+            "fmsWork.sid": "{sid}"
+          },
+          "why": "A SID (standard instrument departure) is the published path from the runway to the airways. Once chosen, the column shows it first and its transitions below it."
+        }
+      ]
+    },
+    {
+      "id": "sidtrans",
+      "when": "{hasSidTrans}",
+      "steps": [
+        {
+          "id": "sidtrans",
+          "title": "Transition {sidTrans}",
+          "kind": "cdu",
+          "instruction": "Select the {sidTrans} transition with {sidTransKeyText}.",
+          "keys": [
+            "{sidTransKeys}"
+          ],
+          "targets": [
+            "{sidTransTarget}"
+          ],
+          "expect": {
+            "fmsWork.sidTrans": "{sidTrans}"
+          },
+          "why": "The transition connects the end of the SID to the en-route part of the flight plan ({sidEnd})."
+        }
+      ]
     },
     {
       "id": "exec2",
@@ -198,7 +227,7 @@
         "cdu.exec"
       ],
       "expect": {
-        "fms.act.sid": "{sid}",
+        "fms.act.depRwy": "{depRwy}",
         "fmsMod": false
       },
       "why": "Changes are only a draft until you press EXEC: it gives you a last chance to check them on the map. EXEC makes the departure active."
@@ -217,58 +246,69 @@
       "expect": {
         "fms.page": "FPLN"
       },
-      "why": "The SID now shows as the first VIA/TO line ({sid} → {sidEnd}); the dashed line below is where the route continues."
+      "why": "The departure is now the first VIA/TO line (ending at {sidEnd}); the dashed line below is where the route continues. The route to enter: {routeText}."
     },
     {
-      "id": "via",
-      "title": "Airway {airway}",
-      "kind": "cdu",
-      "instruction": "Type {airway}, then press LSK 5L (VIA).",
-      "keys": [
-        "{airway}",
-        "L5"
-      ],
-      "targets": [
-        "cdu.l5"
-      ],
-      "expect": {
-        "fmsWork.route.0.via": "{airway}"
-      },
-      "why": "VIA is how you get to the next point: an airway or DIRECT. {airway} is a fictional example airway {awyText}."
-    },
-    {
-      "id": "to",
-      "title": "To {iaf}",
-      "kind": "cdu",
-      "instruction": "Type {iaf}, then press LSK 5R (TO).",
-      "keys": [
-        "{iaf}",
-        "R5"
-      ],
-      "targets": [
-        "cdu.r5"
-      ],
-      "expect": {
-        "fmsWork.route.0.to": "{iaf}"
-      },
-      "why": "TO is where you leave the airway. The FMS fills in the waypoints in between."
+      "id": "route",
+      "each": "route",
+      "steps": [
+        {
+          "id": "via",
+          "title": "Airway {via}",
+          "kind": "cdu",
+          "instruction": "{nextText}ype {via}, then press LSK {viaLsk} (VIA).",
+          "keys": [
+            "{viaKeys}"
+          ],
+          "targets": [
+            "{viaTarget}"
+          ],
+          "expect": {
+            "fmsWork.route.{i}.via": "{via}"
+          },
+          "why": "VIA is how you get to the next point: an airway, or DIRECT. The airway must contain the waypoint on the line above.",
+          "when": "{awy}"
+        },
+        {
+          "id": "to",
+          "title": "To {to}",
+          "kind": "cdu",
+          "instruction": "{nextText}ype {to}, then press LSK {toLsk} (TO).{selText}",
+          "keys": [
+            "{toKeys}"
+          ],
+          "targets": [
+            "{toTarget}"
+          ],
+          "expect": {
+            "fmsWork.route.{i}.to": "{to}"
+          },
+          "why": "TO is the waypoint where this line ends: on an airway the FMS fills in the waypoints in between; a TO on an empty line is a DIRECT leg."
+        }
+      ]
     },
     {
       "id": "exec3",
-      "title": "EXEC",
-      "kind": "cdu",
-      "instruction": "Press EXEC.",
-      "keys": [
-        "EXEC"
-      ],
-      "targets": [
-        "cdu.exec"
-      ],
-      "expect": {
-        "fms.act.route.0.to": "{iaf}",
-        "fmsMod": false
-      },
-      "why": "Changes are only a draft until you press EXEC. It makes the route active, so the autopilot will follow it."
+      "when": "{hasRoute}",
+      "steps": [
+        {
+          "id": "exec3",
+          "title": "EXEC",
+          "kind": "cdu",
+          "instruction": "Press EXEC.",
+          "keys": [
+            "EXEC"
+          ],
+          "targets": [
+            "cdu.exec"
+          ],
+          "expect": {
+            "fms.act.route.{lastRouteIndex}.to": "{lastTo}",
+            "fmsMod": false
+          },
+          "why": "Changes are only a draft until you press EXEC. It makes the route active, so the autopilot will follow it."
+        }
+      ]
     },
     {
       "id": "legs",

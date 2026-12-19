@@ -4,7 +4,8 @@
  * by the trainer simulation — not a replica.
  * Square displays are drawn in a 768 × 768 virtual space and scaled to the canvas.
  */
-import { bearingDeg, currentRoute, distanceNm, localEN, type Airport } from '../../sim/navdb';
+import { bearingDeg, distanceNm, localEN, type Airport, navDataLabel } from '../../sim/navdb';
+import { currentRoute } from '../../sim/route';
 import { planLegs } from '../../fms/plan';
 import { topOfDescent } from '../../fms/descent';
 import { perfOf } from '../../fms/perf';
@@ -548,7 +549,7 @@ export function drawAbNd(g: G, W: number, H: number, s: SimState, fo = false) {
   // Footer.
   text(g, modeName, 16, V - 30, C.W, 18);
   if (s.fgc.ls || mode === 0) text(g, `ILS1 ${s.fms.nav1}`, V - 16, V - 30, C.M, 18, 'right');
-  text(g, 'EXAMPLE NAV DATA', 384, V - 30, C.Y, 14, 'center');
+  text(g, navDataLabel(), 384, V - 30, C.Y, 14, 'center');
   void fo;
 }
 

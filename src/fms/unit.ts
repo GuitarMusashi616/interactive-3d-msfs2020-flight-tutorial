@@ -7,7 +7,8 @@ import type { Draft } from 'immer';
 import { definitionOf } from '../aircraft/definitions';
 import type { AircraftId } from '../aircraft/ids';
 import { PROFILES } from '../aircraft';
-import { initialFmsCore } from './plan';
+import { initialFmsCore, pageOf, setCurrentKey } from './plan';
+import { formatLatLon } from '../sim/navdb';
 import type { CduKey, CduLine, CduScreen, Color, FmsContext, FmsFrontEnd, FmsState, Seg } from './types';
 
 type D = Draft<FmsState>;
@@ -16,11 +17,57 @@ type D = Draft<FmsState>;
 export const frontEndOf = (aircraft: AircraftId): FmsFrontEnd => definitionOf(aircraft).fms;
 
 export function pressFms(f: FmsState, key: CduKey, ctx: FmsContext): FmsState {
-  return frontEndOf(ctx.aircraft).press(f, key, ctx);
+  const fe = frontEndOf(ctx.aircraft);
+  if (f.page === SELWPT && f.select && ctx.powered) return pressSelect(f, key, ctx, fe);
+  setCurrentKey(key);
+  return fe.press(f, key, ctx);
 }
 
 export function renderFms(f: FmsState, ctx: FmsContext): CduScreen {
+  if (f.page === SELWPT && f.select) return renderSelect(f);
   return frontEndOf(ctx.aircraft).render(f, ctx);
+}
+
+// ───────────────────────────── SELECT WPT (fixes of the same name) ─────────────────────────────
+
+/** The page every unit shows when a typed ident names several fixes (plan.ts resolveFix). */
+export const SELWPT = 'SELWPT';
+const PER_PAGE = 5;
+
+function pressSelect(f: FmsState, key: CduKey, ctx: FmsContext, fe: FmsFrontEnd): FmsState {
+  const sel = f.select!;
+  const back = { ...f, page: sel.page, pageNum: sel.pageNum, scratch: sel.scratch, msg: null };
+  const pages = Math.max(1, Math.ceil(sel.cands.length / PER_PAGE));
+  if (key === 'NEXT' || key === 'PREV' || key === 'R6') {
+    const n = key === 'PREV' ? ((f.pageNum + pages - 2) % pages) + 1 : (f.pageNum % pages) + 1;
+    return { ...f, pageNum: n };
+  }
+  if (key === 'L6' || key === 'CLR' || key === 'BACK') return { ...back, select: null };
+  const lsk = lskOf(key);
+  if (!lsk || lsk[1] > PER_PAGE) return f;
+  const c = sel.cands[(f.pageNum - 1) * PER_PAGE + lsk[1] - 1];
+  if (!c) return f;
+  // Make the entry again, with the choice.
+  setCurrentKey(sel.key);
+  const after = fe.press({ ...back, select: { ...sel, chosen: { lat: c.lat, lon: c.lon } } }, sel.key as CduKey, ctx);
+  return after.select?.chosen ? { ...after, select: null } : after;
+}
+
+const KIND_NAME: Record<string, string> = { wpt: 'WPT', vor: 'VOR', ndb: 'NDB', airport: 'APT', rwy: 'RWY' };
+
+function renderSelect(f: FmsState): CduScreen {
+  const sel = f.select!;
+  const { rows, set } = screenRows();
+  const { items, first, pages } = pageOf(sel.cands, f.pageNum, PER_PAGE);
+  items.forEach((c, k) => {
+    const freq = c.freq ? `  ${c.kind === 'vor' ? c.freq.toFixed(2) : Math.round(c.freq)}` : '';
+    set(k + 1, 'left', [sg(`${KIND_NAME[c.kind] ?? c.kind.toUpperCase()} ${c.region ?? ''}${freq}`, 'w', true)], [sg(`${sel.ident}`, 'c'), sg(` ${formatLatLon(c.lat, c.lon).replace(/°/g, '')}`, 'g', true)]);
+    set(k + 1, 'right', null, [sg(`${c.distNm}NM`, 'w', true)]);
+    void first;
+  });
+  set(6, 'left', [sg('-------------------------', 'w', true)], [sg('<CANCEL')]);
+  if (pages > 1) set(6, 'right', null, [sg('NEXT>')]);
+  return { title: { center: [sg('SELECT DESIRED WPT')], right: [sg(`${Math.min(f.pageNum, pages)}/${pages}`, 'w', true)] }, rows, scratch: [sg(sel.scratch)], exec: false };
 }
 
 /** The FMS state at power-up: the core, on the profile's start page, plus the front end's section. */

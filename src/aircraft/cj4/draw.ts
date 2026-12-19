@@ -1,5 +1,6 @@
 /** 2D drawing of the simulated CJ4 displays. Simplified look, driven by the trainer simulation. */
-import { AIRPORTS, currentRoute, distanceNm, localEN } from '../../sim/navdb';
+import { AIRPORTS, distanceNm, localEN, navDataLabel } from '../../sim/navdb';
+import { currentRoute } from '../../sim/route';
 import { activeLeg, activeLegs, trackOf } from '../../sim/lnav';
 import { planLegs } from '../../fms/plan';
 import { topOfDescent } from '../../fms/descent';
@@ -562,7 +563,7 @@ function drawMap(g: G, x0: number, y0: number, w: number, h: number, s: SimState
   g.restore();
   text(g, plan ? 'PLAN  NORTH UP' : `${format}  HDG ${String(Math.round(f.hdg) % 360 || 360).padStart(3, '0')}°`, x0 + 10, y0 + 16, '#fff', 14);
   text(g, `RANGE ${range}${map.range ? '' : ' AUTO'}`, x0 + 10, y0 + 36, COL.C, 14);
-  text(g, 'EXAMPLE NAV DATA', x0 + w - 10, y0 + 16, COL.Y, 12, 'right');
+  text(g, navDataLabel(), x0 + w - 10, y0 + 16, COL.Y, 12, 'right');
   if (leg) text(g, `${leg.direct ? 'DIR ' : ''}${leg.to.ident} ${nextD.toFixed(1)} NM`, x0 + w - 10, y0 + 36, COL.M, 15, 'right');
   g.restore();
 }

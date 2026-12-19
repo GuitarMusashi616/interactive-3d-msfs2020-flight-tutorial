@@ -77,35 +77,79 @@
     },
     {
       "id": "appr",
-      "title": "{appr}",
+      "title": "Approach {appr}",
       "kind": "cdu",
-      "instruction": "Select {appr} with LSK 2L.",
+      "instruction": "Select {appr} in the APPR list (the line key next to it; ↑ scrolls the list).",
       "keys": [
-        "L2"
+        "{apprKeys}"
       ],
       "targets": [
-        "cdu.l2"
+        "{apprTarget}"
       ],
       "expect": {
         "fmsWork.approach": "{appr}"
       },
-      "why": "The ILS also tunes the LS receiver automatically (RAD NAV page)."
+      "why": "Choose the approach first: the STAR list then shows only the arrivals to its runway."
     },
     {
       "id": "via",
-      "title": "VIA {iaf}",
+      "title": "VIA {appTransAb}",
       "kind": "cdu",
-      "instruction": "Select the {iaf} VIA with LSK 3L.",
+      "instruction": "Select {appTransAb} in the VIA list.",
       "keys": [
-        "L3"
+        "{appTransKeys}"
       ],
       "targets": [
-        "cdu.l3"
+        "{appTransTarget}"
       ],
       "expect": {
-        "fmsWork.appTrans": "{iaf}"
+        "fmsWork.appTrans": "{appTrans}"
       },
-      "why": "The VIA links your route (ending at {iaf}) to the approach."
+      "why": "The approach VIA (transition) joins the arrival to the final approach; NO VIA leaves it to radar vectors."
+    },
+    {
+      "id": "star",
+      "when": "{hasStar}",
+      "steps": [
+        {
+          "id": "star",
+          "title": "STAR {star}",
+          "kind": "cdu",
+          "instruction": "Select {star} in the STAR list.",
+          "keys": [
+            "{starKeys}"
+          ],
+          "targets": [
+            "{starTarget}"
+          ],
+          "expect": {
+            "fmsWork.star": "{star}"
+          },
+          "why": "A STAR is the published path from the airways to the approach."
+        }
+      ]
+    },
+    {
+      "id": "startrans",
+      "when": "{hasStarTrans}",
+      "steps": [
+        {
+          "id": "startrans",
+          "title": "STAR transition {starTrans}",
+          "kind": "cdu",
+          "instruction": "Select {starTrans} in the TRANS list.",
+          "keys": [
+            "{starTransKeys}"
+          ],
+          "targets": [
+            "{starTransTarget}"
+          ],
+          "expect": {
+            "fmsWork.starTrans": "{starTrans}"
+          },
+          "why": "The STAR transition starts where the route ends ({lastTo})."
+        }
+      ]
     },
     {
       "id": "insert",

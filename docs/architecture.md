@@ -108,10 +108,17 @@ modules.
 ### FMS (`src/fms/`)
 
 - **Core**, shared by every unit:
-  - `plan.ts`: plan → legs, modified plan, runway / SID / approach selection, direct-to, activation
+  - `plan.ts`: plan → legs, modified plan, runway / SID / STAR / approach and transition selection, the
+    procedure lists the DEPARTURE / ARRIVAL pages show (`runwayItems`, `sidItems`, `starItems`,
+    `approachItems`), airway checks (`airwayStartsAt`, `airwayReaches`), same-name fixes (`resolveFix`,
+    `fixChoices`), direct-to, activation
+  - `lessons.ts`: helpers for the lesson variables: where the route's procedures are in each unit's lists
+    and the key sequences that choose them, and the route entries to type
   - `perf.ts`: speed and fuel formulas over each aircraft's `PerfTables`
   - `descent.ts`: the top of descent (3° path to the first arrival constraint), for the NDs and the lesson variables
-  - `unit.ts`: scratchpad and page helpers, `pressFms` / `renderFms` / `initialFms`
+  - `unit.ts`: scratchpad and page helpers, `pressFms` / `renderFms` / `initialFms`, and the shared
+    **SELECT DESIRED WPT** page (`SELWPT`): an entry whose fix name is not unique opens it (nearest
+    first); choosing a line replays the key that made the entry, with the choice
   - `types.ts`: `FmsState`, `CDU_KEYS`, the `FmsFrontEnd` interface
 - **Front ends** implement `FmsFrontEnd`: `key` (their section of `FmsState`), `init`, `press`,
   `render`, `keyboard`, the pop-out `pad`, and `scratchBox`. There are four today:
@@ -126,6 +133,23 @@ modules.
     screen, and the cockpit lays invisible `GEN_GTC_*` click boxes over them (`addParts`).
 - `profile.fms.kind` and `fms.startPage` stay in the profile, because the placeholder state needs them
   before the aircraft's code has loaded.
+
+### Navigation data and routes (`src/sim/`)
+
+- `scripts/setup-navdata.mjs` (reader: `scripts/navdata/bgl.mjs`) converts the MSFS 2020 BGL files into
+  `public/navdata/`: `fixes.bin` (every fix and airport, 20-byte records sorted by ident), `airways.bin`
+  (airway pieces as fix-index lists) and `airports.json` (the menu airports' runways, ILS, SIDs, STARs and
+  approaches, legs simplified to fixes). Re-run it after adding a menu airport.
+- `navdata.ts` loads them (fetch in the browser, `fs` under Vite SSR in the scripts; `loadAircraft`
+  awaits it) and binary-searches `fixes.bin` in place.
+- `navdb.ts`: the menu airports (real runways and ILS once `applyNavData` ran), `SIDS` / `STARS` /
+  `APPROACHES`, `findFixes` / `findFix` (airport, runway, terminal fixes, generated fixes, then the world)
+  and `airwaySegment`. Without the files it keeps the old generated example data.
+- `route.ts`: the flight's route (`setRoute` / `currentRoute`): runways, SID + transition, airways
+  (`routefind.ts`: A* over the airway graph, with a penalty per airway change and for direct legs), STAR +
+  transition, ILS approach + transition; or the pilot's route string (`parseRouteString`). `finish`
+  derives the landmarks the lessons and presets use (`sidEnd`, `cruiseFix`, `iaf`, `cf`, `ff`).
+  `scripts/show-routes.mjs KLAX-RJTT …` prints what it builds.
 
 ### Displays (`src/displays/`)
 
@@ -162,6 +186,13 @@ modules.
 - `<id>/index.ts` resolves the overlays at load time, so the app and `schema.ts` (zod) only ever see
   plain data. Overlay errors appear in `DATA.errors` like other data errors.
 - `kind: "map"` marks map knobs; `store.ts` reads it instead of keeping a hardcoded list.
+- **Templating** (`vars.ts`): `{name}` variables come from the route (`routeVars`) plus the aircraft's
+  `lessonVars`. Because routes differ, steps can also be:
+  - conditional: `"when": "{hasSid}"` (or `"!{name}"`) leaves the step or group out when false / empty;
+  - groups: `{ "id": …, "steps": [ … ] }`, and `"each": "route"` repeats a group per route entry with
+    that entry's variables (`{i}`, `{via}`, `{to}`, `{viaKeys}`, …); step ids get `-<i>`;
+  - key lists: an item `"{sidKeys}"` of a list variable is replaced by its items (`["NEXT", "L2"]`).
+  Object keys are templated too (`"fmsWork.route.{i}.to"`).
 
 ### Scene and rendering (`src/scene/`)
 
@@ -457,6 +488,11 @@ assume `[a-z0-9]+`).
 - **Systems:** autoflight and flight controls are family action tables, not modules. The CJ4 and Airbus
   engines are separate family modules, not one `turbofan` module. The TBM 930's PT6A (`tbm930/sim.ts`,
   section `pt6`) predates the shared `turboprop` module the King Air uses and is not built on it yet.
+- **Navigation data:** procedures are simplified (no holds, arcs or course-to-intercept legs; a climb to
+  an altitude is a point along the course); procedures only for the menu airports; magnetic variation is
+  not applied to displayed courses (deferred); the NDs don't show nearby waypoints off the route yet.
+  `test-flying` measures off-track only on en-route legs: real procedures turn tighter than an aircraft at
+  climb speed can follow.
 - **FMS:** `CDU_KEYS` is one list for every unit (and duplicated in `check-controls`). `sim-snapshot`'s
   `FMS_SECTIONS` lists only `wt` and `mcdu`, so the G3X / GTC sections are hashed inside `fms`. The WT CDU's empty
   weight is in its state section rather than `CJ4_PERF`. Scratchpad rules and messages stay per front

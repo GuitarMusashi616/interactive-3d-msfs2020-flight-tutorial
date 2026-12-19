@@ -2,27 +2,16 @@
  * Geometry of the trainer's standard flight for the chosen route: the flight plan the lessons build,
  * the gate, the top of descent. Used by the scenario presets and by procedure templating.
  */
-import { emptyPlan, planLegs } from '../fms/plan';
-import type { Leg, Plan } from '../fms/types';
+import { planLegs } from '../fms/plan';
+import type { Leg } from '../fms/types';
 import { standPosition } from './taxi';
-import { bearingDeg, distanceNm, findFix, interpolate, type RouteInfo } from './navdb';
+import { bearingDeg, distanceNm, findFix, interpolate } from './navdb';
+import { standardPlan, type RouteInfo } from './route';
 
-/** The plan the FMS lessons build: runway, SID, airway to the IAF, ILS via the IAF transition. */
-export function standardPlan(r: RouteInfo): Plan {
-  return {
-    ...emptyPlan(),
-    origin: r.origin.ident,
-    dest: r.dest.ident,
-    depRwy: r.depRwy.id,
-    sid: r.sid.name,
-    route: [{ via: r.airway, to: r.iaf }],
-    approach: r.approach.name,
-    appTrans: r.iaf,
-  };
-}
+export { standardPlan };
 
 export function standardLegs(r: RouteInfo): Leg[] {
-  return planLegs(standardPlan(r));
+  return r.legs.length ? r.legs : planLegs(standardPlan(r));
 }
 
 /** Parking position: the stand beside the departure runway. */
@@ -51,7 +40,7 @@ export function pointBefore(legs: Leg[], ident: string, nm: number) {
   return { lat: p.lat, lon: p.lon, hdg: bearingDeg(p, b), legIndex: i };
 }
 
-/** Just past the top of descent for a 3° path to the IAF constraint (reached 2 NM before the fix). */
+/** Just past the top of descent for a 3° path to the descent constraint (reached 2 NM before the fix). */
 export function todPoint(r: RouteInfo) {
   const nm = (r.cruiseAlt - r.iafAlt) / 318 + 1;
   return pointBefore(standardLegs(r), r.iaf, nm);
@@ -63,10 +52,9 @@ export function descentStart(r: RouteInfo, before = 22) {
   return pointBefore(standardLegs(r), r.iaf, nm);
 }
 
-/** Where the "cruise" lesson starts: 8 NM before the first airway fix after the SID, still climbing. */
+/** Where the "cruise" lesson starts: 8 NM before the first fix after the departure, still climbing. */
 export function cruiseStart(r: RouteInfo) {
-  const fix = r.awyFixes[1] ?? r.iaf;
-  return pointBefore(standardLegs(r), fix, 8);
+  return pointBefore(standardLegs(r), r.cruiseFix, 8);
 }
 
 export function fixPos(ident: string) {

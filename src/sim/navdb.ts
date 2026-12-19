@@ -1,21 +1,27 @@
 /**
- * Built-in navigation database for the trainer.
+ * The trainer's navigation database: the menu airports, the procedures (SIDs, STARs, approaches) and
+ * fix lookup.
  *
- * EXAMPLE DATA ONLY. Airport reference points are approximate and the runways are simplified
- * (straight lines from the airport reference point, headings rounded). For every flight the trainer
- * GENERATES a fictional route between the two airports: a SID, an airway ("EX1"), an approach
- * transition fix, approach fixes (CFxx / FFxx) and an ILS with a made-up frequency, so any lesson
- * flight can be programmed end to end. Only KJFK → KBOS keeps the original hand-made example route
- * (TRNG1, EX1 MERIT–HFD–PUT, ILS 04R). Never use any of this for real navigation. The real sim has
- * its own navigation data, and the real procedures differ.
+ * With the real database (src/sim/navdata.ts, built from the MSFS 2020 navigation data) the airports
+ * get their real runways and ILS, and their real SIDs, STARs and approaches; fixes are looked up among
+ * every waypoint, VOR, NDB and airport in the world. Where the real data has a gap (an airport without
+ * an ILS approach) and when the database is not available at all, the trainer GENERATES fictional
+ * example data instead (generated SID, "EX1"-style airway, approach fixes CFxx / FFxx and an ILS with a
+ * made-up frequency): see src/sim/route.ts. Only KJFK → KBOS keeps a hand-made example route then.
+ *
+ * For a trainer only: the real data is frozen at the sim's AIRAC cycle, and the generated data is made
+ * up. Never use any of this for real navigation.
  */
+import { NAV_AIRPORTS, airwayChains, airwayExists, fixAt, lookupGlobal, navDataLoaded, navSource, type FixKind, type NavAlt, type NavLeg } from './navdata';
 
 export interface Fix {
   ident: string;
   lat: number;
   lon: number;
-  kind: 'airport' | 'vor' | 'wpt' | 'rwy';
+  kind: FixKind;
   name?: string;
+  region?: string;
+  freq?: number;
 }
 
 export interface Runway {
@@ -34,29 +40,64 @@ export interface Airport extends Fix {
   city: string;
   /** Group in the airport lists (North America, Europe, Alaska, Japan…). */
   region: string;
+  /** Magnetic variation (° east), from the real database. */
+  magvar?: number;
 }
 
+/** A procedure leg. Real legs carry their position; generated ones are looked up by ident. */
 export interface ProcLeg {
   ident: string;
-  /** Altitude constraint in ft: "A" = at or above, "B" = at or below, "@" = at. */
-  alt?: { ft: number; kind: 'A' | 'B' | '@' };
+  lat?: number;
+  lon?: number;
+  /** Altitude constraint in ft: "A" = at or above, "B" = at or below, "@" = at; `max` = window top. */
+  alt?: NavAlt;
   spd?: number;
+  pseudo?: boolean;
+  /** A discontinuity comes before this leg. */
+  disco?: boolean;
+}
+
+export interface Transition {
+  name: string;
+  legs: ProcLeg[];
+  vectors?: boolean;
 }
 
 export interface Sid {
   name: string;
   runways: string[];
+  /** Runway transitions (runway → legs), flown before the common legs. */
+  rwy?: Record<string, ProcLeg[]>;
+  /** Common legs. */
   legs: ProcLeg[];
+  /** En-route transitions. */
+  transitions: Transition[];
+  vectors?: boolean;
+  /** Generated example. */
+  example?: boolean;
+}
+
+export interface Star {
+  name: string;
+  runways: string[];
+  /** En-route transitions, flown before the common legs. */
+  transitions: Transition[];
+  legs: ProcLeg[];
+  /** Runway transitions (runway → legs), flown after the common legs. */
+  rwy?: Record<string, ProcLeg[]>;
 }
 
 export interface Approach {
-  name: string; // "ILS 04R"
+  name: string; // "ILS 04R", "RNAV 24R-Y"
   runway: string;
-  transitions: { name: string; legs: ProcLeg[] }[];
+  transitions: Transition[];
   legs: ProcLeg[]; // final segment, ends at the runway
+  type?: string;
+  example?: boolean;
 }
 
 // ───────────────────────────── geometry ─────────────────────────────
+
 
 const R_NM = 3440.065;
 const toRad = (d: number) => (d * Math.PI) / 180;
@@ -226,8 +267,8 @@ export const AIRPORTS: Airport[] = [
     ['18R', '36L', 180, 13711, 300, 300],
   ]),
   ]),
-  // Two runways (four ends) per airport at most: the FMS departure pages list no more than that.
-  // Runway headings are true (local magnetic variation applied: about 7–9° W in Japan and Korea, 10° E
+  // The runways here are the fallback without the navigation database (two per airport); with it, every
+  // airport gets its real runways and ILS (applyNavData). Runway headings are true (local magnetic variation applied: about 7–9° W in Japan and Korea, 10° E
   // in Hawaii).
   ...region('Alaska', [
   airport('PANC', 'ANCHORAGE INTL', 'Anchorage', 61.1741, -149.9982, 152, [
@@ -349,267 +390,190 @@ export function findAirport(ident: string): Airport | undefined {
   return AIRPORTS.find((a) => a.ident === ident);
 }
 
-// ───────────────────────────── generated route data ─────────────────────────────
 
-/** Fixes of the current route (fictional waypoints + the original example VORs). */
-let fixes: Fix[] = [];
+// ───────────────────────────── procedures ─────────────────────────────
+
+/** Departures, arrivals and approaches by airport: the real ones, plus generated examples. */
 export const SIDS: Record<string, Sid[]> = {};
+export const STARS: Record<string, Star[]> = {};
 export const APPROACHES: Record<string, Approach[]> = {};
-/** Example airways: fictional, for teaching VIA/TO entry only. */
+/** Example airways (generated, only without the real database): name → fix idents. */
 export const AIRWAYS: Record<string, string[]> = {};
+/** Fixes of the generated example data. */
+let generated: Fix[] = [];
 
-export interface RouteInfo {
-  origin: Airport;
-  dest: Airport;
-  depRwy: Runway;
-  arrRwy: Runway;
-  /** Index of the departure runway in the origin's runway list (CDU DEPART page order). */
-  depRwyIndex: number;
-  sid: Sid;
-  airway: string;
-  /** Airway fixes, from the SID's last fix to the approach transition fix. */
-  awyFixes: string[];
-  iaf: string;
-  iafAlt: number;
-  cf: string;
-  cfAlt: number;
-  ff: string;
-  ffAlt: number;
-  approach: Approach;
-  ils: { ident: string; freq: string; course: number };
-  cruiseAlt: number;
-  /** Plan distance along the route (NM). */
-  distanceNm: number;
-  /** Great-circle distance (NM). */
-  directNm: number;
-  handmade: boolean;
-}
+const legOf = (l: NavLeg): ProcLeg => l;
+const VECTORS: Transition = { name: 'VECTORS', legs: [] };
 
-let current: RouteInfo | null = null;
-let currentKey = '';
-
-/** Deterministic pseudo-random generator from a string seed. */
-function rng(seed: string) {
-  let h = 2166136261;
-  for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-  return () => {
-    h += 0x6d2b79f5;
-    let t = h;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-const CONS = 'BDFGKLMNPRSTVZ';
-const VOW = 'AEIOU';
-function makeNamer(seed: string) {
-  const r = rng(seed);
-  const used = new Set<string>(AIRPORTS.map((a) => a.ident));
-  const pick = (s: string) => s[Math.floor(r() * s.length)];
-  return () => {
-    for (;;) {
-      const n = pick(CONS) + pick(VOW) + pick(CONS) + pick(VOW) + pick(CONS);
-      if (!used.has(n)) {
-        used.add(n);
-        return n;
-      }
-    }
-  };
-}
-
-const round100 = (v: number) => Math.round(v / 100) * 100;
-const ILS_FREQS = ['108.10', '108.30', '108.50', '108.70', '108.90', '109.10', '109.30', '109.50', '109.70', '109.90', '110.10', '110.50', '110.70', '110.90', '111.10', '111.50', '111.70', '111.90'];
-
-/** Runway whose heading is closest to a course. */
-export function bestRunway(ap: Airport, course: number): Runway {
-  const diff = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
-  return [...ap.runways].sort((a, b) => diff(a.hdg, course) - diff(b.hdg, course))[0];
-}
-
-export interface RouteRequest {
-  origin: string;
-  dest: string;
-  depRwy?: string;
-  arrRwy?: string;
-  cruiseAlt: number;
-}
-
-/** Highest sensible cruise altitude for a trip (room to climb at ~380 ft/NM and descend at ~318 ft/NM). */
-export function maxCruiseFor(distNm: number, ceiling: number): number {
-  const fit = Math.floor(((distNm - 20) / (1 / 380 + 1 / 318)) / 1000) * 1000;
-  return Math.max(6000, Math.min(ceiling, fit));
-}
-
-/**
- * (Re)builds the route database for a flight and returns its description. Idempotent for the same
- * request. Everything except the airports is generated (fictional).
- */
-export function setRoute(req: RouteRequest): RouteInfo {
-  const key = JSON.stringify(req);
-  if (current && key === currentKey) return current;
-  const origin = findAirport(req.origin) ?? findAirport('KJFK')!;
-  const dest = findAirport(req.dest) ?? findAirport('KBOS')!;
-  const directNm = distanceNm(origin, dest);
-  const course = bearingDeg(origin, dest);
-  const depRwy = origin.runways.find((r) => r.id === req.depRwy) ?? bestRunway(origin, course);
-  const arrRwy = dest.runways.find((r) => r.id === req.arrRwy) ?? bestRunway(dest, bearingDeg(origin, dest));
-
-  fixes = [];
-  for (const k of Object.keys(SIDS)) delete SIDS[k];
-  for (const k of Object.keys(APPROACHES)) delete APPROACHES[k];
-  for (const k of Object.keys(AIRWAYS)) delete AIRWAYS[k];
-  for (const ap of AIRPORTS) for (const r of ap.runways) delete r.ils;
-
-  const handmade = origin.ident === 'KJFK' && dest.ident === 'KBOS' && depRwy.id === '04L' && arrRwy.id === '04R';
-  const elev = dest.elevFt;
-  let info: RouteInfo;
-  if (handmade) {
-    fixes.push(
-      { ident: 'MERIT', lat: 41.3817, lon: -73.1372, kind: 'wpt' },
-      { ident: 'HFD', lat: 41.6408, lon: -72.5478, kind: 'vor', name: 'HARTFORD' },
-      { ident: 'PUT', lat: 41.9571, lon: -71.8442, kind: 'vor', name: 'PUTNAM' },
-      { ident: 'BOS', lat: 42.3574, lon: -70.9895, kind: 'vor', name: 'BOSTON' },
-      { ident: 'CCC', lat: 40.9293, lon: -72.7986, kind: 'vor', name: 'CALVERTON' },
-      // Fictional approach fixes on the KBOS RW04R final approach course (example data).
-      { ident: 'CF04R', lat: 42.2063, lon: -71.1606, kind: 'wpt' },
-      { ident: 'FF04R', lat: 42.273, lon: -71.0995, kind: 'wpt' },
-    );
-    const sid: Sid = {
-      name: 'TRNG1',
-      runways: origin.runways.map((r) => r.id),
-      legs: [{ ident: 'CCC', alt: { ft: 5000, kind: 'A' } }, { ident: 'MERIT', alt: { ft: 10000, kind: 'A' } }],
-    };
-    SIDS.KJFK = [sid];
-    AIRWAYS.EX1 = ['MERIT', 'HFD', 'PUT'];
-    const ils = { ident: 'IBOS', freq: '110.30', course: 35 };
-    arrRwy.ils = ils;
-    const approach: Approach = {
-      name: 'ILS 04R',
-      runway: '04R',
-      transitions: [
-        { name: 'VECTORS', legs: [] },
-        { name: 'PUT', legs: [{ ident: 'PUT', alt: { ft: 11000, kind: 'A' } }] },
-      ],
-      legs: [
-        { ident: 'CF04R', alt: { ft: 3000, kind: 'A' }, spd: 200 },
-        { ident: 'FF04R', alt: { ft: 1900, kind: '@' } },
-        { ident: 'RW04R', alt: { ft: 65, kind: '@' } },
-      ],
-    };
-    APPROACHES.KBOS = [approach, { name: 'RNAV 22L', runway: '22L', transitions: [{ name: 'VECTORS', legs: [] }], legs: [{ ident: 'RW22L', alt: { ft: 70, kind: '@' } }] }];
-    info = {
-      origin, dest, depRwy, arrRwy, depRwyIndex: 0, sid, airway: 'EX1', awyFixes: ['MERIT', 'HFD', 'PUT'],
-      iaf: 'PUT', iafAlt: 11000, cf: 'CF04R', cfAlt: 3000, ff: 'FF04R', ffAlt: 1900, approach, ils,
-      cruiseAlt: req.cruiseAlt, distanceNm: 0, directNm, handmade,
-    };
-  } else {
-    const name = makeNamer(`${origin.ident}-${dest.ident}-${depRwy.id}-${arrRwy.id}`);
-    const r = rng(`${origin.ident}/${dest.ident}`);
-    const wpt = (p: { lat: number; lon: number }, ident = name()): string => {
-      fixes.push({ ident, lat: p.lat, lon: p.lon, kind: 'wpt' });
-      return ident;
-    };
-    // Approach geometry: CF 12 NM and FF 6 NM out on the extended centreline.
-    const inbound = arrRwy.hdg;
-    const cfP = movePoint(arrRwy, inbound + 180, 12);
-    const ffP = movePoint(arrRwy, inbound + 180, 6);
-    const cf = wpt(cfP, `CF${arrRwy.id}`);
-    const ff = wpt(ffP, `FF${arrRwy.id}`);
-    const cfAlt = round100(elev + 3000);
-    const ffAlt = round100(elev + 1900);
-    // Departure: straight out to 12 NM, then a turn toward the destination, ending ~35 NM out.
-    const short = Math.min(1, directNm / 160);
-    const d1 = movePoint(depRwy, depRwy.hdg, 12 * Math.max(0.6, short));
-    const sidEndP = movePoint(d1, bearingDeg(d1, dest), 22 * Math.max(0.5, short));
-    const s1 = name();
-    fixes.push({ ident: s1, lat: d1.lat, lon: d1.lon, kind: 'wpt' });
-    const sidEnd = wpt(sidEndP);
-    const sid: Sid = {
-      name: `${s1.slice(0, 4)}${1 + Math.floor(r() * 8)}`,
-      runways: origin.runways.map((x) => x.id),
-      legs: [
-        { ident: s1, alt: { ft: round100(origin.elevFt + 5000), kind: 'A' } },
-        { ident: sidEnd, alt: { ft: Math.max(10000, round100(origin.elevFt + 7000)), kind: 'A' } },
-      ],
-    };
-    SIDS[origin.ident] = [sid];
-    // Approach transition fix ~25 NM before CF, toward the origin side.
-    const iafP = movePoint(cfP, bearingDeg(cfP, sidEndP), 25);
-    const iaf = wpt(iafP);
-    const iafAlt = Math.ceil((cfAlt + 7000) / 1000) * 1000;
-    // Airway: evenly spaced fixes between the SID end and the transition fix.
-    const legNm = distanceNm(sidEndP, iafP);
-    const n = Math.max(1, Math.min(6, Math.round(legNm / 180)));
-    const awy = [sidEnd];
-    for (let i = 1; i <= n; i++) awy.push(wpt(interpolate(sidEndP, iafP, i / (n + 1))));
-    awy.push(iaf);
-    const airway = `EX${1 + Math.floor(r() * 9)}`;
-    AIRWAYS[airway] = awy;
-    const ils = {
-      ident: `I${dest.ident.slice(1, 4)}`,
-      freq: ILS_FREQS[Math.floor(r() * ILS_FREQS.length)],
-      course: arrRwy.hdg,
-    };
-    arrRwy.ils = ils;
-    const approach: Approach = {
-      name: `ILS ${arrRwy.id}`,
-      runway: arrRwy.id,
-      transitions: [
-        { name: 'VECTORS', legs: [] },
-        { name: iaf, legs: [{ ident: iaf, alt: { ft: iafAlt, kind: 'A' } }] },
-      ],
-      legs: [
-        { ident: cf, alt: { ft: cfAlt, kind: 'A' }, spd: 200 },
-        { ident: ff, alt: { ft: ffAlt, kind: '@' } },
-        { ident: `RW${arrRwy.id}`, alt: { ft: round100(arrRwy.elevFt + 50), kind: '@' } },
-      ],
-    };
-    const other = dest.runways.find((x) => x.id !== arrRwy.id && Math.abs(((x.hdg - arrRwy.hdg + 540) % 360) - 180) > 20);
-    APPROACHES[dest.ident] = [approach];
-    if (other)
-      APPROACHES[dest.ident].push({
-        name: `RNAV ${other.id}`,
-        runway: other.id,
-        transitions: [{ name: 'VECTORS', legs: [] }],
-        legs: [{ ident: `RW${other.id}`, alt: { ft: round100(other.elevFt + 50), kind: '@' } }],
-      });
-    info = {
-      origin, dest, depRwy, arrRwy, depRwyIndex: origin.runways.indexOf(depRwy), sid, airway, awyFixes: awy,
-      iaf, iafAlt, cf, cfAlt, ff, ffAlt, approach, ils, cruiseAlt: req.cruiseAlt, distanceNm: 0, directNm, handmade,
-    };
+let applied = false;
+/** Puts the real database into the airports and procedure lists (once, after loadNavData()). */
+export function applyNavData() {
+  if (applied || !navDataLoaded()) return;
+  applied = true;
+  epoch++;
+  for (const ap of AIRPORTS) {
+    const n = NAV_AIRPORTS[ap.ident];
+    if (!n) continue;
+    ap.lat = n.lat;
+    ap.lon = n.lon;
+    ap.elevFt = n.elevFt;
+    ap.magvar = n.magvar;
+    ap.runways = n.runways.map((r) => ({ ...r, ...(r.ils ? { ils: { ...r.ils } } : {}) }));
+    SIDS[ap.ident] = n.sids.map((s) => ({ name: s.name, runways: s.runways, rwy: s.rwy, legs: s.common.map(legOf), transitions: s.trans, ...(s.vectors ? { vectors: true } : {}) }));
+    STARS[ap.ident] = n.stars.map((s) => ({ name: s.name, runways: s.runways, transitions: s.trans, legs: s.common.map(legOf), rwy: s.rwy }));
+    APPROACHES[ap.ident] = n.approaches.map((a) => ({ name: a.name, type: a.type, runway: a.runway, transitions: [VECTORS, ...a.trans], legs: a.legs.map(legOf) }));
   }
-  info.depRwyIndex = origin.runways.indexOf(depRwy);
-  // Route distance: runway → SID → airway → transition → approach.
-  const pts = [depRwy, ...info.sid.legs.map((l) => findFix(l.ident)!), ...info.awyFixes.slice(1).map((i) => findFix(i)!), findFix(info.cf)!, findFix(info.ff)!, arrRwy];
-  let d = 0;
-  for (let i = 1; i < pts.length; i++) d += distanceNm(pts[i - 1], pts[i]);
-  info.distanceNm = d;
-  current = info;
-  currentKey = key;
-  return info;
 }
 
-export function currentRoute(): RouteInfo {
-  return current ?? setRoute({ origin: 'KJFK', dest: 'KBOS', depRwy: '04L', arrRwy: '04R', cruiseAlt: 24000 });
+/** Whether an airport has the real database's procedures. */
+/** Changes whenever the procedures or generated fixes change (caches of plan legs key on it). */
+let epoch = 0;
+export const navEpoch = () => epoch;
+export const bumpNavEpoch = () => void epoch++;
+
+/** The nav database's name for the STATUS pages. */
+export const navSourceText = () => (applied && navSource ? 'MSFS 2020 NAVDATA' : 'TRAINER EXAMPLE');
+/** The corner label of the map displays. */
+export const navDataLabel = () => (applied && navSource ? 'MSFS 2020 NAV DATA' : 'EXAMPLE NAV DATA');
+
+export const hasRealData = (ident: string) => applied && !!NAV_AIRPORTS[ident];
+
+/** Removes the generated examples of the last route (procedures, airways, fixes, ILS). */
+export function clearGenerated() {
+  epoch++;
+  generated = [];
+  for (const k of Object.keys(SIDS)) {
+    SIDS[k] = SIDS[k].filter((s) => !s.example);
+    if (!SIDS[k].length && !hasRealData(k)) delete SIDS[k];
+  }
+  for (const k of Object.keys(APPROACHES)) {
+    APPROACHES[k] = APPROACHES[k].filter((a) => !a.example);
+    if (!APPROACHES[k].length && !hasRealData(k)) delete APPROACHES[k];
+  }
+  for (const k of Object.keys(AIRWAYS)) delete AIRWAYS[k];
+  for (const ap of AIRPORTS) for (const r of ap.runways) if (r.ils && (r.ils as { example?: boolean }).example) delete r.ils;
 }
 
-/** Any fix, airport or "RWxxx" of a given airport. */
-export function findFix(ident: string, airportCtx?: string[]): Fix | undefined {
-  const ap = findAirport(ident);
-  if (ap) return ap;
-  const f = fixes.find((x) => x.ident === ident);
-  if (f) return f;
+export function addGeneratedFix(f: Fix) {
+  epoch++;
+  generated.push(f);
+}
+
+/** Fixes of the generated example data (for the map). */
+export function routeFixes(): readonly Fix[] {
+  return generated;
+}
+
+// ───────────────────────────── fix lookup ─────────────────────────────
+
+/** Runway end `RWxxx` of one of the airports. */
+function runwayFix(ident: string, airports: string[]): Fix | undefined {
   const m = /^RW(\d\d[LRC]?)$/.exec(ident);
-  if (m)
-    for (const icao of airportCtx ?? AIRPORTS.map((a) => a.ident)) {
-      const rw = findAirport(icao)?.runways.find((r) => r.id === m[1]);
-      if (rw) return { ident, lat: rw.lat, lon: rw.lon, kind: 'rwy' };
-    }
+  if (!m) return undefined;
+  for (const icao of airports) {
+    const rw = findAirport(icao)?.runways.find((r) => r.id === m[1]);
+    if (rw) return { ident, lat: rw.lat, lon: rw.lon, kind: 'rwy' };
+  }
   return undefined;
 }
 
-/** Fixes of the current route (for the map). */
-export function routeFixes(): readonly Fix[] {
-  return fixes;
+/**
+ * Every fix with this ident: the airport, a runway end of the context airports, their terminal-area
+ * fixes, generated example fixes, then every waypoint / VOR / NDB / airport in the world.
+ */
+export function findFixes(ident: string, airportCtx?: string[]): Fix[] {
+  const out: Fix[] = [];
+  const ap = findAirport(ident);
+  if (ap) out.push(ap);
+  const ctx = airportCtx ?? AIRPORTS.map((a) => a.ident);
+  const rw = runwayFix(ident, ctx);
+  if (rw) return [rw];
+  if (applied)
+    for (const icao of airportCtx ?? [])
+      for (const [id, lat, lon] of NAV_AIRPORTS[icao]?.fixes ?? []) if (id === ident) out.push({ ident, lat, lon, kind: 'wpt' });
+  for (const f of generated) if (f.ident === ident) out.push(f);
+  for (const f of lookupGlobal(ident)) {
+    if (f.kind === 'airport' && ap) continue;
+    out.push({ ident: f.ident, lat: f.lat, lon: f.lon, kind: f.kind, region: f.region, freq: f.freq });
+  }
+  return out;
+}
+
+/**
+ * The fix with this ident: the nearest to `near` when there are several, else the first (airport,
+ * runway, terminal fix, …).
+ */
+export function findFix(ident: string, airportCtx?: string[], near?: { lat: number; lon: number }): Fix | undefined {
+  const all = findFixes(ident, airportCtx);
+  if (all.length < 2 || !near) return all[0];
+  return all.reduce((a, b) => (distanceNm(a, near) <= distanceNm(b, near) ? a : b));
+}
+
+// ───────────────────────────── airways ─────────────────────────────
+
+/** Is this an airway (real, or a generated example)? */
+export const isAirway = (name: string) => !!AIRWAYS[name] || airwayExists(name);
+
+/**
+ * The fixes along an airway from `from` (excluded) to the fix `to` (included), or null when the airway
+ * does not join them. Real airways may be flown either way.
+ */
+export function airwaySegment(name: string, from: { ident: string; lat: number; lon: number }, to: string): Fix[] | null {
+  const ex = AIRWAYS[name];
+  if (ex) {
+    const i = ex.indexOf(from.ident);
+    const j = ex.indexOf(to);
+    if (i < 0 || j <= i) return null;
+    const out = ex.slice(i + 1, j + 1).map((id) => findFix(id));
+    return out.every(Boolean) ? (out as Fix[]) : null;
+  }
+  const chains = airwayChains(name);
+  if (!chains.length) return null;
+  // The airway's graph (its chains can branch or come in pieces).
+  const adj = new Map<number, number[]>();
+  const link = (a: number, b: number) => {
+    const l = adj.get(a);
+    if (l) l.push(b);
+    else adj.set(a, [b]);
+  };
+  for (const c of chains) for (let k = 1; k < c.fixes.length; k++) link(c.fixes[k - 1], c.fixes[k]), link(c.fixes[k], c.fixes[k - 1]);
+  // Start: the airway's fix of that name nearest to `from` (within 3 NM).
+  let start = -1;
+  let best = 3;
+  for (const i of adj.keys()) {
+    const f = fixAt(i);
+    if (f.ident !== from.ident) continue;
+    const d = distanceNm(f, from);
+    if (d <= best) (best = d), (start = i);
+  }
+  if (start < 0) return null;
+  const prev = new Map<number, number>([[start, -1]]);
+  const queue = [start];
+  let goal = -1;
+  while (queue.length) {
+    const i = queue.shift()!;
+    if (i !== start && fixAt(i).ident === to) {
+      goal = i;
+      break;
+    }
+    for (const j of adj.get(i) ?? []) if (!prev.has(j)) prev.set(j, i), queue.push(j);
+  }
+  if (goal < 0) return null;
+  const path: Fix[] = [];
+  for (let i = goal; i !== start; i = prev.get(i)!) {
+    const f = fixAt(i);
+    path.unshift({ ident: f.ident, lat: f.lat, lon: f.lon, kind: f.kind, region: f.region });
+  }
+  return path;
+}
+
+/** Does the airway pass the fix `at`? */
+export function airwayHas(name: string, at: { ident: string; lat: number; lon: number }): boolean {
+  const ex = AIRWAYS[name];
+  if (ex) return ex.includes(at.ident);
+  for (const c of airwayChains(name)) for (const i of c.fixes) {
+    const f = fixAt(i);
+    if (f.ident === at.ident && distanceNm(f, at) < 3) return true;
+  }
+  return false;
 }

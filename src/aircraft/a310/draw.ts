@@ -6,7 +6,7 @@
  * MCDU use the Airbus family drawing (../airbus/draw.ts, ../../displays/cdu.ts).
  * Square displays are drawn in a 768 × 768 virtual space and scaled to the canvas.
  */
-import { currentRoute } from '../../sim/navdb';
+import { currentRoute } from '../../sim/route';
 import { ilsGeometry, type SimState } from '../../sim/sim';
 import { leverOf } from '../../sim/state';
 import { mcduOf } from '../airbus/mcdu';

@@ -45,7 +45,10 @@ const SECTIONS = new Set([
   't', 'fmsWork', 'fmsMod', 'legs', 'vr', 'v2', 'vapp', 'powered', 'running', 'taxi',
 ]);
 /** Stand-in for a route template variable: LSK names ("…Lower" → "l2"), else typeable text. */
-const expand = (v) => v.replace(/\{([A-Za-z0-9]+)\}/g, (_, name) => (name.endsWith('Lower') ? 'l2' : name.endsWith('Lsk') ? 'L2' : 'X'));
+const expand = (v) =>
+  v.replace(/\{([A-Za-z0-9]+)\}/g, (_, name) => (name.endsWith('Lower') ? 'l2' : name.endsWith('Lsk') || name.endsWith('Keys') ? 'L2' : name.endsWith('Target') ? 'cdu.l2' : 'X'));
+/** Step groups ({ "steps": [ … ] }, with "each" / "when") in place of their steps. */
+const flatSteps = (steps) => (steps ?? []).flatMap((s) => (Array.isArray(s.steps) ? flatSteps(s.steps) : [s]));
 let grand = { controls: 0, procedures: 0, steps: 0 };
 
 const usedFamilyControls = new Set();
@@ -86,7 +89,7 @@ for (const [key, proc] of Object.entries(resolved.procedures)) {
   if (orders.has(proc.order)) bad(`${f}: order ${proc.order} also used by ${orders.get(proc.order)}`);
   orders.set(proc.order, f);
   const kinds = { click: 0, check: 0, cdu: 0 };
-  for (const s of proc.steps ?? []) {
+  for (const s of flatSteps(proc.steps)) {
     if (!s.id) bad(`${f}: a step has no id`);
     kinds[s.kind ?? 'click']++;
     for (const t of [...(s.targets ?? []), ...(s.frame ?? [])].map(expand)) if (!controls[t]) bad(`${f}: step "${s.id}" targets unknown control "${t}"`);
@@ -101,8 +104,8 @@ for (const [key, proc] of Object.entries(resolved.procedures)) {
     for (const p of [...Object.keys(s.expect ?? {}), ...Object.keys(s.set ?? {})])
       if (!SECTIONS.has(p.split('.')[0])) bad(`${f}: step "${s.id}" uses unknown state path "${p}"`);
   }
-  total += proc.steps.length;
-  if (!quiet) console.log(`✓ ${f.padEnd(26)} ${String(proc.steps.length).padStart(2)} steps (click ${kinds.click}, check ${kinds.check}, cdu ${kinds.cdu})`);
+  total += flatSteps(proc.steps).length;
+  if (!quiet) console.log(`✓ ${f.padEnd(26)} ${String(flatSteps(proc.steps).length).padStart(2)} steps (click ${kinds.click}, check ${kinds.check}, cdu ${kinds.cdu})`);
 }
 console.log(`${aircraft}: ${Object.keys(controls).length} controls, ${orders.size} procedures, ${total} steps.`);
 grand = { controls: grand.controls + Object.keys(controls).length, procedures: grand.procedures + orders.size, steps: grand.steps + total };

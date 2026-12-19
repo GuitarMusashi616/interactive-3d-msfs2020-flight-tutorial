@@ -22,14 +22,14 @@
     {
       "id": "appr",
       "title": "APPR pushbutton",
-      "instruction": "Press APPR on the FCU: LOC and G/S armed (blue) on the FMA.",
+      "instruction": "You are now on the intercept heading towards the final approach course, in front of the runway: press APPR on the FCU. LOC and G/S arm (blue) on the FMA.",
       "targets": [
         "fcu.appr"
       ],
       "expect": {
         "fgc.appr": true
       },
-      "why": "APPR arms the localizer (left / right) and the glideslope (up / down). The aircraft captures each one when it reaches it."
+      "why": "APPR arms the localizer (left / right) and the glideslope (up / down). The aircraft captures each one when it reaches it. When to press it: only on the last leg towards the runway, once the aircraft is heading to cut the final approach course (the ILS course line on the ND) in front of the runway, within about 45° of the runway direction and some 10–20 NM out, below the glideslope. This lesson starts you on exactly such an intercept heading. Armed earlier (still on the arrival, or flying the wrong way), the autopilot may grab the beam at a bad angle or too close in and the approach is lost. On a route with turns still to fly, stay in NAV until the last turn onto the final, then press it."
     },
     {
       "id": "flaps1",

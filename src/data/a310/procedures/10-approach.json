@@ -10,11 +10,11 @@
       },
       "appr": {
         "title": "LAND pushbutton",
-        "instruction": "Press LAND on the FCU: LAND and G/S armed on the EADI.",
+        "instruction": "You are now on the intercept heading towards the final approach course, in front of the runway: press LAND on the FCU. LAND and G/S arm on the EADI.",
         "targets": [
           "fcu.land"
         ],
-        "why": "LAND arms both the localizer and the glideslope, and lets the autopilots fly the approach down to the runway."
+        "why": "LAND arms both the localizer and the glideslope, and lets the autopilots fly the approach down to the runway. When to press it: only on the last leg towards the runway, once the aircraft is heading to cut the final approach course (the ILS course line on the HSI / ND) in front of the runway, within about 45° of the runway direction and some 10–20 NM out, below the glideslope. This lesson starts you on exactly such an intercept heading. Armed earlier (still on the arrival, or flying the wrong way), the autopilot may grab the beam at a bad angle or too close in and the approach is lost. On a route with turns still to fly, stay in NAV until the last turn onto the final, then press it."
       },
       "flaps1": {
         "title": "Slats / flaps 15/0 now (before the localizer)",

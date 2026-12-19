@@ -1,0 +1,105 @@
+{
+  "id": "landing",
+  "title": "Landing",
+  "phase": "Arrival",
+  "order": 11,
+  "start": "final",
+  "summary": "Autopilot off at minimums, power to idle, touchdown and stop.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general TBM 930 practice; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, speeds, torques and all numbers are illustrative examples. Use the in-sim checklist and the TBM 930 Pilot's Operating Handbook as the reference.",
+  "steps": [
+    {
+      "id": "stable",
+      "title": "Stable approach",
+      "kind": "check",
+      "instruction": "On the localizer and the glideslope, at VAPP, gear down, flaps LDG.",
+      "frame": [
+        "display.pfd1",
+        "display.mfd1"
+      ],
+      "why": "If not stable by 500 ft, go around."
+    },
+    {
+      "id": "mins",
+      "title": "Minimums",
+      "kind": "check",
+      "instruction": "At the minimums: runway in sight?",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "flight.agl": {
+          "max": 250
+        }
+      },
+      "set": {
+        "flight.lat": "{minsLat}",
+        "flight.lon": "{minsLon}",
+        "flight.alt": "{minsAlt}"
+      },
+      "why": "Continue only with the runway in sight."
+    },
+    {
+      "id": "disc",
+      "title": "Autopilot off",
+      "instruction": "Press the AP / TRIM DISC button on the control wheel.",
+      "targets": [
+        "ap.ap_disc"
+      ],
+      "expect": {
+        "fgc.ap": false
+      },
+      "why": "Hand-fly the last part of the approach."
+    },
+    {
+      "id": "idle",
+      "title": "Power to FLT IDLE",
+      "instruction": "Bring the power lever back to FLT IDLE over the threshold.",
+      "targets": [
+        "throttle_l"
+      ],
+      "expect": {
+        "levers.0": 3
+      },
+      "why": "The speed comes back for the flare."
+    },
+    {
+      "id": "touch",
+      "title": "Touchdown",
+      "kind": "check",
+      "instruction": "Flare and touch down on the main wheels.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "view": "outside",
+      "expect": {
+        "flight.onGround": true
+      },
+      "set": {
+        "flight.alt": "{arrElev}",
+        "flight.vs": 0,
+        "flight.ias": 80
+      },
+      "why": "Hold the nose wheel off, then lower it gently."
+    },
+    {
+      "id": "stop",
+      "title": "Slow down",
+      "kind": "check",
+      "instruction": "Brake gently and slow to taxi speed.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "fly": true,
+      "view": "outside",
+      "expect": {
+        "flight.ias": {
+          "max": 40
+        }
+      },
+      "set": {
+        "flight.ias": 30
+      },
+      "why": "Leave the runway at a safe speed."
+    }
+  ]
+}

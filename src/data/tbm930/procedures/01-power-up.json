@@ -1,0 +1,86 @@
+{
+  "id": "power-up",
+  "title": "Cold & dark → power up",
+  "phase": "Preflight",
+  "order": 1,
+  "start": "gate",
+  "summary": "Bring a cold-and-dark TBM 930 to life: crash lever, battery, first lights.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general TBM 930 practice; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, speeds, torques and all numbers are illustrative examples. Use the in-sim checklist and the TBM 930 Pilot's Operating Handbook as the reference.",
+  "steps": [
+    {
+      "id": "brake",
+      "title": "Parking brake set",
+      "instruction": "Make sure the parking brake is set (handle pulled).",
+      "targets": [
+        "parking_brake"
+      ],
+      "expect": {
+        "parkBrake": true
+      },
+      "detail": "In this scenario it is already set: the step checks itself off. Click the handle to confirm it sooner.",
+      "why": "The brakes must hold the aircraft before anything is powered or started."
+    },
+    {
+      "id": "crash",
+      "title": "Crash lever UP",
+      "instruction": "Raise the red crash lever on the overhead panel.",
+      "targets": [
+        "elec.crash_bar"
+      ],
+      "expect": {
+        "sys.srcElec.crashBar": true
+      },
+      "why": "Down, the crash lever cuts every electrical source; nothing can be switched on until it is up."
+    },
+    {
+      "id": "source",
+      "title": "SOURCE to BATT",
+      "instruction": "Turn the SOURCE selector to BATT.",
+      "targets": [
+        "elec.source"
+      ],
+      "expect": {
+        "sys.srcElec.source": 1
+      },
+      "detail": "With a ground power unit at the stand you would select GPU instead, to save the battery for the start.",
+      "why": "Connects the battery to the main bus: the displays and the touch controllers wake up."
+    },
+    {
+      "id": "screens",
+      "title": "Displays waking up",
+      "kind": "check",
+      "instruction": "Check that the standby instruments, the PFD and the MFD come on.",
+      "frame": [
+        "display.stby",
+        "display.pfd1",
+        "display.mfd1"
+      ],
+      "why": "Confirms the bus is powered and gives you attitude and altitude before anything else."
+    },
+    {
+      "id": "nav",
+      "title": "NAV lights on",
+      "instruction": "Turn the NAV (position) lights on.",
+      "targets": [
+        "lights.nav"
+      ],
+      "expect": {
+        "lights.nav": true
+      },
+      "why": "Position lights show other traffic and ground crew that the aircraft is powered."
+    },
+    {
+      "id": "all_on",
+      "title": "All screens on",
+      "kind": "check",
+      "instruction": "Check: both PFDs, the MFD and the touch controllers are showing data.",
+      "frame": [
+        "display.pfd1",
+        "display.mfd1",
+        "display.pfd2",
+        "cdu.screen"
+      ],
+      "why": "If a screen stays dark, a switch is still off: fix it before programming the flight plan."
+    }
+  ]
+}

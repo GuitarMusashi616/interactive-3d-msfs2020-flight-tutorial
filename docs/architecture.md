@@ -104,10 +104,13 @@ modules.
   - `unit.ts`: scratchpad and page helpers, `pressFms` / `renderFms` / `initialFms`
   - `types.ts`: `FmsState`, `CDU_KEYS`, the `FmsFrontEnd` interface
 - **Front ends** implement `FmsFrontEnd`: `key` (their section of `FmsState`), `init`, `press`,
-  `render`, `keyboard`, the pop-out `pad`, and `scratchBox`. There are two today:
+  `render`, `keyboard`, the pop-out `pad`, and `scratchBox`. There are three today:
   - `cj4/cdu.ts` (`WT_CDU`, section `fms.wt`)
   - `airbus/mcdu.ts` (`AIRBUS_MCDU`, section `fms.mcdu`), used by the A320 and the A380. The A380's MFD
     is a different *view* of the same MCDU (`a380/mfd.ts`), not a separate front end.
+  - `tbm930/gtc.ts` (`GTC`, section `fms.gtc`): the G3000 touch controller. Its touch buttons are the
+    line-select keys L1–R6 and its keypad the usual key names; `tbm930/layout.ts` places them on the
+    screen, and the cockpit lays invisible `GEN_GTC_*` click boxes over them (`addParts`).
 - `profile.fms.kind` and `fms.startPage` stay in the profile, because the placeholder state needs them
   before the aircraft's code has loaded.
 
@@ -232,7 +235,7 @@ transcoded in workers (BC7 on desktop, ASTC / ETC2 on phones), and meshopt is de
 - **What `check-controls` enforces** (it runs in `npm test`):
   - overlays resolve (known family, base and step ids), and no overlay entry merely repeats its base
   - every family control is used by some aircraft, and every family base is extended by some aircraft
-  - every control's `nodes` exist in `assets-local/<id>/node-names.txt`
+  - every control's `nodes` exist in `assets-local/<id>/node-names.txt` (click boxes a cockpit's `addParts` generates are named `GEN_*` and exempt)
   - step targets and frames are known controls; CDU steps have valid key tokens and an `expect`
   - `expect` / `set` paths start with a known state section; procedure `order` values are unique
   - the two code rules above (id checks, static imports)

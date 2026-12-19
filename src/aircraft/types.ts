@@ -20,12 +20,15 @@ export interface AircraftProfile {
   /** Folder under /assets-local/. */
   assets: string;
   /** Systems family: which panels and display styles it uses (its system modules are in its sim.ts). */
-  family: 'citation' | 'airbus';
+  family: 'citation' | 'airbus' | 'turboprop';
   /** Name of the flight-management keyboard unit. */
-  cduName: 'CDU' | 'MCDU' | 'MFD';
+  cduName: 'CDU' | 'MCDU' | 'MFD' | 'GTC';
   fms: {
-    /** Page logic and keyboard: the Working Title CDU or the Airbus MCDU (the A380 MFD shares it); the front end itself is the definition's `fms`. */
-    kind: 'wt' | 'airbus';
+    /**
+     * Page logic and keyboard: the Working Title CDU, the Airbus MCDU (the A380 MFD shares it) or the
+     * Garmin touch controller (GTC); the front end itself is the definition's `fms`.
+     */
+    kind: 'wt' | 'airbus' | 'gtc';
     /** The page shown at power-up. */
     startPage: string;
     /** A DIRECT TO engages NAV by itself (otherwise the pilot presses NAV). */
@@ -64,7 +67,7 @@ export interface AircraftProfile {
   /** The yoke / sidestick can be hidden. */
   hideableYokes: boolean;
   /** Number of engines. */
-  engines: 2 | 4;
+  engines: 1 | 2 | 4;
   /**
    * The thrust lever (index into `s.levers`) of each engine. The A380's four thrust levers move in
    * pairs, so it has two levers: [0, 0, 1, 1].

@@ -1,0 +1,295 @@
+{
+  "id": "fms-setup",
+  "title": "Flight plan setup (GTC)",
+  "phase": "Preflight",
+  "order": 2,
+  "summary": "Program the {origin}→{dest} flight plan, weight and fuel and the takeoff speed bugs on the G3000 touch controller.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general TBM 930 practice; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, speeds, torques and all numbers are illustrative examples. Use the in-sim checklist and the TBM 930 Pilot's Operating Handbook as the reference.",
+  "steps": [
+    {
+      "id": "home",
+      "title": "MFD HOME",
+      "kind": "cdu",
+      "instruction": "Touch HOME on the touch controller.",
+      "targets": [
+        "cdu.home"
+      ],
+      "keys": [
+        "HOME"
+      ],
+      "expect": {
+        "fms.page": "HOME"
+      },
+      "why": "Every task on the GTC starts from the MFD home page."
+    },
+    {
+      "id": "fpln",
+      "title": "FLIGHT PLAN",
+      "kind": "cdu",
+      "instruction": "Touch FLIGHT PLAN.",
+      "targets": [
+        "cdu.l1"
+      ],
+      "keys": [
+        "L1"
+      ],
+      "expect": {
+        "fms.page": "FPLN"
+      },
+      "why": "The active flight plan page: origin, destination, departure, route and cruise altitude."
+    },
+    {
+      "id": "origin",
+      "title": "Origin",
+      "kind": "cdu",
+      "instruction": "Type {origin} on the keypad, then touch the ORIGIN button.",
+      "targets": [
+        "cdu.l1"
+      ],
+      "keys": [
+        "{origin}",
+        "L1"
+      ],
+      "expect": {
+        "fms.act.origin": "{origin}"
+      },
+      "why": "On the GTC you type first, then touch the field it goes in (or touch the field, type, and press ENTER)."
+    },
+    {
+      "id": "dest",
+      "title": "Destination",
+      "kind": "cdu",
+      "instruction": "Type {dest}, then touch DESTINATION.",
+      "targets": [
+        "cdu.r1"
+      ],
+      "keys": [
+        "{dest}",
+        "R1"
+      ],
+      "expect": {
+        "fms.act.dest": "{dest}"
+      },
+      "why": "Changes on the GTC are active at once: there is no EXEC key."
+    },
+    {
+      "id": "dep",
+      "title": "DEPARTURE",
+      "kind": "cdu",
+      "instruction": "Touch DEPARTURE.",
+      "targets": [
+        "cdu.l2"
+      ],
+      "keys": [
+        "L2"
+      ],
+      "expect": {
+        "fms.page": "DEPART"
+      },
+      "why": "Opens the departure page of {origin}: runways on the right, departures on the left."
+    },
+    {
+      "id": "rwy",
+      "title": "Runway {depRwy}",
+      "kind": "cdu",
+      "instruction": "Touch RW{depRwy} in the runway column.",
+      "targets": [
+        "cdu.{depRwyLskLower}"
+      ],
+      "keys": [
+        "{depRwyLsk}"
+      ],
+      "expect": {
+        "fms.act.depRwy": "{depRwy}"
+      },
+      "why": "The runway sets the start of the flight plan and the departure procedures that go with it."
+    },
+    {
+      "id": "sid",
+      "title": "Departure {sid}",
+      "kind": "cdu",
+      "instruction": "Touch {sid} in the departure column.",
+      "targets": [
+        "cdu.{gtcSidLskLower}"
+      ],
+      "keys": [
+        "{gtcSidLsk}"
+      ],
+      "expect": {
+        "fms.act.sid": "{sid}"
+      },
+      "why": "Loads the published departure into the flight plan."
+    },
+    {
+      "id": "back",
+      "title": "Back to the flight plan",
+      "kind": "cdu",
+      "instruction": "Touch BACK.",
+      "targets": [
+        "cdu.back"
+      ],
+      "keys": [
+        "BACK"
+      ],
+      "expect": {
+        "fms.page": "FPLN"
+      },
+      "why": "BACK returns to the page you came from."
+    },
+    {
+      "id": "via",
+      "title": "Airway {airway}",
+      "kind": "cdu",
+      "instruction": "Type {airway}, then touch LOAD AIRWAY.",
+      "targets": [
+        "cdu.l3"
+      ],
+      "keys": [
+        "{airway}",
+        "L3"
+      ],
+      "expect": {
+        "fms.act.route.0.via": "{airway}"
+      },
+      "why": "The airway must contain the last waypoint of the departure ({sidEnd})."
+    },
+    {
+      "id": "to",
+      "title": "Exit {iaf}",
+      "kind": "cdu",
+      "instruction": "Type {iaf}, then touch the EXIT button beside the airway.",
+      "targets": [
+        "cdu.r3"
+      ],
+      "keys": [
+        "{iaf}",
+        "R3"
+      ],
+      "expect": {
+        "fms.act.route.0.to": "{iaf}"
+      },
+      "why": "The airway is flown from {sidEnd} to its exit, {iaf}: the start of the approach."
+    },
+    {
+      "id": "crz",
+      "title": "Cruise altitude",
+      "kind": "cdu",
+      "instruction": "Type {crzFl}, then touch CRUISE ALT.",
+      "targets": [
+        "cdu.r6"
+      ],
+      "keys": [
+        "{crzFl}",
+        "R6"
+      ],
+      "expect": {
+        "fms.crzAlt": "{crzAlt}"
+      },
+      "why": "The cruise altitude lets the G3000 plan the climb and the descent path."
+    },
+    {
+      "id": "wf",
+      "title": "WEIGHT AND FUEL",
+      "kind": "cdu",
+      "instruction": "Touch HOME, then WEIGHT AND FUEL.",
+      "targets": [
+        "cdu.home",
+        "cdu.l3"
+      ],
+      "keys": [
+        "HOME",
+        "L3"
+      ],
+      "expect": {
+        "fms.page": "WF"
+      },
+      "why": "Weights give the example speed bugs and the landing weight."
+    },
+    {
+      "id": "pax",
+      "title": "Pilot and passengers",
+      "kind": "cdu",
+      "instruction": "Type 400, then touch PILOT & PASSENGERS.",
+      "targets": [
+        "cdu.l2"
+      ],
+      "keys": [
+        "400",
+        "L2"
+      ],
+      "expect": {
+        "fms.gtc.pax": 400
+      },
+      "why": "Example: the pilot and two passengers, 400 lb."
+    },
+    {
+      "id": "cargo",
+      "title": "Cargo",
+      "kind": "cdu",
+      "instruction": "Type 50, then touch CARGO.",
+      "targets": [
+        "cdu.l3"
+      ],
+      "keys": [
+        "50",
+        "L3"
+      ],
+      "expect": {
+        "fms.gtc.cargo": 50
+      },
+      "why": "Example: 50 lb of bags."
+    },
+    {
+      "id": "sync",
+      "title": "FOB SYNC",
+      "kind": "cdu",
+      "instruction": "Touch FOB SYNC.",
+      "targets": [
+        "cdu.r5"
+      ],
+      "keys": [
+        "R5"
+      ],
+      "expect": {
+        "fms.gtc.fobSync": true
+      },
+      "why": "Takes the fuel on board from the fuel gauges: the gross weight is now complete."
+    },
+    {
+      "id": "bugs",
+      "title": "SPEED BUGS",
+      "kind": "cdu",
+      "instruction": "Touch HOME, PFD HOME, then SPEED BUGS.",
+      "targets": [
+        "cdu.home",
+        "cdu.r3",
+        "cdu.l1"
+      ],
+      "keys": [
+        "HOME",
+        "R3",
+        "L1"
+      ],
+      "expect": {
+        "fms.page": "SPDBUG"
+      },
+      "why": "Speed bugs mark VR, VX and VY on the PFD airspeed tape."
+    },
+    {
+      "id": "tobugs",
+      "title": "Takeoff bugs on",
+      "kind": "cdu",
+      "instruction": "Touch TAKEOFF BUGS.",
+      "targets": [
+        "cdu.l5"
+      ],
+      "keys": [
+        "L5"
+      ],
+      "expect": {
+        "fms.gtc.toBugs": true
+      },
+      "why": "The takeoff speeds now show on the PFD for the takeoff."
+    }
+  ]
+}

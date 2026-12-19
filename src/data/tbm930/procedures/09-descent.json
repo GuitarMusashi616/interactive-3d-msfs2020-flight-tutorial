@@ -1,0 +1,96 @@
+{
+  "id": "descent",
+  "title": "VNAV descent",
+  "phase": "Arrival",
+  "order": 9,
+  "start": "descent",
+  "summary": "Descend on the VNAV path to {iaf}.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general TBM 930 practice; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, speeds, torques and all numbers are illustrative examples. Use the in-sim checklist and the TBM 930 Pilot's Operating Handbook as the reference.",
+  "steps": [
+    {
+      "id": "alt",
+      "title": "Altitude {cfAlt} ft",
+      "instruction": "Set the ALT SEL knob down to {cfAlt} ft.",
+      "targets": [
+        "ap.alt_knob"
+      ],
+      "expect": {
+        "fgc.altSel": "{cfAlt}"
+      },
+      "why": "The approach altitude: VNAV descends on the path but never below the selected altitude."
+    },
+    {
+      "id": "vnav",
+      "title": "VNAV on",
+      "instruction": "Press VNV.",
+      "targets": [
+        "ap.vnav"
+      ],
+      "expect": {
+        "fgc.vnav": true
+      },
+      "why": "Arms the vertical path computed from the flight plan constraints."
+    },
+    {
+      "id": "vpath",
+      "title": "Top of descent",
+      "kind": "check",
+      "instruction": "At the top of descent the PFD shows VPTH and the aircraft descends.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fgc.vert": "VPTH"
+      },
+      "set": {
+        "flight.lat": "{todLat}",
+        "flight.lon": "{todLon}",
+        "fms.activeLeg": "{todLeg}"
+      },
+      "why": "The G3000 follows the path down to the {iaf} constraint."
+    },
+    {
+      "id": "power",
+      "title": "Power back",
+      "instruction": "Bring the power lever back to FLT IDLE.",
+      "targets": [
+        "throttle_l"
+      ],
+      "expect": {
+        "levers.0": 3
+      },
+      "why": "Without an autothrottle you control the speed with the power: keep below the 266 kt limit in the descent."
+    },
+    {
+      "id": "speed",
+      "title": "Watch the speed",
+      "kind": "check",
+      "instruction": "Keep the speed below 250 kt under 10,000 ft.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "why": "Speed limit below 10,000 ft."
+    },
+    {
+      "id": "valt",
+      "title": "Level at {iafAltText}",
+      "kind": "check",
+      "instruction": "The autopilot levels off for the {iaf} constraint.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fgc.vert": "ALT",
+        "flight.alt": {
+          "max": "{iafAltMax}"
+        }
+      },
+      "set": {
+        "flight.alt": "{iafAlt}",
+        "fgc.holdAlt": "{iafAlt}",
+        "flight.vs": 0
+      },
+      "why": "Ready for the approach."
+    }
+  ]
+}

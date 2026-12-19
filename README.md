@@ -1,9 +1,10 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# Interactive 3D flight tutorial: CJ4, A320neo and A380 cockpit trainer
+# Interactive 3D flight tutorial: CJ4, A320neo, A380 and TBM 930 cockpit trainer
 
-A 3D cockpit rehearsal trainer for three aircraft: the
-**Cessna Citation CJ4**, the **Airbus A320neo V2 (iniBuilds)** and the **Airbus A380X (FlyByWire)**. It renders the real virtual cockpit
+A 3D cockpit rehearsal trainer for four aircraft: the
+**Cessna Citation CJ4**, the **Airbus A320neo V2 (iniBuilds)**, the **Airbus A380X (FlyByWire)** and the **Daher TBM 930**
+(Garmin G3000, single-engine turboprop). It renders the real virtual cockpit
 from local aircraft models, then walks you through a whole flight step by step, between any two airports
 you pick. It highlights each control, explains how to operate it, checks that you click the right one,
 and plays synthesized cockpit sounds.
@@ -30,7 +31,7 @@ Ctrl+C.
 - To try a branch: `git switch <branch>` before `npm install`.
 - To use it from a phone on the same network: `npm run dev -- --host`, then open the "Network" address it prints.
 - Faster start-up, without the development tools: `npm run build`, then `npm run preview` (<http://localhost:4173>).
-- "No plane found"? Check that `assets-local/cj4/meta.json`, `assets-local/a320/meta.json` and `assets-local/a380/meta.json` exist; `git checkout -- assets-local`
+- "No plane found"? Check that `assets-local/<id>/meta.json` exists for `cj4`, `a320`, `a380` and `tbm930`; `git checkout -- assets-local`
   brings them back.
 
 ## Live version (GitHub Pages)
@@ -70,7 +71,7 @@ Options for the asset step:
 
 ```bash
 npm run setup-assets -- --source "/path/to/flight-simulator"
-npm run setup-assets -- --aircraft a320                    # one aircraft only (cj4 | a320 | a380 | all)
+npm run setup-assets -- --aircraft a320                    # one aircraft only (cj4 | a320 | a380 | tbm930 | all)
 npm run setup-assets -- --lod 1                            # lighter cockpit model (LOD00 is the default)
 npm run setup-assets -- --ext-lod 1                        # exterior LOD (CJ4 and A380 default 00, A320 default 02)
 npm run setup-assets -- --texture-sets 1k,2k               # texture sets to build (default 1k,2k,4k)
@@ -82,7 +83,9 @@ An aircraft that is not installed is skipped. The A320 needs the base `microsoft
 the iniBuilds V2 update (`microsoft-aircraft-a320neo-enhanced`) is used on top of it when present. The A380 is the
 FlyByWire community package (`flybywire-aircraft-a380-842`, in `Community` or `Updates/Community`). Its cockpit and
 exterior are big: their `.bin` files are split into parts under 64 MB, and normals are stored compactly, so every file
-stays well below GitHub's 100 MB limit.
+stays well below GitHub's 100 MB limit. The TBM 930 is the Asobo package (`asobo-aircraft-tbm930`), with the Working
+Title G3000 update (`workingtitle-aircraft-tbm930-enhanced`) layered on top; its pilot eye point allows for the
+`reference_datum_position` of its `flight_model.cfg`.
 
 Other scripts:
 
@@ -110,14 +113,14 @@ Other scripts:
 The **☰** button (or the route link under the panel title) opens the setup menu. It also opens by itself
 on the first visit.
 
-- **Aircraft**: CJ4, A320neo or A380. A card is greyed out until `setup-assets` has converted that aircraft.
+- **Aircraft**: CJ4, A320neo, A380 or TBM 930. A card is greyed out until `setup-assets` has converted that aircraft.
 - **From / To**: 22 built-in airports (KJFK, KBOS, KLAX, KSFO, KORD, KATL, KDEN, KSEA, KMIA, CYYZ, EGLL, LFPG,
   EHAM, EDDF, LEMD, and in Alaska PANC Anchorage, PAFA Fairbanks, PAJN Juneau, PAKT Ketchikan, PABE Bethel,
   PAOM Nome, PABR Utqiagvik), with a departure and an arrival runway each ("Auto" picks the one best aligned with
   the route). The route must be at least 100 NM and within the aircraft's range (CJ4 2,000 NM,
-  A320 3,400 NM, A380 8,000 NM).
+  A320 3,400 NM, A380 8,000 NM, TBM 930 1,700 NM).
 - **Cruise level**: from 6,000 ft up to what the route length allows (at most FL450 for the CJ4, FL390 for
-  the A320 and FL430 for the A380).
+  the A320, FL430 for the A380 and FL300 for the TBM 930).
 - **Sound**: see [Sound](#sound).
 
 **Start flight** reloads the cockpit and restarts the lessons for the new aircraft and route. Your choice is
@@ -176,6 +179,19 @@ The A380 follows the same Airbus flow, with its differences:
 | 10 | ILS approach | AUTO BRK selector to LO |
 | 11 | Landing | reversers on the inner engines only |
 | 12 | After landing & shutdown | four ENG MASTER switches, then APU and all four batteries off (cold & dark) |
+
+The TBM 930 has its own twelve lessons, in the same order (cold & dark through shutdown), written for a single
+PT6A-66D and the G3000:
+
+| # | Procedure | TBM 930 |
+|---|---|---|
+| 1 | Cold & dark → power up | crash lever up, SOURCE to BATT, NAV lights |
+| 2 | Flight plan setup (GTC) | on the touch controller: origin, destination, runway and departure, airway and exit, cruise altitude, weight and fuel, takeoff speed bugs |
+| 3 | Engine start | FUEL SEL AUTO, AUX BP ON, STARTER, power lever to LO IDLE at 13 % Ng, HI IDLE, GENERATOR MAIN |
+| 4 | Before taxi & taxi | pitot heat, flaps TO, AP / TRIMS, FD, power lever to FLT IDLE |
+| 5–9 | Before takeoff … VNAV descent | the CJ4 flow with the GMC 710 autopilot panel: FLC speed on the UP / DN wheel, power by hand (no autothrottle), approach, landing bugs and minimums on the GTC |
+| 10 | ILS approach | NAV1 tuned on the GTC, NAV SRC softkey to LOC1, APR, flaps TO / LDG |
+| 11–12 | Landing, shutdown | power lever to FLT IDLE, then CUT OFF; AUX BP, GENERATOR, SOURCE off and the crash lever down |
 
 Picking a procedure (or a step in the list) **fast-forwards** the aircraft: every earlier step is applied
 in order from cold & dark, then the procedure's start position is set. So the FMS route, V-speeds,
@@ -395,6 +411,12 @@ four engines on the E/WD and the SD ENG / ELEC / BLEED pages. The captain's **MF
 of MFD tabs; the real MFD is a cursor screen driven by the KCCU trackball, so here its six field rows on each side are
 click areas over the screen. Typing goes through the **KCCU** keys on the pedestal (or the pop-out and the keyboard).
 
+TBM 930 (G3000): the pilot's **PFD** (attitude, speed and altitude tapes with the speed bugs, HSI, autopilot modes),
+the **MFD** with the engine strip (torque, ITT, Ng, Np, fuel flow, oil, fuel, CAS messages) beside the moving map, the
+two standby instruments, and the **GTC** touch controller: the touch buttons and a keypad drawn on its screen, with
+invisible click areas over them. As on the real unit an entry is typed on the keypad and then a button is touched
+(or the button first, then ENTER), and flight plan changes are active at once (no EXEC).
+
 [`src/sim/sim.ts`](src/sim/sim.ts), with each aircraft's model ([`cj4/sim.ts`](src/aircraft/cj4/sim.ts), and
 [`airbus/sim.ts`](src/aircraft/airbus/sim.ts) with the [A320](src/aircraft/a320/sim.ts) and [A380](src/aircraft/a380/sim.ts)
 settings), is a small state model. CJ4: electrics, lights, engines (start sequence,
@@ -413,6 +435,12 @@ slats, spoilers, reversers and the engine fans move, and the lights glow.
 
 A380: the A320 model with four engines (the thrust levers move in pairs: 1 + 2 and 3 + 4), four batteries, the
 AUTO BRK selector (DISARM / BTV / LO / 2 / 3 / HI) with RTO, and its own weights, V-speeds, climb and fuel burn.
+
+TBM 930 ([`tbm930/sim.ts`](src/aircraft/tbm930/sim.ts)): crash lever, SOURCE (OFF / BATT / GPU) and GENERATOR selectors;
+a PT6A with starter, ignition, AUX BP, fuel selector and the single power lever (CUT OFF / LO IDLE / HI IDLE in the
+start gate with the propeller feathered, then FLT IDLE / CRZ / MAX), where an engine's `n1` is its torque and `n2` its Ng;
+flaps UP / TO / LDG, gear, the GMC 710 autopilot (with LVL) and EXAMPLE speed bugs from the weight. In the exterior
+the propeller turns at Np.
 
 **Climb performance**: the A320 climbs at about 2,100 ft/min at 10,000 ft, 1,400 at FL240 and 750 at FL345, and half of
 that while it accelerates. (It used to climb at a constant 2,300 ft/min.) Cruise levels allow for this.
@@ -485,8 +513,8 @@ The app checks for `assets-local/<aircraft>/meta.json` to know which aircraft ar
 
 Vite serves `assets-local/` at `/assets-local/` in dev and preview.
 
-**What is committed.** The models and the 1k and 2k texture sets are in the repository (about 7 + 36 + 44 MB of 1k
-and 21 + 86 + 143 MB of 2k textures for the CJ4, A320 and A380); `tex-4k/` is in `.gitignore` and built locally with
+**What is committed.** The models and the 1k and 2k texture sets are in the repository (about 7 + 36 + 44 + 9 MB of 1k
+and 21 + 86 + 143 + 22 MB of 2k textures for the CJ4, A320, A380 and TBM 930); `tex-4k/` is in `.gitignore` and built locally with
 `npm run setup-assets` (it would add several hundred MB to every clone). The hosted build publishes only the
 committed sets (`HOSTED_TEXTURE_SETS` in `vite.config.ts`).
 

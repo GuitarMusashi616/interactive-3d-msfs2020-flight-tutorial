@@ -1,0 +1,178 @@
+{
+  "id": "cruise",
+  "title": "Cruise & arrival setup",
+  "phase": "Enroute",
+  "order": 8,
+  "start": "cruise",
+  "summary": "Cruise power, then the approach, landing bugs and minimums on the touch controller.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general TBM 930 practice; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, speeds, torques and all numbers are illustrative examples. Use the in-sim checklist and the TBM 930 Pilot's Operating Handbook as the reference.",
+  "steps": [
+    {
+      "id": "level",
+      "title": "Level at cruise",
+      "kind": "check",
+      "instruction": "The autopilot levels off at {crzText}.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fgc.vert": "ALT"
+      },
+      "set": {
+        "flight.alt": "{crzAlt}",
+        "fgc.holdAlt": "{crzAlt}",
+        "flight.vs": 0
+      },
+      "why": "Cruise altitude captured."
+    },
+    {
+      "id": "crz",
+      "title": "Cruise power",
+      "instruction": "Bring the power lever back to CRZ.",
+      "targets": [
+        "throttle_l"
+      ],
+      "expect": {
+        "levers.0": 4
+      },
+      "why": "Example cruise torque: keep the ITT and torque within their limits as the speed builds."
+    },
+    {
+      "id": "proc",
+      "title": "PROC",
+      "kind": "cdu",
+      "instruction": "Touch HOME, then PROC.",
+      "targets": [
+        "cdu.home",
+        "cdu.r1"
+      ],
+      "keys": [
+        "HOME",
+        "R1"
+      ],
+      "expect": {
+        "fms.page": "PROC"
+      },
+      "why": "The procedures page: departure, arrival and approach."
+    },
+    {
+      "id": "app",
+      "title": "APPROACH",
+      "kind": "cdu",
+      "instruction": "Touch APPROACH.",
+      "targets": [
+        "cdu.l3"
+      ],
+      "keys": [
+        "L3"
+      ],
+      "expect": {
+        "fms.page": "ARRIVE"
+      },
+      "why": "The approaches into {dest}."
+    },
+    {
+      "id": "ils",
+      "title": "{appr}",
+      "kind": "cdu",
+      "instruction": "Touch {appr}.",
+      "targets": [
+        "cdu.{gtcApprLskLower}"
+      ],
+      "keys": [
+        "{gtcApprLsk}"
+      ],
+      "expect": {
+        "fms.act.approach": "{appr}"
+      },
+      "why": "Loads the approach into the flight plan."
+    },
+    {
+      "id": "trans",
+      "title": "Transition {iaf}",
+      "kind": "cdu",
+      "instruction": "Touch the {iaf} transition.",
+      "targets": [
+        "cdu.{gtcTransLskLower}"
+      ],
+      "keys": [
+        "{gtcTransLsk}"
+      ],
+      "expect": {
+        "fms.act.appTrans": "{iaf}"
+      },
+      "why": "The approach starts at {iaf}, the end of the airway."
+    },
+    {
+      "id": "bugs",
+      "title": "SPEED BUGS",
+      "kind": "cdu",
+      "instruction": "Touch HOME, PFD HOME, then SPEED BUGS.",
+      "targets": [
+        "cdu.home",
+        "cdu.r3",
+        "cdu.l1"
+      ],
+      "keys": [
+        "HOME",
+        "R3",
+        "L1"
+      ],
+      "expect": {
+        "fms.page": "SPDBUG"
+      },
+      "why": "The landing bugs give VREF and VAPP for the landing weight."
+    },
+    {
+      "id": "appbugs",
+      "title": "Landing bugs on",
+      "kind": "cdu",
+      "instruction": "Touch LANDING BUGS.",
+      "targets": [
+        "cdu.r5"
+      ],
+      "keys": [
+        "R5"
+      ],
+      "expect": {
+        "fms.gtc.appBugs": true
+      },
+      "why": "VAPP is the target speed on final."
+    },
+    {
+      "id": "mins",
+      "title": "MINIMUMS",
+      "kind": "cdu",
+      "instruction": "Touch BACK, then MINIMUMS.",
+      "targets": [
+        "cdu.back",
+        "cdu.r1"
+      ],
+      "keys": [
+        "BACK",
+        "R1"
+      ],
+      "expect": {
+        "fms.page": "MINS"
+      },
+      "why": "The decision altitude of the approach shows on the altimeter."
+    },
+    {
+      "id": "baro",
+      "title": "BARO minimums",
+      "kind": "cdu",
+      "instruction": "Type {gtcMins}, then touch BARO.",
+      "targets": [
+        "cdu.l1"
+      ],
+      "keys": [
+        "{gtcMins}",
+        "L1"
+      ],
+      "expect": {
+        "fms.gtc.minimums": "{gtcMins}"
+      },
+      "why": "Example decision altitude: 200 ft above the runway."
+    }
+  ]
+}

@@ -7,6 +7,7 @@
 import type { AircraftId } from '../aircraft/ids';
 import type { WtFms } from '../aircraft/cj4/cdu';
 import type { McduFms } from '../aircraft/airbus/mcdu';
+import type { GtcFms } from '../aircraft/tbm930/gtc';
 
 export interface AltConstraint {
   ft: number;
@@ -44,6 +45,7 @@ export interface Leg {
 export interface FmsSections {
   wt?: WtFms;
   mcdu?: McduFms;
+  gtc?: GtcFms;
 }
 
 export interface FmsState extends FmsSections {
@@ -89,6 +91,8 @@ export const CDU_KEYS = [
   'CLR', 'DIV', 'DOT', 'SP', 'PLUSMINUS', 'MFDADV', 'MFDDATA', 'DSPLMENU', 'BRTDIM',
   // Airbus MCDU
   'INIT', 'PROG', 'DATA', 'RADNAV', 'FUELPRED', 'SECFPLN', 'ATCCOMM', 'MENU', 'AIRPORT', 'UP', 'DOWN', 'OVFY',
+  // Garmin touch controller (GTC): on-screen ENTER / BACK / HOME, and the PFD mode key
+  'ENT', 'BACK', 'HOME', 'PFDHOME',
 ] as const;
 export type CduKey = (typeof CDU_KEYS)[number];
 

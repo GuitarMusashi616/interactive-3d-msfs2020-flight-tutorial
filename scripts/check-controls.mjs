@@ -37,6 +37,7 @@ const CDU_KEYS = new Set([
   'IDX', 'FPLN', 'LEGS', 'DEPARR', 'PERF', 'DIR', 'TUN', 'PREV', 'NEXT', 'EXEC', 'MSG',
   'CLR', 'DIV', 'DOT', 'SP', 'PLUSMINUS', 'MFDADV', 'MFDDATA', 'DSPLMENU', 'BRTDIM',
   'INIT', 'PROG', 'DATA', 'RADNAV', 'FUELPRED', 'SECFPLN', 'ATCCOMM', 'MENU', 'AIRPORT', 'UP', 'DOWN', 'OVFY',
+  'ENT', 'BACK', 'HOME', 'PFDHOME',
 ]);
 const SECTIONS = new Set([
   'sys', 'lights', 'eng', 'levers', 'flaps', 'gear', 'parkBrake', 'speedbrake', 'pitot', 'trim', 'fgc', 'flight', 'fms', 'yokeHidden',
@@ -68,8 +69,8 @@ const names = fs.existsSync(namesFile) ? new Set(fs.readFileSync(namesFile, 'utf
 if (!names) console.warn(`assets-local/${aircraft}/node-names.txt not found: run \`npm run setup-assets -- --aircraft ${aircraft}\` to check node names.`);
 let cduControls = 0;
 for (const [id, c] of Object.entries(controls)) {
-  // Click boxes the app generates over the A380 MFD (src/aircraft/a380/cockpit.ts) are not model nodes.
-  const missing = names ? c.nodes.filter((n) => !names.has(n) && !/^MFD_CPT_LSK\d_[LR]$/.test(n)) : [];
+  // Click boxes the app generates over a screen (the A380 MFD, `GEN_*` parts of a cockpit's addParts) are not model nodes.
+  const missing = names ? c.nodes.filter((n) => !names.has(n) && !/^MFD_CPT_LSK\d_[LR]$|^GEN_/.test(n)) : [];
   if (missing.length) bad(`${id}: node(s) not in model: ${missing.join(', ')}`);
   else if (id.startsWith('cdu.')) cduControls++;
   else if (!quiet) console.log(`✓ ${id.padEnd(18)} ${c.nodes.join(', ')}`);

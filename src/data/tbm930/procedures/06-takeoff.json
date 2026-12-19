@@ -1,0 +1,142 @@
+{
+  "id": "takeoff",
+  "title": "Takeoff",
+  "phase": "Departure",
+  "order": 6,
+  "start": "runway",
+  "summary": "Full power, rotate at VR, gear and flaps up, yaw damper.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general TBM 930 practice; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, speeds, torques and all numbers are illustrative examples. Use the in-sim checklist and the TBM 930 Pilot's Operating Handbook as the reference.",
+  "steps": [
+    {
+      "id": "power",
+      "title": "Takeoff power",
+      "instruction": "Push the power lever to MAX.",
+      "targets": [
+        "throttle_l"
+      ],
+      "expect": {
+        "levers.0": 5
+      },
+      "why": "Watch the torque reach 100 % and keep straight with the rudder: the propeller pulls the nose left."
+    },
+    {
+      "id": "vr",
+      "title": "Rotate speed",
+      "kind": "check",
+      "instruction": "Wait for VR on the airspeed tape.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "fly": true,
+      "view": "outside",
+      "expect": {
+        "flight.ias": {
+          "min": "vr"
+        }
+      },
+      "set": {
+        "flight.ias": "=vr+1"
+      },
+      "why": "Rotate too early and the aircraft drags its tail; too late wastes runway."
+    },
+    {
+      "id": "rotate",
+      "title": "Rotate",
+      "instruction": "Pull the control wheel back gently to about 8° nose up.",
+      "targets": [
+        "yoke"
+      ],
+      "frame": [
+        "display.pfd1"
+      ],
+      "fly": true,
+      "view": "outside",
+      "expect": {
+        "flight.onGround": false
+      },
+      "set": {
+        "flight.vs": 1500,
+        "flight.alt": "{liftAlt}",
+        "flight.pitch": 8
+      },
+      "why": "Follow the flight director bars into the climb."
+    },
+    {
+      "id": "posrate",
+      "title": "Positive rate",
+      "kind": "check",
+      "instruction": "Check the vertical speed is positive and the altitude rises.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "view": "outside",
+      "expect": {
+        "flight.vs": {
+          "min": 300
+        },
+        "flight.agl": {
+          "min": 50
+        }
+      },
+      "why": "Only then raise the gear."
+    },
+    {
+      "id": "gear",
+      "title": "Gear UP",
+      "instruction": "Move the gear lever UP.",
+      "targets": [
+        "gear_lever"
+      ],
+      "expect": {
+        "gear": "UP"
+      },
+      "why": "Less drag: the climb rate improves."
+    },
+    {
+      "id": "accel",
+      "title": "Flap speed",
+      "kind": "check",
+      "instruction": "Climb through 400 ft above the ground and VX + 15 kt.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "flight.agl": {
+          "min": 400
+        },
+        "flight.ias": {
+          "min": "v2+15"
+        }
+      },
+      "set": {
+        "flight.alt": "{accelAlt}",
+        "flight.ias": "=v2+16"
+      },
+      "why": "Safe height and speed to raise the flaps."
+    },
+    {
+      "id": "flaps",
+      "title": "Flaps UP",
+      "instruction": "Set the flap lever to UP.",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 0
+      },
+      "why": "Clean wing for the climb."
+    },
+    {
+      "id": "yd",
+      "title": "Yaw damper on",
+      "instruction": "Press YD.",
+      "targets": [
+        "ap.yd"
+      ],
+      "expect": {
+        "fgc.yd": true
+      },
+      "why": "Keeps the ball centred in the climb (the propeller's yaw changes with power and speed)."
+    }
+  ]
+}

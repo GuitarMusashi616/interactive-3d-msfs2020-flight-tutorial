@@ -1,0 +1,188 @@
+{
+  "id": "shutdown",
+  "title": "After landing & shutdown",
+  "phase": "After landing",
+  "order": 12,
+  "start": "rollout",
+  "summary": "Clean up, taxi to the stand, shut the engine down and power off.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general TBM 930 practice; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, speeds, torques and all numbers are illustrative examples. Use the in-sim checklist and the TBM 930 Pilot's Operating Handbook as the reference.",
+  "steps": [
+    {
+      "id": "flaps",
+      "title": "Flaps UP",
+      "instruction": "Set the flaps to UP.",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 0
+      },
+      "why": "After-landing flow."
+    },
+    {
+      "id": "strobe",
+      "title": "STROBE off",
+      "instruction": "Turn the STROBE lights off.",
+      "targets": [
+        "strobe_lights"
+      ],
+      "expect": {
+        "lights.strobe": false
+      },
+      "why": "They dazzle others on the ground."
+    },
+    {
+      "id": "taxi_light",
+      "title": "Light to TAXI",
+      "instruction": "Set the landing / taxi light switch back to TAXI.",
+      "targets": [
+        "lights.taxi_ldg"
+      ],
+      "expect": {
+        "lights.landing": false,
+        "lights.taxi": true
+      },
+      "why": "Taxi light only on the ground."
+    },
+    {
+      "id": "inert",
+      "title": "INERT SEP off",
+      "instruction": "Switch the inertial separator off.",
+      "targets": [
+        "ice.inert_sep"
+      ],
+      "expect": {
+        "sys.turboprop.inertSep": false
+      },
+      "why": "Not needed for the taxi in."
+    },
+    {
+      "id": "taxi",
+      "title": "Taxi to the stand",
+      "kind": "check",
+      "instruction": "Taxi to the stand.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "fly": true,
+      "view": "outside",
+      "expect": {
+        "taxi.atStand": true
+      },
+      "set": {
+        "flight.lat": "{standLat}",
+        "flight.lon": "{standLon}",
+        "flight.hdg": "{standHdg}",
+        "flight.ias": 0,
+        "flight.gs": 0
+      },
+      "why": "Follow the taxi line to the parking position."
+    },
+    {
+      "id": "brake",
+      "title": "Parking brake set",
+      "instruction": "Set the parking brake.",
+      "targets": [
+        "parking_brake"
+      ],
+      "expect": {
+        "parkBrake": true
+      },
+      "why": "Holds the aircraft for the shutdown."
+    },
+    {
+      "id": "cutoff",
+      "title": "Power lever to CUT OFF",
+      "instruction": "Bring the power lever back through the start gate to CUT OFF.",
+      "targets": [
+        "throttle_l"
+      ],
+      "expect": {
+        "levers.0": 0
+      },
+      "why": "Cuts the fuel: the engine stops and the propeller feathers."
+    },
+    {
+      "id": "spool",
+      "title": "Engine stops",
+      "kind": "check",
+      "instruction": "Watch Ng and the propeller run down.",
+      "frame": [
+        "display.mfd1"
+      ],
+      "expect": {
+        "eng.0.n2": {
+          "max": 5
+        }
+      },
+      "set": {
+        "eng.0.n2": 0,
+        "eng.0.n1": 0
+      },
+      "why": "Check the ITT stays low as the engine stops."
+    },
+    {
+      "id": "aux_bp",
+      "title": "AUX BP OFF",
+      "instruction": "Set the AUX BP selector to OFF.",
+      "targets": [
+        "fuel.aux_bp"
+      ],
+      "expect": {
+        "sys.turboprop.auxBp": 0
+      },
+      "why": "No fuel pump needed any more."
+    },
+    {
+      "id": "gen",
+      "title": "GENERATOR OFF",
+      "instruction": "Set the GENERATOR selector to OFF.",
+      "targets": [
+        "elec.generator"
+      ],
+      "expect": {
+        "sys.srcElec.gen": 0
+      },
+      "why": "The engine is stopped."
+    },
+    {
+      "id": "lights",
+      "title": "Lights off",
+      "instruction": "Turn the NAV lights and the taxi light off.",
+      "targets": [
+        "lights.nav",
+        "lights.taxi_ldg"
+      ],
+      "match": "all",
+      "expect": {
+        "lights.nav": false,
+        "lights.taxi": false
+      },
+      "why": "Before switching off the battery."
+    },
+    {
+      "id": "source",
+      "title": "SOURCE OFF",
+      "instruction": "Set the SOURCE selector to OFF.",
+      "targets": [
+        "elec.source"
+      ],
+      "expect": {
+        "sys.srcElec.source": 0
+      },
+      "why": "Disconnects the battery: the displays go dark."
+    },
+    {
+      "id": "crash",
+      "title": "Crash lever down",
+      "instruction": "Lower the red crash lever.",
+      "targets": [
+        "elec.crash_bar"
+      ],
+      "expect": {
+        "sys.srcElec.crashBar": false
+      },
+      "why": "Cold and dark: every electrical source is cut."
+    }
+  ]
+}

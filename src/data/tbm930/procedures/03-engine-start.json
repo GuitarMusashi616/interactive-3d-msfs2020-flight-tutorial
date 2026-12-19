@@ -1,0 +1,174 @@
+{
+  "id": "engine-start",
+  "title": "Engine start",
+  "phase": "Engine start",
+  "order": 3,
+  "summary": "Start the PT6A-66D: fuel pump, starter, power lever to LO IDLE at 13 % Ng, then generator.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general TBM 930 practice; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, speeds, torques and all numbers are illustrative examples. Use the in-sim checklist and the TBM 930 Pilot's Operating Handbook as the reference.",
+  "steps": [
+    {
+      "id": "fuel_sel",
+      "title": "FUEL SEL to AUTO",
+      "instruction": "Press FUEL SEL so that it shows AUTO.",
+      "targets": [
+        "fuel.selector"
+      ],
+      "expect": {
+        "sys.turboprop.fuelAuto": true
+      },
+      "why": "In AUTO the system switches between the wing tanks by itself, keeping the fuel balanced."
+    },
+    {
+      "id": "aux_bp",
+      "title": "AUX BP ON",
+      "instruction": "Set the AUX BP selector to ON.",
+      "targets": [
+        "fuel.aux_bp"
+      ],
+      "expect": {
+        "sys.turboprop.auxBp": 2
+      },
+      "why": "The auxiliary boost pump gives the engine fuel pressure for the start."
+    },
+    {
+      "id": "ign",
+      "title": "IGNITION AUTO",
+      "kind": "check",
+      "instruction": "Check the IGNITION selector is on AUTO.",
+      "frame": [
+        "eng.ignition"
+      ],
+      "expect": {
+        "sys.turboprop.ignition": 1
+      },
+      "why": "In AUTO the igniters fire during the start and go off by themselves."
+    },
+    {
+      "id": "cutoff",
+      "title": "Power lever at CUT OFF",
+      "kind": "check",
+      "instruction": "Confirm the power lever is at CUT OFF (in the start gate).",
+      "frame": [
+        "throttle_l"
+      ],
+      "expect": {
+        "levers.0": 0
+      },
+      "why": "Fuel must reach the engine only once the starter has spun it fast enough."
+    },
+    {
+      "id": "strobe",
+      "title": "STROBE on",
+      "instruction": "Turn the STROBE lights on.",
+      "targets": [
+        "strobe_lights"
+      ],
+      "expect": {
+        "lights.strobe": true
+      },
+      "why": "The anti-collision lights warn the ground crew that the propeller is about to turn."
+    },
+    {
+      "id": "starter",
+      "title": "STARTER ON",
+      "instruction": "Switch the STARTER on.",
+      "targets": [
+        "eng.starter"
+      ],
+      "expect": {
+        "eng.0.starting": true
+      },
+      "why": "The starter spins the gas generator (Ng). Watch Ng rise on the MFD engine strip."
+    },
+    {
+      "id": "ng13",
+      "title": "Ng above 13 %",
+      "kind": "check",
+      "instruction": "Wait for Ng to pass 13 %.",
+      "frame": [
+        "display.mfd1"
+      ],
+      "expect": {
+        "eng.0.n2": {
+          "min": 13
+        }
+      },
+      "set": {
+        "eng.0.n2": 14
+      },
+      "why": "Below 13 % Ng the airflow is too weak: fuel then would cause a hot start."
+    },
+    {
+      "id": "lo_idle",
+      "title": "Power lever to LO IDLE",
+      "instruction": "Move the power lever forward one position to LO IDLE.",
+      "targets": [
+        "throttle_l"
+      ],
+      "expect": {
+        "levers.0": 1
+      },
+      "why": "Opens the fuel: with the igniters firing, the engine lights. Watch the ITT rise, and stay below its limit."
+    },
+    {
+      "id": "running",
+      "title": "Engine stabilises",
+      "kind": "check",
+      "instruction": "Watch Ng rise to about 52 %, the STARTER switch drops out by itself and the ITT settles.",
+      "frame": [
+        "display.mfd1"
+      ],
+      "expect": {
+        "eng.0.running": true
+      },
+      "detail": "Use the ⏱ speed selector to go faster.",
+      "why": "About 30 seconds. A hot or hung start would show here first."
+    },
+    {
+      "id": "hi_idle",
+      "title": "Power lever to HI IDLE",
+      "instruction": "Move the power lever to HI IDLE.",
+      "targets": [
+        "throttle_l"
+      ],
+      "expect": {
+        "levers.0": 2
+      },
+      "why": "HI IDLE keeps Ng high enough for the generator and the air conditioning on the ground."
+    },
+    {
+      "id": "gen",
+      "title": "GENERATOR to MAIN",
+      "instruction": "Set the GENERATOR selector to MAIN.",
+      "targets": [
+        "elec.generator"
+      ],
+      "expect": {
+        "sys.srcElec.gen": 1
+      },
+      "why": "The engine's starter-generator now powers the bus and charges the battery."
+    },
+    {
+      "id": "aux_auto",
+      "title": "AUX BP to AUTO",
+      "instruction": "Set the AUX BP selector back to AUTO.",
+      "targets": [
+        "fuel.aux_bp"
+      ],
+      "expect": {
+        "sys.turboprop.auxBp": 1
+      },
+      "why": "In AUTO the pump runs only if the fuel pressure drops."
+    },
+    {
+      "id": "after",
+      "title": "After start",
+      "kind": "check",
+      "instruction": "Check the engine strip: Ng ~ 66 %, ITT stable, oil pressure in the green, no red CAS messages.",
+      "frame": [
+        "display.mfd1"
+      ],
+      "why": "A quick scan of the engine indications catches a problem while you are still parked."
+    }
+  ]
+}

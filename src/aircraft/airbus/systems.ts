@@ -28,8 +28,6 @@ export const AIRBUS_ADIRS: AdirsSettings = {
 };
 
 export const AIRBUS_ND: MapSettings = {
-  label: 'ND',
-  title: 'Navigation display',
   ranges: [10, 20, 40, 80, 160, 320],
   formats: ['LS', 'VOR', 'NAV', 'ARC', 'PLAN'],
   initial: { range: 10, format: 3 },

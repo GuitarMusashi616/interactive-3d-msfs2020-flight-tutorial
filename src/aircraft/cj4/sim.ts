@@ -30,10 +30,8 @@ import {
 
 const overlay = (k: 'airports' | 'data'): ControlAction => ({ click: (s) => void (s.sys.map![k] = !s.sys.map![k]) });
 
-/** The MFD map: RANGE knob (push = automatic) and FRMT button on the display control panel. */
+/** The MFD map: RANGE knob (turn; push the centre = automatic) and FRMT button on the display control panel. */
 export const CJ4_MAP: MapSettings = {
-  label: 'Map',
-  title: 'MFD map',
   ranges: [5, 10, 25, 50, 100, 200, 300],
   formats: ['ARC', 'ROSE', 'PLAN'],
   initial: { range: 0, format: 0 },
@@ -313,6 +311,7 @@ const ACTIONS: Record<string, ControlAction> = {
   'ccp.database': overlay('data'),
   'dcp.radar': { click: () => 'There is no weather in this trainer, so the radar has nothing to show. Use the RANGE knob and FRMT for the map.' },
   'dcp.terrwx': { click: () => 'TERR/WX: terrain and weather are not simulated on the map. Use the RANGE knob and FRMT for the map.' },
+  'dcp.tfc': { click: () => 'TFC: there is no other traffic in this trainer, so the map has none to show. Use the RANGE knob and FRMT for the map.' },
   'dcp.nav': {
     click: (s) => {
       s.fgc.navSource = s.fgc.navSource === 'FMS' ? 'LOC1' : 'FMS';

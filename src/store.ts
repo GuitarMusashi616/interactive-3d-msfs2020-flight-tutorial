@@ -1,14 +1,14 @@
 import { create } from 'zustand';
 import { DATA, loadData, type Procedure, type Step } from './data/schema';
-import { currentAircraft, useConfig } from './config';
+import { currentAircraft, useConfig, type LessonHelp } from './config';
 import { isMobile } from './mobile';
 import { PROFILES } from './aircraft';
 import { CDU_KEYS, type CduKey } from './fms/types';
 import { afterCduKey, applyStep, computeStart } from './sim/flow';
-import { applyPreset, checkExpect, getSimState, RCLICK_CONTROLS, syncRoute, useSim, WHEEL_CONTROLS } from './sim/sim';
+import { applyPreset, checkExpect, getSimState, RCLICK_CONTROLS, syncRoute, useSim, WHEEL_CONTROLS, type SimState } from './sim/sim';
 import { onDepartureRunway } from './sim/flying';
 import { nearestAirport } from './sim/geo';
-import { currentRoute } from './sim/navdb';
+import { currentRoute, distanceNm } from './sim/navdb';
 
 // The route database for the configured route. The lesson data comes with initTrainer() (App), once
 // loadAircraft() has loaded the aircraft's chunks.
@@ -73,7 +73,8 @@ const INTERACTIVE_RE = /(push|knob|lever|switch|button|yoke|wheel)/i;
 const YOKE_TARGETS = new Set(['yoke', 'trim_switch', 'sidestick']);
 const CDU_KEY_SET = new Set<string>(CDU_KEYS);
 const isYokeHider = (id?: string) => id === 'yoke_hider_l' || id === 'yoke_hider_r';
-const isMapControl = (id?: string) => !!id && DATA.controls[id]?.kind === 'map';
+/** Map display controls (`kind: "map"`): they work at any time, whatever the step asks for. */
+export const isMapControl = (id?: string) => !!id && DATA.controls[id]?.kind === 'map';
 const isCduKey = (id?: string) => !!id && id.startsWith('cdu.') && CDU_KEY_SET.has(id.slice(4).toUpperCase());
 
 interface TrainerState {
@@ -215,10 +216,35 @@ function entering(procId: string, i: number, mode: Mode, auto = true) {
   };
 }
 
-function loadSim(procId: string, stepIndex = 0) {
+const FULL_HELP: LessonHelp = { configure: true, teleport: true };
+/** What the trainer may change for you when you jump to a step or lesson in this mode (menu → Lessons). */
+const helpFor = (mode: Mode): LessonHelp => (mode === 'free' ? FULL_HELP : useConfig.getState().help[mode]);
+const fullHelp = (h: LessonHelp) => h.configure && h.teleport;
+
+/**
+ * Mix the current state and the state a step expects: `teleport` takes the target's position (and the
+ * flight controls, centred), `configure` the target's cockpit (switches, engines, autopilot, FMS).
+ */
+function blend(cur: SimState, target: SimState, help: LessonHelp): SimState {
+  const base = help.configure ? target : cur;
+  const pos = help.teleport ? target : cur;
+  return { ...base, flight: pos.flight, taxi: pos.taxi, landing: pos.landing, input: pos.input, manual: pos.manual };
+}
+
+function loadSim(procId: string, stepIndex = 0, help = FULL_HELP) {
   const proc = DATA.procedures.find((p) => p.id === procId);
+  if (!proc) return;
+  const cur = getSimState();
+  const next = help.configure || help.teleport ? blend(cur, computeStart(proc, stepIndex), help) : cur;
   // Hidden yokes are a view preference: they stay hidden across steps and procedures.
-  if (proc) useSim.getState().replace({ ...computeStart(proc, stepIndex), yokeHidden: getSimState().yokeHidden, assist: true });
+  useSim.getState().replace({ ...next, yokeHidden: cur.yokeHidden, assist: true });
+}
+
+/** Practice mode left something as it was: say so once per jump. */
+function helpNote(help: LessonHelp): Feedback | null {
+  if (fullHelp(help)) return null;
+  const kept = !help.configure && !help.teleport ? 'The cockpit and the aircraft stay' : help.configure ? 'The aircraft stays where it is' : 'The switches stay';
+  return { kind: 'info', text: `${kept} as you left them (Menu → Lessons to change this).`, at: Date.now() };
 }
 
 const isThrottle = (id?: string) => id === 'throttle_l' || id === 'throttle_r';
@@ -228,6 +254,8 @@ function canContinue(proc: Procedure): boolean {
   const s = getSimState();
   if (!s.eng.every((e) => e.running)) return false;
   if (proc.start === 'runway') return s.flight.airport === currentRoute().origin.ident && onDepartureRunway(s);
+  // Just took off: keep flying, with the controls where the pilot holds them.
+  if (proc.start === 'climb') return !s.flight.onGround && distanceNm(s.flight, currentRoute().origin) < 30;
   // On the glideslope, or already landed by the autopilot.
   if (proc.start === 'final') return nearestAirport(s.flight.lat, s.flight.lon) === currentRoute().dest && (s.flight.onGround ? s.taxi.arrived : s.fgc.vert === 'GS');
   if (proc.start === 'rollout') return s.flight.onGround && s.taxi.arrived && s.flight.ias < 60 && nearestAirport(s.flight.lat, s.flight.lon) === currentRoute().dest;
@@ -335,8 +363,10 @@ export const useTrainer = create<TrainerState>((set, get) => {
     },
 
     selectProcedure: (id) => {
-      loadSim(id);
-      set((s) => ({ ...(s.mode === 'free' ? { mode: 'learn' as const } : {}), procedureId: id, ...entering(id, 0, s.mode), alreadySet: [], feedback: null, seatRequest: seated(s) }));
+      const mode = get().mode === 'free' ? 'learn' : get().mode;
+      const help = helpFor(mode);
+      loadSim(id, 0, help);
+      set((s) => ({ mode, procedureId: id, ...entering(id, 0, mode), alreadySet: [], feedback: helpNote(help), seatRequest: seated({ ...s, mode }) }));
     },
     setMode: (mode) => {
       const was = get().mode;
@@ -359,13 +389,18 @@ export const useTrainer = create<TrainerState>((set, get) => {
       set((s) => ({ ...entering(s.procedureId, 0, s.mode), alreadySet: [], feedback: null, seatRequest: seated(s), focusRequest: s.mode === 'learn' ? s.focusRequest + 1 : s.focusRequest }));
     },
     goToStep: (i) => {
-      loadSim(get().procedureId, i);
+      const help = helpFor(get().mode);
+      loadSim(get().procedureId, i, help);
       // The user picked this very step: it stays until they move on.
-      set((s) => ({ ...entering(s.procedureId, i, s.mode, false), feedback: null }));
+      set((s) => ({ ...entering(s.procedureId, i, s.mode, false), feedback: helpNote(help) }));
     },
     skip: () => {
       const step = currentStep(get());
-      if (step) useSim.getState().replace(applyStep(getSimState(), step));
+      const help = helpFor(get().mode);
+      if (step && (help.configure || help.teleport)) {
+        const cur = getSimState();
+        useSim.getState().replace(blend(cur, applyStep(cur, step), help));
+      }
       get().advance();
     },
     advance: () => {

@@ -1,8 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { MAX_TIME_SCALE, useSim } from '../sim/sim';
-import { mapRange } from '../systems/map';
-import { settingsOf } from '../systems';
-import { push, turn } from './controlPad';
 
 export const SPEEDS = [1, 2, 4, 8, 16];
 
@@ -76,39 +73,5 @@ export function SpeedControl() {
         </>
       )}
     </span>
-  );
-}
-
-/** The map display's knobs, as buttons: range and format (from the aircraft's map module settings). */
-export function MapControls() {
-  const aircraft = useSim((s) => s.aircraft);
-  const set = settingsOf({ aircraft }, 'map');
-  const range = useSim((s) => mapRange(s));
-  const auto = useSim((s) => !!set?.autoRange && !s.sys.map?.range);
-  const format = useSim((s) => s.sys.map?.format ?? 0);
-  if (!set) return null;
-  const last = set.formats.length - 1;
-  return (
-    <div className="map-controls" role="group" aria-label={set.title}>
-      <span>{set.label}</span>
-      <button onClick={() => turn([set.rangeControl], -1)} title="Closer: shorter range" aria-label="Shorter map range">−</button>
-      <b>{range} NM{auto ? ' auto' : ''}</b>
-      <button onClick={() => turn([set.rangeControl], 1)} title="Further: longer range" aria-label="Longer map range">+</button>
-      <button
-        onClick={() => {
-          if (set.formatCycles) push(set.formatControl);
-          else if (format < last) turn([set.formatControl], 1);
-          else for (let i = 0; i < last; i++) turn([set.formatControl], -1);
-        }}
-        title="Change the map format"
-      >
-        {set.formats[format] ?? ''}
-      </button>
-      {set.autoRange && !auto && (
-        <button onClick={() => push(set.rangeControl)} title="Automatic range: the next waypoint stays on the map">
-          Auto
-        </button>
-      )}
-    </div>
   );
 }

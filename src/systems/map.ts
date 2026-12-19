@@ -6,17 +6,17 @@ import { settingsOf } from './index';
 import type { MapState, SystemModule } from './types';
 
 export interface MapSettings {
-  /** Short name on the map buttons ("Map", "ND") and the group's accessible name. */
-  label: string;
-  title: string;
   ranges: number[];
   formats: readonly string[];
   initial: { range: number; format: number };
-  /** Range 0 = automatic: the next waypoint stays on the map (pushing the range knob selects it). */
+  /**
+   * Range 0 = automatic: the next waypoint stays on the map. Pushing the centre of the range knob (its
+   * `_Push_` node) selects it; clicking / right-clicking the knob itself turns it.
+   */
   autoRange: boolean;
   /** Airport and data overlays (CJ4 MFD). */
   overlays: boolean;
-  /** Range knob: wheel / ± changes the range (and, with `autoRange`, a push selects automatic). */
+  /** Range knob: wheel, click (further) and right-click (closer) change the range. */
   rangeControl: string;
   /** Format control; `cycle` = a button that steps round, else a selector (click on, right-click back). */
   formatControl: string;
@@ -45,9 +45,11 @@ export function movingMap(settings: MapSettings): SystemModule<'map'> {
   const m = (s: S) => s.sys.map!;
   const n = settings.formats.length;
   const actions: Record<string, ControlAction> = {
-    [settings.rangeControl]: settings.autoRange
-      ? { click: (s) => void (m(s).range = 0), wheel: (s, a) => zoomMap(s, a.dir ?? 1) }
-      : { click: (s) => zoomMap(s, 1), rclick: (s) => zoomMap(s, -1), wheel: (s, a) => zoomMap(s, a.dir ?? 1) },
+    [settings.rangeControl]: {
+      click: (s, a) => (settings.autoRange && /_Push_/.test(a.node) ? void (m(s).range = 0) : zoomMap(s, 1)),
+      rclick: (s) => zoomMap(s, -1),
+      wheel: (s, a) => zoomMap(s, a.dir ?? 1),
+    },
     [settings.formatControl]: settings.formatCycles
       ? { click: (s) => void (m(s).format = (m(s).format + 1) % n) }
       : {

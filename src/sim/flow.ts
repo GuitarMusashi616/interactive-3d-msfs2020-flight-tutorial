@@ -63,7 +63,11 @@ export function afterCduKey(step: Step | undefined, at: number, scratch: string,
 /** The state a step leaves behind (used by Skip and when jumping ahead). */
 export function applyStep(s: SimState, step: Step): SimState {
   let next = s;
-  if (step.kind === 'cdu' && step.keys) next = replayCdu(next, parseKeys(step.keys));
+  if (step.kind === 'cdu' && step.keys) {
+    // A skipped entry replaces any partial field still being edited.
+    if (s.fms.mcdu?.mfdEdit) next = replayCdu(next, ['BACK']);
+    next = replayCdu(next, parseKeys(step.keys));
+  }
   return applyPatch(next, step.expect, step.set);
 }
 

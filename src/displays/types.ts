@@ -13,6 +13,7 @@ export type ScreenId =
   | 'cdu2'
   | 'stby'
   | 'stby2'
+  | 'clock'
   | 'fcu'
   | 'baro1'
   | 'baro2'
@@ -26,6 +27,7 @@ export type ScreenId =
 
 /** One aircraft's displays (see src/aircraft/<id>/displays.ts). */
 export interface DisplaySet {
+  cduHit?(s: SimState, u: number, v: number): string | undefined;
   /** Screens that always show the same picture as another one share its canvas and texture. */
   sameAs: Partial<Record<ScreenId, ScreenId>>;
   /** The screen has power (otherwise it is dark). */

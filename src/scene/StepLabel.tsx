@@ -212,7 +212,7 @@ export function StepCallout() {
   const watched = spec.avoid.map((id) => DATA.controls[id].label);
   const title =
     spec.kind === 'cdu'
-      ? 'CDU entry'
+      ? (step.keyHint ? 'MFD entry' : 'CDU entry')
       : spec.kind === 'check'
         ? `Watch: ${watched.length > 2 ? 'the displays' : watched.join(' + ')}`
         : control.label;
@@ -233,8 +233,8 @@ export function StepCallout() {
         <div className="callout-instr">{step.instruction}</div>
         {spec.kind === 'cdu' && step.keys ? (
           <>
-            <div className="callout-keys">{entryHint(step.keys)}</div>
-            <div className="callout-instructions">Click the outlined key, or type on your keyboard.</div>
+            <div className="callout-keys">{step.keyHint ?? entryHint(step.keys)}</div>
+            {!step.keyHint && <div className="callout-instructions">Click the outlined key, or type on your keyboard.</div>}
           </>
         ) : spec.kind !== 'check' ? (
           <div className="callout-instructions">

@@ -5,7 +5,7 @@ import { screenMaterial, type ScreenId } from '../../displays/displays';
 import { knob, remapUvs, uvFrame, type CockpitConfig } from '../../scene/cockpitConfig';
 import type { SimState } from '../../sim/sim';
 import { leverOf } from '../../sim/state';
-import { MFD_LAYOUT, mfdRowH, mfdRowV } from './mfd';
+import { mfdFields } from './mfd';
 import { blankMaterial, ndMode, ndRange, recently, thr } from '../airbus/cockpit';
 import { A380_SCREENS } from './displays';
 import { abSys } from '../airbus/sys';
@@ -19,6 +19,7 @@ const A380_RES: Partial<Record<ScreenId, number>> = {
   ewd: 900,
   sd: 900,
   cdu1: 900,
+  mfd1: 800,
   cdu2: 900,
   stby: 512,
   bat1: 192,
@@ -27,16 +28,15 @@ const A380_RES: Partial<Record<ScreenId, number>> = {
 /** Debug / backlight layers lying exactly on the screens: hidden, or they flicker against them. */
 const A380_HIDDEN_MATS = new Set(['SCREEN_DISPLAY_BACKLIGHT', 'DISPLAY_RAINBOW_01_CHECKED']);
 
-/** The six field rows at each side of the captain's MFD: names of the generated click boxes. */
+/** Lesson shortcuts mapped to the current MFD fields. */
 export const A380_MFD_LSK = ['L', 'R'].flatMap((side) => [1, 2, 3, 4, 5, 6].map((n) => `MFD_CPT_LSK${n}_${side}`));
 
-const lskMaterial = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false });
+const lskMaterial = new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.DoubleSide, transparent: true, opacity: 0, depthWrite: false });
 lskMaterial.name = 'MFD_LSK_HITBOX';
 
-/**
- * Invisible boxes over the field rows of the captain's MFD, so the MCDU-style line select keys of
- * the procedures can be clicked on the screen itself (the real MFD uses the KCCU trackball cursor).
- */
+const updateAnchors = new WeakMap<THREE.Object3D, (s: SimState) => void>();
+
+/** Retain the lesson camera anchors. Actual clicks use the screen UV and the current page. */
 function addMfdKeys(root: THREE.Object3D): string[] {
   const screen = root.getObjectByName('SCREEN_DU_MFDL') as THREE.Mesh | undefined;
   if (!screen?.isMesh) return [];
@@ -51,20 +51,30 @@ function addMfdKeys(root: THREE.Object3D): string[] {
   if (worldN.z > 0) normal = normal.negate();
   const lift = normal.multiplyScalar(0.003);
   const at = (u: number, v: number) => f.o.clone().addScaledVector(f.eu, u).addScaledVector(f.ev, v).add(lift);
-  for (const name of A380_MFD_LSK) {
+  const anchors = A380_MFD_LSK.map((name) => {
     const [, n, side] = /LSK(\d)_([LR])/.exec(name)!;
-    const v = mfdRowV(Number(n));
-    const h = mfdRowH() * 0.92;
-    const [ua, ub] = side === 'L' ? [0, MFD_LAYOUT.edge] : [1 - MFD_LAYOUT.edge, 1];
-    const corners = [at(ua, v - h / 2), at(ub, v - h / 2), at(ub, v + h / 2), at(ua, v + h / 2)];
-    const geo = new THREE.BufferGeometry().setFromPoints(corners);
-    geo.setIndex([0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]);
-    geo.computeVertexNormals();
-    const box = new THREE.Mesh(geo, lskMaterial);
+    const box = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), lskMaterial);
     box.name = name;
-    box.renderOrder = 2;
+    box.visible = false;
+    box.matrixAutoUpdate = false;
+    box.raycast = () => {};
     screen.add(box);
-  }
+    return { box, key: side + n };
+  });
+  let last: SimState['fms'] | undefined;
+  updateAnchors.set(root, (s) => {
+    if (last === s.fms) return;
+    last = s.fms;
+    const fields = mfdFields(s);
+    for (const { box, key } of anchors) {
+      const t = fields.get(key);
+      box.visible = !!t;
+      if (!t) continue;
+      box.matrix.makeBasis(f.eu.clone().multiplyScalar(t.w / 640), f.ev.clone().multiplyScalar(t.h / 800), normal);
+      box.matrix.setPosition(at((t.x + t.w / 2) / 640, (t.y + t.h / 2) / 800));
+      box.updateMatrixWorld(true);
+    }
+  });
   return A380_MFD_LSK;
 }
 
@@ -91,7 +101,8 @@ export const A380_COCKPIT: CockpitConfig = {
     if (id === 'fcu') return screenMaterial(id, 'a380', [2048, 1024]);
     const [aspect] = remapUvs(mesh, true);
     const long = A380_RES[id] ?? 512;
-    const size: [number, number] = aspect >= 1 ? [long, Math.max(32, Math.round(long / aspect))] : [Math.max(32, Math.round(long * aspect)), long];
+    const size: [number, number] =
+      aspect >= 1 ? [long, Math.max(32, Math.round(long / aspect))] : [Math.max(32, Math.round(long * aspect)), long];
     return screenMaterial(id, 'a380', size);
   },
   unlitLegend: (name, mat) => /_SEQ\d$/.test(name) && mat.name === 'A380_PUSHBUTTON_DECAL',
@@ -192,5 +203,7 @@ export const A380_COCKPIT: CockpitConfig = {
     KNOB_EFIS_CS_RANGE: ndRange(s),
   }),
   instant: new Set(['KNOB_FCU_SPEED', 'KNOB_FCU_HDG', 'KNOB_FCU_ALT', 'KNOB_FCU_UPDN', 'KNOB_EFIS_CS_BARO1']),
+  dynamicNodes: A380_MFD_LSK,
+  updateParts: (root, s) => updateAnchors.get(root)?.(s),
   addParts: addMfdKeys,
 };

@@ -5,6 +5,7 @@ import { frontEndOf } from '../fms/unit';
 import { getSimState, power, useSim } from '../sim/sim';
 import { PROFILES } from '../aircraft';
 import { drawCdu } from '../displays/cdu';
+import { definitionOf } from '../aircraft/definitions';
 import { currentStep } from '../store';
 import { entryHint } from '../sim/flow';
 import { useConfig } from '../config';
@@ -32,6 +33,7 @@ export function useCduKeyboard() {
       // Someone who tabbed to a button presses it with Enter / Space.
       if (!t.cduFocused && el?.matches('button:focus-visible') && /^( |Enter)$/.test(e.key)) return;
       if (e.key === 'Escape') {
+        if (getSimState().fms.mcdu?.mfdEdit) t.cduKey('BACK');
         t.setCduFocused(false);
         return;
       }
@@ -57,6 +59,7 @@ export function CduPopout() {
   const ref = useRef<HTMLCanvasElement>(null);
   const aircraft = useSim((s) => s.aircraft);
   const profile = PROFILES[aircraft];
+  const displays = open ? definitionOf(aircraft).displays : undefined;
   const mobile = useMobile();
   const step = useTrainer(currentStep);
   const learn = useTrainer((s) => s.mode === 'learn' || s.hintRevealed);
@@ -84,7 +87,8 @@ export function CduPopout() {
         g.font = '20px sans-serif';
         g.textAlign = 'center';
         g.fillText(`${profile.cduName} unpowered (${profile.fms.unpowered})`, c.width / 2, c.height / 2);
-      } else drawCdu(g, c.width, c.height, s);
+      } else if (displays?.cduHit) displays.draw('cdu1', g, c.width, c.height, s);
+      else drawCdu(g, c.width, c.height, s);
     };
     draw();
     return useSim.subscribe((s, prev) => {
@@ -107,7 +111,7 @@ export function CduPopout() {
             <div>
               <span className="step-no">{stepNo}</span> {touchText(step.instruction)}
             </div>
-            {learn && step.keys && <div className="callout-keys">{entryHint(step.keys)}</div>}
+            {learn && step.keys && <div className="callout-keys">{step.keyHint ?? entryHint(step.keys)}</div>}
           </div>
         ) : mobile ? (
           <span className="cdu-step">{profile.cduName}</span>
@@ -121,11 +125,18 @@ export function CduPopout() {
           ×
         </button>
       </div>
-      <div className="cdu-face">
+      {displays?.cduHit ? (
+        <canvas ref={ref} width={640} height={800} className="mfd-screen" aria-label="FMS multifunction display"
+          onClick={e => {
+            const r = e.currentTarget.getBoundingClientRect();
+            const key = displays.cduHit?.(getSimState(), (e.clientX-r.left)/r.width, (e.clientY-r.top)/r.height);
+            if (key) cduKey(key);
+          }} />
+      ) : <div className="cdu-face">
         <div className="lsk-col">{(['L1', 'L2', 'L3', 'L4', 'L5', 'L6'] as CduKey[]).map((x, i) => k(x, '—', 'lsk', lskPos(i)))}</div>
         <canvas ref={ref} width={620} height={500} className="cdu-screen" />
         <div className="lsk-col">{(['R1', 'R2', 'R3', 'R4', 'R5', 'R6'] as CduKey[]).map((x, i) => k(x, '—', 'lsk', lskPos(i)))}</div>
-      </div>
+      </div>}
       <div className="cdu-keys">
         {pad.fn.map((row, i) => (
           <div className="cdu-row" key={i} style={mobile ? { gridTemplateColumns: `repeat(${row.length}, 1fr)` } : undefined}>

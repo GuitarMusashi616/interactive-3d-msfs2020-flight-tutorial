@@ -38,6 +38,7 @@ export interface CockpitConfig {
    * which then count as model nodes for controls.json. Must be safe to run twice on the same scene.
    */
   addParts?: (root: THREE.Object3D) => string[];
+  updateParts?: (root: THREE.Object3D, s: SimState) => void;
 }
 
 /** The node hidden with yoke `n` (1 = pilot, 2 = copilot). */

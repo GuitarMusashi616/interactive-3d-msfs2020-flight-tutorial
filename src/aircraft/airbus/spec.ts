@@ -58,7 +58,7 @@ export function abWeights(f: FmsState, fuelLb: number, perf: PerfTables) {
   const zfw = ab.zfw;
   const fuelT = (fuelLb * LB) / 1000;
   const trip = tripFuel(perf, f.act);
-  const tow = zfw != null ? zfw + (ab.block ?? fuelT) - perf.taxi! : null;
+  const tow = zfw != null ? zfw + (ab.block ?? fuelT) - (ab.taxiFuel ?? perf.taxi!) : null;
   const gw = zfw != null ? zfw + fuelT : null;
   return { zfw, tow, gw, lw: tow != null ? tow - trip : null, trip };
 }

@@ -1931,3 +1931,21 @@ button.link {
 .fp-step b {
   color: var(--accent);
 }
+
+.mfd-screen {
+  display: block;
+  width: min(100%, 47dvh);
+  height: auto;
+  aspect-ratio: 4 / 5;
+  align-self: center;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M1 1L31 31M1 31L31 1' stroke='yellow'/%3E%3C/svg%3E") 16 16, crosshair;
+}
+.cdu-pop:has(.mfd-screen) {
+  max-height: 96dvh;
+  overflow: auto;
+}
+.cdu-pop:has(.mfd-screen) .cdu-key:not(.next) {
+  background: #161922;
+  color: #e3e3da;
+  border-color: #575966 #101219 #101219 #575966;
+}

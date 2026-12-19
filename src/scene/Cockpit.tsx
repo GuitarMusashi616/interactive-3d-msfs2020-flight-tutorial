@@ -149,7 +149,19 @@ function prepareLamps(root: THREE.Object3D, lamps: CockpitConfig['lamps']) {
 /** The control under the pointer (see pick.ts). */
 function pick(e: ThreeEvent<PointerEvent | MouseEvent | WheelEvent>, touch = false) {
   const r = (e.nativeEvent.target as HTMLElement).getBoundingClientRect();
-  return pickControl(e.intersections, e.nativeEvent.clientX - r.left, e.nativeEvent.clientY - r.top, e.camera, r.width, r.height, touch);
+  const info = pickControl(e.intersections, e.nativeEvent.clientX - r.left, e.nativeEvent.clientY - r.top, e.camera, r.width, r.height, touch);
+  if (info && !useTrainer.getState().inspector && /^cdu\.(screen|[lr][1-6])$/.test(info.controlId ?? '')) {
+    const s = getSimState();
+    const hit = definitionOf(s.aircraft).displays.cduHit;
+    if (hit) {
+      const uv = e.intersections.find(i => i.object.name === 'SCREEN_DU_MFDL')?.uv;
+      if (uv) {
+        const key = hit(s, uv.x, uv.y);
+        return { ...info, controlId: key ? 'cdu.' + key.toLowerCase() : 'cdu.screen' };
+      }
+    }
+  }
+  return info;
 }
 
 export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
@@ -248,6 +260,7 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
     const stamp = useSim.getState();
     if (stamp !== idle.stamp || !idle.settled) {
       idle.stamp = stamp;
+      cfg.updateParts?.(scene, s);
       const goal = cfg.anims(s);
       movedNodes.length = 0;
       for (const [name, a] of actions) {

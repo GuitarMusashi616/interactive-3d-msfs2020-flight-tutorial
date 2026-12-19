@@ -516,115 +516,115 @@
       "nodes": [
         "SCREEN_DU_MFDL"
       ],
-      "instructions": "Click the screen to focus the FMS for keyboard entry."
+      "instructions": "Select a boxed field, type its value and press Enter."
     },
     "cdu.l1": {
       "label": "MFD field 1L",
       "panel": "MFD (centre panel, captain)",
-      "location": "on the captain's MFD: the left edge of the screen, field row 1",
+      "location": "on the captain's MFD: the field for shortcut 1L on the current page",
       "nodes": [
         "MFD_CPT_LSK1_L"
       ],
-      "instructions": "Click the field on the screen (on the real MFD: the KCCU trackball cursor), or type on your keyboard while the FMS is focused."
+      "instructions": "Select the named field before typing. Press Enter to confirm."
     },
     "cdu.l2": {
       "label": "MFD field 2L",
       "panel": "MFD (centre panel, captain)",
-      "location": "on the captain's MFD: the left edge of the screen, field row 2",
+      "location": "on the captain's MFD: the field for shortcut 2L on the current page",
       "nodes": [
         "MFD_CPT_LSK2_L"
       ],
-      "instructions": "Click the field on the screen (on the real MFD: the KCCU trackball cursor), or type on your keyboard while the FMS is focused."
+      "instructions": "Select the named field before typing. Press Enter to confirm."
     },
     "cdu.l3": {
       "label": "MFD field 3L",
       "panel": "MFD (centre panel, captain)",
-      "location": "on the captain's MFD: the left edge of the screen, field row 3",
+      "location": "on the captain's MFD: the field for shortcut 3L on the current page",
       "nodes": [
         "MFD_CPT_LSK3_L"
       ],
-      "instructions": "Click the field on the screen (on the real MFD: the KCCU trackball cursor), or type on your keyboard while the FMS is focused."
+      "instructions": "Select the named field before typing. Press Enter to confirm."
     },
     "cdu.l4": {
       "label": "MFD field 4L",
       "panel": "MFD (centre panel, captain)",
-      "location": "on the captain's MFD: the left edge of the screen, field row 4",
+      "location": "on the captain's MFD: the field for shortcut 4L on the current page",
       "nodes": [
         "MFD_CPT_LSK4_L"
       ],
-      "instructions": "Click the field on the screen (on the real MFD: the KCCU trackball cursor), or type on your keyboard while the FMS is focused."
+      "instructions": "Select the named field before typing. Press Enter to confirm."
     },
     "cdu.l5": {
       "label": "MFD field 5L",
       "panel": "MFD (centre panel, captain)",
-      "location": "on the captain's MFD: the left edge of the screen, field row 5",
+      "location": "on the captain's MFD: the field for shortcut 5L on the current page",
       "nodes": [
         "MFD_CPT_LSK5_L"
       ],
-      "instructions": "Click the field on the screen (on the real MFD: the KCCU trackball cursor), or type on your keyboard while the FMS is focused."
+      "instructions": "Select the named field before typing. Press Enter to confirm."
     },
     "cdu.l6": {
       "label": "MFD field 6L",
       "panel": "MFD (centre panel, captain)",
-      "location": "on the captain's MFD: the left edge of the screen, field row 6",
+      "location": "on the captain's MFD: the field for shortcut 6L on the current page",
       "nodes": [
         "MFD_CPT_LSK6_L"
       ],
-      "instructions": "Click the field on the screen (on the real MFD: the KCCU trackball cursor), or type on your keyboard while the FMS is focused."
+      "instructions": "Select the named field before typing. Press Enter to confirm."
     },
     "cdu.r1": {
       "label": "MFD field 1R",
       "panel": "MFD (centre panel, captain)",
-      "location": "on the captain's MFD: the right edge of the screen, field row 1",
+      "location": "on the captain's MFD: the field for shortcut 1R on the current page",
       "nodes": [
         "MFD_CPT_LSK1_R"
       ],
-      "instructions": "Click the field on the screen (on the real MFD: the KCCU trackball cursor), or type on your keyboard while the FMS is focused."
+      "instructions": "Select the named field before typing. Press Enter to confirm."
     },
     "cdu.r2": {
       "label": "MFD field 2R",
       "panel": "MFD (centre panel, captain)",
-      "location": "on the captain's MFD: the right edge of the screen, field row 2",
+      "location": "on the captain's MFD: the field for shortcut 2R on the current page",
       "nodes": [
         "MFD_CPT_LSK2_R"
       ],
-      "instructions": "Click the field on the screen (on the real MFD: the KCCU trackball cursor), or type on your keyboard while the FMS is focused."
+      "instructions": "Select the named field before typing. Press Enter to confirm."
     },
     "cdu.r3": {
       "label": "MFD field 3R",
       "panel": "MFD (centre panel, captain)",
-      "location": "on the captain's MFD: the right edge of the screen, field row 3",
+      "location": "on the captain's MFD: the field for shortcut 3R on the current page",
       "nodes": [
         "MFD_CPT_LSK3_R"
       ],
-      "instructions": "Click the field on the screen (on the real MFD: the KCCU trackball cursor), or type on your keyboard while the FMS is focused."
+      "instructions": "Select the named field before typing. Press Enter to confirm."
     },
     "cdu.r4": {
       "label": "MFD field 4R",
       "panel": "MFD (centre panel, captain)",
-      "location": "on the captain's MFD: the right edge of the screen, field row 4",
+      "location": "on the captain's MFD: the field for shortcut 4R on the current page",
       "nodes": [
         "MFD_CPT_LSK4_R"
       ],
-      "instructions": "Click the field on the screen (on the real MFD: the KCCU trackball cursor), or type on your keyboard while the FMS is focused."
+      "instructions": "Select the named field before typing. Press Enter to confirm."
     },
     "cdu.r5": {
       "label": "MFD field 5R",
       "panel": "MFD (centre panel, captain)",
-      "location": "on the captain's MFD: the right edge of the screen, field row 5",
+      "location": "on the captain's MFD: the field for shortcut 5R on the current page",
       "nodes": [
         "MFD_CPT_LSK5_R"
       ],
-      "instructions": "Click the field on the screen (on the real MFD: the KCCU trackball cursor), or type on your keyboard while the FMS is focused."
+      "instructions": "Select the named field before typing. Press Enter to confirm."
     },
     "cdu.r6": {
       "label": "MFD field 6R",
       "panel": "MFD (centre panel, captain)",
-      "location": "on the captain's MFD: the right edge of the screen, field row 6",
+      "location": "on the captain's MFD: the field for shortcut 6R on the current page",
       "nodes": [
         "MFD_CPT_LSK6_R"
       ],
-      "instructions": "Click the field on the screen (on the real MFD: the KCCU trackball cursor), or type on your keyboard while the FMS is focused."
+      "instructions": "Select the named field before typing. Press Enter to confirm."
     },
     "cdu.a": {
       "label": "KCCU key A",
@@ -949,6 +949,13 @@
         "PUSH_KCCUL_9"
       ],
       "instructions": "Click the key, or type on your keyboard while the FMS is focused."
+    },
+    "cdu.ent": {
+      "label": "KCCU ENTER",
+      "panel": "KCCU (pedestal)",
+      "location": "on the captain's KCCU",
+      "nodes": ["PUSH_KCCUL_ENT"],
+      "instructions": "Press ENTER to confirm the selected field."
     },
     "cdu.clr": {
       "label": "KCCU BACKSPACE (CLR) key",

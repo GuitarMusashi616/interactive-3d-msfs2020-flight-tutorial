@@ -296,7 +296,7 @@ export const useTrainer = create<TrainerState>((set, get) => {
       : step.kind === 'cdu'
         ? 'This step is done on the CDU.'
         : '';
-    const name = info.controlId ? DATA.controls[info.controlId].label : humanize(info.nodeName);
+    const name = info.controlId ? DATA.controls[info.controlId]?.label ?? info.controlId : humanize(info.nodeName);
     if (info.controlId || INTERACTIVE_RE.test(info.path.join(' '))) {
       const n = s.wrongClicks + 1;
       set({ wrongClicks: n });
@@ -436,10 +436,11 @@ export const useTrainer = create<TrainerState>((set, get) => {
         const name = PROFILES[currentAircraft()].cduName;
         fb(
           'info',
-          `${name} focused: type on your keyboard (Backspace = CLR, F1–F6 = left LSKs, Shift+F1–F6 = right LSKs${name === 'CDU' ? ', Enter = EXEC' : ', Shift+PgUp/PgDn = ↑/↓'}). Esc to leave.`,
+          PROFILES[currentAircraft()].fieldEntry ? 'Select an MFD field before typing. Enter confirms and Backspace corrects.' : `${name} focused: type on your keyboard (Backspace = CLR, F1–F6 = left LSKs, Shift+F1–F6 = right LSKs${name === 'CDU' ? ', Enter = EXEC' : ', Shift+PgUp/PgDn = ↑/↓'}). Esc to leave.`,
         );
         return;
       }
+      if (PROFILES[currentAircraft()].fieldEntry && isCduKey(id) && !s.cduFocused && !isMobile()) set({ cduFocused: true });
       if (s.cduFocused && !isCduKey(id)) set({ cduFocused: false });
       if (isYokeHider(id)) {
         if (id === 'yoke_hider_l' && yokeNeeded(s)) {
@@ -475,7 +476,7 @@ export const useTrainer = create<TrainerState>((set, get) => {
         return;
       }
       if (isTarget || (step.kind === 'cdu' && isCduKey(id))) {
-        if (isCduKey(id)) set({ cduAt: afterCduKey(step, s.cduAt, getSimState().fms.scratch, id!.slice(4).toUpperCase() as CduKey) });
+        if (isCduKey(id)) set({ cduAt: afterCduKey(step, s.cduAt, getSimState().fms.mcdu?.mfdEdit?.text ?? getSimState().fms.scratch, id!.slice(4).toUpperCase() as CduKey) });
         run(id!, kind, info);
         if (isTarget) {
           const both = isThrottle(id) && !info.single ? step.targets.filter(isThrottle) : [];

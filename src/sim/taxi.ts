@@ -5,7 +5,8 @@
  * Runway frame, in metres: z along the runway from its threshold, x to the LEFT of the runway heading
  * (so the taxiway and the apron, right of the runway, have a negative x).
  */
-import { currentRoute, localEN, movePoint, type Airport, type Runway } from './navdb';
+import { localEN, movePoint, type Airport, type Runway } from './navdb';
+import { currentRoute } from './route';
 import { angleDiff, type SimState } from './state';
 
 export const RWY_WIDTH = 45;

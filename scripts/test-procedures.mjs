@@ -25,6 +25,7 @@ const { loadAircraft } = await load('/src/aircraft/load.ts');
 for (const id of (await load('/src/aircraft/ids.ts')).AIRCRAFT_IDS) await loadAircraft(id);
 const fms = await load('/src/fms/plan.ts');
 const navdb = await load('/src/sim/navdb.ts');
+const routeMod = await load('/src/sim/route.ts');
 const aircraftMod = await load('/src/aircraft/index.ts');
 
 let problems = 0;
@@ -99,7 +100,7 @@ for (const aircraft of AIRCRAFT) {
   for (const [origin, dest] of ROUTES) {
     // Like the setup menu: the cruise level is capped by the trip length and the aircraft ceiling.
     const a = navdb.findAirport(origin), b = navdb.findAirport(dest);
-    const cruiseAlt = Math.min(30000, navdb.maxCruiseFor(navdb.distanceNm(a, b), aircraftMod.PROFILES[aircraft].maxCruiseAlt));
+    const cruiseAlt = Math.min(30000, routeMod.maxCruiseFor(navdb.distanceNm(a, b), aircraftMod.PROFILES[aircraft].maxCruiseAlt));
     config.useConfig.setState({ flight: { aircraft, origin, dest, depRwy: '', arrRwy: '', cruiseAlt } });
     if (origin === 'KJFK' && dest === 'KBOS') config.useConfig.setState({ flight: { ...config.DEFAULT_FLIGHT, aircraft } });
     const r = sim.syncRoute();

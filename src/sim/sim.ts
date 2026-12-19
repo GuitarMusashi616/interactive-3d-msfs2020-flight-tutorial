@@ -8,7 +8,8 @@ import { create } from 'zustand';
 import { produce } from 'immer';
 import { currentAircraft, getFlight, type AircraftId } from '../config';
 import { profileOf } from '../aircraft';
-import { distanceNm, findFix, movePoint, setRoute, type RouteInfo } from './navdb';
+import { distanceNm, movePoint } from './navdb';
+import { setRoute, type RouteInfo } from './route';
 import { planLegs, workingPlan } from '../fms/plan';
 import { CDU_KEYS, type CduKey, type FmsContext, type FmsState } from '../fms/types';
 import { initialFms, pressFms } from '../fms/unit';
@@ -45,7 +46,7 @@ export const modelOf = (s: { aircraft: AircraftId }): AircraftModel => definitio
 /** Rebuilds the route database from the menu settings (idempotent). */
 export function syncRoute(): RouteInfo {
   const f = getFlight();
-  return setRoute({ origin: f.origin, dest: f.dest, depRwy: f.depRwy || undefined, arrRwy: f.arrRwy || undefined, cruiseAlt: f.cruiseAlt });
+  return setRoute({ origin: f.origin, dest: f.dest, depRwy: f.depRwy || undefined, arrRwy: f.arrRwy || undefined, cruiseAlt: f.cruiseAlt, route: f.route || undefined });
 }
 
 /** Cold & dark at the gate of the chosen origin. */
@@ -515,7 +516,7 @@ export function applyPreset(s: SimState, id: PresetId): SimState {
         airborne(r.cruiseAlt - 600, 250, p.hdg);
         f.vs = 1000;
         Object.assign(g, { fd: true, ap: true, lat: 'NAV', vert: 'FLC', altSel: r.cruiseAlt, latArmed: null, vnav: false });
-        d.fms.activeLeg = legIndex(r.awyFixes[1] ?? r.iaf);
+        d.fms.activeLeg = legIndex(r.cruiseFix);
         break;
       }
       case 'descent':
@@ -529,13 +530,15 @@ export function applyPreset(s: SimState, id: PresetId): SimState {
         break;
       }
       case 'approach': {
-        // 9 NM outside the CF and 4 NM left of the inbound course, on a 15° intercept heading.
-        const cf = findFix(r.cf)!;
+        // On the extended localizer 8 NM outside the final approach fix (and far enough out to be below the
+        // glideslope at the CF altitude), 4 NM left of the inbound course, on a 15° intercept heading.
         const crs = r.ils.course;
-        Object.assign(f, movePoint(movePoint(cf, crs + 180, 9), crs - 90, 4));
+        const ff = [...standardLegs(r)].reverse().find((l) => l.ident === r.ff);
+        const out = Math.max((ff ? distanceNm(arr, ff) : 5) + 8, (r.cfAlt - arr.elevFt) / 318 + 3);
+        Object.assign(f, movePoint(movePoint(arr, crs + 180, out), crs - 90, 4));
         airborne(r.cfAlt, 190, (crs + 15) % 360);
         Object.assign(g, { fd: true, ap: true, lat: 'HDG', hdgBug: Math.round(crs + 15) % 360 || 360, vert: 'ALT', holdAlt: r.cfAlt, altSel: r.cfAlt, vnav: false, appr: false, latArmed: null, vertArmed: [] });
-        d.fms.activeLeg = legIndex(r.cf);
+        d.fms.activeLeg = legIndex(r.ff);
         break;
       }
       case 'final': {

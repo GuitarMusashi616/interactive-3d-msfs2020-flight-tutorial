@@ -16,7 +16,7 @@ export const definition: AircraftDefinition = {
   cockpit: A380_COCKPIT,
   exterior: A380_EXTERIOR,
   lessonVars: (r) => ({
-    ...airbusLessonVars(A380_SPEC, A380_PERF, r),
+    ...airbusLessonVars(A380_SPEC, A380_PERF, r, true),
     zfwCg: A380_SPEC.lesson.cg,
     taxiFuel: A380_PERF.taxi!,
     alternate: AIRPORTS.filter((a) => a.ident !== r.origin.ident && a.ident !== r.dest.ident).sort(

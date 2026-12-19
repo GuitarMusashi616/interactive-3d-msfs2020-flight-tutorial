@@ -91,33 +91,83 @@
       "id": "ils",
       "title": "Approach {appr}",
       "kind": "cdu",
-      "instruction": "Touch {appr}.",
-      "targets": [
-        "cdu.{g3xAprLskLower}"
-      ],
+      "instruction": "Touch {appr} in the APPROACH column ({apprKeyText}).",
       "keys": [
-        "{g3xAprLsk}"
+        "{apprKeys}"
+      ],
+      "targets": [
+        "{apprTarget}"
       ],
       "expect": {
         "fms.act.approach": "{appr}"
       },
-      "why": "The ILS to runway {arrRwy}."
+      "why": "Choose the approach first: the ARRIVAL column then lists only the STARs to its runway."
     },
     {
       "id": "trans",
-      "title": "Transition {iaf}",
-      "kind": "cdu",
-      "instruction": "Touch the {iaf} transition.",
-      "targets": [
-        "cdu.{g3xTransLskLower}"
-      ],
-      "keys": [
-        "{g3xTransLsk}"
-      ],
-      "expect": {
-        "fms.act.appTrans": "{iaf}"
-      },
-      "why": "The approach starts where the airway ends."
+      "when": "{hasAppTrans}",
+      "steps": [
+        {
+          "id": "trans",
+          "title": "Transition {appTrans}",
+          "kind": "cdu",
+          "instruction": "Touch the {appTrans} transition ({appTransKeyText}).",
+          "keys": [
+            "{appTransKeys}"
+          ],
+          "targets": [
+            "{appTransTarget}"
+          ],
+          "expect": {
+            "fms.act.appTrans": "{appTrans}"
+          },
+          "why": "The approach transition joins the arrival to the final approach."
+        }
+      ]
+    },
+    {
+      "id": "star",
+      "when": "{hasStar}",
+      "steps": [
+        {
+          "id": "star",
+          "title": "Arrival {star}",
+          "kind": "cdu",
+          "instruction": "Touch {star} in the ARRIVAL column ({starKeyText}).",
+          "keys": [
+            "{starKeys}"
+          ],
+          "targets": [
+            "{starTarget}"
+          ],
+          "expect": {
+            "fms.act.star": "{star}"
+          },
+          "why": "A STAR is the published path from the airways to the approach."
+        }
+      ]
+    },
+    {
+      "id": "startrans",
+      "when": "{hasStarTrans}",
+      "steps": [
+        {
+          "id": "startrans",
+          "title": "Arrival transition {starTrans}",
+          "kind": "cdu",
+          "instruction": "Touch the {starTrans} transition ({starTransKeyText}).",
+          "keys": [
+            "{starTransKeys}"
+          ],
+          "targets": [
+            "{starTransTarget}"
+          ],
+          "expect": {
+            "fms.act.starTrans": "{starTrans}"
+          },
+          "why": "The STAR transition starts where the route ends ({lastTo})."
+        }
+      ]
     },
     {
       "id": "fpl",

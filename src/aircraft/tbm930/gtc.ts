@@ -7,20 +7,31 @@
  * and its own entries (`fms.gtc`). Pure functions: (state, key, context) → new state.
  */
 import { produce, type Draft } from 'immer';
-import { APPROACHES, AIRWAYS, SIDS, bearingDeg, distanceNm, findAirport, findFix } from '../../sim/navdb';
+import { bearingDeg, distanceNm, findAirport, findFix } from '../../sim/navdb';
 import {
+  PROC_ROWS,
   activatePlan,
+  airwayReaches,
+  airwayStartsAt,
+  approachItems,
   directIndex,
   editPlan,
   emptyPlan,
+  isAirway,
   lastFixBefore,
+  lastLegBefore,
+  pageOf,
   planDistance,
   planLegs,
-  selectApproach,
-  selectRunway,
-  selectTransition,
+  resolveFix,
+  runwayItems,
+  setDest,
+  sidItems,
   sidOf,
+  starItems,
+  starOf,
   startDirect,
+  type ProcItem,
 } from '../../fms/plan';
 import { landingSpeeds, perfOf, takeoffSpeeds, tripFuel, type PerfTables } from '../../fms/perf';
 import { charOfKey, goPage, lskFromKeyboard, lskOf, screenRows, sg, take, typingKey } from '../../fms/unit';
@@ -50,7 +61,7 @@ export interface GtcFms {
   appBugs: boolean;
   /** BARO minimums (ft), or null. */
   minimums: number | null;
-  /** Approach chosen on the APPROACH page, waiting for a transition. */
+  /** Unused (kept for saved states). */
   arrSel: string | null;
 }
 
@@ -106,6 +117,8 @@ function go(f: D, page: GtcPage) {
 const ROUTE_ROWS = 3;
 
 function pageCount(f: FmsState): number {
+  const lists = procLists(f.act, f.page);
+  if (lists) return Math.max(...lists.map((l) => pageOf(l, 1, PROC_ROWS).pages));
   if (f.page === 'FPLN') return Math.max(1, Math.ceil((f.act.route.length + 1) / ROUTE_ROWS));
   if (f.page === 'DIR') return Math.max(1, Math.ceil((planLegs(f.act).length - f.activeLeg) / 5));
   return 1;
@@ -119,6 +132,16 @@ function parseAlt(s: string): AltConstraint | null {
   if (ft > 31000) return null;
   return { ft, kind: '@' };
 }
+
+/** The two columns of the DEPARTURE / ARRIVAL pages: [left, right]. */
+function procLists(plan: FmsState['act'], page: string): [ProcItem[], ProcItem[]] | null {
+  if (page === 'DEPART') return [sidItems(plan), runwayItems(plan)];
+  if (page === 'ARRIVE') return [starItems(plan), approachItems(plan)];
+  return null;
+}
+
+/** Returned by enter() when the entry waits for the SELECT DESIRED WPT page. */
+const WAIT = '\u0000';
 
 /** Edits are active at once on the GTC. */
 function edit(f: D, change: (p: Draft<Plan>) => void) {
@@ -136,23 +159,23 @@ function enter(f: D, field: GtcField, text: string, ctx: FmsContext): string | v
     const entry = plan.route[ri];
     if (route[1] === 'via') {
       // LOAD AIRWAY: an airway that contains the waypoint before this row.
-      const aw = AIRWAYS[text];
-      if (!aw) return 'NOT IN DATA BASE';
-      const prev = lastFixBefore(plan, ri);
-      if (!prev || !aw.includes(prev)) return `${text} DOES NOT CONTAIN ${prev ?? 'THE LAST WAYPOINT'}`;
+      if (!isAirway(text)) return 'NOT IN DATA BASE';
+      if (!airwayStartsAt(plan, ri, text)) return `${text} DOES NOT CONTAIN ${lastFixBefore(plan, ri) ?? 'THE LAST WAYPOINT'}`;
       edit(f, (p) => (entry ? (p.route[ri] = { via: text, to: '' }) : p.route.push({ via: text, to: '' })));
       return;
     }
-    if (!findFix(text)) return 'NOT IN DATA BASE';
     if (entry && entry.via !== 'DIRECT') {
       // The exit waypoint of the airway on this row.
-      const aw = AIRWAYS[entry.via] ?? [];
-      const prev = lastFixBefore(plan, ri);
-      if (!aw.includes(text) || (prev && aw.indexOf(text) <= aw.indexOf(prev))) return `NOT ON ${entry.via} AFTER ${prev}`;
+      if (!findFix(text)) return 'NOT IN DATA BASE';
+      if (!airwayReaches(plan, ri, entry.via, text)) return `NOT ON ${entry.via} AFTER ${lastFixBefore(plan, ri)}`;
       edit(f, (p) => (p.route[ri].to = text));
       return;
     }
-    edit(f, (p) => (entry ? (p.route[ri] = { via: 'DIRECT', to: text }) : p.route.push({ via: 'DIRECT', to: text })));
+    const fix = resolveFix(f, text, lastLegBefore(plan, ri), [plan.origin, plan.dest].filter((x): x is string => !!x));
+    if (fix === 'select') return WAIT;
+    if (!fix) return 'NOT IN DATA BASE';
+    const e = { via: 'DIRECT', to: text, lat: fix.lat, lon: fix.lon };
+    edit(f, (p) => (entry ? (p.route[ri] = e) : p.route.push(e)));
     return;
   }
   switch (field.id) {
@@ -165,12 +188,7 @@ function enter(f: D, field: GtcField, text: string, ctx: FmsContext): string | v
     case 'dest':
       if (!plan.origin) return 'ENTER THE ORIGIN FIRST';
       if (!findAirport(text)) return 'NOT IN DATA BASE';
-      edit(f, (p) => {
-        if (p.dest === text) return;
-        p.dest = text;
-        p.approach = null;
-        p.appTrans = null;
-      });
+      edit(f, (p) => setDest(p, text));
       return;
     case 'crz': {
       const a = parseAlt(text);
@@ -213,6 +231,7 @@ function touchField(f: D, id: string, ctx: FmsContext) {
   const field = { page: f.page, id };
   if (f.scratch) {
     const err = enter(f, field, f.scratch, ctx);
+    if (err === WAIT) return;
     if (err) return fail(f, err);
     take(f);
     g.field = null;
@@ -234,17 +253,13 @@ function handleLsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
       Object.assign(nav, { L1: 'SPDBUG', R1: 'MINS', R3: 'HOME' });
       break;
     case 'PROC':
-      Object.assign(nav, { L1: 'DEPART', L3: 'ARRIVE', R1: 'FPLN' });
+      Object.assign(nav, { L1: 'DEPART', L2: 'ARRIVE', L3: 'ARRIVE', R1: 'FPLN' });
       break;
     case 'FPLN': {
       if (k === 'L1') return touchField(f, 'origin', ctx);
       if (k === 'R1') return touchField(f, 'dest', ctx);
       if (k === 'L2') return plan.origin ? go(f, 'DEPART') : fail(f, 'ENTER THE ORIGIN FIRST');
-      if (k === 'R2') {
-        if (!plan.dest) return fail(f, 'ENTER THE DESTINATION FIRST');
-        g.arrSel = plan.approach;
-        return go(f, 'ARRIVE');
-      }
+      if (k === 'R2') return plan.dest ? go(f, 'ARRIVE') : fail(f, 'ENTER THE DESTINATION FIRST');
       if (k === 'R6') return touchField(f, 'crz', ctx);
       if (n >= 3 && n <= 5) {
         if (!plan.origin) return fail(f, 'ENTER THE ORIGIN FIRST');
@@ -255,32 +270,15 @@ function handleLsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
       }
       return;
     }
-    case 'DEPART': {
-      const ap = plan.origin ? findAirport(plan.origin) : undefined;
-      if (!ap || n === 6) return;
-      if (side === 'R') {
-        const rw = ap.runways[n - 1];
-        if (rw) edit(f, (p) => selectRunway(p, ap, rw.id));
-        return;
-      }
-      const sid = (SIDS[ap.ident] ?? [])[n - 1];
-      if (sid) edit(f, (p) => (p.sid = sid.name));
-      return;
-    }
+    case 'DEPART':
     case 'ARRIVE': {
-      const ap = plan.dest ? findAirport(plan.dest) : undefined;
-      if (!ap || n === 6) return;
-      const apps = APPROACHES[ap.ident] ?? [];
-      if (side === 'R') {
-        const a = apps[n - 1];
-        if (!a) return;
-        edit(f, (p) => selectApproach(p, a));
-        g.arrSel = a.name;
-        return;
-      }
-      const a = apps.find((x) => x.name === (g.arrSel ?? plan.approach));
-      const tr = a?.transitions[n - 2];
-      if (a && tr) edit(f, (p) => selectTransition(p, a, tr.name));
+      // Left column SIDs / STARs (then the chosen one's transitions), right column runways / approaches.
+      const lists = procLists(plan, f.page);
+      if (!lists || n === 6) return;
+      const item = pageOf(lists[side === 'L' ? 0 : 1], f.pageNum, PROC_ROWS).items[n - 1];
+      if (!item) return;
+      edit(f, item.pick);
+      f.pageNum = 1;
       return;
     }
     case 'DIR': {
@@ -351,6 +349,7 @@ export function pressGtc(state: FmsState, key: CduKey, ctx: FmsContext): FmsStat
       case 'ENT': {
         if (!g.field) return fail(f, f.scratch ? 'TOUCH THE FIELD TO ENTER IT IN' : 'TOUCH A FIELD FIRST');
         const err = enter(f, g.field, f.scratch, ctx);
+        if (err === WAIT) return;
         if (err) return fail(f, err);
         take(f);
         g.field = null;
@@ -458,7 +457,7 @@ export function renderGtc(f: FmsState, ctx: FmsContext): CduScreen {
     case 'PROC':
       title = 'PROCEDURES';
       btn(1, 'left', 'DEPARTURE', sidOf(plan)?.name ?? (plan.depRwy ? `RW${plan.depRwy}` : '–'));
-      btn(2, 'left', 'ARRIVAL', 'NONE', 'c', true);
+      btn(2, 'left', 'ARRIVAL', starOf(plan)?.name ?? '–', 'c', !plan.dest);
       btn(3, 'left', 'APPROACH', plan.approach ?? '–');
       btn(1, 'right', 'FLIGHT PLAN');
       break;
@@ -467,8 +466,8 @@ export function renderGtc(f: FmsState, ctx: FmsContext): CduScreen {
       const legs = planLegs(plan);
       btn(1, 'left', 'ORIGIN', plan.origin ?? '____', plan.origin ? 'c' : 'a');
       btn(1, 'right', 'DESTINATION', plan.dest ?? '____', plan.dest ? 'c' : 'a');
-      btn(2, 'left', 'DEPARTURE', plan.depRwy ? `RW${plan.depRwy}${plan.sid ? ` ${plan.sid}` : ''}` : 'SELECT', plan.depRwy ? 'c' : 'w', !plan.origin);
-      btn(2, 'right', 'APPROACH', plan.approach ? `${plan.approach}${plan.appTrans ? ` ${plan.appTrans}` : ''}` : 'SELECT', plan.approach ? 'c' : 'w', !plan.dest);
+      btn(2, 'left', 'DEPARTURE', plan.depRwy ? `RW${plan.depRwy}${plan.sid ? ` ${plan.sid}${plan.sidTrans ? `.${plan.sidTrans}` : ''}` : ''}` : 'SELECT', plan.depRwy ? 'c' : 'w', !plan.origin);
+      btn(2, 'right', 'ARRIVAL', plan.approach ? `${plan.star ? `${plan.star} ` : ''}${plan.approach}` : 'SELECT', plan.approach ? 'c' : 'w', !plan.dest);
       for (let k = 0; k < ROUTE_ROWS; k++) {
         const ri = (f.pageNum - 1) * ROUTE_ROWS + k;
         const e = plan.route[ri];
@@ -487,30 +486,22 @@ export function renderGtc(f: FmsState, ctx: FmsContext): CduScreen {
       btn(6, 'right', 'CRUISE ALT', f.crzAlt ? fmtAlt(f.crzAlt) : '____', f.crzAlt ? 'c' : 'a');
       break;
     }
-    case 'DEPART': {
-      const ap = plan.origin ? findAirport(plan.origin) : undefined;
-      title = `DEPARTURE ${plan.origin ?? ''}`;
-      if (ap) {
-        ap.runways.slice(0, 5).forEach((r, i) => btn(i + 1, 'right', i ? '' : 'RUNWAY', `RW${r.id}${plan.depRwy === r.id ? ' ✓' : ''}`, plan.depRwy === r.id ? 'g' : 'w'));
-        const sids = SIDS[ap.ident] ?? [];
-        sids.slice(0, 5).forEach((s, i) => btn(i + 1, 'left', i ? '' : 'DEPARTURE', `${s.name}${plan.sid === s.name ? ' ✓' : ''}`, plan.sid === s.name ? 'g' : 'w'));
-        if (!sids.length) set(1, 'left', [sg('DEPARTURE', 'd', true)], [sg('NONE', 'd')]);
-      }
-      break;
-    }
+    case 'DEPART':
     case 'ARRIVE': {
-      const ap = plan.dest ? findAirport(plan.dest) : undefined;
-      title = `APPROACH ${plan.dest ?? ''}`;
-      if (ap) {
-        const apps = APPROACHES[ap.ident] ?? [];
-        apps.slice(0, 5).forEach((a, i) => btn(i + 1, 'right', i ? '' : 'APPROACH', `${a.name}${plan.approach === a.name ? ' ✓' : ''}`, plan.approach === a.name ? 'g' : 'w'));
-        set(1, 'left', [sg('ARRIVAL', 'd', true)], [sg('NONE', 'd')]);
-        const a = apps.find((x) => x.name === (g.arrSel ?? plan.approach));
-        a?.transitions.slice(0, 4).forEach((t, i) => {
-          const sel = plan.approach === a.name && plan.appTrans === t.name;
-          btn(i + 2, 'left', i ? '' : 'TRANSITION', `${t.name}${sel ? ' ✓' : ''}`, sel ? 'g' : 'w');
+      const dep = f.page === 'DEPART';
+      title = dep ? `DEPARTURE ${plan.origin ?? ''}` : `ARRIVAL ${plan.dest ?? ''}`;
+      const lists = procLists(plan, f.page)!;
+      const heads = dep ? (['DEPARTURE', 'RUNWAY'] as const) : (['ARRIVAL', 'APPROACH'] as const);
+      lists.forEach((list, col) => {
+        const side = col ? 'right' : 'left';
+        const { items, first } = pageOf(list, f.pageNum, PROC_ROWS);
+        items.forEach((it, i) => {
+          const caption = it.trans ? (first + i === 1 ? 'TRANSITION' : '') : first + i === 0 ? heads[col] : '';
+          btn(i + 1, side, caption, `${it.label}${it.sel ? ' ✓' : ''}`, it.sel ? 'g' : 'w');
         });
-      }
+        if (!list.length) set(1, side, [sg(heads[col], 'd', true)], [sg('NONE', 'd')]);
+      });
+      set(6, 'left', [sg(`${f.pageNum}/${total}`, 'w', true)], [sg(total > 1 ? 'NEXT / PREV: MORE' : '', 'd')]);
       break;
     }
     case 'DIR': {

@@ -7,6 +7,7 @@
   "scripts": {
     "setup-ktx": "node scripts/assets/get-ktx.mjs",
     "setup-assets": "node scripts/setup-assets.mjs",
+    "setup-navdata": "node scripts/setup-navdata.mjs",
     "dev": "vite",
     "build": "npm run typecheck && vite build",
     "typecheck": "tsc --noEmit -p .",

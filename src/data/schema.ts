@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { AircraftId } from '../config';
-import { applyVars, routeVars } from './vars';
-import { currentRoute } from '../sim/navdb';
+import { applyVars, expandSteps, routeVars } from './vars';
+import { currentRoute } from '../sim/route';
 import { definitionLoaded } from '../aircraft/definitions';
 import type { ResolvedLessonData } from './overlay';
 
@@ -139,7 +139,8 @@ function load(aircraft: AircraftId): Omit<TrainerData, 'aircraft'> {
   for (const [name, json] of Object.entries(data.procedures)) {
     const file = `${aircraft}/${name.slice(2)}`;
     const missing = new Set<string>();
-    const parsed = ProcedureSchema.safeParse(applyVars(json, vars, missing));
+    const j = json as { steps?: unknown };
+    const parsed = ProcedureSchema.safeParse(applyVars({ ...j, steps: expandSteps(j.steps, vars, missing) }, vars, missing));
     if (missing.size) errors.push(`${file}: unknown template variable(s) ${[...missing].map((m) => `{${m}}`).join(', ')}`);
     if (!parsed.success) {
       errors.push(`${file}: ${parsed.error.message}`);
@@ -171,7 +172,7 @@ let loadedKey = '';
 /** (Re)loads the data for an aircraft and the current route (cheap if nothing changed). */
 export function loadData(aircraft: AircraftId): TrainerData {
   const r = currentRoute();
-  const key = `${aircraft}|${r.origin.ident}|${r.dest.ident}|${r.depRwy.id}|${r.arrRwy.id}|${r.cruiseAlt}`;
+  const key = `${aircraft}|${r.origin.ident}|${r.dest.ident}|${r.depRwy.id}|${r.arrRwy.id}|${r.cruiseAlt}|${r.text}`;
   if (key === loadedKey) return DATA;
   // Not loaded yet (loadAircraft): an error now, loaded properly on the next call.
   loadedKey = raw.has(aircraft) && definitionLoaded(aircraft) ? key : '';

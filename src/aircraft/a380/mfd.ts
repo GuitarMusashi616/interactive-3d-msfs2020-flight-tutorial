@@ -1,5 +1,5 @@
 import { fmsContext, type SimState } from '../../sim/sim';
-import { mcduOf, renderMcdu } from '../airbus/mcdu';
+import { ARR_TABS, DEP_TABS, abProcList, mcduOf, renderMcdu } from '../airbus/mcdu';
 import { abSys } from '../airbus/sys';
 import { abWeights } from '../airbus/spec';
 import { findAirport } from '../../sim/navdb';
@@ -313,19 +313,24 @@ function layout(s: SimState, g?: G) {
   } else if (page === 'DEPARTURE' || page === 'ARRIVALA') {
     const dep = page === 'DEPARTURE',
       selected = dep ? ab.depTab : ab.arrTab;
-    const list = dep ? ['RWY', 'SID', 'TRANS'] : ['APPR', 'VIA', 'STAR'];
+    const list: readonly string[] = dep ? DEP_TABS : ARR_TABS;
     const index = list.indexOf(selected);
+    const w = Math.floor(624 / list.length);
     text('SELECTED ' + (dep ? 'DEPARTURE' : 'ARRIVAL'), 15, 129);
     text(dep ? 'FROM ' + plan.origin : 'TO ' + plan.dest, 13, 171, yellow);
     text(join(rows[0].label.left), 190, 151, white, 17, 398);
-    text(join(rows[0].data.left), 190, 187, yellow, 22, 410);
+    text(join(rows[0].data.left), 190, 187, yellow, 22, rows[0].data.right ? 250 : 410);
+    if (rows[0].data.right) {
+      text(join(rows[0].label.right), 450, 151, white, 17, 180);
+      text(join(rows[0].data.right), 450, 187, yellow, 22, 180);
+    }
     rule(217);
-    list.forEach((t, i) => button(t + ' ▼', 9 + i * 208, 235, 202, 'MFD_TAB' + i, i === index));
+    list.forEach((t, i) => button(t + ' ▼', 9 + i * w, 235, w - 6, 'MFD_TAB' + i, i === index));
     rows.slice(1, 5).forEach((r, i) => {
       const t = join(r.data.left) || join(r.data.right);
-      if (t) button(t.replace(/[<>]/g, ''), 9 + index * 208, 271 + i * 48, 202, (r.data.left ? 'L' : 'R') + (i + 2), false, white, 47);
+      if (t) button(t.replace(/[<>]/g, ''), 9 + Math.min(index * w, 624 - 260), 271 + i * 48, Math.max(w - 6, 254), (r.data.left ? 'L' : 'R') + (i + 2), false, white, 47);
     });
-    if (dep && selected === 'RWY') {
+    if (abProcList(plan, page, selected).length > 4) {
       button('▼', 12, 478, 85, 'UP');
       button('▲', 112, 478, 85, 'DOWN');
     }

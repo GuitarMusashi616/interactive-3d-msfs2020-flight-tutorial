@@ -3,7 +3,8 @@
  * map), the GTC touch controller and the two standby instruments. Simplified look, driven by the
  * trainer simulation. No images, gradients or Path2D (see src/displays/lib.ts).
  */
-import { AIRPORTS, currentRoute, distanceNm, localEN } from '../../sim/navdb';
+import { AIRPORTS, distanceNm, localEN, navDataLabel } from '../../sim/navdb';
+import { currentRoute } from '../../sim/route';
 import { activeLeg, trackOf } from '../../sim/lnav';
 import { topOfDescent } from '../../fms/descent';
 import { COL, FONT, rad, text, box, type G } from '../../displays/lib';
@@ -617,7 +618,7 @@ function drawMap(g: G, x0: number, y0: number, w: number, h: number, s: SimState
   g.restore();
   text(g, northUp ? 'NORTH UP' : 'HDG UP', x0 + w - 10, y0 + 14, '#fff', 13, 'right');
   text(g, map.range ? '' : 'AUTO RANGE', x0 + w - 10, y0 + 32, COL.C, 12, 'right');
-  text(g, 'EXAMPLE NAV DATA', x0 + 10, y0 + h - 12, COL.Y, 11);
+  text(g, navDataLabel(), x0 + 10, y0 + h - 12, COL.Y, 11);
   g.restore();
 }
 

@@ -935,7 +935,11 @@ button.link {
   flex-direction: column;
   gap: 4px;
 }
-.route-grid select {
+.route-grid .route-string {
+  grid-column: 1 / -1;
+}
+.route-grid select,
+.route-grid input[type='text'] {
   background: var(--panel-2);
   border: 1px solid var(--line);
   border-radius: 8px;

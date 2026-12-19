@@ -17,6 +17,8 @@ export interface FlightSettings {
   arrRwy: string;
   /** Cruise altitude in feet (e.g. 24000 = FL240). */
   cruiseAlt: number;
+  /** The pilot's route string ("SUMMR2.MCKEY Q480 IGN …"); empty = the trainer builds one. */
+  route?: string;
 }
 
 export interface SoundSettings {

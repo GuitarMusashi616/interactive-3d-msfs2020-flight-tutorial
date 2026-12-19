@@ -1,6 +1,6 @@
 /** What the generic simulation needs from an aircraft model (see cj4.ts and a320.ts). */
 import type { AircraftId } from '../config';
-import type { RouteInfo } from './navdb';
+import type { RouteInfo } from './route';
 import type { ControlAction, S, SimState } from './state';
 import type { Performance } from './flying';
 import type { Systems } from '../systems/types';

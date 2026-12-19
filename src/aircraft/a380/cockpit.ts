@@ -4,7 +4,7 @@ import { screenMaterial, type ScreenId } from '../../displays/displays';
 import { knob, remapUvs, uvFrame, type CockpitConfig } from '../../scene/cockpitConfig';
 import type { SimState } from '../../sim/sim';
 import { leverOf } from '../../sim/state';
-import { MFD_LAYOUT, mfdRowH, mfdRowV } from './draw';
+import { MFD_LAYOUT, mfdRowH, mfdRowV } from './mfd';
 import { blankMaterial, ndMode, ndRange, recently, thr } from '../airbus/cockpit';
 import { A380_SCREENS } from './displays';
 import { abSys } from '../airbus/sys';

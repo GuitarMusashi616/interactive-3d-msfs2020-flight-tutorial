@@ -5,7 +5,8 @@
  */
 import type { Draft } from 'immer';
 import type { AircraftId } from '../config';
-import { initialFms, type FmsState } from './fms';
+import type { FmsState } from '../fms/types';
+import { initialFmsCore } from '../fms/plan';
 import { PROFILES } from '../aircraft';
 import type { PowerState, SysState } from '../systems/types';
 
@@ -137,10 +138,11 @@ export const meanN1 = (s: { eng: Engine[] }) => s.eng.reduce((t, e) => t + (e.ru
 export const engine = (): Engine => ({ runStop: false, starting: false, running: false, ign: false, n1: 0, n2: 0, itt: 15 });
 
 /**
- * Cold and dark. `sys` comes from the aircraft's system modules (`model.sys.init()`); it is empty only
- * for the placeholder state before the aircraft's code has loaded.
+ * Cold and dark. `sys` comes from the aircraft's system modules (`model.sys.init()`) and the FMS
+ * front end's section from its front end (`initialFms()`); both are missing only in the placeholder
+ * state before the aircraft's code has loaded.
  */
-export function baseState(aircraft: AircraftId, fms: FmsState = initialFms(aircraft), sys: SysState = {}): SimState {
+export function baseState(aircraft: AircraftId, fms: FmsState = initialFmsCore(PROFILES[aircraft].fms.startPage), sys: SysState = {}): SimState {
   const p = PROFILES[aircraft];
   return {
     aircraft,

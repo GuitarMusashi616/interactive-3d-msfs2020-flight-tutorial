@@ -1,6 +1,7 @@
 import type { AircraftId } from './ids';
 import type { AircraftModel } from '../sim/model';
-import type { CduKey, CduScreen, FmsContext, FmsState } from '../sim/fms';
+import type { FmsFrontEnd } from '../fms/types';
+import type { PerfTables } from '../fms/perf';
 import type { RouteInfo } from '../sim/navdb';
 import type { DisplaySet } from '../displays/types';
 import type { CockpitConfig } from '../scene/cockpitConfig';
@@ -23,7 +24,7 @@ export interface AircraftProfile {
   /** Name of the flight-management keyboard unit. */
   cduName: 'CDU' | 'MCDU' | 'MFD';
   fms: {
-    /** Page logic and keyboard: the Working Title CDU or the Airbus MCDU (the A380 MFD shares it). */
+    /** Page logic and keyboard: the Working Title CDU or the Airbus MCDU (the A380 MFD shares it); the front end itself is the definition's `fms`. */
     kind: 'wt' | 'airbus';
     /** The page shown at power-up. */
     startPage: string;
@@ -97,11 +98,10 @@ export interface AircraftProfile {
 export interface AircraftDefinition {
   /** Systems, controls, speeds and flight-model settings for the simulation. */
   model: AircraftModel;
-  /** The FMS front end: page logic and keyboard of its CDU / MCDU / MFD. */
-  fms: {
-    press(f: FmsState, key: CduKey, ctx: FmsContext): FmsState;
-    render(f: FmsState, ctx: FmsContext): CduScreen;
-  };
+  /** The FMS front end: page logic, state section and keyboard of its CDU / MCDU / MFD. */
+  fms: FmsFrontEnd;
+  /** Speed and fuel tables the FMS core's performance formulas read (src/fms/perf.ts). */
+  perf: PerfTables;
   displays: DisplaySet;
   cockpit: CockpitConfig;
   exterior: ExteriorConfig;

@@ -30,7 +30,7 @@ const bad = (msg) => {
   console.log(`✗ ${msg}`);
 };
 
-// Keep in sync with src/sim/fms.ts CDU_KEYS and src/sim/sim.ts (state sections + derived values).
+// Keep in sync with src/fms/types.ts CDU_KEYS and src/sim/sim.ts (state sections + derived values).
 const CDU_KEYS = new Set([
   ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split(''),
   ...['L', 'R'].flatMap((s) => [1, 2, 3, 4, 5, 6].map((n) => `${s}${n}`)),

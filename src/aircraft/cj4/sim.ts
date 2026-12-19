@@ -2,7 +2,10 @@
  * Cessna Citation CJ4 model: cockpit control actions, engines, speeds. Approximate EXAMPLE values,
  * not CJ4 performance data.
  */
-import { approachOf, approachSpeeds, planLegs, takeoffSpeeds, weights, type FmsState } from '../../sim/fms';
+import { approachOf, planLegs } from '../../fms/plan';
+import { landingSpeeds, takeoffSpeeds, type PerfTables } from '../../fms/perf';
+import type { FmsState } from '../../fms/types';
+import { wtOf, wtWeights } from './cdu';
 import { bearingDeg, distanceNm, findAirport, type RouteInfo } from '../../sim/navdb';
 import type { AircraftModel, PresetId } from '../../sim/model';
 import { buildSystems, withSystemActions, type SystemModule } from '../../systems';
@@ -49,12 +52,20 @@ export function leverN1(v: number) {
 }
 const FLAP_STEPS = [0, 15, 35] as const;
 
+/** EXAMPLE speeds from a made-up linear fit (weights in lb), NOT CJ4 performance data: see src/fms/perf.ts. */
+export const CJ4_PERF: PerfTables = {
+  takeoff: { v1: { ref: 12000, at: 92, per: 0.0034 }, vr: 4, v2: 13, vt: 140 },
+  landing: { vls: { ref: 11000, at: 96, per: 0.004 }, vapp: 5 },
+  trip: [400, 4.5],
+};
+
 export function cj4Vspeeds(s: SimState) {
-  const w = weights(s.fms, s.flight.fuelLb);
+  const w = wtWeights(s.fms, s.flight.fuelLb, CJ4_PERF);
+  const wt = wtOf(s.fms);
   return {
-    to: s.fms.perf.toSent ? takeoffSpeeds(w.gwt) : null,
-    app: s.fms.perf.appSent ? approachSpeeds(w.lw) : null,
-    vrRaw: takeoffSpeeds(w.gwt).vr,
+    to: wt.toSent ? takeoffSpeeds(CJ4_PERF, w.gwt) : null,
+    app: wt.appSent ? landingSpeeds(CJ4_PERF, w.lw) : null,
+    vrRaw: takeoffSpeeds(CJ4_PERF, w.gwt).vr,
   };
 }
 

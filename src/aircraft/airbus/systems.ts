@@ -3,7 +3,9 @@
  * ECAM) and its settings for the shared ones. Each type lists its modules in its sim.ts.
  */
 import { definitionOf } from '../definitions';
-import { approachOf, planLegs, type FmsState } from '../../sim/fms';
+import { approachOf, planLegs } from '../../fms/plan';
+import type { FmsState } from '../../fms/types';
+import { mcduOf } from './mcdu';
 import { distanceNm, findAirport } from '../../sim/navdb';
 import { lerp, thrustForSpeed } from '../../sim/flying';
 import { approach, clamp, leverOf, type ControlAction, type S, type SimState } from '../../sim/state';
@@ -158,7 +160,7 @@ export function airbusGuidance(): SystemModule {
             g.lat = 'TO';
           }
           if (g.fd && g.latArmed == null && planLegs(s.fms.act as FmsState['act']).length > 1) g.latArmed = 'NAV';
-          if (s.fms.ab.phase === 'PREFLIGHT') s.fms.ab.phase = 'TAKEOFF';
+          if (mcduOf(s.fms).phase === 'PREFLIGHT') mcduOf(s.fms).phase = 'TAKEOFF';
         }
       } else {
         if (g.athr === 'ARMED' && s.levers.every((t) => t === CL)) g.athr = 'ACTIVE';
@@ -178,7 +180,7 @@ export function airbusGuidance(): SystemModule {
       }
 
       // ILS autotune from the flight plan (unless entered manually on RAD NAV).
-      if (!s.fms.ab.lsManual) {
+      if (!mcduOf(s.fms).lsManual) {
         const app = approachOf(s.fms.act as FmsState['act']);
         const rw = app && s.fms.act.dest ? findAirport(s.fms.act.dest)?.runways.find((r) => r.id === app.runway) : undefined;
         if (rw?.ils && s.fms.nav1 !== rw.ils.freq) s.fms.nav1 = rw.ils.freq;
@@ -186,8 +188,8 @@ export function airbusGuidance(): SystemModule {
       }
 
       // FMS flight phase.
-      const p = s.fms.ab;
-      const crz = s.fms.perf.crzAlt ?? 0;
+      const p = mcduOf(s.fms);
+      const crz = s.fms.crzAlt ?? 0;
       const dest = s.fms.act.dest ? findAirport(s.fms.act.dest) : undefined;
       if (!f.onGround) {
         if (p.phase === 'PREFLIGHT' || p.phase === 'TAKEOFF') {
@@ -208,7 +210,7 @@ function autoSdPage(s: SimState): SdPage {
   if (s.eng.some((e) => e.starting) || (a.engStart.mode === 2 && f.onGround && !s.eng.every((e) => e.running))) return 'ENG';
   if (a.apu.starting || (a.apu.avail && a.apu.n < 99.5)) return 'APU';
   if (f.onGround) return s.eng.some((e) => e.running) ? 'WHEEL' : 'DOOR';
-  if (s.gear === 'DOWN' && f.agl < 16000 && s.fms.ab.phase === 'APPROACH') return 'WHEEL';
+  if (s.gear === 'DOWN' && f.agl < 16000 && mcduOf(s.fms).phase === 'APPROACH') return 'WHEEL';
   return 'CRZ';
 }
 
@@ -252,7 +254,7 @@ export function ecam(): SystemModule<'ecam'> {
       const a = e(s);
       // Lower ECAM automatic page.
       if (!a.manual) a.page = autoSdPage(s as SimState);
-      if (s.fms.ab.phase !== 'PREFLIGHT' && a.manual && f.onGround && f.gs > 40) a.manual = false;
+      if (mcduOf(s.fms).phase !== 'PREFLIGHT' && a.manual && f.onGround && f.gs > 40) a.manual = false;
       // "RETARD" reminder before touchdown.
       if (!f.onGround && f.agl < 15 && f.vs < 0 && s.levers.some((t) => t > IDLE)) a.retarded = true;
     },

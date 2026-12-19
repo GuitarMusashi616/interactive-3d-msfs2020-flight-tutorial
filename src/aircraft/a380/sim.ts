@@ -1,6 +1,7 @@
 /** A380: the Airbus family systems with the A380's weights, speeds and controls (EXAMPLE values). */
 import type { AircraftModel } from '../../sim/model';
 import type { AirbusSpec } from '../airbus/spec';
+import type { PerfTables } from '../../fms/perf';
 import { makeAirbus } from '../airbus/sim';
 import { AIRBUS_ADIRS, AIRBUS_APU, AIRBUS_ND, airbusGuidance, ecam, fadecEngines } from '../airbus/systems';
 import { buildSystems } from '../../systems';
@@ -17,24 +18,11 @@ export const A380_SPEC: AirbusSpec = {
   zfwMin: 250,
   zfwMax: 373,
   blockMax: 254,
-  taxi: 1.5,
-  trip: [1.5, 0.0245],
   maxFl: 431,
   mach: '.85',
   clb: 300,
   flexMax: 75,
-  // Made-up linear fits.
-  takeoffSpeeds(towT) {
-    const v1 = Math.round(138 + (towT - 400) * 0.17);
-    return { v1, vr: v1 + 4, v2: v1 + 10 };
-  },
-  approachSpeeds(lwT, conf) {
-    const vls = Math.round(132 + (lwT - 350) * 0.11 + (conf === 3 ? 6 : 0));
-    return { vls, vapp: vls + 5, f: Math.round(vls * 1.28), s: Math.round(vls * 1.5), o: Math.round(0.35 * lwT + 110) };
-  },
   flapSpeeds: [230, 200, 180],
-  /** 250 kt below 10,000 ft, then 300 kt, and less in thin air (about Mach 0.85). */
-  climbSpeed: (alt) => Math.round(alt < 10000 ? 250 : Math.min(300, 300 - (alt - 31000) * 0.0042)),
   guess: { tow: 420, lw: 380, apprLw: 380 },
   lesson: { zfw: 361.0, cg: 37 },
 
@@ -48,6 +36,17 @@ export const A380_SPEC: AirbusSpec = {
   block: [8, 0.028, 20, 250],
   // Four engines, about 12 t of fuel an hour in cruise.
   burnScale: 10.5,
+};
+
+/** Speed and fuel tables (made-up linear fits; weights in tonnes): see src/fms/perf.ts. */
+export const A380_PERF: PerfTables = {
+  takeoff: { v1: { ref: 400, at: 138, per: 0.17 }, vr: 4, v2: 10 },
+  // VLS (+6 kt in CONF 3); F, S and green dot (O).
+  landing: { vls: { ref: 350, at: 132, per: 0.11 }, vapp: 5, conf: { 3: 6 }, f: 1.28, s: 1.5, o: { ref: 0, at: 110, per: 0.35 } },
+  // 250 kt below 10,000 ft, then 300 kt, and less in thin air (about Mach 0.85).
+  climb: { low: 250, lowBelow: 10000, max: 300, from: 31000, per: 0.0042 },
+  trip: [1.5, 0.0245],
+  taxi: 1.5,
 };
 
 /**
@@ -75,4 +74,4 @@ const SYSTEMS = buildSystems([
   movingMap(AIRBUS_ND),
 ]);
 
-export const A380: AircraftModel = makeAirbus('a380', A380_SPEC, SYSTEMS);
+export const A380: AircraftModel = makeAirbus('a380', A380_SPEC, A380_PERF, SYSTEMS);

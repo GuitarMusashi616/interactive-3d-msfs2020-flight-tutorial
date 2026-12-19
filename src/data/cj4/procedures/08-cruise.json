@@ -186,7 +186,7 @@
         "cdu.r1"
       ],
       "expect": {
-        "fms.perf.appOat": 8
+        "fms.wt.appOat": 8
       },
       "why": "Warm air is thinner, so temperature changes the landing distance. (Example values from the ATIS.)"
     },
@@ -203,7 +203,7 @@
         "cdu.l2"
       ],
       "expect": {
-        "fms.perf.appWind": "040/08"
+        "fms.wt.appWind": "040/08"
       },
       "why": "Headwind shortens the landing, tailwind lengthens it. The wind also shows how much crosswind to expect."
     },
@@ -220,7 +220,7 @@
         "cdu.r2"
       ],
       "expect": {
-        "fms.perf.appQnh": "29.92"
+        "fms.wt.appQnh": "29.92"
       },
       "why": "The altimeter needs the air pressure at the destination, or it would show a wrong height on the approach."
     },
@@ -236,7 +236,7 @@
         "cdu.r6"
       ],
       "expect": {
-        "fms.perf.appSent": true
+        "fms.wt.appSent": true
       },
       "why": "Puts the REF and AP (approach speed) bugs on the PFD for the landing."
     }

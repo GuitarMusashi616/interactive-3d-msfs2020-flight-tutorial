@@ -6,7 +6,10 @@
  * Deliberately simplified; all numbers are approximate EXAMPLE values, not Airbus data.
  */
 import { abManagedSpeed, abWeights, airbusSpec, type AirbusSpec } from './spec';
-import { planLegs, type FmsState } from '../../sim/fms';
+import { planLegs } from '../../fms/plan';
+import { climbSpeed, landingSpeeds, perfOf, takeoffSpeeds, type PerfTables } from '../../fms/perf';
+import type { FmsState } from '../../fms/types';
+import { mcduOf } from './mcdu';
 import type { RouteInfo } from '../../sim/navdb';
 import { ilsGeometry } from '../../sim/geo';
 import { navMessage } from '../../sim/lnav';
@@ -44,21 +47,23 @@ export const ab = {
 
 export function a320Vspeeds(s: SimState) {
   const f = s.fms;
+  const ab = mcduOf(f);
   const spec = airbusSpec(s.aircraft);
-  const w = abWeights(f, s.flight.fuelLb, spec);
-  const calc = spec.takeoffSpeeds(w.tow ?? spec.guess.tow);
-  const app = spec.approachSpeeds(w.lw ?? spec.guess.lw, f.ab.ldgConf);
+  const perf = perfOf(s.aircraft);
+  const w = abWeights(f, s.flight.fuelLb, perf);
+  const calc = takeoffSpeeds(perf, w.tow ?? spec.guess.tow);
+  const app = landingSpeeds(perf, w.lw ?? spec.guess.lw, ab.ldgConf);
   return {
-    v1: f.ab.v1 ?? calc.v1,
-    vr: f.ab.vr ?? calc.vr,
-    v2: f.ab.v2 ?? calc.v2,
+    v1: ab.v1 ?? calc.v1,
+    vr: ab.vr ?? calc.vr,
+    v2: ab.v2 ?? calc.v2,
     vapp: app.vapp,
     vls: app.vls,
     f: app.f,
     s: app.s,
     o: app.o,
-    toSet: f.ab.v1 != null && f.ab.vr != null && f.ab.v2 != null,
-    appSet: f.ab.apprQnh != null,
+    toSet: ab.v1 != null && ab.vr != null && ab.v2 != null,
+    appSet: ab.apprQnh != null,
   };
 }
 
@@ -66,7 +71,7 @@ export function a320Vspeeds(s: SimState) {
 export function a320SpeedTarget(s: SimState): number {
   const v = a320Vspeeds(s);
   if (s.fgc.vert === 'TO' && !s.flight.onGround) return v.v2 + 10; // SRS
-  return s.fgc.spdManaged ? abManagedSpeed(s.fms, s.flight.alt, s.flaps, v.v2, v.vapp, airbusSpec(s.aircraft)) : s.fgc.spd;
+  return s.fgc.spdManaged ? abManagedSpeed(s.fms, s.flight.alt, s.flaps, v.v2, v.vapp, airbusSpec(s.aircraft), perfOf(s.aircraft)) : s.fgc.spd;
 }
 
 // ───────────────────────────── controls ─────────────────────────────
@@ -323,7 +328,7 @@ export function toConfigProblem(s: SimState): string | null {
  * An Airbus model: one type's system modules (see a320/sim.ts) and settings, with the family's
  * flight controls, FCU and EFIS.
  */
-export function makeAirbus(id: AircraftModel['id'], spec: AirbusSpec, sys: Systems, actions = AIRBUS_ACTIONS): AircraftModel {
+export function makeAirbus(id: AircraftModel['id'], spec: AirbusSpec, perf: PerfTables, sys: Systems, actions = AIRBUS_ACTIONS): AircraftModel {
   const model: AircraftModel = {
     id,
     sys,
@@ -340,8 +345,8 @@ export function makeAirbus(id: AircraftModel['id'], spec: AirbusSpec, sys: Syste
       idleN1: IDLE_N1,
       climbN1: 86,
       climb: spec.climb,
-      climbSpeed: spec.climbSpeed,
-      climbFactor: (s) => clamp(spec.refTow / (abWeights(s.fms as FmsState, s.flight.fuelLb, spec).tow ?? spec.refTow), 0.8, 1.2),
+      climbSpeed: (alt) => climbSpeed(perf, alt),
+      climbFactor: (s) => clamp(spec.refTow / (abWeights(s.fms as FmsState, s.flight.fuelLb, perf).tow ?? spec.refTow), 0.8, 1.2),
       glideSpeed: spec.glideSpeed,
       glide: 17,
       extraDrag: (s) => (s.gear === 'DOWN' ? 0.55 : 0) + s.flaps * 0.14 + (s.speedbrake ? 0.8 : 0),
@@ -379,39 +384,39 @@ export function makeAirbus(id: AircraftModel['id'], spec: AirbusSpec, sys: Syste
           g.athr = 'ARMED';
           g.lat = 'NAV';
           g.latArmed = null;
-          d.fms.ab.phase = 'TAKEOFF';
+          mcduOf(d.fms).phase = 'TAKEOFF';
           break;
         case 'cruise':
           d.flaps = 0;
           setLevers(d, CL);
           Object.assign(g, { athr: 'ACTIVE', spdManaged: true, vnav: true, vertManaged: true });
-          d.fms.ab.phase = 'CLIMB';
+          mcduOf(d.fms).phase = 'CLIMB';
           a.spoilers.arm = false;
           break;
         case 'descent':
         case 'tod':
           setLevers(d, CL);
           Object.assign(g, { athr: 'ACTIVE', spdManaged: true, vnav: false, vertManaged: false });
-          d.fms.ab.phase = 'CRUISE';
+          mcduOf(d.fms).phase = 'CRUISE';
           break;
         case 'approach':
           setLevers(d, CL);
           d.flaps = 0;
           Object.assign(g, { athr: 'ACTIVE', spdManaged: true, navSource: 'FMS', ls: false });
-          d.fms.ab.phase = 'APPROACH';
+          mcduOf(d.fms).phase = 'APPROACH';
           break;
         case 'final':
           d.flaps = 4;
           setLevers(d, CL);
           Object.assign(g, { athr: 'ACTIVE', spdManaged: true, navSource: 'LOC1', ls: true, crs1: r.ils.course });
           a.spoilers.arm = true;
-          d.fms.ab.phase = 'APPROACH';
+          mcduOf(d.fms).phase = 'APPROACH';
           break;
         case 'rollout':
           setLevers(d, IDLE);
           a.spoilers.up = a.spoilers.arm;
           g.athr = 'OFF';
-          d.fms.ab.phase = 'DONE';
+          mcduOf(d.fms).phase = 'DONE';
           break;
       }
     },

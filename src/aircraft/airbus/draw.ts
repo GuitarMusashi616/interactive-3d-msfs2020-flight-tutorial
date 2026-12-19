@@ -5,10 +5,12 @@
  * Square displays are drawn in a 768 × 768 virtual space and scaled to the canvas.
  */
 import { bearingDeg, currentRoute, distanceNm, localEN, type Airport } from '../../sim/navdb';
-import { planLegs } from '../../sim/fms';
+import { planLegs } from '../../fms/plan';
+import { perfOf } from '../../fms/perf';
+import { mcduOf } from './mcdu';
 import { ilsGeometry, power, type SimState } from '../../sim/sim';
 import { a320SpeedTarget, a320Vspeeds, ab, autoBrakeName, CL, FLX, IDLE, REV, takeoffBrakeSet, TOGA } from './sim';
-import { abWeights, airbusSpec } from './spec';
+import { abWeights } from './spec';
 import { settingsOf } from '../../systems';
 import { leverOf } from '../../sim/state';
 import { abSys } from './sys';
@@ -64,7 +66,7 @@ export function fmaA320(s: SimState) {
   let thrColor = C.G;
   let thrBox = false;
   if (lv === TOGA) [thr, thrColor, thrBox] = ['MAN TOGA', C.W, true];
-  else if (lv >= FLX) [thr, thrColor, thrBox] = [f.onGround || g.vert === 'TO' ? `MAN FLX ${s.fms.ab.flex ?? ''}` : 'MAN MCT', C.W, true];
+  else if (lv >= FLX) [thr, thrColor, thrBox] = [f.onGround || g.vert === 'TO' ? `MAN FLX ${mcduOf(s.fms).flex ?? ''}` : 'MAN MCT', C.W, true];
   else if (g.athr === 'ACTIVE') {
     const climbing = (g.vert === 'FLC' && g.altSel > f.alt + 100) || g.vert === 'TO';
     const desc = (g.vert === 'FLC' && g.altSel < f.alt - 100) || g.vert === 'VPTH';
@@ -78,7 +80,7 @@ export function fmaA320(s: SimState) {
     if (g.vert === 'TO') vert = 'SRS';
     else if (g.vert === 'FLC') vert = g.altSel >= f.alt ? (g.vertManaged ? 'CLB' : 'OP CLB') : g.vertManaged ? 'DES' : 'OP DES';
     else if (g.vert === 'ALTS') vert = 'ALT*';
-    else if (g.vert === 'ALT') vert = s.fms.perf.crzAlt && Math.abs(f.alt - s.fms.perf.crzAlt) < 100 ? 'ALT CRZ' : 'ALT';
+    else if (g.vert === 'ALT') vert = s.fms.crzAlt && Math.abs(f.alt - s.fms.crzAlt) < 100 ? 'ALT CRZ' : 'ALT';
     else if (g.vert === 'VPTH') vert = 'DES';
     else if (g.vert === 'VS') vert = `V/S ${g.vsTarget >= 0 ? '+' : ''}${g.vsTarget}`;
     else if (g.vert === 'GS') vert = g.gsCapAt >= 0 ? 'G/S*' : 'G/S';
@@ -253,7 +255,7 @@ export function drawAbPfd(g: G, W: number, H: number, s: SimState) {
   if (yt >= bot) text(g, String(Math.round(tgt)), tx + tw / 2, bot + 16, managed ? C.M : C.C, 20, 'center');
   // Speed reference line.
   line(g, [[tx - 6, ay], [tx + tw + 8, ay]], C.Y, 4);
-  if (s.fgc.vert === 'TO' && s.fms.ab.v2) text(g, String(v.v2), tx + tw / 2, bot + 16, C.C, 20, 'center');
+  if (s.fgc.vert === 'TO' && mcduOf(s.fms).v2) text(g, String(v.v2), tx + tw / 2, bot + 16, C.C, 20, 'center');
 
   // Altitude tape.
   const lx = 600,
@@ -302,8 +304,8 @@ export function drawAbPfd(g: G, W: number, H: number, s: SimState) {
   if (Math.abs(f.vs) > 200) text(g, String(Math.round(Math.abs(f.vs) / 100)), vx + 22, f.vs > 0 ? top + 24 : bot - 24, C.G, 18, 'center');
 
   // Radio altitude.
-  if (!f.onGround && f.agl < 2500) text(g, String(Math.round(f.agl / (f.agl > 50 ? 10 : 1)) * (f.agl > 50 ? 10 : 1)), ax, 510, f.agl < (s.fms.ab.dh ?? 0) ? C.A : C.G, 28, 'center');
-  if (!f.onGround && s.fms.ab.dh != null && f.agl < 2500) text(g, `DH${s.fms.ab.dh}`, 560, 150, C.C, 18, 'right');
+  if (!f.onGround && f.agl < 2500) text(g, String(Math.round(f.agl / (f.agl > 50 ? 10 : 1)) * (f.agl > 50 ? 10 : 1)), ax, 510, f.agl < (mcduOf(s.fms).dh ?? 0) ? C.A : C.G, 28, 'center');
+  if (!f.onGround && mcduOf(s.fms).dh != null && f.agl < 2500) text(g, `DH${mcduOf(s.fms).dh}`, 560, 150, C.C, 18, 'right');
 
   // ILS deviation scales (LS pushbutton).
   if (s.fgc.ls) {
@@ -551,7 +553,7 @@ export function drawEwd(g: G, W: number, H: number, s: SimState) {
   const top = Math.max(...s.levers);
   const four = s.eng.length === 4;
   const limit = f.onGround
-    ? top < TOGA && s.fms.ab.flex != null ? `FLX ${s.fms.ab.flex}` : 'TOGA'
+    ? top < TOGA && mcduOf(s.fms).flex != null ? `FLX ${mcduOf(s.fms).flex}` : 'TOGA'
     : top >= TOGA ? 'TOGA' : top === FLX ? 'MCT' : 'CLB';
   const limN1 = limit === 'TOGA' ? 95 : limit.startsWith('FLX') || limit === 'MCT' ? 88.5 : 86.2;
   if (four) {
@@ -599,7 +601,7 @@ export function drawEwd(g: G, W: number, H: number, s: SimState) {
   line(g, [[480, 530], [480, V - 16]], C.W, 2);
   const left: [string, string][] = [];
   const right: [string, string][] = [];
-  const tq = f.onGround && s.eng.every((e) => e.running) && s.fms.ab.phase !== 'DONE';
+  const tq = f.onGround && s.eng.every((e) => e.running) && mcduOf(s.fms).phase !== 'DONE';
   if (tq) {
     left.push(['T.O', C.W]);
     const tob = settingsOf(s, 'autobrake')?.rtoButton ? 'RTO' : 'MAX';
@@ -753,7 +755,7 @@ export function drawSd(g: G, W: number, H: number, s: SimState) {
       title('FUEL');
       const fob = f.fuelLb * KG;
       text(g, 'F.USED', 384, 100, C.W, 20, 'center');
-      text(g, `${Math.round(Math.max(0, (s.fms.ab.block ?? fob / 1000) * 1000 - fob) / 10) * 10}`, 384, 130, C.G, 24, 'center');
+      text(g, `${Math.round(Math.max(0, (mcduOf(s.fms).block ?? fob / 1000) * 1000 - fob) / 10) * 10}`, 384, 130, C.G, 24, 'center');
       const tanks: [string, number, number][] = [
         ['L', fob * 0.28, 130],
         ['CTR', fob * 0.44, 384],
@@ -824,7 +826,7 @@ export function drawSd(g: G, W: number, H: number, s: SimState) {
   text(g, `SAT ${Math.round(15 - (f.alt / 1000) * 1.98)} °C`, 30, 742, C.W, 18);
   const now = new Date();
   text(g, `${String(now.getUTCHours()).padStart(2, '0')} H ${String(now.getUTCMinutes()).padStart(2, '0')}`, 384, 726, C.G, 22, 'center');
-  const w = abWeights(s.fms, f.fuelLb, airbusSpec(s.aircraft));
+  const w = abWeights(s.fms, f.fuelLb, perfOf(s.aircraft));
   text(g, 'GW', 560, 726, C.W, 20);
   text(g, w.gw != null ? `${Math.round(w.gw * 1000)} KG` : '--- KG', V - 24, 726, w.gw != null ? C.G : C.C, 20, 'right');
 }

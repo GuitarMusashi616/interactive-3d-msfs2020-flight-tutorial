@@ -80,7 +80,7 @@ function events(prev: SimState, s: SimState) {
   if (!s.flight.onGround && s.flight.vs < -100 && power.avionics(s)) {
     const a = prev.flight.agl;
     const b = s.flight.agl;
-    const dh = ab ? (s.fms.ab.dh ?? 200) : 200;
+    const dh = s.fms.mcdu?.dh ?? 200;
     let say: string | null = null;
     if (a > dh + 100 && b <= dh + 100) say = 'hundred above';
     if (a > dh && b <= dh) say = 'minimums';

@@ -1,8 +1,10 @@
 /**
- * Simulated A320 MCDU (FMGC pages). Modelled loosely on the Airbus / iniBuilds A320neo V2 MCDU and
- * deliberately simplified: INIT A / INIT B, F-PLN with lateral revisions (DEPARTURE, ARRIVAL,
- * AIRWAYS), a temporary flight plan with ERASE / INSERT*, PERF pages per flight phase, RAD NAV,
- * PROG and DIR TO. Pure functions: (state, key, context) → new state. EXAMPLE data only.
+ * Airbus MCDU (FMGC pages): the FMS front end of the A320 and the A380 (whose MFD shows the same pages,
+ * see a380/mfd.ts). Modelled loosely on the Airbus / iniBuilds A320neo V2 MCDU and deliberately
+ * simplified: INIT A / INIT B, F-PLN with lateral revisions (DEPARTURE, ARRIVAL, AIRWAYS), a temporary
+ * flight plan with ERASE / INSERT*, PERF pages per flight phase, RAD NAV, PROG and DIR TO. The flight
+ * plan itself is the shared FMS core (src/fms/plan.ts); this file has the pages and the MCDU's own
+ * entries (`fms.mcdu`). Pure functions: (state, key, context) → new state. EXAMPLE data only.
  */
 import { produce, type Draft } from 'immer';
 import { abWeights, airbusSpec, type AirbusSpec } from './spec';
@@ -10,44 +12,121 @@ import { APPROACHES, AIRWAYS, SIDS, bearingDeg, distanceNm, findAirport, findFix
 import {
   activatePlan,
   approachOf,
+  directIndex,
+  editPlan,
   emptyPlan,
   planDistance,
   planLegs,
+  selectApproach,
+  selectRunway,
+  selectTransition,
   sidOf,
   startDirect,
   workingPlan,
-  type AltConstraint,
-  type CduKey,
-  type CduLine,
-  type CduScreen,
-  type Color,
-  type FmsContext,
-  type FmsState,
-  type Leg,
-  type PageId,
-  type Plan,
-  type Seg,
-} from '../../sim/fms';
+} from '../../fms/plan';
+import { landingSpeeds, perfOf } from '../../fms/perf';
+import { boxes as box, charOfKey, goPage, lskFromKeyboard, lskOf, screenRows, sg, take, typingKey } from '../../fms/unit';
+import type { AltConstraint, CduKey, CduLine, CduScreen, Color, FmsContext, FmsFrontEnd, FmsState, Leg, Plan } from '../../fms/types';
+
+export type McduPage =
+  | 'MENU'
+  | 'INIT'
+  | 'INITB'
+  | 'AFPLN'
+  | 'LATREV'
+  | 'DEPARTURE'
+  | 'ARRIVALA'
+  | 'AIRWAYS'
+  | 'PERFTO'
+  | 'PERFCLB'
+  | 'PERFCRZ'
+  | 'PERFDES'
+  | 'PERFAPPR'
+  | 'RADNAV'
+  | 'APROG'
+  | 'ADIR'
+  | 'DATA'
+  | 'AIRPORTPG'
+  | 'FUELPRED'
+  | 'SECFPLN';
+
+/** The MCDU's own entries (`fms.mcdu`): INIT / PERF data (weights in tonnes, speeds in kt) and page state. */
+export interface McduFms {
+  fltNbr: string | null;
+  ci: number | null;
+  crzTemp: number | null;
+  zfw: number | null;
+  zfwcg: number | null;
+  block: number | null;
+  v1: number | null;
+  vr: number | null;
+  v2: number | null;
+  flex: number | null;
+  toConf: number | null;
+  ths: string | null;
+  apprQnh: string | null;
+  apprTemp: number | null;
+  apprWind: string | null;
+  dh: number | null;
+  /** 3 = CONF 3, 4 = FULL. */
+  ldgConf: number;
+  /** Waypoint ident of the open lateral revision, and its row kind. */
+  latRev: string | null;
+  latRevKind: 'origin' | 'wpt' | 'dest' | null;
+  /** DEPARTURE / ARRIVAL page list: what is listed. */
+  depTab: 'RWY' | 'SID' | 'TRANS';
+  arrTab: 'APPR' | 'VIA' | 'STAR';
+  /** Approach selected on the ARRIVAL page, waiting for a transition. */
+  arrSelApproach: string | null;
+  /** AIRWAYS page entry being built. */
+  awyVia: string | null;
+  /** F-PLN page scroll (rows). */
+  scroll: number;
+  /** Flight phase, for the PERF key and managed speeds. */
+  phase: 'PREFLIGHT' | 'TAKEOFF' | 'CLIMB' | 'CRUISE' | 'DESCENT' | 'APPROACH' | 'DONE';
+  /** LS frequency entered manually on RAD NAV (else autotuned from the approach). */
+  lsManual: boolean;
+}
+
+export const initialMcduFms = (): McduFms => ({
+  fltNbr: null,
+  ci: null,
+  crzTemp: null,
+  zfw: null,
+  zfwcg: null,
+  block: null,
+  v1: null,
+  vr: null,
+  v2: null,
+  flex: null,
+  toConf: null,
+  ths: null,
+  apprQnh: null,
+  apprTemp: null,
+  apprWind: null,
+  dh: null,
+  ldgConf: 4,
+  latRev: null,
+  latRevKind: null,
+  depTab: 'RWY',
+  arrTab: 'APPR',
+  arrSelApproach: null,
+  awyVia: null,
+  scroll: 0,
+  phase: 'PREFLIGHT',
+  lsManual: false,
+});
+
+/** The MCDU section of an FMS state (or draft) of an Airbus. */
+export const mcduOf = <T extends { mcdu?: unknown }>(f: T) => f.mcdu as NonNullable<T['mcdu']>;
 
 type D = Draft<FmsState>;
 const LB = 0.45359237;
 
 // ───────────────────────────── helpers ─────────────────────────────
 
-function editPlan(f: D): Draft<Plan> {
-  if (!f.mod) f.mod = JSON.parse(JSON.stringify(f.act)) as Plan;
-  return f.mod as Draft<Plan>;
-}
 const fail = (f: D, msg = 'FORMAT ERROR') => void (f.msg = msg);
-function take(f: D): string {
-  const s = f.scratch;
-  f.scratch = '';
-  return s;
-}
-function go(f: D, page: PageId, num = 1) {
-  f.page = page;
-  f.pageNum = num;
-}
+const go = (f: D, page: McduPage, num = 1) => goPage(f, page, num);
 
 function parseFl(s: string, spec: AirbusSpec): number | null {
   const m = /^(FL)?(\d{2,3})$/.exec(s);
@@ -96,7 +175,7 @@ function lsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
   const s = f.scratch;
   const clr = s === 'CLR';
   const plan = workingPlan(f as FmsState);
-  const ab = f.ab;
+  const ab = mcduOf(f);
   const spec = airbusSpec(ctx.aircraft);
   switch (f.page) {
     case 'MENU':
@@ -131,7 +210,7 @@ function lsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
         if (!ft) return fail(f, 'ENTRY OUT OF RANGE');
         if (temp && !/^-?\d{1,2}$/.test(temp)) return fail(f);
         take(f);
-        f.perf.crzAlt = ft;
+        f.crzAlt = ft;
         ab.crzTemp = temp ? Number(temp) : Math.round(15 - (ft / 1000) * 1.98);
         return;
       }
@@ -171,7 +250,7 @@ function lsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
       }
       if (ab.latRevKind === 'dest' && side === 'R' && n === 1) {
         ab.arrTab = 'APPR';
-        f.arrSelApproach = plan.approach;
+        ab.arrSelApproach = plan.approach;
         return go(f, 'ARRIVALA');
       }
       if (ab.latRevKind !== 'dest' && side === 'R' && n === 5) {
@@ -200,15 +279,13 @@ function lsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
         return;
       }
       if (side !== 'L' || n < 2) return;
-      const i = n - 2 + f.ab.scroll;
+      const i = n - 2 + ab.scroll;
       if (ab.depTab === 'RWY') {
         const rw = ap.runways[i];
         if (!rw) return;
-        const p = editPlan(f);
-        p.depRwy = rw.id;
-        if (p.sid && !SIDS[ap.ident]?.find((x) => x.name === p.sid)?.runways.includes(rw.id)) p.sid = null;
+        selectRunway(editPlan(f), ap, rw.id);
         ab.depTab = 'SID';
-        f.ab.scroll = 0;
+        ab.scroll = 0;
         return;
       }
       if (ab.depTab === 'SID') {
@@ -243,20 +320,16 @@ function lsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
       if (ab.arrTab === 'APPR') {
         const a = apps[i];
         if (!a) return;
-        const p = editPlan(f);
-        p.approach = a.name;
-        p.appTrans = a.transitions[0]?.name ?? null;
-        f.arrSelApproach = a.name;
+        selectApproach(editPlan(f), a);
+        ab.arrSelApproach = a.name;
         ab.arrTab = 'VIA';
         return;
       }
       if (ab.arrTab === 'VIA') {
-        const a = apps.find((x) => x.name === (f.arrSelApproach ?? plan.approach));
+        const a = apps.find((x) => x.name === (ab.arrSelApproach ?? plan.approach));
         const tr = a?.transitions[i];
         if (!a || !tr) return;
-        const p = editPlan(f);
-        p.approach = a.name;
-        p.appTrans = tr.name;
+        selectTransition(editPlan(f), a, tr.name);
         ab.arrTab = 'STAR';
         return;
       }
@@ -388,7 +461,7 @@ function lsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
         return go(f, 'AFPLN');
       }
       if (side === 'L' && n === 1) {
-        const i = legs.findIndex((l, k) => k >= f.activeLeg && l.ident === s);
+        const i = directIndex(f as FmsState, s);
         if (i < 0) return fail(f, 'NOT IN DATABASE');
         take(f);
         f.pendingDirect = i;
@@ -415,7 +488,7 @@ function insertTmpy(f: D, ctx: FmsContext) {
 /** First F-PLN row shown: the FROM waypoint (the leg before the active one) plus the scroll. */
 export function fplnStart(f: FmsState, rows: FplnRowA[]): number {
   const from = f.activeLeg > 0 ? rows.findIndex((r) => r.legIndex === f.activeLeg - 1) : 0;
-  return Math.max(0, from) + f.ab.scroll;
+  return Math.max(0, from) + mcduOf(f).scroll;
 }
 
 function fplnLsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
@@ -428,8 +501,8 @@ function fplnLsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
     if (f.mod && side === 'R') return insertTmpy(f, ctx);
     if (side === 'L' && plan.dest) {
       // The DEST line: lateral revision at the destination (arrival).
-      f.ab.latRev = plan.dest;
-      f.ab.latRevKind = 'dest';
+      mcduOf(f).latRev = plan.dest;
+      mcduOf(f).latRevKind = 'dest';
       return go(f, 'LATREV');
     }
     return;
@@ -438,21 +511,21 @@ function fplnLsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
   const row = rows[fplnStart(f as FmsState, rows) + n - 1];
   if (!row || row.kind === 'end' || row.kind === 'disc') return fail(f, 'NOT ALLOWED');
   if (side === 'R') return fail(f, 'NOT ALLOWED'); // VERT REV: not simulated
-  f.ab.latRev = row.kind === 'origin' ? plan.origin : row.kind === 'dest' ? plan.dest : row.ident;
-  f.ab.latRevKind = row.kind === 'origin' ? 'origin' : row.kind === 'dest' ? 'dest' : 'wpt';
+  const ab = mcduOf(f);
+  ab.latRev = row.kind === 'origin' ? plan.origin : row.kind === 'dest' ? plan.dest : row.ident;
+  ab.latRevKind = row.kind === 'origin' ? 'origin' : row.kind === 'dest' ? 'dest' : 'wpt';
   // The destination row of an approach is the runway: the revision is still "from the destination".
-  if (row.kind === 'dest' && plan.dest) f.ab.latRev = plan.dest;
+  if (row.kind === 'dest' && plan.dest) ab.latRev = plan.dest;
   go(f, 'LATREV');
 }
 
 // ───────────────────────────── keys ─────────────────────────────
 
-const CHAR: Partial<Record<CduKey, string>> = { DIV: '/', DOT: '.', SP: ' ', PLUSMINUS: '-' };
-
 export function pressMcdu(state: FmsState, key: CduKey, ctx: FmsContext): FmsState {
   if (!ctx.powered) return state;
   return produce(state, (f) => {
-    const ch = key.length === 1 ? key : CHAR[key];
+    const ab = mcduOf(f);
+    const ch = charOfKey(key);
     if (ch !== undefined) {
       f.msg = null;
       if (f.scratch === 'CLR') f.scratch = '';
@@ -460,10 +533,10 @@ export function pressMcdu(state: FmsState, key: CduKey, ctx: FmsContext): FmsSta
       else if (f.scratch.length < 22) f.scratch += ch;
       return;
     }
-    const m = /^([LR])([1-6])$/.exec(key);
+    const m = lskOf(key);
     if (m) {
       f.msg = null;
-      lsk(f, m[1] as 'L' | 'R', Number(m[2]), ctx);
+      lsk(f, m[0], m[1], ctx);
       return;
     }
     switch (key) {
@@ -478,10 +551,10 @@ export function pressMcdu(state: FmsState, key: CduKey, ctx: FmsContext): FmsSta
       case 'INIT':
         return go(f, 'INIT');
       case 'FPLN':
-        f.ab.scroll = 0;
+        ab.scroll = 0;
         return go(f, 'AFPLN');
       case 'PERF': {
-        const p = f.ab.phase;
+        const p = ab.phase;
         return go(f, p === 'CLIMB' ? 'PERFCLB' : p === 'CRUISE' ? 'PERFCRZ' : p === 'DESCENT' ? 'PERFDES' : p === 'APPROACH' ? 'PERFAPPR' : 'PERFTO');
       }
       case 'RADNAV':
@@ -506,21 +579,21 @@ export function pressMcdu(state: FmsState, key: CduKey, ctx: FmsContext): FmsSta
         if (f.page === 'INITB') return go(f, 'INIT');
         if (f.page === 'DEPARTURE') {
           const order = ['RWY', 'SID', 'TRANS'] as const;
-          const i = order.indexOf(f.ab.depTab);
-          f.ab.depTab = order[Math.max(0, Math.min(2, i + (key === 'NEXT' ? 1 : -1)))];
-          f.ab.scroll = 0;
+          const i = order.indexOf(ab.depTab);
+          ab.depTab = order[Math.max(0, Math.min(2, i + (key === 'NEXT' ? 1 : -1)))];
+          ab.scroll = 0;
         }
         if (f.page === 'ARRIVALA') {
           const order = ['APPR', 'VIA', 'STAR'] as const;
-          const i = order.indexOf(f.ab.arrTab);
-          f.ab.arrTab = order[Math.max(0, Math.min(2, i + (key === 'NEXT' ? 1 : -1)))];
+          const i = order.indexOf(ab.arrTab);
+          ab.arrTab = order[Math.max(0, Math.min(2, i + (key === 'NEXT' ? 1 : -1)))];
         }
         return;
       case 'UP':
       case 'DOWN': {
         if (f.page === 'AFPLN' || f.page === 'DEPARTURE') {
           const rows = f.page === 'AFPLN' ? abFplnRows(workingPlan(f as FmsState)).length : 8;
-          f.ab.scroll = Math.max(0, Math.min(Math.max(0, rows - 2), f.ab.scroll + (key === 'UP' ? 1 : -1)));
+          ab.scroll = Math.max(0, Math.min(Math.max(0, rows - 2), ab.scroll + (key === 'UP' ? 1 : -1)));
         }
         return;
       }
@@ -532,23 +605,17 @@ export function pressMcdu(state: FmsState, key: CduKey, ctx: FmsContext): FmsSta
 
 // ───────────────────────────── rendering ─────────────────────────────
 
-const sg = (t: string, c: Color = 'w', s = false): Seg => ({ t, c, s });
-const blank = () => Array.from({ length: 6 }, () => ({ label: {} as CduLine, data: {} as CduLine }));
-const box = (n: number) => '□'.repeat(n);
 const fmtAlt = (a?: AltConstraint) => (a ? (a.ft >= 10000 ? `FL${String(a.ft / 100).padStart(3, '0')}` : String(a.ft)) : '-----');
 
 export function renderMcdu(f: FmsState, ctx: FmsContext): CduScreen {
-  const rows = blank();
+  const { rows, set } = screenRows();
   const plan = workingPlan(f);
-  const ab = f.ab;
+  const ab = mcduOf(f);
   const tmpy = !!f.mod;
   let title: CduLine = {};
-  const set = (i: number, side: 'left' | 'right' | 'center', label: Seg[] | null, data: Seg[] | null) => {
-    if (label) rows[i - 1].label[side] = label;
-    if (data) rows[i - 1].data[side] = data;
-  };
   const spec = airbusSpec(ctx.aircraft);
-  const w = abWeights(f, ctx.fuelLb, spec);
+  const perf = perfOf(ctx.aircraft);
+  const w = abWeights(f, ctx.fuelLb, perf);
 
   switch (f.page) {
     case 'MENU':
@@ -572,7 +639,7 @@ export function renderMcdu(f: FmsState, ctx: FmsContext): CduScreen {
       set(4, 'right', [sg('LONG', 'w', true)], [sg(formatLatLon(ctx.lat, ctx.lon).split(' ')[1], 'c')]);
       set(5, 'left', [sg('COST INDEX', 'w', true)], [sg(ab.ci != null ? String(ab.ci) : '---', ab.ci != null ? 'c' : 'a')]);
       set(5, 'right', [sg('WIND/TEMP>', 'w', true)], null);
-      const crz = f.perf.crzAlt;
+      const crz = f.crzAlt;
       set(6, 'left', [sg('CRZ FL/TEMP', 'w', true)], [sg(crz ? `FL${String(crz / 100).padStart(3, '0')}/${ab.crzTemp ?? '---'}°` : `${box(5)}/${box(3)}°`, crz ? 'c' : 'a')]);
       set(6, 'right', [sg('TROPO', 'w', true)], [sg('36090', 'c', true)]);
       break;
@@ -683,7 +750,7 @@ export function renderMcdu(f: FmsState, ctx: FmsContext): CduScreen {
           });
         } else if (ab.arrTab === 'VIA') {
           set(2, 'center', [sg('APPR VIAS', 'w', true)], null);
-          const a = apps.find((x) => x.name === (f.arrSelApproach ?? plan.approach));
+          const a = apps.find((x) => x.name === (ab.arrSelApproach ?? plan.approach));
           a?.transitions.slice(0, 4).forEach((t, k) => set(k + 2, 'left', null, [sg(`<${t.name === 'VECTORS' ? 'NO VIA' : t.name}`, plan.appTrans === t.name ? 'y' : 'c')]));
         } else {
           set(2, 'center', [sg('STARS  AVAILABLE   TRANS', 'w', true)], null);
@@ -712,13 +779,13 @@ export function renderMcdu(f: FmsState, ctx: FmsContext): CduScreen {
       const v = (x: number | null) => (x != null ? String(x) : box(3));
       const c = (x: number | null): Color => (x != null ? 'c' : 'a');
       set(1, 'left', [sg(' V1', 'w', true)], [sg(v(ab.v1), c(ab.v1))]);
-      set(1, 'center', [sg('FLP RETR', 'w', true)], [sg(w.tow ? `F=${spec.approachSpeeds(w.tow, 4).f}` : 'F=---', 'g', true)]);
+      set(1, 'center', [sg('FLP RETR', 'w', true)], [sg(w.tow ? `F=${landingSpeeds(perf, w.tow, 4).f}` : 'F=---', 'g', true)]);
       set(1, 'right', [sg('RWY', 'w', true)], [sg(plan.depRwy ?? '---', 'g')]);
       set(2, 'left', [sg(' VR', 'w', true)], [sg(v(ab.vr), c(ab.vr))]);
-      set(2, 'center', [sg('SLT RETR', 'w', true)], [sg(w.tow ? `S=${spec.approachSpeeds(w.tow, 4).s}` : 'S=---', 'g', true)]);
+      set(2, 'center', [sg('SLT RETR', 'w', true)], [sg(w.tow ? `S=${landingSpeeds(perf, w.tow, 4).s}` : 'S=---', 'g', true)]);
       set(2, 'right', [sg('TO SHIFT', 'w', true)], [sg('[M] [  ]*', 'c', true)]);
       set(3, 'left', [sg(' V2', 'w', true)], [sg(v(ab.v2), c(ab.v2))]);
-      set(3, 'center', [sg('CLEAN', 'w', true)], [sg(w.tow ? `O=${spec.approachSpeeds(w.tow, 4).o}` : 'O=---', 'g', true)]);
+      set(3, 'center', [sg('CLEAN', 'w', true)], [sg(w.tow ? `O=${landingSpeeds(perf, w.tow, 4).o}` : 'O=---', 'g', true)]);
       set(3, 'right', [sg('FLAPS/THS', 'w', true)], [sg(ab.toConf != null ? `${ab.toConf}/${ab.ths ?? 'UP0.0'}` : `[]/[   ]`, ab.toConf != null ? 'c' : 'a')]);
       set(4, 'left', [sg('TRANS ALT', 'w', true)], [sg('18000', 'c', true)]);
       set(4, 'right', [sg('FLEX TO TEMP', 'w', true)], [sg(ab.flex != null ? `${ab.flex}°` : '[  ]°', ab.flex != null ? 'c' : 'a')]);
@@ -737,7 +804,7 @@ export function renderMcdu(f: FmsState, ctx: FmsContext): CduScreen {
       set(2, 'left', [sg('CI', 'w', true)], [sg(ab.ci != null ? String(ab.ci) : '---', 'c')]);
       set(3, 'left', [sg('MANAGED', 'w', true)], [sg(name === 'CRZ' ? spec.mach : name === 'CLB' ? `${spec.clb}/${spec.mach}` : `${spec.mach}/${spec.clb}`, 'm')]);
       set(4, 'left', [sg('SELECTED', 'w', true)], [sg('[ ]', 'c')]);
-      if (name === 'CRZ') set(1, 'right', [sg('CRZ ', 'w', true)], [sg(f.perf.crzAlt ? `FL${f.perf.crzAlt / 100}` : '-----', 'c')]);
+      if (name === 'CRZ') set(1, 'right', [sg('CRZ ', 'w', true)], [sg(f.crzAlt ? `FL${f.crzAlt / 100}` : '-----', 'c')]);
       set(6, 'left', [sg(' PREV', 'w', true)], [sg('<PHASE')]);
       set(6, 'right', [sg('NEXT ', 'w', true)], [sg('PHASE>')]);
       break;
@@ -745,7 +812,7 @@ export function renderMcdu(f: FmsState, ctx: FmsContext): CduScreen {
     case 'PERFAPPR': {
       title = { center: [sg('APPR', ab.phase === 'APPROACH' ? 'g' : 'w')] };
       const lw = w.lw ?? spec.guess.apprLw;
-      const sp = spec.approachSpeeds(lw, ab.ldgConf);
+      const sp = landingSpeeds(perf, lw, ab.ldgConf);
       set(1, 'left', [sg('QNH', 'w', true)], [sg(ab.apprQnh ?? box(4), ab.apprQnh ? 'c' : 'a')]);
       set(1, 'center', [sg('FLP RETR', 'w', true)], [sg(`F=${sp.f}`, 'g', true)]);
       set(1, 'right', [sg('FINAL', 'w', true)], [sg((plan.approach ?? '------').replace(' ', ''), 'g')]);
@@ -779,7 +846,7 @@ export function renderMcdu(f: FmsState, ctx: FmsContext): CduScreen {
     case 'APROG': {
       const ph = ab.phase === 'CLIMB' ? 'CLB' : ab.phase === 'CRUISE' ? 'CRZ' : ab.phase === 'DESCENT' ? 'DES' : ab.phase === 'APPROACH' ? 'APPR' : 'PREFLIGHT';
       title = { center: [sg(ph, 'g'), sg(` ${ab.fltNbr ?? ''}`)] };
-      set(1, 'left', [sg(' CRZ', 'w', true)], [sg(f.perf.crzAlt ? `FL${f.perf.crzAlt / 100}` : '-----', 'm')]);
+      set(1, 'left', [sg(' CRZ', 'w', true)], [sg(f.crzAlt ? `FL${f.crzAlt / 100}` : '-----', 'm')]);
       set(1, 'center', [sg(' OPT', 'w', true)], [sg('FL370', 'g')]);
       set(1, 'right', [sg('REC MAX', 'w', true)], [sg('FL398', 'm')]);
       const legs = planLegs(f.act);
@@ -826,3 +893,56 @@ export function renderMcdu(f: FmsState, ctx: FmsContext): CduScreen {
   const scratch = f.msg ? [sg(f.msg, 'w')] : [sg(f.scratch, f.scratch === 'CLR' ? 'w' : 'w')];
   return { title, rows, scratch, exec: false };
 }
+
+// ───────────────────────────── keyboard and front end ─────────────────────────────
+
+/** Physical keyboard → MCDU key: Page Down / Up are → / ← (with Shift: ↓ / ↑); Enter does nothing. */
+export function mcduKeyboard(e: KeyboardEvent): CduKey | null {
+  const k = e.key;
+  if (k === 'Enter') return null;
+  if (k === 'PageDown') return e.shiftKey ? 'DOWN' : 'NEXT';
+  if (k === 'PageUp') return e.shiftKey ? 'UP' : 'PREV';
+  return typingKey(e) ?? lskFromKeyboard(e);
+}
+
+/** The Airbus FMS front end (A320 MCDU; the A380 MFD shows the same pages). */
+export const AIRBUS_MCDU: FmsFrontEnd<'mcdu'> = {
+  key: 'mcdu',
+  init: initialMcduFms,
+  press: pressMcdu,
+  render: renderMcdu,
+  keyboard: mcduKeyboard,
+  pad: {
+    // The real layout, top to bottom.
+    fn: [
+      [
+        ['DIR', 'DIR'],
+        ['PROG', 'PROG'],
+        ['PERF', 'PERF'],
+        ['INIT', 'INIT'],
+        ['DATA', 'DATA'],
+      ],
+      [
+        ['FPLN', 'F-PLN'],
+        ['RADNAV', 'RAD NAV'],
+        ['FUELPRED', 'FUEL PRED'],
+        ['SECFPLN', 'SEC F-PLN'],
+        ['ATCCOMM', 'ATC COMM'],
+        ['MENU', 'MCDU MENU'],
+      ],
+      [
+        ['AIRPORT', 'AIR PORT'],
+        ['PREV', '←'],
+        ['UP', '↑'],
+        ['NEXT', '→'],
+        ['DOWN', '↓'],
+      ],
+    ],
+    num: [
+      ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5'], ['6', '6'], ['7', '7'], ['8', '8'], ['9', '9'],
+      ['DOT', '.'], ['0', '0'], ['PLUSMINUS', '+/-'], ['DIV', '/'], ['SP', 'SP'], ['OVFY', 'OVFY'], ['CLR', 'CLR'],
+    ],
+    help: 'Keys: letters/digits · / . - · Space · Backspace = CLR · F1–F6 = 1L–6L · Shift+F1–F6 = 1R–6R · PgUp/PgDn = ← / → · Shift+PgUp/PgDn = ↑ / ↓',
+  },
+  scratchBox: false,
+};

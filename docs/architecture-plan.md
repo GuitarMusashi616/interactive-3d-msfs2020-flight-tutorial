@@ -7,7 +7,7 @@ The first findings came from reading the code (December 2026). The A380 was then
 (see [Measurements](#measurements-december-2026)): that found the worst problem, the display texture uploads, which
 is now fixed, and changed the order of the rest. Phase 0 turns that one-off profiling into a repeatable tool.
 
-**Progress (18 December 2026):** Phases 0, 1, 1b (partly), 2 and 3 are done. See
+**Progress (18 December 2026):** Phases 0, 1, 1b (partly), 2, 3 and 4 are done. See
 [Progress](#progress) for what changed, what the measurements showed and what is left. The sections below
 describe the state before that work.
 
@@ -390,6 +390,60 @@ Left for later phases: autoflight (FCU / EFIS actions, `fgc`) and the flight con
 action tables, not modules; the CJ4 and Airbus engine spools are separate family modules rather than one
 `turbofan` with settings (their start sequences differ more than settings can say); `s.fms.ab` stays until
 the FMS split (Phase 4); `profile.mapControls` still lists the map knobs separately from the map module.
+
+### Phase 4 (done)
+
+- **FMS core, `src/fms/`:** `types.ts` (plan, leg and screen types, `CDU_KEYS`, `FmsState`, the
+  `FmsFrontEnd` interface), `plan.ts` (plan → legs, distance, the modified plan, runway / SID /
+  approach / transition selection, direct-to index, `startDirect`, `activatePlan`), `perf.ts` (speed and
+  fuel formulas over per-aircraft **tables**), `unit.ts` (scratchpad and page helpers, screen building
+  blocks, the keyboard keys all units share, `pressFms` / `renderFms` / `initialFms`, which replace
+  `src/sim/cdu.ts`). `src/sim/fms.ts` is gone.
+- **Front ends** (one per cockpit, in the aircraft chunks): `cj4/cdu.ts` (`WT_CDU`: Working Title CDU
+  pages and keyboard) and `airbus/mcdu.ts` (`AIRBUS_MCDU`, used by the A320 and the A380);
+  `a380/mfd.ts` is the A380's MFD view of the same MCDU (moved out of `a380/draw.ts`). A front end
+  declares its state section key, `init`, `press`, `render`, `keyboard`, its pop-out key `pad` (function
+  rows, number row, help line) and `scratchBox`. The definition's `fms` is the front end; the pop-out
+  and the CDU text grid read it instead of `profile.fms.kind`.
+- **Performance tables:** each definition has `perf: PerfTables` (takeoff V1 as a linear function of
+  weight plus VR / V2 / VT offsets; VLS / VREF linear plus a per-flap-setting addition, VAPP offset, F / S
+  factors and green dot; managed climb speed; trip and taxi fuel). `CJ4_PERF` (cj4/sim.ts),
+  `A320_PERF`, `A380_PERF` replace the CJ4 `takeoffSpeeds` / `approachSpeeds` functions and the
+  `takeoffSpeeds` / `approachSpeeds` / `climbSpeed` / `trip` / `taxi` members of `AirbusSpec`. The
+  tables evaluate the same arithmetic in the same order, so every speed is bit-identical.
+- **State:** `FmsState` is the core (`page`, `pageNum`, `scratch`, `msg`, `act`, `mod`, `pendingDirect`,
+  `activeLeg`, `direct`, `crzAlt`, `nav1`, `com1`) plus the front end's section: `fms.wt` (POS INIT, the
+  ARRIVAL selection and the PERF entries that were `fms.perf.*` / `fms.posLoaded`) or `fms.mcdu` (what
+  was `fms.ab`, plus the ARRIVAL selection). An aircraft has only its own section (`wtOf()` /
+  `mcduOf()` read it); `fms.perf.crzAlt` became `fms.crzAlt`. Page ids are the front end's own
+  (`WtPage`, `McduPage`); the core stores a string. Lesson JSON paths and the README were updated.
+- **Proof the sim is unchanged:** as in Phase 3, a copy of `sim-snapshot.mjs` mapped every new FMS
+  state back to the old shape (wt → `perf` / `posLoaded` / `pos` / `arrSelApproach`, mcdu → `ab`,
+  `crzAlt` → `perf.crzAlt`, the old defaults for the section the aircraft does not have) and hashed it
+  against the old reference: all 36 snapshots identical (and 108 differences when those defaults were
+  perturbed, so the check bites). Only then was `sim-snapshot.json` regenerated; its digest now has
+  `fms` (core) and `fms.wt` / `fms.mcdu` entries. Also identical to the previous commit: the rendered
+  screens (24,694: every page × page 1–3 at every step of every procedure), the keyboard mappings of
+  each aircraft, and the steps `test-procedures` skips.
+- **Measurements:** sim at 1000×: 5.57 / 5.58 ms a tick vs 5.66 / 5.71 before (alternating runs).
+  Bundle: the main path (index + App + the shared three.js / sim chunk) went from 1,706.6 to 1,689.4 KB,
+  as the CJ4 CDU pages left it (CJ4 code chunk 25.6 → 42.3 KB; Airbus family chunk 62.2 → 62.8 KB).
+  Frame rates (`npm run perf -- --compare 989d85d`, before → after, fps):
+
+  | Scenario | A380 | A320 | CJ4 |
+  |---|---|---|---|
+  | cold and dark | 312 → 320 | 428 → 435 | 969 → 995 |
+  | takeoff | 202 → 209 | 268 → 280 | 854 → 869 |
+  | approach | 179 → 184 | 221 → 227 | 619 → 634 |
+  | free flight, stick input | 255 → 258 | 330 → 351 | 1040 → 1072 |
+
+  (No FMS code runs per frame; the differences are run-to-run noise.)
+
+Left for later: `profile.fms.kind` and `fms.startPage` stay in the profiles (the placeholder state
+before an aircraft's code loads needs the start page); `CDU_KEYS` is still one list for all units (the
+`cdu.<key>` control ids and `check-controls` use it); the WT CDU's empty weight (`bow`) is in its section's
+initial values rather than in `CJ4_PERF`; the MCDU's own message strings and the two front ends'
+scratchpad rules (DELETE vs CLR, 24 vs 22 characters) stay in each front end.
 
 ## Adding a plane after Phases 2–5
 

@@ -9,8 +9,9 @@ import { produce } from 'immer';
 import { currentAircraft, getFlight, type AircraftId } from '../config';
 import { profileOf } from '../aircraft';
 import { distanceNm, findFix, movePoint, setRoute, type RouteInfo } from './navdb';
-import { CDU_KEYS, planLegs, workingPlan, type CduKey, type FmsContext, type FmsState } from './fms';
-import { pressAny } from './cdu';
+import { planLegs, workingPlan } from '../fms/plan';
+import { CDU_KEYS, type CduKey, type FmsContext, type FmsState } from '../fms/types';
+import { initialFms, pressFms } from '../fms/unit';
 import { definitionLoaded, definitionOf } from '../aircraft/definitions';
 import { ilsGeometry, nearestAirport } from './geo';
 import { acceleration, byHand, FLY_ACTIONS, handFly, roll, speedOnPitch, trackArrival } from './flying';
@@ -51,7 +52,7 @@ export function syncRoute(): RouteInfo {
 export function initialSim(aircraft: AircraftId = currentAircraft()): SimState {
   const r = syncRoute();
   const model = definitionOf(aircraft).model;
-  const s = baseState(aircraft, undefined, model.sys.init());
+  const s = baseState(aircraft, initialFms(aircraft), model.sys.init());
   const g = gatePosition(r);
   s.flight = { ...s.flight, lat: g.lat, lon: g.lon, hdg: g.hdg, alt: r.origin.elevFt, airport: r.origin.ident, fuelLb: model.tripFuelLb(r) };
   return produce(s, (d) => {
@@ -138,7 +139,7 @@ export const useSim = create<SimStore>((set, get) => ({
   },
   cdu: (key) => {
     const s = stateOf(get());
-    const fms = pressAny(s.fms, key, fmsContext(s));
+    const fms = pressFms(s.fms, key, fmsContext(s));
     set({ fms, userRev: s.userRev + 1 });
     if (!fms.direct || fms.direct === s.fms.direct || s.flight.onGround) return;
     // DIRECT TO: the Airbus goes there by itself; in the CJ4 it is up to the NAV mode.
@@ -462,7 +463,7 @@ function isWritable(path: string) {
 export function replayCdu(s: SimState, keys: CduKey[]): SimState {
   let fms = s.fms;
   const ctx = { ...fmsContext(s), powered: true };
-  for (const k of keys) fms = pressAny(fms, k, ctx);
+  for (const k of keys) fms = pressFms(fms, k, ctx);
   return { ...s, fms };
 }
 

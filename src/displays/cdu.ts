@@ -1,7 +1,6 @@
 /** The CDU / MCDU text grid (24 columns, 14 rows), drawn from the FMS front end's screen. */
-import type { Color, Seg } from '../sim/fms';
-import { renderAny } from '../sim/cdu';
-import { profileOf } from '../aircraft';
+import type { Color, Seg } from '../fms/types';
+import { frontEndOf, renderFms } from '../fms/unit';
 import { fmsContext, type SimState } from '../sim/sim';
 import { COL, FONT, text, type G } from './lib';
 
@@ -10,8 +9,7 @@ const CDU_COLOR: Record<Color, string> = { w: '#ffffff', g: COL.G, c: COL.C, m: 
 export function drawCdu(g: G, W: number, H: number, s: SimState) {
   g.fillStyle = '#000';
   g.fillRect(0, 0, W, H);
-  const scr = renderAny(s.fms, fmsContext(s));
-  const airbus = profileOf(s).fms.kind === 'airbus';
+  const scr = renderFms(s.fms, fmsContext(s));
   const cols = 24;
   const cw = (W - 20) / cols;
   const lh = H / 14;
@@ -43,7 +41,7 @@ export function drawCdu(g: G, W: number, H: number, s: SimState) {
       put(r.data[side], 2 + i * 2, side, false);
     }
   });
-  if (!airbus) {
+  if (frontEndOf(s.aircraft).scratchBox) {
     g.fillStyle = '#111';
     g.fillRect(6, 13 * lh, W - 12, lh - 2);
   }

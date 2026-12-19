@@ -1,5 +1,6 @@
 /** Lateral navigation: the leg being flown, how far off it the aircraft is, and the turn to the next one. */
-import { planLegs, type FmsState, type Leg } from './fms';
+import { planLegs } from '../fms/plan';
+import type { FmsState, Leg } from '../fms/types';
 import { bearingDeg, distanceNm } from './navdb';
 import { angleDiff, clamp, type S, type SimState } from './state';
 

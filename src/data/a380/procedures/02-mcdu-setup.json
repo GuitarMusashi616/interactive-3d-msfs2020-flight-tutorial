@@ -54,7 +54,7 @@
         "cdu.l3"
       ],
       "expect": {
-        "fms.ab.fltNbr": "TRN123"
+        "fms.mcdu.fltNbr": "TRN123"
       },
       "why": "The flight number identifies the flight (ATC, company messages)."
     },
@@ -71,7 +71,7 @@
         "cdu.l5"
       ],
       "expect": {
-        "fms.ab.ci": 30
+        "fms.mcdu.ci": 30
       },
       "why": "The cost index trades fuel for time: low = slower and economical."
     },
@@ -88,7 +88,7 @@
         "cdu.l6"
       ],
       "expect": {
-        "fms.perf.crzAlt": "{crzAlt}"
+        "fms.crzAlt": "{crzAlt}"
       },
       "why": "The FMS plans the climb and descent profile for this level."
     },
@@ -204,7 +204,7 @@
       ],
       "expect": {
         "fms.page": "LATREV",
-        "fms.ab.latRev": "{sidEnd}"
+        "fms.mcdu.latRev": "{sidEnd}"
       },
       "why": "The route continues from the last waypoint of the departure, so that is where you insert the airway."
     },
@@ -237,7 +237,7 @@
         "cdu.l1"
       ],
       "expect": {
-        "fms.ab.awyVia": "{airway}"
+        "fms.mcdu.awyVia": "{airway}"
       },
       "why": "Airways are the motorways of the sky: one name enters a whole row of waypoints. {airway} is a fictional example ({awyText})."
     },
@@ -306,7 +306,7 @@
         "cdu.r1"
       ],
       "expect": {
-        "fms.ab.zfw": "{zfw}"
+        "fms.mcdu.zfw": "{zfw}"
       },
       "why": "Zero-fuel weight (tonnes) and its centre of gravity (% MAC), from the loadsheet. Example values."
     },
@@ -323,7 +323,7 @@
         "cdu.r2"
       ],
       "expect": {
-        "fms.ab.block": "{block}"
+        "fms.mcdu.block": "{block}"
       },
       "why": "Fuel on board at engine start. TOW and LW are now computed."
     },
@@ -356,7 +356,7 @@
         "cdu.l1"
       ],
       "expect": {
-        "fms.ab.v1": "{v1}"
+        "fms.mcdu.v1": "{v1}"
       },
       "why": "Decision speed. Example values for this trainer — the real ones come from takeoff performance software."
     },
@@ -373,7 +373,7 @@
         "cdu.l2"
       ],
       "expect": {
-        "fms.ab.vr": "{vr}"
+        "fms.mcdu.vr": "{vr}"
       },
       "why": "VR is the speed at which you raise the nose. Earlier, the wings cannot lift the aircraft yet; later, you waste runway."
     },
@@ -390,7 +390,7 @@
         "cdu.l3"
       ],
       "expect": {
-        "fms.ab.v2": "{v2}"
+        "fms.mcdu.v2": "{v2}"
       },
       "why": "V2 is the speed at which the aircraft still climbs safely on one engine. The flight director (SRS) aims for V2 + 10 after liftoff."
     },
@@ -407,7 +407,7 @@
         "cdu.r3"
       ],
       "expect": {
-        "fms.ab.toConf": 1
+        "fms.mcdu.toConf": 1
       },
       "why": "The computer compares this with the real lever position and the trim, and warns you if they differ at takeoff."
     },
@@ -424,7 +424,7 @@
         "cdu.r4"
       ],
       "expect": {
-        "fms.ab.flex": "{flex}"
+        "fms.mcdu.flex": "{flex}"
       },
       "why": "A reduced-thrust (\"flexible\") takeoff: the engines think it is {flex} °C. Saves engine life."
     },

@@ -22,7 +22,7 @@
         "flight.alt": "{crzAlt}",
         "fgc.holdAlt": "{crzAlt}",
         "flight.vs": 0,
-        "fms.ab.phase": "CRUISE"
+        "fms.mcdu.phase": "CRUISE"
       },
       "why": "The aircraft levels off by itself and the managed speed changes to the economical cruise Mach number."
     },
@@ -55,7 +55,7 @@
       ],
       "expect": {
         "fms.page": "LATREV",
-        "fms.ab.latRevKind": "dest"
+        "fms.mcdu.latRevKind": "dest"
       },
       "why": "The destination line at the bottom opens the destination LAT REV page."
     },
@@ -156,7 +156,7 @@
         "cdu.l1"
       ],
       "expect": {
-        "fms.ab.apprQnh": "{qnh}"
+        "fms.mcdu.apprQnh": "{qnh}"
       },
       "why": "The altimeter needs the air pressure at the destination: a wrong value by 10 hPa puts you about 280 ft too high or too low. (Example value.)"
     },
@@ -173,7 +173,7 @@
         "cdu.r3"
       ],
       "expect": {
-        "fms.ab.dh": "{dh}"
+        "fms.mcdu.dh": "{dh}"
       },
       "why": "At this height above the runway you must see the runway, or go around. The aircraft calls it out. (Example value.)"
     },

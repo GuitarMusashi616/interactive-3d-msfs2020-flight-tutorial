@@ -3,7 +3,7 @@ import { DATA, loadData, type Procedure, type Step } from './data/schema';
 import { currentAircraft, useConfig } from './config';
 import { isMobile } from './mobile';
 import { PROFILES } from './aircraft';
-import { CDU_KEYS, type CduKey } from './sim/fms';
+import { CDU_KEYS, type CduKey } from './fms/types';
 import { afterCduKey, applyStep, computeStart } from './sim/flow';
 import { applyPreset, checkExpect, getSimState, RCLICK_CONTROLS, syncRoute, useSim, WHEEL_CONTROLS } from './sim/sim';
 import { onDepartureRunway } from './sim/flying';

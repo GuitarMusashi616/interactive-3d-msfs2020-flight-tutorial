@@ -1,7 +1,7 @@
 /** 2D drawing of the simulated CJ4 displays. Simplified look, driven by the trainer simulation. */
 import { AIRPORTS, currentRoute, distanceNm, localEN } from '../../sim/navdb';
 import { activeLeg, trackOf } from '../../sim/lnav';
-import { planLegs } from '../../sim/fms';
+import { planLegs } from '../../fms/plan';
 import { COL, rad, text, box, type G } from '../../displays/lib';
 import { leverLabel } from '..';
 import { ilsGeometry, type SimState } from '../../sim/sim';
@@ -188,7 +188,7 @@ export function drawPfd(g: G, W: number, H: number, s: SimState, copilot: boolea
   const vs = vspeeds(s);
   const bugs: [string, number][] = [];
   if (vs.to && (f.onGround || f.agl < 1500)) bugs.push(['1', vs.to.v1], ['R', vs.to.vr], ['2', vs.to.v2]);
-  if (vs.app && !f.onGround && f.agl < 4000) bugs.push(['RF', vs.app.vref], ['AP', vs.app.vapp]);
+  if (vs.app && !f.onGround && f.agl < 4000) bugs.push(['RF', vs.app.vls], ['AP', vs.app.vapp]);
   for (const [l, v] of bugs) {
     const y = cy - (v - ias) * KPX;
     text(g, l, tx + tw - 4, y, COL.C, 15, 'right');

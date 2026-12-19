@@ -1,6 +1,6 @@
 /** Route-aware geometry helpers shared by the aircraft models, the flight model and the displays. */
 import { bearingDeg, currentRoute, distanceNm, findAirport, type Airport } from './navdb';
-import { approachOf } from './fms';
+import { approachOf } from '../fms/plan';
 import { angleDiff, clamp, type SimState } from './state';
 
 /** The nearer of the flight's origin and destination (scenery, ground elevation, touchdown). */

@@ -61,8 +61,6 @@ export interface AircraftProfile {
   span: number;
   /** Controls whose union is the pilot's CDU/MCDU unit (framing for CDU steps). */
   cduFrame: string[];
-  /** Map display knobs (range / format): they work in any step and get their own buttons. */
-  mapControls: string[];
   /** The yoke / sidestick can be hidden. */
   hideableYokes: boolean;
   /** Number of engines. */

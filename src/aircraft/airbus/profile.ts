@@ -12,7 +12,6 @@ export const AIRBUS = {
   autothrust: true,
   altSelInit: 100,
   engineIdle: { n1: 19.5, n2: 59, itt: 420, minN2: 58 },
-  mapControls: ['efis.nd_mode', 'efis.nd_range'],
   hideableYokes: false,
 } satisfies Partial<AircraftProfile>;
 

@@ -1,27 +1,20 @@
 {
   "$comment": "Trainer control id -> glTF node names in the FlyByWire A380X interior, found from the node / animation names and the FBW behaviour XML. MFD_CPT_LSK* are click boxes generated over the captain MFD field rows (cockpitConfig.ts). The first node is used to frame the camera and place the label.",
+  "extends": "airbus",
   "controls": {
     "elec.bat1": {
-      "label": "BAT 1 pushbutton",
-      "panel": "Overhead panel",
       "location": "on the ELEC panel in the middle of the overhead: the row of four battery pushbuttons, BAT 1 is the left one",
       "nodes": [
         "PUSH_OVHD_ELEC_BAT1"
-      ],
-      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). OFF legend = off."
+      ]
     },
     "elec.bat_ess": {
-      "label": "BAT ESS pushbutton",
-      "panel": "Overhead panel",
       "location": "on the ELEC panel of the overhead: the second of the four battery pushbuttons (between BAT 1 and BAT 2)",
       "nodes": [
         "PUSH_OVHD_ELEC_BATESS"
-      ],
-      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). OFF legend = off."
+      ]
     },
     "elec.bat2": {
-      "label": "BAT 2 pushbutton",
-      "panel": "Overhead panel",
       "location": "on the ELEC panel of the overhead: the third of the four battery pushbuttons",
       "nodes": [
         "PUSH_OVHD_ELEC_BAT2"
@@ -29,170 +22,116 @@
       "instructions": "Click to press the pushbutton (it latches; the legend shows the state). OFF legend = off."
     },
     "elec.bat_apu": {
-      "label": "APU BAT pushbutton",
-      "panel": "Overhead panel",
       "location": "on the ELEC panel of the overhead: the right-most of the four battery pushbuttons",
       "nodes": [
         "PUSH_OVHD_ELEC_BATAPU"
-      ],
-      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). OFF legend = off."
+      ]
     },
     "elec.ext_pwr": {
       "label": "EXT PWR 1 pushbutton",
-      "panel": "Overhead panel",
       "location": "on the ELEC panel of the overhead, just below BAT 1: the first of the four EXT PWR pushbuttons, showing AVAIL (green) when ground power is connected",
       "nodes": [
         "PUSH_OVHD_ELEC_EXTPWR"
-      ],
-      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). AVAIL (green) → press → ON (blue)."
+      ]
     },
     "elec.apu_gen": {
-      "label": "APU GEN pushbutton",
-      "panel": "Overhead panel",
       "location": "on the ELEC panel of the overhead, in the middle of the GEN row (between GEN 2 and GEN 3)",
       "nodes": [
         "PUSH_OVHD_ELEC_APUGEN"
-      ],
-      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
+      ]
     },
     "elec.gen1": {
-      "label": "GEN 1 pushbutton",
-      "panel": "Overhead panel",
       "location": "on the ELEC panel of the overhead: the left end of the GEN row",
       "nodes": [
         "PUSH_OVHD_ELEC_GEN1"
-      ],
-      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
+      ]
     },
     "elec.gen2": {
-      "label": "GEN 2 pushbutton",
-      "panel": "Overhead panel",
       "location": "on the ELEC panel of the overhead: second from the left in the GEN row",
       "nodes": [
         "PUSH_OVHD_ELEC_GEN2"
-      ],
-      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
+      ]
     },
     "elec.gen3": {
-      "label": "GEN 3 pushbutton",
-      "panel": "Overhead panel",
       "location": "on the ELEC panel of the overhead: right of the APU GEN pushbuttons",
       "nodes": [
         "PUSH_OVHD_ELEC_GEN3"
-      ],
-      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
+      ]
     },
     "elec.gen4": {
-      "label": "GEN 4 pushbutton",
-      "panel": "Overhead panel",
       "location": "on the ELEC panel of the overhead: the right end of the GEN row",
       "nodes": [
         "PUSH_OVHD_ELEC_GEN4"
-      ],
-      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
+      ]
     },
     "apu.master": {
-      "label": "APU MASTER SW",
-      "panel": "Overhead panel",
       "location": "at the front (lower) edge of the overhead, in the middle: the APU MASTER SW, with START just below it",
       "nodes": [
         "PUSH_OVHD_APU_MASTERSW"
-      ],
-      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). ON (blue) when pressed."
+      ]
     },
     "apu.start": {
-      "label": "APU START pushbutton",
-      "panel": "Overhead panel",
       "location": "at the front edge of the overhead, in the middle, just below the APU MASTER SW",
       "nodes": [
         "PUSH_OVHD_APU_START"
-      ],
-      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). ON while starting, AVAIL (green) when the APU is ready."
+      ]
     },
     "apu.bleed": {
-      "label": "APU BLEED pushbutton",
-      "panel": "Overhead panel",
       "location": "on the AIR panel of the overhead (below the ELEC panel), in the middle of the bleed duct diagram",
       "nodes": [
         "PUSH_OVHD_AIRCOND_APUBLEED"
-      ],
-      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). ON (blue) supplies APU bleed air for the packs and the engine starters."
+      ]
     },
     "adirs.1": {
-      "label": "ADIRS 1 mode selector",
-      "panel": "Overhead panel",
       "location": "on the ADIRS panel at the top left of the overhead (the row of three OFF / NAV / ATT knobs): IR 1 is the left knob",
       "nodes": [
         "KNOB_OVHD_ADIRS_1"
-      ],
-      "instructions": "Left-click: turn to NAV. Right-click: back to OFF. Or scroll over the knob."
+      ]
     },
     "adirs.2": {
-      "label": "ADIRS 2 mode selector",
-      "panel": "Overhead panel",
       "location": "on the ADIRS panel at the top left of the overhead (the row of three OFF / NAV / ATT knobs): IR 2 is the right knob",
       "nodes": [
         "KNOB_OVHD_ADIRS_2"
-      ],
-      "instructions": "Left-click: turn to NAV. Right-click: back to OFF. Or scroll over the knob."
+      ]
     },
     "adirs.3": {
-      "label": "ADIRS 3 mode selector",
-      "panel": "Overhead panel",
       "location": "on the ADIRS panel at the top left of the overhead (the row of three OFF / NAV / ATT knobs): IR 3 is the middle knob",
       "nodes": [
         "KNOB_OVHD_ADIRS_3"
-      ],
-      "instructions": "Left-click: turn to NAV. Right-click: back to OFF. Or scroll over the knob."
+      ]
     },
     "air.pack1": {
-      "label": "PACK 1 pushbutton",
-      "panel": "Overhead panel",
       "location": "on the AIR panel of the overhead, left of the APU BLEED pushbutton",
       "nodes": [
         "PUSH_OVHD_AIRCOND_PACK1"
-      ],
-      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
+      ]
     },
     "air.pack2": {
-      "label": "PACK 2 pushbutton",
-      "panel": "Overhead panel",
       "location": "on the AIR panel of the overhead, right of the APU BLEED pushbutton",
       "nodes": [
         "PUSH_OVHD_AIRCOND_PACK2"
-      ],
-      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
+      ]
     },
     "ice.probe": {
-      "label": "PROBE/WINDOW HEAT pushbutton",
-      "panel": "Overhead panel",
       "location": "at the top left of the overhead, just right of the ADIRS knobs",
       "nodes": [
         "PUSH_OVHD_PROBESWINDOW"
-      ],
-      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). (AUTO heats the probes with an engine running; ON forces it.)"
+      ]
     },
     "lights.strobe": {
-      "label": "STROBE switch",
-      "panel": "Overhead panel",
       "location": "on the EXT LT panel at the front (lower) edge of the overhead, left of the APU block: upper row, left-most switch (ON / AUTO / OFF)",
       "nodes": [
         "SWITCH_OVHD_EXTLT_STROBE"
-      ],
-      "instructions": "Left-click: up one position. Right-click: down one position. Or scroll."
+      ]
     },
     "lights.beacon": {
-      "label": "BEACON switch",
-      "panel": "Overhead panel",
       "location": "on the EXT LT panel at the front (lower) edge of the overhead, left of the APU block: upper row, second switch from the left",
       "nodes": [
         "SWITCH_OVHD_EXTLT_BEACON"
-      ],
-      "instructions": "Click to toggle ON / OFF."
+      ]
     },
     "lights.nav": {
       "label": "NAV switch",
-      "panel": "Overhead panel",
       "location": "on the EXT LT panel at the front (lower) edge of the overhead, left of the APU block: upper row, third switch from the left (the LOGO switch beside it follows it here)",
       "nodes": [
         "SWITCH_OVHD_EXTLT_NAVLOGO",
@@ -201,49 +140,35 @@
       "instructions": "Click to toggle ON / OFF (the LOGO switch beside it follows it)."
     },
     "lights.wing": {
-      "label": "WING light switch",
-      "panel": "Overhead panel",
       "location": "on the EXT LT panel at the front (lower) edge of the overhead, left of the APU block: lower row, left-most switch",
       "nodes": [
         "SWITCH_OVHD_EXTLT_WING"
-      ],
-      "instructions": "Click to toggle ON / OFF."
+      ]
     },
     "lights.rwy_turnoff": {
-      "label": "RWY TURN OFF switch",
-      "panel": "Overhead panel",
       "location": "on the EXT LT panel at the front (lower) edge of the overhead, left of the APU block: lower row, second switch",
       "nodes": [
         "SWITCH_OVHD_EXTLT_RWY"
-      ],
-      "instructions": "Click to toggle."
+      ]
     },
     "lights.land": {
       "label": "LAND lights switch",
-      "panel": "Overhead panel",
       "location": "on the EXT LT panel at the front (lower) edge of the overhead, left of the APU block: lower row, the LAND switch (RETRACT / OFF / ON)",
       "nodes": [
         "SWITCH_OVHD_EXTLT_LANDL"
-      ],
-      "instructions": "Left-click: up one position. Right-click: down one position. Or scroll."
+      ]
     },
     "lights.nose": {
-      "label": "NOSE light switch",
-      "panel": "Overhead panel",
       "location": "on the EXT LT panel at the front (lower) edge of the overhead, left of the APU block: lower row, right of the LAND switch (T.O / TAXI / OFF)",
       "nodes": [
         "SWITCH_OVHD_EXTLT_NOSE"
-      ],
-      "instructions": "Left-click: up one position. Right-click: down one position. Or scroll. (0 OFF, 1 TAXI, 2 T.O.)"
+      ]
     },
     "lights.seatbelt": {
-      "label": "SEAT BELTS switch",
-      "panel": "Overhead panel",
       "location": "on the SIGNS panel at the front edge of the overhead, right of the APU block",
       "nodes": [
         "SWITCH_OVHD_INTLT_SEATBELT"
-      ],
-      "instructions": "Click to toggle ON / OFF."
+      ]
     },
     "eng.mode": {
       "label": "ENG START selector",
@@ -251,48 +176,34 @@
       "location": "on the overhead, in the middle just behind (above) the APU block: the ENG START selector (CRANK / NORM / IGN START)",
       "nodes": [
         "KNOB_ENGINES_MODE"
-      ],
-      "instructions": "Left-click: turn right (towards IGN START). Right-click: turn left (towards CRANK). Or scroll."
+      ]
     },
     "eng.master1": {
-      "label": "ENG 1 MASTER switch",
-      "panel": "Centre pedestal",
       "location": "on the centre pedestal just behind the thrust levers: the left-most of the four ENG MASTER switches",
       "nodes": [
         "SWITCH_ENGINES_ENG1"
-      ],
-      "instructions": "Click to switch ON / OFF."
+      ]
     },
     "eng.master2": {
-      "label": "ENG 2 MASTER switch",
-      "panel": "Centre pedestal",
       "location": "on the centre pedestal just behind the thrust levers: the second from the left of the four ENG MASTER switches",
       "nodes": [
         "SWITCH_ENGINES_ENG2"
-      ],
-      "instructions": "Click to switch ON / OFF."
+      ]
     },
     "eng.master3": {
-      "label": "ENG 3 MASTER switch",
-      "panel": "Centre pedestal",
       "location": "on the centre pedestal just behind the thrust levers: the third from the left of the four ENG MASTER switches",
       "nodes": [
         "SWITCH_ENGINES_ENG3"
-      ],
-      "instructions": "Click to switch ON / OFF."
+      ]
     },
     "eng.master4": {
-      "label": "ENG 4 MASTER switch",
-      "panel": "Centre pedestal",
       "location": "on the centre pedestal just behind the thrust levers: the right-most of the four ENG MASTER switches",
       "nodes": [
         "SWITCH_ENGINES_ENG4"
-      ],
-      "instructions": "Click to switch ON / OFF."
+      ]
     },
     "throttle_l": {
       "label": "Thrust levers 1 + 2",
-      "panel": "Centre pedestal",
       "location": "on the centre pedestal: the four thrust levers; levers 1 and 2 are the left pair",
       "nodes": [
         "LEVER_THROTTLE_1",
@@ -302,7 +213,6 @@
     },
     "throttle_r": {
       "label": "Thrust levers 3 + 4",
-      "panel": "Centre pedestal",
       "location": "on the centre pedestal: the right pair of the four thrust levers",
       "nodes": [
         "LEVER_THROTTLE_3",
@@ -311,426 +221,293 @@
       "instructions": "All four levers move together. Left-click: forward one detent (IDLE → CL → FLX/MCT → TOGA). Right-click: back one detent (and from IDLE to REV on the ground). Or scroll over the lever. Shift + scroll moves in small steps; hold Alt to move only this pair."
     },
     "flaps_lever": {
-      "label": "FLAPS lever",
-      "panel": "Centre pedestal",
       "location": "on the right side of the centre pedestal, behind the thrust levers (0 / 1 / 2 / 3 / FULL)",
       "nodes": [
         "LEVER_FLAPS"
-      ],
-      "instructions": "Left-click: one step down (more flap). Right-click: one step up. Or scroll."
+      ]
     },
     "speedbrake": {
-      "label": "SPEED BRAKE lever",
-      "panel": "Centre pedestal",
       "location": "on the left side of the centre pedestal, behind the ECAM control panel",
       "nodes": [
         "LEVER_SPEEDBRAKE"
-      ],
-      "instructions": "Left-click: ARM / disarm the ground spoilers. Right-click: extend / retract the speed brakes in flight."
+      ]
     },
     "parking_brake": {
-      "label": "PARK BRK handle",
-      "panel": "Centre pedestal",
       "location": "at the rear left of the centre pedestal: the handle marked PARK BRK",
       "nodes": [
         "LEVER_PARKINGBRAKE"
-      ],
-      "instructions": "Click to set ON / OFF."
+      ]
     },
     "gear_lever": {
-      "label": "Landing gear lever",
-      "panel": "Main instrument panel",
       "location": "on the centre instrument panel, right of the lower display (wheel-shaped handle)",
       "nodes": [
         "LEVER_LANDINGGEAR"
-      ],
-      "instructions": "Click to move UP / DOWN."
+      ]
     },
     "autobrake.sel": {
-      "label": "AUTO BRK selector",
-      "panel": "Main instrument panel",
       "location": "on the centre instrument panel, right of the gear lever: the knob DISARM / BTV / LO / 2 / 3 / HI",
       "nodes": [
         "KNOB_SWITCHING_BRK"
-      ],
-      "instructions": "Left-click: turn right (more braking). Right-click: turn left. Or scroll."
+      ]
     },
     "autobrake.rto": {
-      "label": "RTO pushbutton",
-      "panel": "Main instrument panel",
       "location": "on the centre instrument panel, between the gear lever and the AUTO BRK selector",
       "nodes": [
         "PUSH_RTO_ARM"
-      ],
-      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). ARM (blue) when armed."
+      ]
     },
     "sidestick": {
-      "label": "Captain sidestick",
-      "panel": "Captain side console",
       "location": "on the captain's left side console, beside the seat",
       "nodes": [
         "x0_YOKE_LEFT",
         "YOKE_LEFT_LEATHER",
         "YOKE_LEFT"
-      ],
-      "instructions": "Left-click: pull back 10° (nose up). Right-click: push forward 10° (nose down). It stays where you put it, and the mouse wheel does not move it. Keyboard: W / S push and pull, A / D bank, Q / E rudder, X centres."
+      ]
     },
     "ap.disc": {
-      "label": "Sidestick AP disconnect button",
-      "panel": "Captain side console",
       "location": "the red pushbutton on the side of the captain's sidestick",
       "nodes": [
         "PUSH_YOKE_LEFT"
-      ],
-      "instructions": "Click to disconnect the autopilot (press twice to silence the cavalry charge)."
+      ]
     },
     "warn.master_caution": {
-      "label": "MASTER CAUT light",
-      "panel": "Glareshield",
       "location": "on the glareshield, left of the captain's EFIS panel (amber, below MASTER WARN)",
       "nodes": [
         "PUSH_GLARESHIELD_CS_MASTERCAUT"
-      ],
-      "instructions": "Click to acknowledge."
+      ]
     },
     "warn.master_warning": {
-      "label": "MASTER WARN light",
-      "panel": "Glareshield",
       "location": "on the glareshield, left of the captain's EFIS panel (red)",
       "nodes": [
         "PUSH_GLARESHIELD_CS_MASTERWARN"
-      ],
-      "instructions": "Click to acknowledge."
+      ]
     },
     "fcu.spd": {
-      "label": "SPD knob",
-      "panel": "FCU (glareshield)",
       "location": "on the FCU in the middle of the glareshield: the left knob, under the SPD/MACH window",
       "nodes": [
         "KNOB_FCU_SPEED",
         "PUSH_KNOB_FCU_SPEED"
-      ],
-      "instructions": "Scroll to turn (Shift = bigger steps). Left-click = PUSH (managed), right-click = PULL (selected)."
+      ]
     },
     "fcu.hdg": {
-      "label": "HDG knob",
-      "panel": "FCU (glareshield)",
       "location": "on the FCU: the second knob from the left, under the HDG window",
       "nodes": [
         "KNOB_FCU_HDG",
         "PUSH_KNOB_FCU_HDG"
-      ],
-      "instructions": "Scroll to turn (Shift = bigger steps). Left-click = PUSH (managed), right-click = PULL (selected)."
+      ]
     },
     "fcu.alt": {
-      "label": "ALT knob",
-      "panel": "FCU (glareshield)",
       "location": "on the FCU, right of the AP1 / AP2 / A/THR buttons, under the ALT window",
       "nodes": [
         "KNOB_FCU_ALT",
         "PUSH_KNOB_FCU_ALT"
-      ],
-      "instructions": "Scroll to turn (Shift = bigger steps). Left-click = PUSH (managed), right-click = PULL (selected)."
+      ]
     },
     "fcu.vs": {
-      "label": "V/S knob",
-      "panel": "FCU (glareshield)",
       "location": "on the FCU: the right-most knob, under the V/S window",
       "nodes": [
         "KNOB_FCU_UPDN",
         "PUSH_KNOB_FCU_UPDN"
-      ],
-      "instructions": "Scroll to set the vertical speed (V/S mode). Left-click = PUSH (level off), right-click = PULL (V/S mode)."
+      ]
     },
     "fcu.ap1": {
-      "label": "AP 1 pushbutton",
-      "panel": "FCU (glareshield)",
       "location": "on the FCU, centre: left of the AP1 / AP2 pair, below the FD pushbutton",
       "nodes": [
         "PUSH_FCU_AP1"
-      ],
-      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). A green bar shows it is engaged."
+      ]
     },
     "fcu.ap2": {
-      "label": "AP 2 pushbutton",
-      "panel": "FCU (glareshield)",
       "location": "on the FCU, centre: right of AP 1",
       "nodes": [
         "PUSH_FCU_AP2"
-      ],
-      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
+      ]
     },
     "fcu.athr": {
-      "label": "A/THR pushbutton",
-      "panel": "FCU (glareshield)",
       "location": "on the FCU, centre: below AP 1 / AP 2",
       "nodes": [
         "PUSH_FCU_ATHR"
-      ],
-      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). Green bar = autothrust armed / active."
+      ]
     },
     "fcu.loc": {
-      "label": "LOC pushbutton",
-      "panel": "FCU (glareshield)",
       "location": "on the FCU, below the HDG knob",
       "nodes": [
         "PUSH_FCU_LOC"
-      ],
-      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
+      ]
     },
     "fcu.appr": {
-      "label": "APPR pushbutton",
-      "panel": "FCU (glareshield)",
       "location": "on the FCU, below the V/S knob",
       "nodes": [
         "PUSH_FCU_APPR"
-      ],
-      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
+      ]
     },
     "fcu.spd_mach": {
-      "label": "SPD/MACH pushbutton",
-      "panel": "FCU (glareshield)",
       "location": "on the FCU, above the SPD knob",
       "nodes": [
         "PUSH_FCU_SPDMACH"
-      ],
-      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
+      ]
     },
     "fcu.trk_fpa": {
-      "label": "HDG-V/S / TRK-FPA pushbutton",
-      "panel": "FCU (glareshield)",
       "location": "on the FCU, centre top",
       "nodes": [
         "PUSH_FCU_HDGTRK"
-      ],
-      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
+      ]
     },
     "efis.fd": {
-      "label": "FD pushbutton",
       "panel": "FCU (glareshield)",
       "location": "on the FCU, centre: above AP 1 / AP 2",
       "nodes": [
         "PUSH_FCU_FD"
-      ],
-      "instructions": "Click to press the pushbutton (it latches; the legend shows the state)."
+      ]
     },
     "efis.ls": {
-      "label": "LS pushbutton",
-      "panel": "EFIS control panel (glareshield, captain)",
       "location": "on the captain's EFIS panel (left part of the glareshield), below the BARO knob",
       "nodes": [
         "PUSH_EFIS_CS_LS"
-      ],
-      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). Shows the ILS scales on the PFD."
+      ]
     },
     "efis.nd_mode": {
-      "label": "ND mode selector",
       "panel": "Captain's displays",
       "location": "on the captain's EFIS panel (left part of the glareshield), the middle knob between BARO and RANGE (ROSE LS / VOR / NAV, ARC, PLAN)",
       "nodes": [
         "KNOB_EFIS_CS_ROSE"
-      ],
-      "instructions": "Left-click: next mode. Right-click: previous mode. Or scroll."
+      ]
     },
     "efis.nd_range": {
-      "label": "ND range selector",
-      "panel": "EFIS control panel (glareshield, captain)",
       "location": "on the captain's EFIS panel, the inner (right) knob",
       "nodes": [
         "KNOB_EFIS_CS_RANGE"
-      ],
-      "instructions": "Left-click: larger range. Right-click: smaller range. Or scroll."
+      ]
     },
     "efis.baro": {
-      "label": "BARO knob",
-      "panel": "EFIS control panel (glareshield, captain)",
       "location": "on the captain's EFIS panel, the outer (left) knob next to the QNH window",
       "nodes": [
         "KNOB_EFIS_CS_BARO1",
         "PUSH_KNOB_EFIS_CS_BARO1"
-      ],
-      "instructions": "Scroll to set QNH. Left-click = PUSH (QNH), right-click = PULL (STD)."
+      ]
     },
     "ecam.eng": {
-      "label": "ECAM ENG page key",
-      "panel": "ECAM control panel (pedestal)",
       "location": "on the ECAM control panel on the centre pedestal, just behind the ENG MASTER switches",
       "nodes": [
         "PUSH_ECAM_ENG"
-      ],
-      "instructions": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
+      ]
     },
     "ecam.apu": {
-      "label": "ECAM APU page key",
-      "panel": "ECAM control panel (pedestal)",
       "location": "on the ECAM control panel on the centre pedestal, just behind the ENG MASTER switches",
       "nodes": [
         "PUSH_ECAM_APU"
-      ],
-      "instructions": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
+      ]
     },
     "ecam.wheel": {
-      "label": "ECAM WHEEL page key",
-      "panel": "ECAM control panel (pedestal)",
       "location": "on the ECAM control panel on the centre pedestal, just behind the ENG MASTER switches",
       "nodes": [
         "PUSH_ECAM_WHEEL"
-      ],
-      "instructions": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
+      ]
     },
     "ecam.door": {
-      "label": "ECAM DOOR page key",
-      "panel": "ECAM control panel (pedestal)",
       "location": "on the ECAM control panel on the centre pedestal, just behind the ENG MASTER switches",
       "nodes": [
         "PUSH_ECAM_DOOR"
-      ],
-      "instructions": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
+      ]
     },
     "ecam.elec": {
       "label": "ECAM EL/AC page key",
-      "panel": "ECAM control panel (pedestal)",
       "location": "on the ECAM control panel on the centre pedestal, just behind the ENG MASTER switches",
       "nodes": [
         "PUSH_ECAM_ELAC"
-      ],
-      "instructions": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
+      ]
     },
     "ecam.fuel": {
-      "label": "ECAM FUEL page key",
-      "panel": "ECAM control panel (pedestal)",
       "location": "on the ECAM control panel on the centre pedestal, just behind the ENG MASTER switches",
       "nodes": [
         "PUSH_ECAM_FUEL"
-      ],
-      "instructions": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
+      ]
     },
     "ecam.bleed": {
-      "label": "ECAM BLEED page key",
-      "panel": "ECAM control panel (pedestal)",
       "location": "on the ECAM control panel on the centre pedestal, just behind the ENG MASTER switches",
       "nodes": [
         "PUSH_ECAM_BLEED"
-      ],
-      "instructions": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
+      ]
     },
     "ecam.fctl": {
-      "label": "ECAM F/CTL page key",
-      "panel": "ECAM control panel (pedestal)",
       "location": "on the ECAM control panel on the centre pedestal, just behind the ENG MASTER switches",
       "nodes": [
         "PUSH_ECAM_FCTL"
-      ],
-      "instructions": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
+      ]
     },
     "ecam.hyd": {
-      "label": "ECAM HYD page key",
-      "panel": "ECAM control panel (pedestal)",
       "location": "on the ECAM control panel on the centre pedestal, just behind the ENG MASTER switches",
       "nodes": [
         "PUSH_ECAM_HYD"
-      ],
-      "instructions": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
+      ]
     },
     "ecam.sts": {
-      "label": "ECAM STS page key",
-      "panel": "ECAM control panel (pedestal)",
       "location": "on the ECAM control panel on the centre pedestal, just behind the ENG MASTER switches",
       "nodes": [
         "PUSH_ECAM_STS"
-      ],
-      "instructions": "Click to show this system page on the lower ECAM (click again to go back to automatic)."
+      ]
     },
     "ecam.to_config": {
-      "label": "T.O CONFIG key",
-      "panel": "ECAM control panel (pedestal)",
       "location": "on the ECAM control panel on the centre pedestal, just behind the ENG MASTER switches, left end",
       "nodes": [
         "PUSH_ECAM_TOCONF"
-      ],
-      "instructions": "Click to test the takeoff configuration."
+      ]
     },
     "ecam.clr": {
-      "label": "ECAM CLR key",
-      "panel": "ECAM control panel (pedestal)",
       "location": "on the ECAM control panel on the centre pedestal, just behind the ENG MASTER switches: both rear corners of the panel",
       "nodes": [
         "PUSH_ECAM_CLR_LH",
         "PUSH_ECAM_CLR_RH"
-      ],
-      "instructions": "Click to clear the message."
+      ]
     },
     "display.pfd1": {
-      "label": "Captain PFD",
-      "panel": "Captain's displays",
       "location": "the outer display in front of the captain",
       "nodes": [
         "SCREEN_DU_PFDL"
-      ],
-      "instructions": "A display: nothing to click, just read it."
+      ]
     },
     "display.nd1": {
-      "label": "Captain ND",
-      "panel": "Captain's displays",
       "location": "the second display in front of the captain, right of the PFD",
       "nodes": [
         "SCREEN_DU_NDL"
-      ],
-      "instructions": "A display: nothing to click, just read it."
+      ]
     },
     "display.ewd": {
       "label": "Engine / warning display (E/WD)",
-      "panel": "Centre displays",
       "location": "the upper centre display",
       "nodes": [
         "SCREEN_DU_EWD"
-      ],
-      "instructions": "A display: nothing to click, just read it."
+      ]
     },
     "display.sd": {
       "label": "System display (SD)",
-      "panel": "Centre displays",
       "location": "the centre display below the E/WD, between the two MFDs",
       "nodes": [
         "SCREEN_DU_SD"
-      ],
-      "instructions": "A display: nothing to click, just read it."
+      ]
     },
     "display.fcu": {
-      "label": "FCU windows",
-      "panel": "FCU (glareshield)",
       "location": "the SPD / HDG / ALT / V/S windows on the FCU",
       "nodes": [
         "SCREEN_AUTOPILOT"
-      ],
-      "instructions": "A display: nothing to click, just read it."
+      ]
     },
     "display.isis": {
-      "label": "Standby instrument (ISIS)",
-      "panel": "Centre panel",
       "location": "the small standby display on the centre panel",
       "nodes": [
         "DYN_SCREEN"
-      ],
-      "instructions": "A display: nothing to click, just read it."
+      ]
     },
     "display.pfd2": {
-      "label": "First officer PFD",
-      "panel": "First officer's displays",
       "location": "the outer display in front of the first officer",
       "nodes": [
         "SCREEN_DU_PFDR"
-      ],
-      "instructions": "A display: nothing to click, just read it."
+      ]
     },
     "display.nd2": {
-      "label": "First officer ND",
-      "panel": "First officer's displays",
       "location": "the second display in front of the first officer",
       "nodes": [
         "SCREEN_DU_NDR"
-      ],
-      "instructions": "A display: nothing to click, just read it."
+      ]
     },
     "cdu.screen": {
       "label": "MFD (FMS)",

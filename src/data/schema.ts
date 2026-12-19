@@ -3,11 +3,13 @@ import type { AircraftId } from '../config';
 import { applyVars, routeVars } from './vars';
 import { currentRoute } from '../sim/navdb';
 import { definitionLoaded } from '../aircraft/definitions';
+import type { ResolvedLessonData } from './overlay';
 
 // Per aircraft: ./<aircraft>/controls.json and every JSON in ./<aircraft>/procedures, one chunk per
-// aircraft (./<aircraft>/index.ts), loaded by preloadData().
-const bundles = import.meta.glob<{ controls: unknown; procedures: Record<string, unknown> }>('./*/index.ts');
-const raw = new Map<AircraftId, { controls: unknown; procedures: Record<string, unknown> }>();
+// aircraft (./<aircraft>/index.ts), loaded by preloadData(). Files that extend their family's
+// (./families/<family>/, a chunk shared by the family's aircraft) are resolved in that chunk, once.
+const bundles = import.meta.glob<{ lessons: ResolvedLessonData }>('./*/index.ts');
+const raw = new Map<AircraftId, ResolvedLessonData>();
 
 /** Loads an aircraft's lesson data; loadData() for that aircraft works once it has resolved. */
 export async function preloadData(aircraft: AircraftId): Promise<void> {
@@ -15,7 +17,7 @@ export async function preloadData(aircraft: AircraftId): Promise<void> {
   const load = bundles[`./${aircraft}/index.ts`];
   if (!load) throw new Error(`No lesson data for ${aircraft}`);
   const m = await load();
-  raw.set(aircraft, { controls: m.controls, procedures: m.procedures });
+  raw.set(aircraft, m.lessons);
 }
 
 export const ControlSchema = z.object({
@@ -27,12 +29,12 @@ export const ControlSchema = z.object({
   nodes: z.array(z.string().min(1)).min(1),
   /** How to operate it with the mouse / keyboard. */
   instructions: z.string().min(1),
+  /** 'map': a map display knob (range / format); it works in any step and gets its own buttons. */
+  kind: z.enum(['map']).optional(),
 });
 
-export const ControlsFileSchema = z.object({
-  $comment: z.string().optional(),
-  controls: z.record(z.string().regex(/^[a-z0-9_.]+$/, 'control ids are lower_snake / dotted'), ControlSchema),
-});
+/** The controls after overlays are resolved (src/data/overlay.ts): control id → control. */
+export const ControlsSchema = z.record(z.string().regex(/^[a-z0-9_.]+$/, 'control ids are lower_snake / dotted'), ControlSchema);
 
 const ExpectValue = z.union([
   z.string(),
@@ -120,11 +122,11 @@ export interface TrainerData {
 }
 
 function load(aircraft: AircraftId): Omit<TrainerData, 'aircraft'> {
-  const errors: string[] = [];
   const data = raw.get(aircraft);
   if (!data || !definitionLoaded(aircraft)) return { controls: {}, procedures: [], errors: [`${aircraft}: not loaded (loadAircraft)`] };
-  const controlsParsed = ControlsFileSchema.safeParse(data.controls);
-  const controls: Record<string, Control> = controlsParsed.success ? controlsParsed.data.controls : {};
+  const errors = data.errors.map((e) => `${aircraft}/${e}`);
+  const controlsParsed = ControlsSchema.safeParse(data.controls);
+  const controls: Record<string, Control> = controlsParsed.success ? controlsParsed.data : {};
   if (!controlsParsed.success) errors.push(`${aircraft}/controls.json: ${controlsParsed.error.message}`);
 
   const vars = routeVars(currentRoute(), aircraft);

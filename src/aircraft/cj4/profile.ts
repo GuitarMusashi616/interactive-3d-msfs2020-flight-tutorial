@@ -25,7 +25,6 @@ export const CJ4_PROFILE: AircraftProfile = {
   walk: { min: [-0.5, 0.5, -1.85], max: [0.5, 1.55, 3.8] },
   span: 15.5,
   cduFrame: ['cdu.screen', 'cdu.l1', 'cdu.r1', 'cdu.l6', 'cdu.r6', 'cdu.z', 'cdu.exec', 'cdu.idx'],
-  mapControls: ['dcp.range', 'dcp.frmt', 'dcp.radar', 'dcp.terrwx', 'ccp.zoom', 'ccp.navdata', 'ccp.database'],
   hideableYokes: true,
   engines: 2,
   engineLever: [0, 1],

@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 /**
- * Cross-checks the data files of every aircraft (src/data/<aircraft>/) against its converted model:
+ * Cross-checks the data files of every aircraft (src/data/<aircraft>/) against its converted model, after
+ * resolving the overlays on its family's files (src/data/families/<family>/, see src/data/overlay.ts):
+ *  - every overlay applies (known family, base procedure and step ids) and changes something
+ *  - every family control is used by an aircraft, every family base procedure is extended by one
  *  - every node in controls.json exists in assets-local/<aircraft>/node-names.txt
  *  - every procedure step target / frame is a known control id
  *  - CDU steps have a key sequence made of valid tokens and an `expect`
@@ -14,16 +17,13 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { REPO, aircraftFolders, readFamilies, resolvedLessonData } from './lesson-files.mjs';
 
-const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const quiet = process.argv.includes('--quiet');
 const only = process.argv.includes('--aircraft') ? process.argv[process.argv.indexOf('--aircraft') + 1] : null;
-const DATA_DIR = path.join(REPO, 'src/data');
-const AIRCRAFT = fs
-  .readdirSync(DATA_DIR)
-  .filter((d) => fs.existsSync(path.join(DATA_DIR, d, 'controls.json')) && (!only || d === only))
-  .sort();
+const ALL_AIRCRAFT = aircraftFolders();
+const AIRCRAFT = ALL_AIRCRAFT.filter((d) => !only || d === only);
+const FAMILIES = readFamilies();
 let problems = 0;
 const bad = (msg) => {
   problems++;
@@ -46,9 +46,22 @@ const SECTIONS = new Set([
 const expand = (v) => v.replace(/\{([A-Za-z0-9]+)\}/g, (_, name) => (name.endsWith('Lower') ? 'l2' : name.endsWith('Lsk') ? 'L2' : 'X'));
 let grand = { controls: 0, procedures: 0, steps: 0 };
 
+const usedFamilyControls = new Set();
+const extendedBases = new Set();
+for (const aircraft of ALL_AIRCRAFT) {
+  const own = JSON.parse(fs.readFileSync(path.join(REPO, 'src/data', aircraft, 'controls.json'), 'utf8'));
+  if (own.extends) for (const id of Object.keys(own.controls)) usedFamilyControls.add(`${own.extends}:${id}`);
+  for (const f of fs.readdirSync(path.join(REPO, 'src/data', aircraft, 'procedures'))) {
+    const ext = JSON.parse(fs.readFileSync(path.join(REPO, 'src/data', aircraft, 'procedures', f), 'utf8')).extends;
+    if (ext) extendedBases.add(ext);
+  }
+}
+
 for (const aircraft of AIRCRAFT) {
 console.log(`── ${aircraft} ──`);
-const controls = JSON.parse(fs.readFileSync(path.join(DATA_DIR, aircraft, 'controls.json'), 'utf8')).controls;
+const resolved = resolvedLessonData(aircraft, FAMILIES);
+for (const e of [...resolved.errors, ...resolved.lint]) bad(`${aircraft}/${e}`);
+const controls = resolved.controls;
 const namesFile = path.join(REPO, 'assets-local', aircraft, 'node-names.txt');
 const names = fs.existsSync(namesFile) ? new Set(fs.readFileSync(namesFile, 'utf8').split('\n')) : null;
 
@@ -63,15 +76,15 @@ for (const [id, c] of Object.entries(controls)) {
 }
 if (!quiet) console.log(`✓ ${cduControls} CDU keys (cdu.*) found`);
 
-const procDir = path.join(DATA_DIR, aircraft, 'procedures');
 const orders = new Map();
 let total = 0;
-for (const f of fs.readdirSync(procDir).filter((f) => f.endsWith('.json')).sort()) {
-  const proc = JSON.parse(fs.readFileSync(path.join(procDir, f), 'utf8'));
+for (const [key, proc] of Object.entries(resolved.procedures)) {
+  const f = key.replace('./procedures/', '');
   if (orders.has(proc.order)) bad(`${f}: order ${proc.order} also used by ${orders.get(proc.order)}`);
   orders.set(proc.order, f);
   const kinds = { click: 0, check: 0, cdu: 0 };
-  for (const s of proc.steps) {
+  for (const s of proc.steps ?? []) {
+    if (!s.id) bad(`${f}: a step has no id`);
     kinds[s.kind ?? 'click']++;
     for (const t of [...(s.targets ?? []), ...(s.frame ?? [])].map(expand)) if (!controls[t]) bad(`${f}: step "${s.id}" targets unknown control "${t}"`);
     if ((s.kind ?? 'click') === 'click' && !s.targets?.length) bad(`${f}: click step "${s.id}" has no targets`);
@@ -90,6 +103,15 @@ for (const f of fs.readdirSync(procDir).filter((f) => f.endsWith('.json')).sort(
 }
 console.log(`${aircraft}: ${Object.keys(controls).length} controls, ${orders.size} procedures, ${total} steps.`);
 grand = { controls: grand.controls + Object.keys(controls).length, procedures: grand.procedures + orders.size, steps: grand.steps + total };
+}
+if (!only) {
+  for (const [family, files] of Object.entries(FAMILIES)) {
+    for (const id of Object.keys(files.controls.controls)) if (!usedFamilyControls.has(`${family}:${id}`)) bad(`families/${family}: control ${id} is used by no aircraft`);
+    for (const key of Object.keys(files.procedures)) {
+      const name = `${family}/${key.replace('./procedures/', '').replace(/\.json$/, '')}`;
+      if (!extendedBases.has(name)) bad(`families/${family}: base procedure ${name} is extended by no aircraft`);
+    }
+  }
 }
 // Shared code reads traits, never aircraft ids.
 const AIRCRAFT_CODE = [/^src\/aircraft\//, /^src\/data\//];

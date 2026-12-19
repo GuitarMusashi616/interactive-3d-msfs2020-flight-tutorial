@@ -387,7 +387,8 @@
         "MFD_Knob_Range_1",
         "MFD_Knob_Range_Push_1"
       ],
-      "instructions": "Scroll to change the range of the map on the MFD (5 to 300 NM). Click (push): automatic range, so that the next waypoint stays on the map. It works at any time."
+      "instructions": "Scroll to change the range of the map on the MFD (5 to 300 NM). Click (push): automatic range, so that the next waypoint stays on the map. It works at any time.",
+      "kind": "map"
     },
     "dcp.frmt": {
       "label": "FRMT button (map format)",
@@ -396,7 +397,8 @@
       "nodes": [
         "push_pilot_DCP_FRMT"
       ],
-      "instructions": "Click to change the map on the MFD: ARC (ahead) → ROSE (all around) → PLAN (north up, centred on the next waypoint)."
+      "instructions": "Click to change the map on the MFD: ARC (ahead) → ROSE (all around) → PLAN (north up, centred on the next waypoint).",
+      "kind": "map"
     },
     "dcp.radar": {
       "label": "RADAR MENU button",
@@ -405,7 +407,8 @@
       "nodes": [
         "push_pilot_DCP_RADARMENU"
       ],
-      "instructions": "Weather radar settings in the aircraft. There is no weather in this trainer."
+      "instructions": "Weather radar settings in the aircraft. There is no weather in this trainer.",
+      "kind": "map"
     },
     "dcp.terrwx": {
       "label": "TERR/WX button",
@@ -414,7 +417,8 @@
       "nodes": [
         "push_pilot_DCP_TERRWX"
       ],
-      "instructions": "Terrain or weather on the map in the aircraft. Not simulated in this trainer."
+      "instructions": "Terrain or weather on the map in the aircraft. Not simulated in this trainer.",
+      "kind": "map"
     },
     "ccp.zoom": {
       "label": "Map ZOOM switch",
@@ -423,7 +427,8 @@
       "nodes": [
         "CCP_Switch_zoom_1"
       ],
-      "instructions": "Left-click or scroll up: zoom the map in. Right-click or scroll down: zoom out."
+      "instructions": "Left-click or scroll up: zoom the map in. Right-click or scroll down: zoom out.",
+      "kind": "map"
     },
     "ccp.navdata": {
       "label": "NAV DATA button (airports on the map)",
@@ -432,7 +437,8 @@
       "nodes": [
         "CCP_Push_navData_1"
       ],
-      "instructions": "Click to show or hide the airports on the MFD map."
+      "instructions": "Click to show or hide the airports on the MFD map.",
+      "kind": "map"
     },
     "ccp.database": {
       "label": "DATA BASE button (altitudes on the map)",
@@ -441,7 +447,8 @@
       "nodes": [
         "CCP_Push_dataBase_1"
       ],
-      "instructions": "Click to show or hide the altitudes of the waypoints on the MFD map."
+      "instructions": "Click to show or hide the altitudes of the waypoints on the MFD map.",
+      "kind": "map"
     },
     "ap.baro_knob": {
       "label": "BARO knob",

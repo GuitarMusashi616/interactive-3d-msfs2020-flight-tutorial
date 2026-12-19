@@ -488,9 +488,16 @@ Control ids map to glTF node names in `src/data/<aircraft>/controls.json`
   "panel": "Autopilot panel (glareshield)",
   "location": "on the glareshield autopilot panel, right of HDG",   // used in wrong-click feedback
   "nodes": ["AUTOPILOT_Push_Approach"],                             // a click on any of these (or their children) counts
-  "instructions": "Click to push."                                           // shown in the callout
+  "instructions": "Click to push.",                                          // shown in the callout
+  "kind": "map"                                                     // optional: a map knob (range / format), usable in any step
 }
 ```
+
+The Airbus types split each control in two (see [`src/data/overlay.ts`](src/data/overlay.ts)): what it
+means (`label`, `panel`, `instructions`, `kind`) is in the family's
+[`src/data/families/airbus/controls.json`](src/data/families/airbus/controls.json); the aircraft's file has
+`"extends": "airbus"` and lists every control the plane has with its model mapping (`nodes`, `location`),
+plus any field its cockpit words differently (`null` removes a family field).
 
 Find node names with the **Control inspector**, in `assets-local/<aircraft>/node-names.txt`, or in the
 game's model XML (e.g. `model/CJ4_Cockpit.xml`: `NODE_ID` / `ANIM_NAME` parameters and
@@ -506,6 +513,26 @@ automatically, sorted by `order`, and validated with zod ([`src/data/schema.ts`]
 Errors show in the app. Strings may use route variables such as `{origin}`, `{dest}`, `{depRwy}`, `{sid}`,
 `{airway}`, `{iaf}`, `{crzAlt}`, `{vr}` (see [`src/data/vars.ts`](src/data/vars.ts)); a string that is only
 `"{name}"` with a numeric value becomes a number. Run `npm test` after editing.
+
+The Airbus procedures are overlays: the lessons are in
+[`src/data/families/airbus/procedures/`](src/data/families/airbus/procedures), and each A320 / A380 file
+names its base and lists only what differs (see [`src/data/overlay.ts`](src/data/overlay.ts)):
+
+```jsonc
+{
+  "extends": "airbus/03-engine-start",
+  "summary": "…",                           // any top-level field replaces the base's
+  "steps": {                                // changes to the base steps, by id, applied in this order
+    "remove": ["norm"],
+    "replace": { "beacon": { "title": "…", … } },
+    "change": { "mode": { "title": "ENG START IGN/START", "detail": null } },   // single fields; null removes one
+    "insert": [{ "after": "mode", "steps": [ … ] }]                            // or "before"
+  }
+}
+```
+
+`npm run check-controls` resolves the overlays first (and reports a change equal to the base);
+`node scripts/compare-lesson-data.mjs --ref <commit>` compares the resolved data with an earlier commit.
 
 ```jsonc
 {
@@ -552,7 +579,8 @@ Three kinds of step:
 
 ```
 scripts/setup-assets.mjs     source → assets-local/<aircraft>/ converter 
-scripts/check-controls.mjs   mapping sanity check
+scripts/check-controls.mjs   mapping sanity check (overlays resolved by lesson-files.mjs)
+scripts/compare-lesson-data.mjs  resolved lesson data vs. an earlier commit
 scripts/test-procedures.mjs  runs every procedure against the simulation on several routes
 scripts/test-flying.mjs      taxi, takeoff, climb and turns by hand
 scripts/sim-snapshot.mjs     simulator state after every procedure vs. a reference; sim benchmark
@@ -571,7 +599,8 @@ src/systems/                 shared system modules (power, electrical, APU, ADIR
                              autobrake, light selectors, moving map): each owns its state section
                              `s.sys.<key>`, its controls and its tick; buildSystems() puts a list together
 src/data/<aircraft>/         controls.json, procedures/*.json (12 phases), one lazily loaded chunk per
-                             aircraft; schema.ts, vars.ts (route templating)
+                             aircraft; families/airbus/ the Airbus control meanings and base procedures the
+                             A320 / A380 files extend (overlay.ts); schema.ts, vars.ts (route templating)
 src/fms/                     FMS core shared by every front end: flight plan, legs, SID / approach,
                              direct-to, activation (plan.ts), speed and fuel formulas over each aircraft's
                              tables (perf.ts), scratchpad / screen helpers and front-end dispatch (unit.ts)

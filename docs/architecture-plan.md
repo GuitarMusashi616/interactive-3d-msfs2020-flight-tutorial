@@ -7,7 +7,7 @@ The first findings came from reading the code (December 2026). The A380 was then
 (see [Measurements](#measurements-december-2026)): that found the worst problem, the display texture uploads, which
 is now fixed, and changed the order of the rest. Phase 0 turns that one-off profiling into a repeatable tool.
 
-**Progress (18 December 2026):** Phases 0, 1, 1b (partly), 2, 3 and 4 are done. See
+**Progress (18 December 2026):** Phases 0, 1, 1b (partly), 2, 3, 4 and 5 are done. See
 [Progress](#progress) for what changed, what the measurements showed and what is left. The sections below
 describe the state before that work.
 
@@ -445,11 +445,84 @@ before an aircraft's code loads needs the start page); `CDU_KEYS` is still one l
 initial values rather than in `CJ4_PERF`; the MCDU's own message strings and the two front ends'
 scratchpad rules (DELETE vs CLR, 24 vs 22 characters) stay in each front end.
 
+### Phase 5 (done)
+
+- **Overlays, `src/data/overlay.ts`:** `resolveLessonData(files, families)` turns an aircraft's lesson
+  files into plain controls and procedures. A procedure with `"extends": "<family>/<name>"` is the family's
+  base with the overlay's other top-level fields on top (`null` removes one) and `steps` either a full list
+  or step operations by id: `remove`, `replace`, `change` (single fields; `null` removes one) and `insert`
+  (`after` / `before` a step, in order), applied in that order. A controls file with `"extends":
+  "<family>"` lists every control the plane has, in its own order; each is the family's entry with the
+  plane's fields on top. Unknown families, bases or step ids are errors (shown in the app like other data
+  errors); an entry equal to the base is reported as lint by `check-controls`. One level of `extends`
+  only. Plain TypeScript without imports, so Node loads it directly (Node 26 strips the types).
+- **Family data, `src/data/families/airbus/`:** `controls.json` holds what each Airbus control means
+  (`label`, `panel`, `instructions`, `kind`); `procedures/` holds the twelve base lessons. The A320 and
+  A380 `controls.json` extend it with their model mapping (`nodes`, `location`) and the fields their
+  cockpits word differently (the A380 rewords 77 of its 145 controls in at least one field: MFD fields
+  instead of MCDU keys, four engines, ENG START on the overhead…). The base lessons are the A320's, so
+  the A320 procedures are just `{ "extends": "airbus/<name>" }`; the A380 procedures list only their
+  differences (disclaimer and summary, reworded instructions, the third and fourth engine's steps
+  inserted, the BAT ESS / BAT APU steps, the autobrake selector).
+- **Resolved at load time, in the data chunk:** each `src/data/<id>/index.ts` exports `lessons`, already
+  resolved, so `schema.ts` and the main bundle are unchanged (338.0 KB either way). The A320 / A380 data
+  chunks import the family's `index.ts`, which Rollup puts in a chunk the two share. Lesson data chunks
+  (raw / gzip KB): A320 85.7 / 18.1 → 19.0 / 3.4, A380 92.7 / 18.8 → 47.9 / 7.9, plus the shared Airbus
+  chunk 71.2 / 16.2 and the 2.8 KB resolver chunk; CJ4 unchanged.
+- **`kind` on controls:** `kind: "map"` marks the map knobs (`efis.nd_mode` / `efis.nd_range` in the
+  Airbus family, the seven DCP / CCP map knobs on the CJ4). `profile.mapControls` and its type field are
+  gone; `store.ts` reads `DATA.controls[id].kind`. The zod `ControlSchema` has the optional `kind`;
+  `ControlsFileSchema` became `ControlsSchema` (the resolved id → control map).
+- **Checks:** `check-controls` resolves the overlays first (`scripts/lesson-files.mjs` reads the files
+  as the data chunks bundle them), then validates as before, and also fails on overlay errors and lint, a
+  family control no aircraft uses, and a base procedure no aircraft extends. `test-procedures`,
+  `test-flying` and `sim-snapshot` load the data through the app loader, so they see the resolved data
+  (and report overlay errors through `DATA.errors`).
+- **Proof nothing changed:** `node scripts/compare-lesson-data.mjs --ref 8bd0637 --allow-map-kind`
+  compares every aircraft's resolved controls (ids, order, fields) and procedures (fields, step ids and
+  order, each step) with the files at the commit before this phase: identical, apart from the one
+  intentional change, `kind: "map"` on 11 controls (2 A320, 2 A380, 7 CJ4), which `--allow-map-kind`
+  accepts (without it the script lists exactly those 11). `npm test` passes with all 36 sim snapshots
+  identical, and the `test-procedures` output (including which steps it skips) is byte-identical to the
+  previous commit's.
+- **Lines:** Airbus procedure files 4,318 → 2,615 (−1,703: A320 2,110 → 36, A380 2,208 → 469, family
+  base 2,110). Airbus controls 2,675 → 2,797 (+122): only 63 labels / 68 instructions were the same in
+  both planes, and `nodes` / `location` stay with each plane, so splitting meaning from mapping adds a
+  family entry per control without removing much. In all, 5,148 lines removed and 739 added outside the
+  family folder; with it, about −1,580 lines of data, plus 150 lines of resolver and 94 of scripts.
+- **Measurements:** frame rates (`npm run perf -- --compare 8bd0637`, before → after, fps):
+
+  | Scenario | A380 | A320 | CJ4 |
+  |---|---|---|---|
+  | lessons | 173 → 163 | 242 → 242 | 562 → 566 |
+  | cold and dark | 322 → 303 | 420 → 421 | 857 → 875 |
+  | takeoff | 213 → 203 | 272 → 278 | 743 → 755 |
+  | approach | 196 → 169 | 222 → 228 | 624 → 622 |
+  | free flight, stick input | 271 → 242 | 348 → 351 | 1066 → 1039 |
+
+  No code that runs per frame changed, but the A380 came out lower in two runs, so it was measured again
+  in the other order and then old / new / old (`--refs`): new first 179 / 332 / 217 / 193 / 272 against
+  the old commit's 183 / 340 / 225 / 196 / 287 run second; then cold / takeoff / approach old 324 / 207 /
+  190, new 314 / 208 / 187, old 312 / 203 / 183. The new build falls between two runs of the old one: the
+  gap is drift between runs (the A380 varies more than the others). Sim at 1000×: 5.38 ms a tick.
+
+Left for later: the base lessons and control meanings are the A320's wording, so a third Airbus would
+override what reads A320-specific (the disclaimer names the A320 and iniBuilds); the A380 overlays repeat
+their disclaimer in all twelve files (a per-aircraft default for top-level fields would remove that); the
+CJ4 is a family of one and has no base; other id sets in shared code (`YOKE_TARGETS`, the yoke hiders,
+`COVERING` in `cockpitConfig.ts`, `profile.cduFrame`) could become control kinds too; `location` stays per
+plane even where the A320 and A380 texts are the same (10 controls).
+
 ## Adding a plane after Phases 2–5
 
 1. Convert the models with `setup-assets` (add the aircraft to its source list).
 2. Create `src/aircraft/<id>/index.ts`: profile, systems with their settings, performance tables, FMS front end,
    display list, cockpit / exterior wiring, audio.
-3. Map the family's controls to the model's nodes; add the controls only this plane has.
-4. Write procedure overlays on the family base (or full procedures for a new family).
-5. Add the id to the aircraft list. `npm test` covers it automatically.
+3. Create `src/data/<id>/`: an `index.ts` like the A380's (it resolves the overlays), and a `controls.json`
+   with `"extends": "<family>"` that maps each of the family's controls the plane has to its model
+   (`nodes`, `location`), rewords what differs, and adds the controls only this plane has. A new family puts
+   its control meanings and base lessons in `src/data/families/<family>/` (or, as the CJ4, plain files).
+4. Write one procedure file per lesson: `{ "extends": "<family>/<name>" }` plus the changes (see
+   `src/data/overlay.ts`), or full procedures for a new family.
+5. Add the id to the aircraft list. `npm test` covers it automatically (`check-controls` resolves the
+   overlays and reports changes equal to the base).

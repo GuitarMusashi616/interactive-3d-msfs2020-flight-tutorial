@@ -1,0 +1,191 @@
+{
+  "id": "cruise",
+  "title": "Cruise & arrival setup",
+  "phase": "Enroute",
+  "order": 8,
+  "start": "cruise",
+  "summary": "Level off at {crzText}, load the arrival and the approach data in the MCDU.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A320 practice (A320neo in flight simulator); for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds documentation and the aircraft checklist as the reference.",
+  "steps": [
+    {
+      "id": "level",
+      "title": "Level off at {crzText}",
+      "kind": "check",
+      "instruction": "Watch the FMA: ALT* (capturing) then ALT CRZ at {crzText}.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fgc.vert": "ALT"
+      },
+      "set": {
+        "flight.alt": "{crzAlt}",
+        "fgc.holdAlt": "{crzAlt}",
+        "flight.vs": 0,
+        "fms.mcdu.phase": "CRUISE"
+      },
+      "why": "The aircraft levels off by itself and the managed speed changes to the economical cruise Mach number."
+    },
+    {
+      "id": "fpln",
+      "title": "F-PLN page",
+      "kind": "cdu",
+      "instruction": "Press F-PLN.",
+      "keys": [
+        "FPLN"
+      ],
+      "targets": [
+        "cdu.fpln"
+      ],
+      "expect": {
+        "fms.page": "AFPLN"
+      },
+      "why": "The descent is planned backwards from the runway. The computer can only do this if the arrival is entered well before the top of descent."
+    },
+    {
+      "id": "dest",
+      "title": "Lateral revision at {dest}",
+      "kind": "cdu",
+      "instruction": "Press LSK 6L (the DEST line).",
+      "keys": [
+        "L6"
+      ],
+      "targets": [
+        "cdu.l6"
+      ],
+      "expect": {
+        "fms.page": "LATREV",
+        "fms.mcdu.latRevKind": "dest"
+      },
+      "why": "The destination line at the bottom opens the destination LAT REV page."
+    },
+    {
+      "id": "arrival",
+      "title": "ARRIVAL page",
+      "kind": "cdu",
+      "instruction": "Press LSK 1R (ARRIVAL>).",
+      "keys": [
+        "R1"
+      ],
+      "targets": [
+        "cdu.r1"
+      ],
+      "expect": {
+        "fms.page": "ARRIVALA"
+      },
+      "why": "This page lists the approaches, transitions (VIAs) and arrival routes (STARs) published for {dest}."
+    },
+    {
+      "id": "appr",
+      "title": "{appr}",
+      "kind": "cdu",
+      "instruction": "Select {appr} with LSK 2L.",
+      "keys": [
+        "L2"
+      ],
+      "targets": [
+        "cdu.l2"
+      ],
+      "expect": {
+        "fmsWork.approach": "{appr}"
+      },
+      "why": "The ILS also tunes the LS receiver automatically (RAD NAV page)."
+    },
+    {
+      "id": "via",
+      "title": "VIA {iaf}",
+      "kind": "cdu",
+      "instruction": "Select the {iaf} VIA with LSK 3L.",
+      "keys": [
+        "L3"
+      ],
+      "targets": [
+        "cdu.l3"
+      ],
+      "expect": {
+        "fmsWork.appTrans": "{iaf}"
+      },
+      "why": "The VIA links your route (ending at {iaf}) to the approach."
+    },
+    {
+      "id": "insert",
+      "title": "INSERT",
+      "kind": "cdu",
+      "instruction": "Press LSK 6R (INSERT*).",
+      "keys": [
+        "R6"
+      ],
+      "targets": [
+        "cdu.r6"
+      ],
+      "expect": {
+        "fms.act.approach": "{appr}",
+        "fmsMod": false
+      },
+      "why": "The arrival is in the active flight plan. Check for discontinuities on F-PLN."
+    },
+    {
+      "id": "perf",
+      "title": "PERF APPR page",
+      "kind": "cdu",
+      "instruction": "Press PERF, then NEXT PHASE (LSK 6R) twice.",
+      "keys": [
+        "PERF",
+        "R6",
+        "R6"
+      ],
+      "targets": [
+        "cdu.perf",
+        "cdu.r6"
+      ],
+      "expect": {
+        "fms.page": "PERFAPPR"
+      },
+      "why": "The approach data: QNH, temperature, wind, minimums, landing configuration."
+    },
+    {
+      "id": "qnh",
+      "title": "QNH {qnh}",
+      "kind": "cdu",
+      "instruction": "Type {qnh}, then press LSK 1L (QNH).",
+      "keys": [
+        "{qnh}",
+        "L1"
+      ],
+      "targets": [
+        "cdu.l1"
+      ],
+      "expect": {
+        "fms.mcdu.apprQnh": "{qnh}"
+      },
+      "why": "The altimeter needs the air pressure at the destination: a wrong value by 10 hPa puts you about 280 ft too high or too low. (Example value.)"
+    },
+    {
+      "id": "dh",
+      "title": "Minimums DH {dh}",
+      "kind": "cdu",
+      "instruction": "Type {dh}, then press LSK 3R (RADIO / DH).",
+      "keys": [
+        "{dh}",
+        "R3"
+      ],
+      "targets": [
+        "cdu.r3"
+      ],
+      "expect": {
+        "fms.mcdu.dh": "{dh}"
+      },
+      "why": "At this height above the runway you must see the runway, or go around. The aircraft calls it out. (Example value.)"
+    },
+    {
+      "id": "vapp",
+      "title": "VAPP",
+      "kind": "check",
+      "instruction": "Read VAPP on the PERF APPR page: the final approach speed the A/THR will fly with flaps FULL.",
+      "frame": [
+        "cdu.screen"
+      ],
+      "why": "VAPP is the speed you fly on final approach: the lowest safe speed (VLS) plus 5 kt reserve in calm wind."
+    }
+  ]
+}

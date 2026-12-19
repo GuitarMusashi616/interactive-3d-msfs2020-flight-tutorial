@@ -73,7 +73,7 @@ const INTERACTIVE_RE = /(push|knob|lever|switch|button|yoke|wheel)/i;
 const YOKE_TARGETS = new Set(['yoke', 'trim_switch', 'sidestick']);
 const CDU_KEY_SET = new Set<string>(CDU_KEYS);
 const isYokeHider = (id?: string) => id === 'yoke_hider_l' || id === 'yoke_hider_r';
-const isMapControl = (id?: string) => !!id && PROFILES[currentAircraft()].mapControls.includes(id);
+const isMapControl = (id?: string) => !!id && DATA.controls[id]?.kind === 'map';
 const isCduKey = (id?: string) => !!id && id.startsWith('cdu.') && CDU_KEY_SET.has(id.slice(4).toUpperCase());
 
 interface TrainerState {

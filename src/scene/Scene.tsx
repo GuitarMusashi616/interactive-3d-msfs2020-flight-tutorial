@@ -1,13 +1,12 @@
-import { Suspense, useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Environment, Lightformer, useProgress } from '@react-three/drei';
 import * as THREE from 'three';
 import { useTrainer } from '../store';
 import { CameraRig } from './CameraRig';
 import { Cockpit } from './Cockpit';
-import { InspectorHighlight, TargetHighlight } from './Highlight';
+import { InspectorHighlight } from './Highlight';
 import { StepCallout, StepLabel } from './StepLabel';
-import { DevHook } from './DevHook';
 import { Sky } from './Sky';
 import { SimDriver } from './SimDriver';
 import { Exterior } from './Exterior';
@@ -16,6 +15,10 @@ import { TouchRig } from './TouchRig';
 import { useMobile } from '../mobile';
 import { PROFILES } from '../aircraft';
 import type { AircraftId } from '../config';
+
+// Loaded on their own: the outline brings the postprocessing library; the dev hook is for development only.
+const TargetHighlight = lazy(() => import('./TargetHighlight'));
+const DevHook = import.meta.env.DEV ? lazy(() => import('./DevHook').then((m) => ({ default: m.DevHook }))) : () => null;
 
 function Loader({ aircraft }: { aircraft: AircraftId }) {
   const { progress, item } = useProgress();
@@ -105,10 +108,14 @@ export function Scene({ aircraft, rev }: { aircraft: AircraftId; rev: number }) 
         </Suspense>
         {/* Separate boundary: the cockpit appears without waiting for the exterior. */}
         <Suspense fallback={null}>{exterior && <Exterior aircraft={aircraft} />}</Suspense>
-        <TargetHighlight />
+        <Suspense fallback={null}>
+          <TargetHighlight />
+        </Suspense>
         <CameraRig mobile={mobile} />
         {mobile && <TouchRig />}
-        <DevHook />
+        <Suspense fallback={null}>
+          <DevHook />
+        </Suspense>
         {status === 'ready' && <AdaptiveResolution dpr={maxDpr} setDpr={setMaxDpr} />}
       </Canvas>
       {!mobile && <StepCallout />}

@@ -52,3 +52,14 @@ export function progressLines(step: Step | undefined, s: SimState): string[] {
   }
   return out;
 }
+
+let cache: { step: Step | undefined; s: SimState | null; text: string } = { step: undefined, s: null, text: '' };
+
+/**
+ * `progressLines` as one string, for store selectors: several components show it, and each runs its
+ * selector on every sim tick, so the last result is kept for the same step and state.
+ */
+export function progressText(step: Step | undefined, s: SimState): string {
+  if (cache.step !== step || cache.s !== s) cache = { step, s, text: progressLines(step, s).join(' · ') };
+  return cache.text;
+}

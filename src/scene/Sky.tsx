@@ -13,7 +13,7 @@ import { getSimState } from '../sim/sim';
 import { runwayM, taxiInfo, toRunway, type P } from '../sim/taxi';
 import { isMobile } from '../mobile';
 import { registry } from './registry';
-import { buildAirport } from './world/airport';
+import { buildAirport, type AirportModel } from './world/airport';
 import { AIRPORT_SLOTS, buildClouds, buildLandscape, buildSky, CLOUD_BASE_M, HORIZON, SUN, WORLD_TILE } from './world/terrain';
 
 const FT = 0.3048;
@@ -92,12 +92,22 @@ export function Sky() {
     level.add(buildSky(land.uniforms.uNoise.value), land.group, clouds.group);
     const route = currentRoute();
     const inUse = (ap: Airport) => (ap.ident === route.dest.ident ? route.arrRwy : ap.ident === route.origin.ident ? route.depRwy : undefined);
+    // Each airport is built the first time it comes near (most of them never do).
     const airports = AIRPORTS.map((ap) => {
-      const rw = inUse(ap);
-      const shore = coast(ap, rw ?? ap.runways[0]);
-      const m = buildAirport(ap, rw ?? ap.runways[0], land, !rw, shore.dry);
-      level.add(m.group);
-      return { ...m, coast: shore.uniform, d: 0, guideKey: null as P[] | null };
+      const rw = inUse(ap) ?? ap.runways[0];
+      const shore = coast(ap, rw);
+      return {
+        ap,
+        rw,
+        simple: !inUse(ap),
+        dry: shore.dry,
+        coast: shore.uniform,
+        model: null as AirportModel | null,
+        x: 0,
+        z: 0,
+        d: 0,
+        guideKey: null as P[] | null,
+      };
     });
     return { world, fog, attitude, level, land, clouds, airports, camera: new THREE.PerspectiveCamera() };
   }, []);
@@ -121,7 +131,8 @@ export function Sky() {
 
   // The simulation steps ten times a second: draw in between, one step behind.
   const motion = useRef({ from: null as Pose | null, to: null as Pose | null, at: 0, flight: null as unknown });
-  const last = useRef('');
+  const key = useRef(new Float64Array(41)).current;
+  const lastAirport = useRef('');
   const size = useRef(new THREE.Vector2()).current;
 
   useFrame(({ camera, clock }) => {
@@ -155,9 +166,21 @@ export function Sky() {
     const scale = Math.min(1, 1.25 / gl.getPixelRatio());
     const [w, h] = [Math.max(1, Math.round(size.x * scale)), Math.max(1, Math.round(size.y * scale))];
     main.updateMatrixWorld();
-    const key = `${p.e.toFixed(2)} ${p.n.toFixed(2)} ${p.alt.toFixed(1)} ${p.hdg.toFixed(3)} ${p.pitch.toFixed(3)} ${p.roll.toFixed(3)} ${w} ${h} ${route?.length} ${f.airport} ${main.matrixWorld.elements.map((v) => v.toFixed(5)).join()} ${main.projectionMatrix.elements.map((v) => v.toFixed(4)).join()}`;
-    if (key === last.current) return;
-    last.current = key;
+    // Drawn again only when something it shows moved (to the precision below).
+    const k = key;
+    let i = 0;
+    const put = (v: number, scale: number) => {
+      const r = Math.round(v * scale);
+      if (k[i] !== r) changed = true;
+      k[i++] = r;
+    };
+    let changed = lastAirport.current !== f.airport;
+    lastAirport.current = f.airport;
+    put(p.e, 1e2), put(p.n, 1e2), put(p.alt, 10), put(p.hdg, 1e3), put(p.pitch, 1e3), put(p.roll, 1e3);
+    put(w, 1), put(h, 1), put(route?.length ?? -1, 1);
+    for (const v of main.matrixWorld.elements) put(v, 1e5);
+    for (const v of main.projectionMatrix.elements) put(v, 1e4);
+    if (!changed) return;
     if (target.width !== w || target.height !== h) target.setSize(w, h);
 
     // Attitude: first the heading, then pitch and roll.
@@ -168,10 +191,11 @@ export function Sky() {
     // Nearest airports first: they flatten the land, make the coast and are drawn.
     for (const a of env.airports) {
       const at = localEN(p, a.rw);
-      a.group.position.set(-at.e, 0, at.n);
+      a.x = -at.e;
+      a.z = at.n;
       a.d = Math.hypot(at.e, at.n);
     }
-    const near = [...env.airports].sort((a, b) => a.d - b.d);
+    const near = env.airports.sort((a, b) => a.d - b.d);
     const r = currentRoute();
     const [dO, dD] = [r.origin, r.dest].map((x) => env.airports.find((a) => a.ap === x)?.d ?? 1e9);
     // Between the two airports the ground rises or falls gradually from one field elevation to the other.
@@ -180,20 +204,27 @@ export function Sky() {
     const eye = Math.max(0, f.onGround ? 0 : p.alt * FT - ground) + wheels;
     const u = env.land.uniforms;
     near.forEach((a, i) => {
-      a.group.visible = a.d < 70000 && i < AIRPORT_SLOTS;
-      a.group.position.y = -eye;
+      const show = a.d < 70000 && i < AIRPORT_SLOTS;
       if (i < AIRPORT_SLOTS) {
-        u.uAp.value[i].set(a.group.position.x, a.group.position.z, -Math.sin(rad(a.rw.hdg)), Math.cos(rad(a.rw.hdg)));
+        u.uAp.value[i].set(a.x, a.z, -Math.sin(rad(a.rw.hdg)), Math.cos(rad(a.rw.hdg)));
         u.uApX.value[i].copy(a.coast);
       }
-      if (!a.group.visible) return;
+      if (show && !a.model) {
+        a.model = buildAirport(a.ap, a.rw, env.land, a.simple, a.dry);
+        env.level.add(a.model.group);
+      }
+      const m = a.model;
+      if (!m) return;
+      m.group.visible = show;
+      m.group.position.set(a.x, -eye, a.z);
+      if (!show) return;
       const z = toRunway(a.rw, p).z;
-      a.papi(320 - z, eye - 1);
-      a.dim(a.d);
-      const wanted = route && a.ap.ident === f.airport && runwayM(a.rw) === a.len ? route : null;
+      m.papi(320 - z, eye - 1);
+      m.dim(a.d);
+      const wanted = route && a.ap.ident === f.airport && runwayM(a.rw) === m.len ? route : null;
       if (a.guideKey !== wanted) {
         a.guideKey = wanted;
-        a.guide(wanted);
+        m.guide(wanted);
       }
     });
     env.land.group.position.y = -eye;

@@ -8,7 +8,7 @@ import { entryHint } from '../sim/flow';
 import { useSim } from '../sim/sim';
 import { cduControl, useNextCduKey } from '../ui/useNextCduKey';
 import { AlreadySet } from '../ui/AlreadySet';
-import { progressLines } from '../ui/progress';
+import { progressText } from '../ui/progress';
 import { cameraOutside, cduFrame, controlBox } from './registry';
 
 /**
@@ -167,7 +167,7 @@ function place(cw: number, ch: number, prefer: Side | null) {
 export function StepCallout() {
   const step = useTrainer(currentStep);
   const spec = useCalloutSpec();
-  const progress = useSim((s) => progressLines(step, s).join(' · '));
+  const progress = useSim((s) => progressText(step, s));
   const why = useTrainer((s) => s.whyOpen);
   const cardRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<SVGLineElement>(null);

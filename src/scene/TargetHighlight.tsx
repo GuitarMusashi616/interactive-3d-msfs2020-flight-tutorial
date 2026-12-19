@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { EffectComposer, Outline } from '@react-three/postprocessing';
+import { Bloom, EffectComposer, N8AO, Outline } from '@react-three/postprocessing';
 import { BlendFunction, KernelSize } from 'postprocessing';
 import * as THREE from 'three';
 import type { OutlineEffect } from 'postprocessing';
@@ -22,6 +22,9 @@ export function TargetHighlight() {
   const ready = useTrainer((s) => s.modelStatus === 'ready');
   const nextKey = useNextCduKey();
   const msaa = useGraphics((s) => s.settings.msaa);
+  // Plan phase 7: bloom on lamps and screens, ambient occlusion (both off below Ultra by default).
+  const bloom = useGraphics((s) => s.settings.bloom);
+  const ao = useGraphics((s) => s.settings.ao);
   const targets = useMemo(
     () => (nextKey ? [cduControl(nextKey)] : active && step && step.kind !== 'cdu' ? highlightTargets(step, clicked) : []),
     [active, step, clicked, nextKey],
@@ -47,6 +50,10 @@ export function TargetHighlight() {
 
   return (
     <EffectComposer multisampling={msaa} autoClear={false}>
+      {/* Cockpit scale (metres): a short radius, so only creases and corners darken. Half resolution. */}
+      {ao && <N8AO aoRadius={0.12} distanceFalloff={0.5} intensity={2} halfRes quality="performance" />}
+      {/* Only what is brighter than the lit panels glows: lamp legends and display pixels. */}
+      {bloom && <Bloom mipmapBlur luminanceThreshold={0.9} luminanceSmoothing={0.15} intensity={0.5} />}
       <Outline
         ref={outline}
         selection={outside ? [] : meshes}

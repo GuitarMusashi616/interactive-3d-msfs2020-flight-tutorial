@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer, useProgress } from '@react-three/drei';
 import * as THREE from 'three';
 import { useTrainer } from '../store';
@@ -72,6 +72,64 @@ function AdaptiveResolution({ dpr, top, floor, setDpr }: { dpr: number; top: num
 
 const allLayers = (o: THREE.Object3D | null) => o?.layers.enableAll();
 
+/**
+ * Sun shadows (graphics setting `shadows`, plan phase 7): the main light casts a shadow map over the
+ * cockpit only (the exterior keeps its ground shadow). While on, the light comes in through the windshield
+ * (from ahead and above) instead of from behind, where the roof would put the whole panel in shadow. The
+ * cockpit hardly moves, so the map is redrawn every 8th frame rather than every frame. Glass casts none.
+ */
+function SunShadows({ light }: { light: React.RefObject<THREE.DirectionalLight | null> }) {
+  const on = useGraphics((s) => s.settings.shadows);
+  const ready = useTrainer((s) => s.modelStatus === 'ready');
+  const gl = useThree((s) => s.gl);
+  useEffect(() => {
+    const l = light.current;
+    const root = registry.root;
+    if (!l || !ready || !root) return;
+    gl.shadowMap.enabled = on;
+    gl.shadowMap.type = THREE.PCFSoftShadowMap;
+    gl.shadowMap.autoUpdate = false;
+    gl.shadowMap.needsUpdate = true;
+    l.castShadow = on;
+    root.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      const mats = Array.isArray(m.material) ? m.material : [m.material];
+      m.receiveShadow = on;
+      m.castShadow = on && !mats.some((x) => x.transparent);
+    });
+    if (!on) {
+      l.position.set(2, 6, 10);
+      l.target.position.set(0, 0, 0);
+      l.target.updateMatrixWorld();
+      return;
+    }
+    const box = new THREE.Box3().setFromObject(root);
+    const center = box.getCenter(new THREE.Vector3());
+    const radius = box.getSize(new THREE.Vector3()).length() / 2;
+    l.target.position.copy(center);
+    l.target.updateMatrixWorld();
+    l.position.copy(center).add(new THREE.Vector3(2.5, 5, -7).normalize().multiplyScalar(radius * 2));
+    const cam = l.shadow.camera;
+    cam.left = cam.bottom = -radius;
+    cam.right = cam.top = radius;
+    cam.near = radius * 0.5;
+    cam.far = radius * 3.5;
+    cam.updateProjectionMatrix();
+    l.shadow.mapSize.set(2048, 2048);
+    l.shadow.map?.dispose();
+    l.shadow.map = null;
+    l.shadow.bias = -0.0005;
+    l.shadow.normalBias = 0.02;
+    l.shadow.radius = 3;
+  }, [on, ready, gl, light]);
+  const frame = useRef(0);
+  useFrame(() => {
+    if (on && ++frame.current % 8 === 0) gl.shadowMap.needsUpdate = true;
+  });
+  return null;
+}
+
 /** The 3D view of one aircraft; `rev` changes when a new flight is set up (new route scenery). */
 export function Scene({ aircraft, rev }: { aircraft: AircraftId; rev: number }) {
   const status = useTrainer((s) => s.modelStatus);
@@ -87,19 +145,29 @@ export function Scene({ aircraft, rev }: { aircraft: AircraftId; rev: number }) 
   const floor = Math.min(top, Math.max(0.5, renderScale));
   const [dpr, setDpr] = useState(top);
   useEffect(() => setDpr(top), [top]);
+  const sun = useRef<THREE.DirectionalLight>(null);
   return (
     // Right mouse is the look-around button: no browser context menu over the 3D view.
     <div className={`scene ${inspector ? 'inspecting' : ''}`} onContextMenu={(e) => e.preventDefault()}>
       <Canvas
         camera={{ fov: 55, near: 0.01, far: 200, position: registry.eye.toArray() }}
         // No antialias here: the post-processing composer multisamples its own buffer.
+        // Shadow maps are switched on by SunShadows (graphics setting), not here.
         gl={{ antialias: false, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
         dpr={dpr}
       >
         {/* On every layer: the outline effect draws with the camera on its own layer, and a pass that
             finds other lights makes three.js set up every lit material again (twice a frame). */}
         <hemisphereLight ref={allLayers} args={['#dbe9ff', '#3a3530', 0.6]} />
-        <directionalLight ref={allLayers} position={[2, 6, 10]} intensity={1.6} />
+        <directionalLight
+          ref={(l) => {
+            allLayers(l);
+            sun.current = l;
+          }}
+          position={[2, 6, 10]}
+          intensity={1.6}
+        />
+        <SunShadows light={sun} />
         <directionalLight ref={allLayers} position={[-3, 3, -4]} intensity={0.4} />
         {/* Local studio-style environment for reflections: no network fetch for an HDRI. */}
         <Environment key={envMapSize} resolution={envMapSize} frames={1} background={false}>

@@ -609,6 +609,40 @@ time (+1.6 s, KTX2 transcode); the remaining 1–6 % Airbus frame-rate gap; the 
 that set from the network, uncached); the graphics settings were not tried on a real phone; the
 main bundle grew by ~92 KB (KTX2 loader, zstd and meshopt decoders) and could load them lazily.
 
+### Phase 7 (done, minimal)
+
+Done (all three were already settings in the Phase 6 store; on in Ultra, off in Low / Medium / High, and
+each can be switched on alone in Flight setup → Graphics):
+
+- **Sun shadows** (`SunShadows` in `src/scene/Scene.tsx`): the main directional light casts a 2048² PCF
+  soft shadow map fitted to the cockpit's bounds (the exterior keeps its ground shadow). While on, the light
+  comes in through the windshield (ahead and above) rather than from behind, where the roof would shade the
+  whole panel. Glass (transparent materials) casts none. The map is redrawn every 8th frame
+  (`shadowMap.autoUpdate = false`): the cockpit hardly moves, a lever's shadow lags by a few frames.
+- **Bloom** (`TargetHighlight.tsx`, in the existing composer): mipmap bloom, luminance threshold 0.9, so
+  only lamp legends, display pixels and the target outline glow.
+- **Ambient occlusion**: `N8AO` from `@react-three/postprocessing` (already a dependency), half
+  resolution, 0.12 m radius. It is the expensive one, hence Ultra only.
+
+Deferred: environment lighting from the sky render, higher-resolution displays beyond Ultra's
+`displayScale` 1.5, top-detail exterior items; tuning the shadow direction per aircraft and against
+the sky's sun.
+
+Measurements (A380, RTX 4090, 1280×720, fps; single runs, noise about ±8 %):
+
+| | takeoff | approach |
+|---|---|---|
+| High (default tier), b6fc42b → now | 233 → 220 | 216 → 215 |
+| High + shadows only | 200 | 205 |
+| High + bloom only | 238 | 215 |
+| High + AO only | 116 | 110 |
+| Ultra (all three, plus 8× MSAA, DPR 3, 4k, displays 1.5×) | 92 | 81 |
+
+Shadows cost ~5–10 % and bloom nothing measurable, so either could move into High later; AO roughly
+halves the frame rate. Screenshots (A380 takeoff and approach, Ultra vs. High): AO deepens creases and the
+pedestal, bloom widens the target outline's glow and lamp legends, the shadows are subtle from the
+seat. `npm test`: 36 snapshots, 0 differences.
+
 ## Adding a plane after Phases 2–5
 
 1. Convert the models with `setup-assets` (add the aircraft to its source list).

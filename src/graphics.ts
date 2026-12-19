@@ -30,7 +30,7 @@ export interface GraphicsSettings {
   drawDistanceKm: number;
   /** Cloud layer: number of slices (0 = no clouds). */
   cloudSlices: number;
-  /** Not implemented yet (plan phase 7): sun shadows, bloom on lamps and screens, ambient occlusion. */
+  /** Plan phase 7: sun shadows over the cockpit, bloom on lamps and screens, ambient occlusion (N8AO). */
   shadows: boolean;
   bloom: boolean;
   ao: boolean;

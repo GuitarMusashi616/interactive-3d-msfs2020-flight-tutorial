@@ -101,6 +101,7 @@ modules.
 - **Core**, shared by every unit:
   - `plan.ts`: plan → legs, modified plan, runway / SID / approach selection, direct-to, activation
   - `perf.ts`: speed and fuel formulas over each aircraft's `PerfTables`
+  - `descent.ts`: the top of descent (3° path to the first arrival constraint), for the NDs and the lesson variables
   - `unit.ts`: scratchpad and page helpers, `pressFms` / `renderFms` / `initialFms`
   - `types.ts`: `FmsState`, `CDU_KEYS`, the `FmsFrontEnd` interface
 - **Front ends** implement `FmsFrontEnd`: `key` (their section of `FmsState`), `init`, `press`,

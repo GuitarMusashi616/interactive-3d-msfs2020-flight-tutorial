@@ -14,7 +14,7 @@ import { CDU_KEYS, type CduKey, type FmsContext, type FmsState } from '../fms/ty
 import { initialFms, pressFms } from '../fms/unit';
 import { definitionLoaded, definitionOf } from '../aircraft/definitions';
 import { ilsGeometry, nearestAirport } from './geo';
-import { acceleration, byHand, FLY_ACTIONS, handFly, roll, speedOnPitch, trackArrival } from './flying';
+import { acceleration, byHand, FLY_ACTIONS, handFly, heldPitch, roll, speedOnPitch, trackArrival } from './flying';
 import { activeLegs, navHeading, sequence } from './lnav';
 import { runwayM, taxiDerived } from './taxi';
 import { cruiseStart, descentStart, gatePosition, standardLegs } from './routeplan';
@@ -306,6 +306,9 @@ function step(s: S, dt: number) {
         if (f.ias < min) f.ias = Math.min(min, Math.max(f.ias, was + 1.5 * dt));
       }
     }
+    // The trainer follows the flight director (a lesson, no AP): the stick shows what holds that path,
+    // so after the rotation it stays back through the climb instead of jumping to neutral.
+    if (!hand && !g.ap) s.input.pitch = heldPitch(f);
     f.alt += (f.vs / 60) * dt;
     f.gs = f.ias * (1 + (f.alt / 1000) * 0.017);
     f.pitch = approach(f.pitch, (Math.atan2(f.vs / 60, f.gs * 1.6878) * 180) / Math.PI + 2.5, 6 * dt);

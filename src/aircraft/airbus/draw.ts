@@ -6,6 +6,7 @@
  */
 import { bearingDeg, currentRoute, distanceNm, localEN, type Airport } from '../../sim/navdb';
 import { planLegs } from '../../fms/plan';
+import { topOfDescent } from '../../fms/descent';
 import { perfOf } from '../../fms/perf';
 import { mcduOf } from './mcdu';
 import { ilsGeometry, power, type SimState } from '../../sim/sim';
@@ -481,6 +482,21 @@ export function drawAbNd(g: G, W: number, H: number, s: SimState, fo = false) {
   };
   if (s.fms.mod) drawPlan(planLegs(s.fms.mod), C.Y, null, true);
   drawPlan(legs, C.G, f.onGround ? null : toIdx);
+  // Top of descent: the level-then-down arrow on the track, magenta with managed descent armed.
+  const tod = topOfDescent(s.fms, f, legs);
+  if (tod) {
+    const p = toXY(tod);
+    const c = s.fgc.vnav ? C.M : C.W;
+    line(g, [[p.x - 22, p.y - 10], [p.x - 4, p.y - 10], [p.x + 7, p.y + 3]], c, 3);
+    g.fillStyle = c;
+    g.beginPath();
+    g.moveTo(p.x + 13, p.y + 10);
+    g.lineTo(p.x + 1, p.y + 5);
+    g.lineTo(p.x + 9, p.y - 2);
+    g.closePath();
+    g.fill();
+    text(g, 'T/D', p.x + 16, p.y - 12, c, 16);
+  }
   // ILS course in LS mode / approach.
   const il = ilsGeometry(s);
   if (il && (mode === 0 || s.fgc.appr || s.fgc.ls)) {
@@ -895,8 +911,8 @@ export function drawFcu(g: G, W: number, H: number, s: SimState) {
   // HDG
   t('HDG', 0.29, 0.2, small);
   t('LAT', 0.36, 0.2, small);
-  t(fg.lat === 'HDG' ? pad3(fg.hdgBug) : fg.hdgBug ? pad3(fg.hdgBug) : '---', 0.3);
-  if (fg.lat === 'NAV' || fg.latArmed === 'NAV') dot(0.36);
+  t(fcuHdgText(fg), 0.3);
+  if (latManaged(fg)) dot(0.36);
   // ALT
   t('ALT', 0.6, 0.2, small);
   t('LVL/CH', 0.7, 0.2, small);
@@ -905,6 +921,20 @@ export function drawFcu(g: G, W: number, H: number, s: SimState) {
   // V/S
   t('V/S', 0.86, 0.2, small);
   t(fg.vert === 'VS' ? `${fg.vsTarget >= 0 ? '+' : '-'}${String(Math.abs(fg.vsTarget / 100)).padStart(2, '0')}oo` : '-----', 0.87);
+}
+
+/** Lateral managed guidance (NAV / LOC engaged, or NAV armed): the FCU shows the managed dot. */
+export const latManaged = (fg: SimState['fgc']) => fg.lat === 'NAV' || fg.lat === 'LOC' || (fg.latArmed === 'NAV' && fg.lat !== 'HDG');
+
+/**
+ * The FCU HDG window: dashes while the lateral guidance is managed (as on the real FCU, which shows a
+ * heading there only while it is selected, or briefly while one is preselected), the selected heading
+ * otherwise (dashes until one has been set).
+ */
+export function fcuHdgText(fg: SimState['fgc']): string {
+  if (fg.lat === 'HDG') return pad3(fg.hdgBug);
+  if (latManaged(fg) || !fg.hdgBug) return '---';
+  return pad3(fg.hdgBug);
 }
 
 export function drawLcd(g: G, W: number, H: number, value: string) {

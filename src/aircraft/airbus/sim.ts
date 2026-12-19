@@ -192,7 +192,8 @@ export const AIRBUS_ACTIONS: Record<string, ControlAction> = {
   ),
   'fcu.alt': fcuKnob(
     (s, dir, fast) => {
-      s.fgc.altSel = clamp(s.fgc.altSel + dir * (fast ? 1000 : 100), 100, 39000);
+      // Up to the type's certified ceiling (the MCDU's highest cruise flight level).
+      s.fgc.altSel = clamp(s.fgc.altSel + dir * (fast ? 1000 : 100), 100, airbusSpec(s.aircraft).maxFl * 100);
     },
     (s) => {
       // Push: managed climb / descent (CLB / DES).

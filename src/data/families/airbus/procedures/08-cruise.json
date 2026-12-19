@@ -186,6 +186,16 @@
         "cdu.screen"
       ],
       "why": "VAPP is the speed you fly on final approach: the lowest safe speed (VLS) plus 5 kt reserve in calm wind."
+    },
+    {
+      "id": "tod",
+      "title": "Top of descent",
+      "kind": "check",
+      "instruction": "Find T/D on the ND: the top of descent, {todBeforeNm} NM before {iaf}. From the level-off it is about {todCruiseNm} NM, roughly {todCruiseMin} min at cruise speed.",
+      "frame": [
+        "display.nd1"
+      ],
+      "why": "The FMS plans the descent backwards from the {iaf} constraint ({iafAltText} ft) on a 3° path. The descent lesson sets it up before the aircraft gets there."
     }
   ]
 }

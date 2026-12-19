@@ -69,9 +69,12 @@ function addMfdKeys(root: THREE.Object3D): string[] {
 
 /**
  * A380 overhead toggles: the clip ends at the forward (ON) position, as FBW's anim value 0 = OFF.
- * (The 3-position LAND and NOSE switches run the other way: their clips start at the aft position.)
+ * The 3-position LAND (ON / OFF / RETRACT) and NOSE (T.O. / TAXI / OFF) switches run the other way:
+ * their clips *start* at the forward position (checked against the keyframes: the same rotation as
+ * BEACON's ON end), so the forward ON / T.O. position (state 2) is frame 0.
  */
 const onFwd = (on: boolean) => (on ? 1 : 0);
+const fwdFirst3 = (pos: number) => 1 - pos / 2;
 
 export const A380_COCKPIT: CockpitConfig = {
   hidden: () => false,
@@ -111,12 +114,14 @@ export const A380_COCKPIT: CockpitConfig = {
     PUSH_OVHD_AIRCOND_PACK1_SEQ2: (s) => !abSys(s).air.packs[0],
     PUSH_OVHD_AIRCOND_PACK2_SEQ2: (s) => !abSys(s).air.packs[1],
     PUSH_RTO_ARM_SEQ2: (s) => abSys(s).autobrake.rto,
-    PUSH_EFIS_CS_LS_SEQ2: (s) => s.fgc.ls,
-    PUSH_FCU_FD_SEQ2: (s) => s.fgc.fd,
-    PUSH_FCU_AP1_SEQ2: (s) => s.fgc.ap,
-    PUSH_FCU_ATHR_SEQ2: (s) => s.fgc.athr !== 'OFF',
-    PUSH_FCU_LOC_SEQ2: (s) => !s.fgc.appr && (s.fgc.lat === 'LOC' || s.fgc.latArmed === 'LOC'),
-    PUSH_FCU_APPR_SEQ2: (s) => s.fgc.appr,
+    // FCU / EFIS buttons: their `_SEQ2` decal is the always-backlit legend; the green ON bars are in
+    // the emissive map of the button body itself.
+    PUSH_EFIS_CS_LS: (s) => s.fgc.ls,
+    PUSH_FCU_FD: (s) => s.fgc.fd,
+    PUSH_FCU_AP1: (s) => s.fgc.ap,
+    PUSH_FCU_ATHR: (s) => s.fgc.athr !== 'OFF',
+    PUSH_FCU_LOC: (s) => !s.fgc.appr && (s.fgc.lat === 'LOC' || s.fgc.latArmed === 'LOC'),
+    PUSH_FCU_APPR: (s) => s.fgc.appr,
     PUSH_GLARESHIELD_CS_MASTERCAUT_SEQ1: (s) => abSys(s).ecam.masterCaution,
     PUSH_GLARESHIELD_CS_MASTERWARN_SEQ1: (s) => recently(s, s.fgc.apDiscAt, 3) && s.t % 0.8 < 0.5,
     PUSH_AUTOBKR_LDGGEAR_1_SEQ2: (s) => s.gear === 'DOWN',
@@ -167,8 +172,8 @@ export const A380_COCKPIT: CockpitConfig = {
     SWITCH_OVHD_EXTLT_NAVLOGO: onFwd(s.lights.nav),
     SWITCH_OVHD_EXTLT_LOGO: onFwd(s.lights.nav),
     SWITCH_OVHD_EXTLT_RWY: onFwd(s.lights.taxi),
-    SWITCH_OVHD_EXTLT_LANDL: abSys(s).extLights.land / 2,
-    SWITCH_OVHD_EXTLT_NOSE: abSys(s).extLights.nose / 2,
+    SWITCH_OVHD_EXTLT_LANDL: fwdFirst3(abSys(s).extLights.land),
+    SWITCH_OVHD_EXTLT_NOSE: fwdFirst3(abSys(s).extLights.nose),
     // OFF / AUTO / ON: the trainer has OFF and ON.
     SWITCH_OVHD_INTLT_SEATBELT: onFwd(s.lights.seatbelt),
     KNOB_FCU_SPEED: knob(s.fgc.spd, 1),

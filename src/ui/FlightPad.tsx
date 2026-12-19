@@ -34,7 +34,7 @@ export function toggleFlightPad(shown: boolean) {
 /**
  * Keyboard: W / S push and pull, A / D bank, Q / E rudder and nose wheel (10° per press, 2° with Shift),
  * X centres, R / F thrust (Shift: next detent), B brakes while held, , / . slower / faster simulation
- * (1×, 2×, 4×, 8×, 16×). The number pad works as in the simulator. Off while the keyboard types on the CDU.
+ * (1×, 2×, 4× … 256×). The number pad works as in the simulator. Off while the keyboard types on the CDU.
  */
 export function useFlightKeys() {
   useEffect(() => {

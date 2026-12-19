@@ -1,7 +1,8 @@
 /** 2D drawing of the simulated CJ4 displays. Simplified look, driven by the trainer simulation. */
 import { AIRPORTS, currentRoute, distanceNm, localEN } from '../../sim/navdb';
-import { activeLeg, trackOf } from '../../sim/lnav';
+import { activeLeg, activeLegs, trackOf } from '../../sim/lnav';
 import { planLegs } from '../../fms/plan';
+import { topOfDescent } from '../../fms/descent';
 import { COL, rad, text, box, type G } from '../../displays/lib';
 import { leverLabel } from '..';
 import { ilsGeometry, type SimState } from '../../sim/sim';
@@ -533,6 +534,17 @@ function drawMap(g: G, x0: number, y0: number, w: number, h: number, s: SimState
     g.fill();
     text(g, l.ident, p.x + 9, p.y - 10, c, 14);
     if (map.data && l.alt) text(g, `${l.alt.ft}${l.alt.kind === '@' ? '' : l.alt.kind}`, p.x + 9, p.y + 6, COL.C, 12);
+  }
+  // Top of descent: a circle on the track with its label, as on the WT map.
+  const tod = topOfDescent(s.fms, f, activeLegs(s.fms));
+  if (tod) {
+    const p = toXY(tod);
+    g.strokeStyle = COL.C;
+    g.lineWidth = 2;
+    g.beginPath();
+    g.arc(p.x, p.y, 6, 0, Math.PI * 2);
+    g.stroke();
+    text(g, 'TOD', p.x + 9, p.y - 10, COL.C, 14);
   }
   // Own ship.
   const me = toXY(f);

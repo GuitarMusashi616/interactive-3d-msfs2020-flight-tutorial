@@ -223,8 +223,8 @@ engines and lights are already as you left them.
 - **Why?** on the step card or the callout explains why you do the step and how to work the control. The **i** beside each step
   in the list does the same for that step.
   The **«** button collapses the panel.
-- **⏱** speeds up the simulation (2×–16×) for climbs and descents. Choose **---** to type any speed up to 1000×. On the keyboard,
-  **.** goes one step faster (1× → 2× → 4× → 8× → 16×) and **,** one step slower.
+- **⏱** speeds up the simulation (2×–256×) for climbs and descents. Choose **---** to type any speed up to 1000×. On the keyboard,
+  **.** goes one step faster (1× → 2× → 4× → … → 256×) and **,** one step slower.
 - **The map** is set with the knobs in the cockpit, at any time, in any step: on the CJ4 the RANGE knob on the display control
   panel (scroll, or click further / right-click closer; click its centre for automatic range), FRMT for ARC / ROSE / PLAN, and on
   the pedestal ZOOM, NAV DATA and DATA BASE; on the Airbus the EFIS ND mode and range selectors. On a touch screen, tap the knob
@@ -242,7 +242,7 @@ Press **Fly** for the flight-control pad. It comes up by itself when a step has 
 | X | centre everything: straight and level |
 | R / F | thrust up / down in small steps (Shift: next detent) |
 | B | wheel brakes, while held |
-| , / . | simulation speed one step slower / faster (1×, 2×, 4×, 8×, 16×) |
+| , / . | simulation speed one step slower / faster (1×, 2×, 4× … 256×) |
 | Number pad 8 / 2, 4 / 6, 0 / Enter, 5, + / − | the same |
 
 The stick stays where you put it. Pulling 10, 20 or 30° climbs at about 3, 7 or 12°; the bank follows the roll angle. Moving the

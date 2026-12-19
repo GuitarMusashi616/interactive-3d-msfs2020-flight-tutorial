@@ -1,6 +1,6 @@
 /**
  * What differs between the Airbus types that share the family code (systems, MCDU, displays): weights,
- * speeds, climb, autobrake. All numbers are approximate EXAMPLE values, not Airbus data.
+ * speeds, climb (the autobrake is a system module: see a320/sim.ts). All numbers are approximate EXAMPLE values, not Airbus data.
  */
 import type { AircraftId } from '../ids';
 import type { FmsState } from '../../sim/fms';
@@ -50,15 +50,6 @@ export interface AirbusSpec {
   /** Fuel flow per running engine, relative to the CJ4's. */
   burnScale: number;
 
-  // ── autobrake ──
-  /** Deceleration (kt/s) per selector position, once the ground spoilers are out. */
-  autobrake: number[];
-  /** ECAM names per selector position ('' = off). */
-  autobrakeNames: string[];
-  /** Takeoff: an RTO push button (A380), or the MAX setting (A320). */
-  rto: boolean;
-  /** Selector position for landing. */
-  landingAutobrake: number;
 }
 
 /** The Airbus settings of an aircraft (its definition must be loaded). */

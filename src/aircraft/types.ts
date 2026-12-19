@@ -18,7 +18,7 @@ export interface AircraftProfile {
   subtitle: string;
   /** Folder under /assets-local/. */
   assets: string;
-  /** Systems family: which state sections, panels and display styles it uses (see airbus/sim.ts, cj4/sim.ts). */
+  /** Systems family: which panels and display styles it uses (its system modules are in its sim.ts). */
   family: 'citation' | 'airbus';
   /** Name of the flight-management keyboard unit. */
   cduName: 'CDU' | 'MCDU' | 'MFD';
@@ -29,6 +29,8 @@ export interface AircraftProfile {
     startPage: string;
     /** A DIRECT TO engages NAV by itself (otherwise the pilot presses NAV). */
     directEngagesNav: boolean;
+    /** Why the unit is dark when unpowered ("AVIONICS off"). */
+    unpowered: string;
   };
   /** Throttle detent names, index = state value. */
   detents: string[];
@@ -62,8 +64,13 @@ export interface AircraftProfile {
   mapControls: string[];
   /** The yoke / sidestick can be hidden. */
   hideableYokes: boolean;
-  /** Number of engines. The A380's four thrust levers move in pairs (levers 1+2 and 3+4). */
+  /** Number of engines. */
   engines: 2 | 4;
+  /**
+   * The thrust lever (index into `s.levers`) of each engine. The A380's four thrust levers move in
+   * pairs, so it has two levers: [0, 0, 1, 1].
+   */
+  engineLever: number[];
   audio: {
     /** Fan rotation (Hz) at 100 % N1, and the fan tone's loudness. */
     fanHz: number;
@@ -100,6 +107,6 @@ export interface AircraftDefinition {
   exterior: ExteriorConfig;
   /** Template variables only this aircraft's lessons use (added to the route's). */
   lessonVars?(r: RouteInfo): Record<string, string | number>;
-  /** Airbus family settings (weights, speeds, autobrake) read by the family code. */
+  /** Airbus family settings (weights, speeds, climb) read by the family code. */
   airbus?: AirbusSpec;
 }

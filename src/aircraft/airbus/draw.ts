@@ -9,7 +9,9 @@ import { planLegs } from '../../sim/fms';
 import { ilsGeometry, power, type SimState } from '../../sim/sim';
 import { a320SpeedTarget, a320Vspeeds, ab, autoBrakeName, CL, FLX, IDLE, REV, takeoffBrakeSet, TOGA } from './sim';
 import { abWeights, airbusSpec } from './spec';
+import { settingsOf } from '../../systems';
 import { leverOf } from '../../sim/state';
+import { abSys } from './sys';
 
 type G = CanvasRenderingContext2D;
 const FONT = '"Roboto Mono", "DejaVu Sans Mono", Consolas, "Courier New", monospace';
@@ -55,7 +57,7 @@ const blink = (s: SimState, hz = 1) => Math.floor(s.t * hz * 2) % 2 === 0;
 export function fmaA320(s: SimState) {
   const g = s.fgc;
   const f = s.flight;
-  const lv = Math.max(s.throttle[0], s.throttle[1]);
+  const lv = Math.max(s.levers[0], s.levers[1]);
   const fd = g.fd || g.ap;
   // Column 1: thrust.
   let thr = '';
@@ -363,7 +365,7 @@ export function drawAbPfd(g: G, W: number, H: number, s: SimState) {
   g.restore();
   line(g, [[ax, hy - 12], [ax, hy + 20]], C.Y, 4);
   if (!aligned) text(g, 'HDG', ax, hy + 28, C.R, 30, 'center');
-  if (s.fgc.ap && s.ab.apDiscAt > s.t - 0.1) void 0;
+  if (s.fgc.ap && s.fgc.apDiscAt > s.t - 0.1) void 0;
   if (f.onGround && s.parkBrake) text(g, 'PARK BRK', 40, 740, C.A, 18);
 }
 
@@ -372,8 +374,8 @@ export function drawAbPfd(g: G, W: number, H: number, s: SimState) {
 export function drawAbNd(g: G, W: number, H: number, s: SimState, fo = false) {
   square(g, W, H);
   const f = s.flight;
-  const mode = s.ab.ndMode;
-  const range = s.ab.ndRange;
+  const mode = abSys(s).map.format;
+  const range = abSys(s).map.range;
   const aligned = ab.irsAligned(s);
   const legs = planLegs(s.fms.act);
   const toIdx = Math.max(s.fms.activeLeg, legs.length > 1 ? 1 : 0);
@@ -546,7 +548,7 @@ export function drawEwd(g: G, W: number, H: number, s: SimState) {
   const f = s.flight;
   // Thrust limit (top right; top centre with four engines).
   // On the ground the limit is the takeoff one: FLX when a flex temperature is entered, else TOGA.
-  const top = Math.max(...s.throttle);
+  const top = Math.max(...s.levers);
   const four = s.eng.length === 4;
   const limit = f.onGround
     ? top < TOGA && s.fms.ab.flex != null ? `FLX ${s.fms.ab.flex}` : 'TOGA'
@@ -600,28 +602,28 @@ export function drawEwd(g: G, W: number, H: number, s: SimState) {
   const tq = f.onGround && s.eng.every((e) => e.running) && s.fms.ab.phase !== 'DONE';
   if (tq) {
     left.push(['T.O', C.W]);
-    const tob = airbusSpec(s.aircraft).rto ? 'RTO' : 'MAX';
+    const tob = settingsOf(s, 'autobrake')?.rtoButton ? 'RTO' : 'MAX';
     left.push([`AUTO BRK ${takeoffBrakeSet(s) ? tob : '....' + tob}`, takeoffBrakeSet(s) ? C.G : C.C]);
     left.push([`SIGNS ${s.lights.seatbelt ? 'ON' : '.....ON'}`, s.lights.seatbelt ? C.G : C.C]);
-    left.push([`SPLRS ${s.ab.spoilerArm ? 'ARM' : '.....ARM'}`, s.ab.spoilerArm ? C.G : C.C]);
+    left.push([`SPLRS ${abSys(s).spoilers.arm ? 'ARM' : '.....ARM'}`, abSys(s).spoilers.arm ? C.G : C.C]);
     left.push([`FLAPS ${s.flaps >= 1 && s.flaps <= 3 ? 'T.O' : '.....T.O'}`, s.flaps >= 1 && s.flaps <= 3 ? C.G : C.C]);
   } else if (!f.onGround && f.agl < 2000 && s.gear === 'DOWN') {
     left.push(['LDG', C.W]);
     left.push([`LDG GEAR ${s.gear === 'DOWN' ? 'DN' : '....DN'}`, C.G]);
     left.push([`SIGNS ${s.lights.seatbelt ? 'ON' : '.....ON'}`, s.lights.seatbelt ? C.G : C.C]);
-    left.push([`SPLRS ${s.ab.spoilerArm ? 'ARM' : '.....ARM'}`, s.ab.spoilerArm ? C.G : C.C]);
+    left.push([`SPLRS ${abSys(s).spoilers.arm ? 'ARM' : '.....ARM'}`, abSys(s).spoilers.arm ? C.G : C.C]);
     left.push([`FLAPS ${s.flaps === 4 ? 'FULL' : '.....FULL'}`, s.flaps === 4 ? C.G : C.C]);
   }
-  if (s.ab.apuAvail) right.push(['APU AVAIL', C.G]);
-  if (s.ab.apuBleed && s.ab.apuAvail) right.push(['APU BLEED', C.G]);
+  if (abSys(s).apu.avail) right.push(['APU AVAIL', C.G]);
+  if (abSys(s).apu.bleed && abSys(s).apu.avail) right.push(['APU BLEED', C.G]);
   if (s.lights.seatbelt) right.push(['SEAT BELTS', C.G]);
   if (s.parkBrake && f.onGround) right.push(['PARK BRK', C.G]);
-  if (s.eng.some((e) => e.ign) || s.ab.engMode === 2) right.push(['IGNITION', C.G]);
+  if (s.eng.some((e) => e.ign) || abSys(s).engStart.mode === 2) right.push(['IGNITION', C.G]);
   if (s.speedbrake) right.push(['SPEED BRK', f.onGround ? C.A : C.G]);
-  if (s.ab.spoilerArm && !tq) right.push(['GND SPLRS ARMED', C.G]);
-  if (s.ab.irsAlign > 0 && s.ab.irsAlign < 1) right.push([`IR IN ALIGN ${Math.ceil((1 - s.ab.irsAlign) * 7)} MN`, C.G]);
-  if (s.ab.autobrake && !f.onGround) right.push([`AUTO BRK ${autoBrakeName(s)}`, C.G]);
-  if (s.ab.retarded && blink(s, 2)) right.push(['RETARD', C.W]);
+  if (abSys(s).spoilers.arm && !tq) right.push(['GND SPLRS ARMED', C.G]);
+  if (abSys(s).adirs.align > 0 && abSys(s).adirs.align < 1) right.push([`IR IN ALIGN ${Math.ceil((1 - abSys(s).adirs.align) * 7)} MN`, C.G]);
+  if (abSys(s).autobrake.setting && !f.onGround) right.push([`AUTO BRK ${autoBrakeName(s)}`, C.G]);
+  if (abSys(s).ecam.retarded && blink(s, 2)) right.push(['RETARD', C.W]);
   left.forEach(([t, c], i) => text(g, t, 30, 556 + i * 34, c, 22));
   right.forEach(([t, c], i) => text(g, t, 500, 556 + i * 34, c, 22));
 }
@@ -631,7 +633,7 @@ export function drawEwd(g: G, W: number, H: number, s: SimState) {
 export function drawSd(g: G, W: number, H: number, s: SimState) {
   square(g, W, H);
   const f = s.flight;
-  const page = s.ab.sdPage;
+  const page = abSys(s).ecam.page;
   const title = (t: string) => {
     text(g, t, 24, 30, C.W, 28);
     line(g, [[24, 48], [24 + t.length * 17, 48]], C.W, 2);
@@ -656,7 +658,7 @@ export function drawSd(g: G, W: number, H: number, s: SimState) {
         text(g, 'VIB N1', 384, 360, C.W, 20, 'center');
         text(g, e.running ? '0.8' : '0.0', x, 360, C.G, 24, 'center');
         // Start valve and ignition.
-        if (e.starting || (s.ab.engMode === 2 && !e.running)) {
+        if (e.starting || (abSys(s).engStart.mode === 2 && !e.running)) {
           text(g, e.ign ? (i % 2 ? 'IGN B' : 'IGN A') : '', x, 470, C.G, 22, 'center');
           g.strokeStyle = C.G;
           g.lineWidth = 3;
@@ -672,19 +674,19 @@ export function drawSd(g: G, W: number, H: number, s: SimState) {
     }
     case 'APU': {
       title('APU');
-      text(g, s.ab.apuAvail ? 'AVAIL' : '', 384, 100, C.G, 28, 'center');
+      text(g, abSys(s).apu.avail ? 'AVAIL' : '', 384, 100, C.G, 28, 'center');
       text(g, 'N', 200, 250, C.W, 24, 'center');
-      text(g, `${Math.round(s.ab.apuN)}`, 200, 300, s.ab.apuN > 0 ? C.G : C.A, 32, 'center');
+      text(g, `${Math.round(abSys(s).apu.n)}`, 200, 300, abSys(s).apu.n > 0 ? C.G : C.A, 32, 'center');
       text(g, '%', 250, 300, C.C, 20, 'center');
       text(g, 'EGT', 560, 250, C.W, 24, 'center');
-      text(g, String(Math.round(s.ab.apuN > 0 ? 300 + s.ab.apuN * 2.5 + (s.ab.apuStarting ? 120 : 0) : 25)), 560, 300, C.G, 32, 'center');
+      text(g, String(Math.round(abSys(s).apu.n > 0 ? 300 + abSys(s).apu.n * 2.5 + (abSys(s).apu.starting ? 120 : 0) : 25)), 560, 300, C.G, 32, 'center');
       text(g, '°C', 630, 300, C.C, 20, 'center');
       box2(80, 420, 200, 80);
       text(g, 'APU GEN', 180, 440, C.W, 20, 'center');
-      text(g, s.ab.apuAvail ? '115 V' : '', 180, 470, C.G, 22, 'center');
+      text(g, abSys(s).apu.avail ? '115 V' : '', 180, 470, C.G, 22, 'center');
       text(g, 'APU BLEED', 560, 440, C.W, 20, 'center');
-      text(g, s.ab.apuBleed && s.ab.apuAvail ? '35 PSI' : 'XX', 560, 470, s.ab.apuBleed && s.ab.apuAvail ? C.G : C.A, 22, 'center');
-      text(g, `FLAP ${s.ab.apuMaster ? 'OPEN' : 'CLOSED'}`, 384, 620, s.ab.apuMaster ? C.G : C.W, 22, 'center');
+      text(g, abSys(s).apu.bleed && abSys(s).apu.avail ? '35 PSI' : 'XX', 560, 470, abSys(s).apu.bleed && abSys(s).apu.avail ? C.G : C.A, 22, 'center');
+      text(g, `FLAP ${abSys(s).apu.master ? 'OPEN' : 'CLOSED'}`, 384, 620, abSys(s).apu.master ? C.G : C.W, 22, 'center');
       break;
     }
     case 'WHEEL': {
@@ -701,7 +703,7 @@ export function drawSd(g: G, W: number, H: number, s: SimState) {
         else box2(x - 30, y - 6, 60, 40, C.A);
       }
       text(g, `AUTO BRK ${autoBrakeName(s)}`, 384, 460, C.G, 24, 'center');
-      text(g, s.ab.spoilersUp ? 'GND SPLRS ▲' : s.ab.spoilerArm ? 'SPLRS ARMED' : '', 384, 220, C.G, 22, 'center');
+      text(g, abSys(s).spoilers.up ? 'GND SPLRS ▲' : abSys(s).spoilers.arm ? 'SPLRS ARMED' : '', 384, 220, C.G, 22, 'center');
       text(g, 'BRAKES', 384, 560, C.W, 22, 'center');
       text(g, `${s.parkBrake && f.onGround ? 'PARK BRK' : ''}`, 384, 600, C.G, 22, 'center');
       for (const x of [150, 250, 518, 618]) text(g, String(Math.round(f.onGround ? 60 : 40)), x, 660, C.G, 22, 'center');
@@ -713,8 +715,8 @@ export function drawSd(g: G, W: number, H: number, s: SimState) {
       const bat = (i: number, x: number) => {
         box2(x, 80, 150, 90);
         text(g, `BAT ${i + 1}`, x + 75, 100, C.W, 20, 'center');
-        text(g, s.ab.bat[i] ? '28 V' : 'OFF', x + 75, 130, s.ab.bat[i] ? C.G : C.W, 22, 'center');
-        text(g, s.ab.bat[i] ? '0 A' : '', x + 75, 156, C.G, 20, 'center');
+        text(g, abSys(s).elec.bat[i] ? '28 V' : 'OFF', x + 75, 130, abSys(s).elec.bat[i] ? C.G : C.W, 22, 'center');
+        text(g, abSys(s).elec.bat[i] ? '0 A' : '', x + 75, 156, C.G, 20, 'center');
       };
       bat(0, 130);
       bat(1, 490);
@@ -727,15 +729,15 @@ export function drawSd(g: G, W: number, H: number, s: SimState) {
           ? [
               ['GEN 1', s.eng[0].running, 90],
               ['GEN 2', s.eng[1].running, 208],
-              ['APU GEN', s.ab.apuAvail, 326],
-              ['EXT PWR', s.ab.extOn && s.ab.extAvail, 444],
+              ['APU GEN', abSys(s).apu.avail, 326],
+              ['EXT PWR', abSys(s).elec.extOn && abSys(s).elec.extAvail, 444],
               ['GEN 3', s.eng[2].running, 562],
               ['GEN 4', s.eng[3].running, 680],
             ]
           : [
               ['GEN 1', s.eng[0].running, 100],
-              ['APU GEN', s.ab.apuAvail, 300],
-              ['EXT PWR', s.ab.extOn && s.ab.extAvail, 470],
+              ['APU GEN', abSys(s).apu.avail, 300],
+              ['EXT PWR', abSys(s).elec.extOn && abSys(s).elec.extAvail, 470],
               ['GEN 2', s.eng[1].running, 640],
             ];
       const bw = s.eng.length === 4 ? 112 : 140;
@@ -791,9 +793,9 @@ export function drawSd(g: G, W: number, H: number, s: SimState) {
     }
     case 'BLEED': {
       title('BLEED');
-      text(g, `PACK 1 ${s.ab.packs[0] ? 'ON' : 'OFF'}`, 180, 200, s.ab.packs[0] ? C.G : C.A, 22, 'center');
-      text(g, `PACK 2 ${s.ab.packs[1] ? 'ON' : 'OFF'}`, 588, 200, s.ab.packs[1] ? C.G : C.A, 22, 'center');
-      text(g, `APU ${s.ab.apuBleed && s.ab.apuAvail ? 'OPEN' : 'CLOSED'}`, 384, 520, C.G, 22, 'center');
+      text(g, `PACK 1 ${abSys(s).air.packs[0] ? 'ON' : 'OFF'}`, 180, 200, abSys(s).air.packs[0] ? C.G : C.A, 22, 'center');
+      text(g, `PACK 2 ${abSys(s).air.packs[1] ? 'ON' : 'OFF'}`, 588, 200, abSys(s).air.packs[1] ? C.G : C.A, 22, 'center');
+      text(g, `APU ${abSys(s).apu.bleed && abSys(s).apu.avail ? 'OPEN' : 'CLOSED'}`, 384, 520, C.G, 22, 'center');
       s.eng.forEach((e, i) => {
         const x = s.eng.length === 4 ? [110, 270, 498, 658][i] : i ? 588 : 180;
         text(g, `ENG ${i + 1} ${e.running ? '42 PSI' : 'XX'}`, x, 620, e.running ? C.G : C.A, s.eng.length === 4 ? 18 : 22, 'center');

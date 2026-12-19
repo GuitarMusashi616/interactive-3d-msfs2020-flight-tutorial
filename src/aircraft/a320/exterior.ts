@@ -1,5 +1,6 @@
 /** The A320 exterior model: hidden parts, clips that follow the simulator, spinning parts and lights. */
 import { wheelRps, type ExteriorConfig } from '../../scene/exteriorConfig';
+import { abSys } from '../airbus/sys';
 
 /** A320 flap / slat surface angles per lever position 0, 1, 2, 3, FULL (1 = slats only on the ground… shown as 1+F). */
 const AB_FLAP = [0, 10, 15, 20, 40];
@@ -14,7 +15,7 @@ export const A320_EXTERIOR: ExteriorConfig = {
     // Gear clips: 0 retracted, 0.5 extended, 1 strut fully compressed (weight on wheels ≈ 0.85).
     const gear = s.gear === 'DOWN' ? (s.flight.onGround ? 0.85 : 0.5) : 0;
     const f = Math.max(0, Math.min(4, Math.round(s.flaps)));
-    const spoiler = s.ab.spoilersUp ? 1 : s.speedbrake ? 0.5 : 0;
+    const spoiler = abSys(s).spoilers.up ? 1 : s.speedbrake ? 0.5 : 0;
     const out: Record<string, number> = {
       Gear_0: gear,
       Gear_1: gear,
@@ -34,14 +35,14 @@ export const A320_EXTERIOR: ExteriorConfig = {
       Elevator_Right: 0.5 + s.input.pitch / 80,
       Rudder: 0.5 + s.input.yaw / 130,
       THS: 0.5,
-      ENG1_REV: s.throttle[0] < 1 && s.flight.onGround ? 1 : 0,
-      ENG2_REV: s.throttle[1] < 1 && s.flight.onGround ? 1 : 0,
-      Landing_Light_Left: s.ab.land > 0 ? 1 : 0,
-      Landing_Light_Right: s.ab.land > 0 ? 1 : 0,
+      ENG1_REV: s.levers[0] < 1 && s.flight.onGround ? 1 : 0,
+      ENG2_REV: s.levers[1] < 1 && s.flight.onGround ? 1 : 0,
+      Landing_Light_Left: abSys(s).extLights.land > 0 ? 1 : 0,
+      Landing_Light_Right: abSys(s).extLights.land > 0 ? 1 : 0,
     };
     for (let i = 1; i <= 5; i++) {
       // Speed brakes use spoilers 2–4; all five extend as ground spoilers.
-      const v = s.ab.spoilersUp ? 1 : i >= 2 && i <= 4 ? spoiler : 0;
+      const v = abSys(s).spoilers.up ? 1 : i >= 2 && i <= 4 ? spoiler : 0;
       out[`Spoiler_${i}L`] = v;
       out[`Spoiler_${i}R`] = v;
     }

@@ -1,8 +1,17 @@
 /** A380: the Airbus family systems with the A380's weights, speeds and controls (EXAMPLE values). */
 import type { AircraftModel } from '../../sim/model';
-import { clamp, toggle, type ControlAction } from '../../sim/state';
 import type { AirbusSpec } from '../airbus/spec';
-import { AIRBUS_ACTIONS, makeAirbus, master } from '../airbus/sim';
+import { makeAirbus } from '../airbus/sim';
+import { AIRBUS_ADIRS, AIRBUS_APU, AIRBUS_ND, airbusGuidance, ecam, fadecEngines } from '../airbus/systems';
+import { buildSystems } from '../../systems';
+import { electrical } from '../../systems/power';
+import { apu } from '../../systems/apu';
+import { adirs } from '../../systems/adirs';
+import { airConditioning } from '../../systems/air';
+import { groundSpoilers } from '../../systems/spoilers';
+import { autobrake } from '../../systems/autobrake';
+import { lightSelectors } from '../../systems/lights';
+import { movingMap } from '../../systems/map';
 
 export const A380_SPEC: AirbusSpec = {
   zfwMin: 250,
@@ -39,40 +48,31 @@ export const A380_SPEC: AirbusSpec = {
   block: [8, 0.028, 20, 250],
   // Four engines, about 12 t of fuel an hour in cruise.
   burnScale: 10.5,
-
-  // DISARM, BTV, LO, 2, 3, HI
-  autobrake: [0, 4, 3, 5, 7, 9],
-  autobrakeNames: ['', 'BTV', 'LO', '2', '3', 'HI'],
-  rto: true,
-  // The selector at LO.
-  landingAutobrake: 2,
 };
 
-/** Same panels as the A320, plus engines 3 and 4, BAT ESS / APU BAT and the autobrake selector with RTO. */
-const { 'autobrake.lo': _lo, 'autobrake.med': _med, 'autobrake.max': _max, ...SHARED } = AIRBUS_ACTIONS;
-void _lo;
-void _med;
-void _max;
-const ACTIONS: Record<string, ControlAction> = {
-  ...SHARED,
-  'elec.bat_ess': { click: toggle((s) => s.ab.bat[2], (s, v) => (s.ab.bat[2] = v)) },
-  'elec.bat_apu': { click: toggle((s) => s.ab.bat[3], (s, v) => (s.ab.bat[3] = v)) },
-  'elec.gen3': { click: () => 'Engine generators are left ON: they take over when the engines run.' },
-  'elec.gen4': { click: () => 'Engine generators are left ON: they take over when the engines run.' },
-  'eng.master3': master(2),
-  'eng.master4': master(3),
-  // Selector: DISARM, BTV, LO, 2, 3, HI (click = one position clockwise, right-click = back).
-  'autobrake.sel': {
-    click: (s) => void (s.ab.autobrake = Math.min(5, s.ab.autobrake + 1)),
-    rclick: (s) => void (s.ab.autobrake = Math.max(0, s.ab.autobrake - 1)),
-    wheel: (s, a) => void (s.ab.autobrake = clamp(s.ab.autobrake + (a.dir ?? 1), 0, 5)),
-  },
-  'autobrake.rto': {
-    click: (s) => {
-      if (!s.flight.onGround) return 'RTO is armed on the ground, for the takeoff.';
-      s.ab.rtoArm = !s.ab.rtoArm;
-    },
-  },
-};
+/**
+ * The A320's systems with four engines, BAT ESS / APU BAT, four generators and the autobrake selector
+ * with RTO; same tick order.
+ */
+const SYSTEMS = buildSystems([
+  electrical({ batteries: ['elec.bat1', 'elec.bat2', 'elec.bat_ess', 'elec.bat_apu'], generators: ['elec.gen1', 'elec.gen2', 'elec.gen3', 'elec.gen4'] }),
+  apu(AIRBUS_APU),
+  adirs(AIRBUS_ADIRS),
+  fadecEngines(['eng.master1', 'eng.master2', 'eng.master3', 'eng.master4']),
+  airConditioning(['air.pack1', 'air.pack2']),
+  groundSpoilers(),
+  lightSelectors(),
+  airbusGuidance(),
+  ecam(),
+  autobrake({
+    names: ['', 'BTV', 'LO', '2', '3', 'HI'],
+    decel: [0, 4, 3, 5, 7, 9],
+    // The selector at LO.
+    landing: 2,
+    selector: 'autobrake.sel',
+    rtoButton: 'autobrake.rto',
+  }),
+  movingMap(AIRBUS_ND),
+]);
 
-export const A380: AircraftModel = makeAirbus('a380', A380_SPEC, ACTIONS);
+export const A380: AircraftModel = makeAirbus('a380', A380_SPEC, SYSTEMS);

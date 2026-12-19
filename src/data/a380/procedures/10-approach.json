@@ -127,7 +127,7 @@
         "speedbrake"
       ],
       "expect": {
-        "ab.spoilerArm": true
+        "sys.spoilers.arm": true
       },
       "why": "At touchdown they rise by themselves: the wing loses its lift, the weight goes on the wheels, and the autobrake starts."
     },
@@ -139,7 +139,7 @@
         "autobrake.sel"
       ],
       "expect": {
-        "ab.autobrake": 2
+        "sys.autobrake.setting": 2
       },
       "why": "The autobrake brakes evenly right after touchdown. LO is gentle and enough for a long, dry runway (example)."
     },

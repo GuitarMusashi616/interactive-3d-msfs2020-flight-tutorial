@@ -9,8 +9,8 @@
  * (Full schema validation runs in the app with zod; this is a quick CLI check.)
  * Route-dependent values are `{template}` variables (see src/data/vars.ts); they are accepted here.
  * Use --quiet to print only problems and the summary; --aircraft cj4|a320|a380 to check one aircraft.
- * Also: shared code (outside the aircraft and family files below) never compares aircraft ids; it reads the
- * aircraft's traits (src/aircraft/<id>/profile.ts) instead.
+ * Also: shared code (outside the aircraft and family files below) never compares aircraft ids or families; it
+ * reads the aircraft's traits (src/aircraft/<id>/profile.ts) or its system modules' settings instead.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,8 +39,8 @@ const CDU_KEYS = new Set([
   'INIT', 'PROG', 'DATA', 'RADNAV', 'FUELPRED', 'SECFPLN', 'ATCCOMM', 'MENU', 'AIRPORT', 'UP', 'DOWN', 'OVFY',
 ]);
 const SECTIONS = new Set([
-  'elec', 'lights', 'eng', 'throttle', 'flaps', 'gear', 'parkBrake', 'speedbrake', 'pitot', 'trim', 'fgc', 'flight', 'fms', 'yokeHidden',
-  'ab', 't', 'fmsWork', 'fmsMod', 'legs', 'vr', 'v2', 'vapp', 'powered', 'running', 'taxi',
+  'sys', 'lights', 'eng', 'levers', 'flaps', 'gear', 'parkBrake', 'speedbrake', 'pitot', 'trim', 'fgc', 'flight', 'fms', 'yokeHidden',
+  't', 'fmsWork', 'fmsMod', 'legs', 'vr', 'v2', 'vapp', 'powered', 'running', 'taxi',
 ]);
 /** Stand-in for a route template variable: LSK names ("…Lower" → "l2"), else typeable text. */
 const expand = (v) => v.replace(/\{([A-Za-z0-9]+)\}/g, (_, name) => (name.endsWith('Lower') ? 'l2' : name.endsWith('Lsk') ? 'L2' : 'X'));
@@ -93,11 +93,11 @@ grand = { controls: grand.controls + Object.keys(controls).length, procedures: g
 }
 // Shared code reads traits, never aircraft ids.
 const AIRCRAFT_CODE = [/^src\/aircraft\//, /^src\/data\//];
-const ID_CHECK = new RegExp(`([!=]==\\s*'(${AIRCRAFT.join('|')})'|'(${AIRCRAFT.join('|')})'\\s*[!=]==|case\\s+'(${AIRCRAFT.join('|')})'|\\bisAirbus\\()`);
+const ID_CHECK = new RegExp(`([!=]==\\s*'(${AIRCRAFT.join('|')})'|'(${AIRCRAFT.join('|')})'\\s*[!=]==|case\\s+'(${AIRCRAFT.join('|')})'|\\bisAirbus\\(|\\.family\\s*[!=]==)`);
 const walk = (dir) => fs.readdirSync(path.join(REPO, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${dir}/${e.name}`) : [`${dir}/${e.name}`]));
 for (const file of walk('src').filter((f) => /\.tsx?$/.test(f) && !AIRCRAFT_CODE.some((r) => r.test(f)))) {
   fs.readFileSync(path.join(REPO, file), 'utf8').split('\n').forEach((line, i) => {
-    if (ID_CHECK.test(line)) bad(`${file}:${i + 1}: aircraft id check in shared code (use a trait from the aircraft profile): ${line.trim()}`);
+    if (ID_CHECK.test(line)) bad(`${file}:${i + 1}: aircraft id / family check in shared code (use a trait from the aircraft profile, or a system module's settings): ${line.trim()}`);
   });
 }
 

@@ -51,10 +51,13 @@ export function syncRoute(): RouteInfo {
 export function initialSim(aircraft: AircraftId = currentAircraft()): SimState {
   const r = syncRoute();
   const model = definitionOf(aircraft).model;
-  const s = baseState(aircraft);
+  const s = baseState(aircraft, undefined, model.sys.init());
   const g = gatePosition(r);
   s.flight = { ...s.flight, lat: g.lat, lon: g.lon, hdg: g.hdg, alt: r.origin.elevFt, airport: r.origin.ident, fuelLb: model.tripFuelLb(r) };
-  return produce(s, (d) => model.preset(d, 'gate', r));
+  return produce(s, (d) => {
+    model.sys.preset(d, 'gate', r);
+    model.preset(d, 'gate', r);
+  });
 }
 
 // ───────────────────────────── power ─────────────────────────────
@@ -166,7 +169,7 @@ function step(s: S, dt: number) {
   const f = s.flight;
   const model = modelOf(s);
   s.t += dt;
-  model.systems(s, dt);
+  model.sys.tick(s, dt);
   const runningEngines = s.eng.filter((e) => e.running);
   const running = runningEngines.length;
   const n1 = meanN1(s);
@@ -316,13 +319,14 @@ function step(s: S, dt: number) {
       s.manual = false;
       Object.assign(s.input, { pitch: 0, roll: 0, yaw: 0 });
       f.vs = 0;
-      if (g.ap) s.ab.apDiscAt = s.t;
+      if (g.ap) g.apDiscAt = s.t;
       g.ap = false;
       g.lat = 'ROL';
       g.vert = 'PIT';
       g.latArmed = null;
       g.vertArmed = [];
       g.appr = false;
+      model.sys.touchdown(s);
       model.touchdown(s);
     }
   }
@@ -446,11 +450,7 @@ export function applyPatch(s: SimState, expect: Record<string, Expectation> | un
       }
     });
     if (written.has('flight.alt')) d.flight.agl = Math.max(0, d.flight.alt - nearestAirport(d.flight.lat, d.flight.lon).elevFt);
-    if (profileOf(d).family === 'airbus') {
-      if (written.has('ab.apuMaster') && !d.ab.apuMaster) Object.assign(d.ab, { apuAvail: false, apuStarting: false, apuBleed: false, apuN: 0 });
-      else if (d.ab.apuAvail) Object.assign(d.ab, { apuMaster: true, apuStarting: false, apuN: 100 });
-      if (d.ab.adirs.every((m) => m > 0) && d.ab.irsAlign > 0) d.ab.irsAlign = 1;
-    }
+    modelOf(d).sys.patched(d, written);
   });
 }
 
@@ -480,7 +480,6 @@ export function applyPreset(s: SimState, id: PresetId): SimState {
       Object.assign(f, { alt, ias, hdg, onGround: false, vs: 0, pitch: 2.5, roll: 0 });
       d.gear = 'UP';
       d.parkBrake = false;
-      d.ab.spoilersUp = false;
     };
     const g = d.fgc;
     d.manual = false;
@@ -553,6 +552,7 @@ export function applyPreset(s: SimState, id: PresetId): SimState {
         break;
       }
     }
+    model.sys.preset(d, id, r);
     model.preset(d, id, r);
     const near = nearestAirport(f.lat, f.lon);
     f.airport = near.ident;

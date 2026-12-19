@@ -5,28 +5,41 @@
 import { approachOf, approachSpeeds, planLegs, takeoffSpeeds, weights, type FmsState } from '../../sim/fms';
 import { bearingDeg, distanceNm, findAirport, type RouteInfo } from '../../sim/navdb';
 import type { AircraftModel, PresetId } from '../../sim/model';
-import { MAP_FORMATS, MAP_RANGES, mapRange } from '../../sim/map';
+import { buildSystems, withSystemActions, type SystemModule } from '../../systems';
+import { batteryOn, avionicsOn, batterySwitch } from '../../systems/power';
+import { movingMap, zoomMap, type MapSettings } from '../../systems/map';
 import { navMessage } from '../../sim/lnav';
 import { nextDetent, stickAction, thrustFor } from '../../sim/flying';
 import {
   approach,
   clamp,
+  leverOf,
   fdOn,
   setLat,
   setVert,
+  setLevers,
   toggle,
   wrap360,
-  type BattPos,
   type ControlAction,
   type S,
   type SimState,
 } from '../../sim/state';
 
-const zoom = (s: S, dir: number) => {
-  const i = MAP_RANGES.indexOf(mapRange(s as SimState));
-  s.map.range = MAP_RANGES[clamp(i + dir, 0, MAP_RANGES.length - 1)];
+const overlay = (k: 'airports' | 'data'): ControlAction => ({ click: (s) => void (s.sys.map![k] = !s.sys.map![k]) });
+
+/** The MFD map: RANGE knob (push = automatic) and FRMT button on the display control panel. */
+export const CJ4_MAP: MapSettings = {
+  label: 'Map',
+  title: 'MFD map',
+  ranges: [5, 10, 25, 50, 100, 200, 300],
+  formats: ['ARC', 'ROSE', 'PLAN'],
+  initial: { range: 0, format: 0 },
+  autoRange: true,
+  overlays: true,
+  rangeControl: 'dcp.range',
+  formatControl: 'dcp.frmt',
+  formatCycles: true,
 };
-const overlay = (k: 'airports' | 'data'): ControlAction => ({ click: (s) => void (s.map[k] = !s.map[k]) });
 
 export const CJ4_DETENT_N1 = [24, 85, 90, 95];
 /** N1 for a lever position; between two detents it changes evenly. */
@@ -47,36 +60,73 @@ export function cj4Vspeeds(s: SimState) {
 
 const throttle = (i: 0 | 1): ControlAction => ({
   click: (s) => {
-    s.throttle[i] = nextDetent(s.throttle[i], 1, 0, 3);
+    s.levers[i] = nextDetent(s.levers[i], 1, 0, 3);
   },
   rclick: (s) => {
-    s.throttle[i] = nextDetent(s.throttle[i], -1, 0, 3);
+    s.levers[i] = nextDetent(s.levers[i], -1, 0, 3);
   },
   wheel: (s, a) => {
-    s.throttle[i] = a.shift ? clamp(Math.round((s.throttle[i] + (a.dir ?? 1) * 0.1) * 20) / 20, 0, 3) : nextDetent(s.throttle[i], a.dir ?? 1, 0, 3);
+    s.levers[i] = a.shift ? clamp(Math.round((s.levers[i] + (a.dir ?? 1) * 0.1) * 20) / 20, 0, 3) : nextDetent(s.levers[i], a.dir ?? 1, 0, 3);
   },
 });
 
 function startEngine(s: S, i: 0 | 1): string | void {
-  if (s.elec.battery === 'OFF') return 'No electrical power: turn the BATTERY on first.';
+  if (!batteryOn(s)) return 'No electrical power: turn the BATTERY on first.';
   const e = s.eng[i];
   if (e.running) return 'That engine is already running.';
   e.starting = true;
 }
 
+/** Two FADEC turbofans with RUN / STOP, START and IGNITION buttons (starter, then fuel at 9 % N2). */
+function cj4Engines(): SystemModule {
+  return {
+    name: 'CJ4 engines',
+    actions: {
+      'eng.run_l': { click: toggle((s) => s.eng[0].runStop, (s, v) => (s.eng[0].runStop = v)) },
+      'eng.run_r': { click: toggle((s) => s.eng[1].runStop, (s, v) => (s.eng[1].runStop = v)) },
+      'eng.start_l': { click: (s) => startEngine(s, 0) },
+      'eng.start_r': { click: (s) => startEngine(s, 1) },
+      'eng.ign_l': { click: toggle((s) => s.eng[0].ign, (s, v) => (s.eng[0].ign = v)) },
+      'eng.ign_r': { click: toggle((s) => s.eng[1].ign, (s, v) => (s.eng[1].ign = v)) },
+    },
+    tick(s, dt) {
+      s.eng.forEach((e, i) => {
+        const thrN1 = leverN1(leverOf(s, i));
+        if (e.starting) {
+          e.n2 = Math.min(e.n2 + (e.n2 < 20 ? 3 : 2.2) * dt, 52);
+          if (e.runStop && e.n2 > 9) e.itt = approach(e.itt, 620, 90 * dt);
+          else if (e.n2 >= 20) e.n2 = 20;
+          if (e.runStop && e.n2 >= 50) {
+            e.running = true;
+            e.starting = false;
+          }
+          e.n1 = e.n2 * 0.46;
+        } else if (e.running) {
+          if (!e.runStop) {
+            e.running = false;
+          } else {
+            e.n1 = approach(e.n1, thrN1, 8 * dt);
+            e.n2 = approach(e.n2, 50 + (e.n1 - 24) * 0.68, 8 * dt);
+            e.itt = approach(e.itt, 470 + (e.n1 - 24) * 3.6, 40 * dt);
+          }
+        }
+        if (!e.running && !e.starting) {
+          e.n1 = approach(e.n1, 0, 3 * dt);
+          e.n2 = approach(e.n2, 0, 3 * dt);
+          e.itt = approach(e.itt, 15, 12 * dt);
+        }
+      });
+      s.lights.wing = false;
+    },
+  };
+}
+
+/** The CJ4's systems, in tick order. */
+const SYSTEMS = buildSystems([batterySwitch(), cj4Engines(), movingMap(CJ4_MAP)]);
+
 const flapIndex = (v: number) => Math.max(0, FLAP_STEPS.indexOf(v as 0 | 15 | 35));
 
 const ACTIONS: Record<string, ControlAction> = {
-  'elec.battery': {
-    click: (s) => {
-      s.elec.battery = s.elec.battery === 'ON' ? 'OFF' : 'ON';
-    },
-    wheel: (s, a) => {
-      const order: BattPos[] = ['ON', 'OFF', 'EMER'];
-      s.elec.battery = order[clamp(order.indexOf(s.elec.battery) - (a.dir ?? 1), 0, 2)];
-    },
-  },
-  'elec.avionics': { click: toggle((s) => s.elec.avionics, (s, v) => (s.elec.avionics = v)) },
   'lights.beacon': { click: toggle((s) => s.lights.beacon, (s, v) => (s.lights.beacon = v)) },
   'lights.nav': { click: toggle((s) => s.lights.nav, (s, v) => (s.lights.nav = v)) },
   'lights.taxi': { click: toggle((s) => s.lights.taxi, (s, v) => (s.lights.taxi = v)) },
@@ -84,12 +134,6 @@ const ACTIONS: Record<string, ControlAction> = {
   strobe_lights: { click: toggle((s) => s.lights.strobe, (s, v) => (s.lights.strobe = v)) },
   landing_lights: { click: toggle((s) => s.lights.landing, (s, v) => (s.lights.landing = v)) },
   'lights.seatbelt': { click: toggle((s) => s.lights.seatbelt, (s, v) => (s.lights.seatbelt = v)) },
-  'eng.run_l': { click: toggle((s) => s.eng[0].runStop, (s, v) => (s.eng[0].runStop = v)) },
-  'eng.run_r': { click: toggle((s) => s.eng[1].runStop, (s, v) => (s.eng[1].runStop = v)) },
-  'eng.start_l': { click: (s) => startEngine(s, 0) },
-  'eng.start_r': { click: (s) => startEngine(s, 1) },
-  'eng.ign_l': { click: toggle((s) => s.eng[0].ign, (s, v) => (s.eng[0].ign = v)) },
-  'eng.ign_r': { click: toggle((s) => s.eng[1].ign, (s, v) => (s.eng[1].ign = v)) },
   'ice.pitot_l': { click: toggle((s) => s.pitot[0], (s, v) => (s.pitot[0] = v)) },
   'ice.pitot_r': { click: toggle((s) => s.pitot[1], (s, v) => (s.pitot[1] = v)) },
   throttle_l: throttle(0),
@@ -192,7 +236,7 @@ const ACTIONS: Record<string, ControlAction> = {
         s.fgc.yd = true;
         if (s.fgc.lat === 'TO') s.fgc.lat = 'ROL';
         if (s.fgc.vert === 'TO') setVert(s, 'PIT');
-      } else s.ab.apDiscAt = s.t;
+      } else s.fgc.apDiscAt = s.t;
     },
   },
   'ap.yd': {
@@ -200,13 +244,13 @@ const ACTIONS: Record<string, ControlAction> = {
       s.fgc.yd = !s.fgc.yd;
       if (!s.fgc.yd && s.fgc.ap) {
         s.fgc.ap = false;
-        s.ab.apDiscAt = s.t;
+        s.fgc.apDiscAt = s.t;
       }
     },
   },
   'ap.ap_disc': {
     click: (s) => {
-      if (s.fgc.ap) s.ab.apDiscAt = s.t;
+      if (s.fgc.ap) s.fgc.apDiscAt = s.t;
       s.fgc.ap = false;
       s.fgc.yd = false;
     },
@@ -249,16 +293,11 @@ const ACTIONS: Record<string, ControlAction> = {
     },
   },
   // MFD map
-  'dcp.range': {
-    click: (s) => void (s.map.range = 0),
-    wheel: (s, a) => zoom(s, a.dir ?? 1),
-  },
   'ccp.zoom': {
-    click: (s) => zoom(s, -1),
-    rclick: (s) => zoom(s, 1),
-    wheel: (s, a) => zoom(s, -(a.dir ?? 1)),
+    click: (s) => zoomMap(s, -1),
+    rclick: (s) => zoomMap(s, 1),
+    wheel: (s, a) => zoomMap(s, -(a.dir ?? 1)),
   },
-  'dcp.frmt': { click: (s) => void (s.map.format = (s.map.format + 1) % MAP_FORMATS.length) },
   'ccp.navdata': overlay('airports'),
   'ccp.database': overlay('data'),
   'dcp.radar': { click: () => 'There is no weather in this trainer, so the radar has nothing to show. Use the RANGE knob and FRMT for the map.' },
@@ -287,16 +326,17 @@ function trim(s: S, vs: number) {
   const n1 = thrustFor(CJ4, s, vs);
   let v = 0;
   while (v < 3 && leverN1(v) < n1) v = Math.round((v + 0.05) * 20) / 20;
-  s.throttle = [v, v];
+  setLevers(s, v);
   for (const e of s.eng) if (e.running) e.n1 = leverN1(v);
 }
 
 export const CJ4: AircraftModel = {
   id: 'cj4',
-  actions: ACTIONS,
-  powerLeft: (s) => s.elec.battery !== 'OFF',
-  powerAvionics: (s) => s.elec.battery !== 'OFF' && s.elec.avionics,
-  powerLamps: (s) => s.elec.battery !== 'OFF',
+  sys: SYSTEMS,
+  actions: withSystemActions(ACTIONS, SYSTEMS),
+  powerLeft: (s) => batteryOn(s),
+  powerAvionics: (s) => avionicsOn(s),
+  powerLamps: (s) => batteryOn(s),
   vspeeds(s) {
     const v = cj4Vspeeds(s);
     const vr = v.to?.vr ?? v.vrRaw;
@@ -308,35 +348,6 @@ export const CJ4: AircraftModel = {
       toSet: !!v.to,
       appSet: !!v.app,
     };
-  },
-  systems(s, dt) {
-    s.eng.forEach((e, i) => {
-      const thrN1 = leverN1(s.throttle[i]);
-      if (e.starting) {
-        e.n2 = Math.min(e.n2 + (e.n2 < 20 ? 3 : 2.2) * dt, 52);
-        if (e.runStop && e.n2 > 9) e.itt = approach(e.itt, 620, 90 * dt);
-        else if (e.n2 >= 20) e.n2 = 20;
-        if (e.runStop && e.n2 >= 50) {
-          e.running = true;
-          e.starting = false;
-        }
-        e.n1 = e.n2 * 0.46;
-      } else if (e.running) {
-        if (!e.runStop) {
-          e.running = false;
-        } else {
-          e.n1 = approach(e.n1, thrN1, 8 * dt);
-          e.n2 = approach(e.n2, 50 + (e.n1 - 24) * 0.68, 8 * dt);
-          e.itt = approach(e.itt, 470 + (e.n1 - 24) * 3.6, 40 * dt);
-        }
-      }
-      if (!e.running && !e.starting) {
-        e.n1 = approach(e.n1, 0, 3 * dt);
-        e.n2 = approach(e.n2, 0, 3 * dt);
-        e.itt = approach(e.itt, 15, 12 * dt);
-      }
-    });
-    s.lights.wing = false;
   },
   wheelbase: 6.7,
   performance: {
@@ -376,16 +387,16 @@ export const CJ4: AircraftModel = {
     switch (id) {
       case 'climb':
         d.flaps = 0;
-        d.throttle = [2, 2];
+        setLevers(d, 2);
         break;
       case 'cruise':
         d.flaps = 0;
-        d.throttle = [2, 2];
+        setLevers(d, 2);
         d.fgc.yd = true;
         d.fgc.spd = 250;
         break;
       case 'descent':
-        d.throttle = [1, 1];
+        setLevers(d, 1);
         d.fgc.yd = true;
         d.fgc.spd = 250;
         break;
@@ -395,7 +406,7 @@ export const CJ4: AircraftModel = {
         d.fgc.spd = 250;
         break;
       case 'approach':
-        d.throttle = [1, 1];
+        setLevers(d, 1);
         d.flaps = 0;
         d.fgc.yd = true;
         d.fgc.navSource = 'FMS';
@@ -408,7 +419,7 @@ export const CJ4: AircraftModel = {
         d.fgc.crs1 = r.ils.course;
         break;
       case 'rollout':
-        d.throttle = [0, 0];
+        setLevers(d, 0);
         break;
     }
   },

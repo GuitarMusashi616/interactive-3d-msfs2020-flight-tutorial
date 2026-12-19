@@ -251,7 +251,7 @@ export const useTrainer = create<TrainerState>((set, get) => {
     let msg = useSim.getState().apply(controlId, kind, input);
     // One hand moves both throttles, as a pilot does.
     if (isThrottle(controlId) && !info.single) {
-      const t = getSimState().throttle;
+      const t = getSimState().levers;
       msg = useSim.getState().apply('fly.throttle', 'click', { node: '', value: t[controlId === 'throttle_l' ? 0 : 1] }) ?? msg;
     }
     // Toggles return the value they set: only texts are messages.

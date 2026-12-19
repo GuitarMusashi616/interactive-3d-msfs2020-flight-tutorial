@@ -27,8 +27,8 @@
         "throttle_l"
       ],
       "expect": {
-        "throttle.0": 1,
-        "throttle.1": 1
+        "levers.0": 1,
+        "levers.1": 1
       },
       "why": "An engine that starts with thrust set would surge forward as soon as it runs, with people still around the aircraft."
     },
@@ -41,8 +41,8 @@
         "apu.bleed"
       ],
       "expect": {
-        "ab.apuBleed": true,
-        "ab.apuAvail": true
+        "sys.apu.bleed": true,
+        "sys.apu.avail": true
       },
       "why": "The engine starters are turned by compressed air. It comes from the APU: no bleed air, no start."
     },
@@ -58,7 +58,7 @@
         "display.sd"
       ],
       "expect": {
-        "ab.engMode": 2
+        "sys.engStart.mode": 2
       },
       "why": "IGN/START arms the automatic start: the engine computer (FADEC) then opens the valves and adds fuel and ignition at the right moment."
     },
@@ -127,7 +127,7 @@
         "eng.mode"
       ],
       "expect": {
-        "ab.engMode": 1
+        "sys.engStart.mode": 1
       },
       "why": "Ends the start sequence and disarms continuous ignition."
     },
@@ -139,7 +139,7 @@
         "apu.bleed"
       ],
       "expect": {
-        "ab.apuBleed": false
+        "sys.apu.bleed": false
       },
       "why": "The engines now supply the air themselves, and the two sources must not feed the same system together."
     },
@@ -151,7 +151,7 @@
         "apu.master"
       ],
       "expect": {
-        "ab.apuMaster": false
+        "sys.apu.master": false
       },
       "why": "Not needed any more: it cools down and stops by itself."
     }

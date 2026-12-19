@@ -49,8 +49,8 @@
       ],
       "match": "all",
       "expect": {
-        "throttle.0": 1,
-        "throttle.1": 1
+        "levers.0": 1,
+        "levers.1": 1
       },
       "why": "The levers do not move by themselves on an A320. Left in CL, the autothrust would add thrust again on the runway."
     },
@@ -70,7 +70,7 @@
         "flight.vs": 0,
         "flight.ias": "=vapp-5",
         "flight.onGround": true,
-        "ab.spoilersUp": true
+        "sys.spoilers.up": true
       },
       "why": "Raising the nose a little slows the sink rate. On the ground the spoilers take the lift away, so the brakes can work.",
       "detail": "The trainer flares for you, unless you move the stick yourself: then pull back 10° at about 30 ft.",
@@ -86,8 +86,8 @@
       ],
       "match": "all",
       "expect": {
-        "throttle.0": 0,
-        "throttle.1": 0
+        "levers.0": 0,
+        "levers.1": 0
       },
       "why": "The reversers send the fan air forward: they slow you down at high speed, when the wheel brakes are weakest, and keep the brakes cool."
     },
@@ -101,8 +101,8 @@
       ],
       "match": "all",
       "expect": {
-        "throttle.0": 1,
-        "throttle.1": 1
+        "levers.0": 1,
+        "levers.1": 1
       },
       "why": "At low speed the reversed air can blow dirt and stones into the engines, so stop using it."
     },

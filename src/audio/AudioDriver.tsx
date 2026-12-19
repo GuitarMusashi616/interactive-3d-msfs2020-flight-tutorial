@@ -65,7 +65,7 @@ function events(prev: SimState, s: SimState) {
   if (prev.gear !== s.gear && power.lamps(s)) audio.gear(s.gear === 'DOWN');
   if (prev.flaps !== s.flaps && power.lamps(s)) audio.flaps();
   if (prev.fgc.ap && !s.fgc.ap) audio.chime(ab ? 'cavalry' : 'apdisc');
-  if (!prev.ab.masterCaution && s.ab.masterCaution) audio.chime(ab ? 'single' : 'caution');
+  if (!prev.sys.ecam?.masterCaution && s.sys.ecam?.masterCaution) audio.chime(ab ? 'single' : 'caution');
   if (prev.lights.seatbelt !== s.lights.seatbelt && power.lamps(s)) audio.chime('seatbelt');
   if (!prev.flight.onGround && s.flight.onGround) audio.touchdown(prev.flight.vs);
 
@@ -86,8 +86,8 @@ function events(prev: SimState, s: SimState) {
     if (a > dh && b <= dh) say = 'minimums';
     for (const h of sounds.raCalls) if (a > h && b <= h && !(say && Math.abs(h - dh) < 60)) say = WORDS[h];
     // A320: "RETARD" at 20 ft (thrust levers still above idle).
-    if (ab && a > 20 && b <= 20 && s.throttle.some((t) => t > 1)) say = 'retard';
-    if (ab && a > 10 && b <= 10 && s.throttle.some((t) => t > 1)) say = 'retard';
+    if (ab && a > 20 && b <= 20 && s.levers.some((t) => t > profileOf(s).idleDetent)) say = 'retard';
+    if (ab && a > 10 && b <= 10 && s.levers.some((t) => t > profileOf(s).idleDetent)) say = 'retard';
     if (say) audio.speak(say, { interrupt: true });
   }
 }
@@ -135,7 +135,7 @@ export function AudioDriver() {
         // Two voices: left and right engines (the A380's two engines per side are averaged).
         n1: side(s, 'n1'),
         n2: side(s, 'n2'),
-        apuN: profileOf(s).family === 'airbus' ? s.ab.apuN : 0,
+        apuN: s.sys.apu?.n ?? 0,
         ias: s.flight.ias,
         gs: s.flight.gs,
         onGround: s.flight.onGround,

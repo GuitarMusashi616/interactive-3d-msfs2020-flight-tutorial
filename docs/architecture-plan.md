@@ -7,7 +7,7 @@ The first findings came from reading the code (December 2026). The A380 was then
 (see [Measurements](#measurements-december-2026)): that found the worst problem, the display texture uploads, which
 is now fixed, and changed the order of the rest. Phase 0 turns that one-off profiling into a repeatable tool.
 
-**Progress (18 December 2026):** Phases 0, 1, 1b (partly) and 2 are done. See
+**Progress (18 December 2026):** Phases 0, 1, 1b (partly), 2 and 3 are done. See
 [Progress](#progress) for what changed, what the measurements showed and what is left. The sections below
 describe the state before that work.
 
@@ -341,6 +341,55 @@ something changes, and the immer draft at 1000× (5 ms a tick is acceptable).
 Left for Phase 3: a few shared places still branch on `profile.family` where the state itself is per family
 (`s.ab`, `s.map`); the sim store starts with a bare `baseState` until the aircraft's code has loaded
 (`main.tsx` renders only after `loadAircraft`).
+
+### Phase 3 (done)
+
+- **`src/systems/`**: a `SystemModule` declares its state section (`key`, `init()`), `tick`, `actions`
+  (control id → handler) and optional hooks: `patched` (after a lesson step wrote state), `touchdown`,
+  `preset`, plus `settings` that displays and UI read through `settingsOf(s, key)`. `buildSystems(list,
+  override?)` puts an aircraft's list together: ticks in list order, an error if two modules claim a state
+  section or a control; `override` can add / replace / remove actions or wrap the tick (no aircraft needs it
+  yet). `withSystemActions()` merges the modules' controls with the aircraft's own and fails on a clash.
+- **Shared modules:** `batterySwitch` (CJ4), `electrical` (batteries, external power, generators),
+  `apu`, `adirs`, `airConditioning`, `groundSpoilers`, `autobrake` (buttons or selector + RTO), 
+  `lightSelectors`, `movingMap` (CJ4 MFD map and Airbus ND: ranges, formats, auto range, which knobs).
+  **Family modules:** `fadecEngines`, `airbusGuidance` (autothrust from the levers, takeoff / climb mode
+  changes, ILS autotune, FMS phase) and `ecam` in `src/aircraft/airbus/systems.ts`; the CJ4 engines in
+  `cj4/sim.ts`. Each type lists its modules with settings in its `sim.ts` (the A380 differs from the A320 only
+  in its electrical, engine and autobrake settings); the autobrake fields left `AirbusSpec`.
+- **State:** `s.sys.<module>` replaces `s.ab`, `s.elec` and `s.map` (`sys.apu.avail`, `sys.adirs.modes.0`,
+  `sys.power.battery`, `sys.map.range`…); an aircraft has only its modules' sections. The two shared fields
+  that were in `ab` moved: `fgc.apDiscAt`, `flight.vrNow`. `throttle` became `levers[]` with the profile's
+  `engineLever` (A380 `[0, 0, 1, 1]`), so `leverOf` has no A380 case. Lesson JSON paths, the progress
+  labels, `check-controls` sections and the README were updated.
+- **Phase 2 leftovers:** no shared code branches on `profile.family` any more (map buttons read the map
+  module's settings, the APU sound reads `sys.apu?.n`, the CDU pop-out text is the `fms.unpowered` trait,
+  `applyPatch`'s APU / ADIRS fix-ups are module `patched` hooks); `check-controls` now also rejects
+  `.family ===` in shared code. The placeholder state before the aircraft's code loads has `sys: {}`
+  (shared code reads sections with `?.`); `initTrainer()` replaces it before anything renders.
+- **Proof the sim is unchanged:** the snapshot format changed with the state shape, so a copy of
+  `sim-snapshot.mjs` mapped every new state back to the old shape and hashed it: all 36 snapshots
+  identical to the old reference. Only then was `sim-snapshot.json` regenerated; its digest now has one
+  entry per module section (`sys.apu`, …). The same control ids (with the same click / right-click / wheel
+  handlers) exist for each aircraft as before; `test-procedures` skips exactly the same steps.
+- **Measurements:** sim at 1000×: 6.45 / 6.80 ms a tick vs 6.59 / 6.48 before (alternating runs). Bundle:
+  main path 1,705.9 → 1,706.6 KB; aircraft chunks ±0.5 KB. Frame rates (`npm run perf -- --compare
+  d2b47b1`, before → after, fps):
+
+  | Scenario | A380 | A320 | CJ4 |
+  |---|---|---|---|
+  | cold and dark | 274 → 291 | 399 → 414 | 983 → 986 |
+  | takeoff | 185 → 189 | 268 → 260 | 851 → 866 |
+  | approach | 169 → 182 | 209 → 204 | 622 → 633 |
+  | free flight, stick input | 245 → 245 | 344 → 315 | 1063 → 1057 |
+
+  The A320 stick-input drop did not repeat (second run: takeoff 261 → 259, approach 210 → 212, stick
+  input 316 → 313).
+
+Left for later phases: autoflight (FCU / EFIS actions, `fgc`) and the flight controls are still family
+action tables, not modules; the CJ4 and Airbus engine spools are separate family modules rather than one
+`turbofan` with settings (their start sequences differ more than settings can say); `s.fms.ab` stays until
+the FMS split (Phase 4); `profile.mapControls` still lists the map knobs separately from the map module.
 
 ## Adding a plane after Phases 2–5
 

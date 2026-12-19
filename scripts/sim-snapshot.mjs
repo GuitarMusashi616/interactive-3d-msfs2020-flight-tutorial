@@ -36,8 +36,12 @@ const canon = (v) =>
       ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])]))
       : round(v);
 const hash = (v) => createHash('sha1').update(JSON.stringify(canon(v))).digest('hex').slice(0, 12);
-/** One hash per top-level field, so a mismatch says where. */
-const digest = (s) => Object.fromEntries(Object.keys(s).sort().map((k) => [k, hash(s[k])]));
+/** One hash per top-level field and per system module section (`sys.apu`), so a mismatch says where. */
+const digest = (s) => {
+  const { sys = {}, ...rest } = s;
+  const fields = { ...rest, ...Object.fromEntries(Object.entries(sys).map(([k, v]) => [`sys.${k}`, v])) };
+  return Object.fromEntries(Object.keys(fields).sort().map((k) => [k, hash(fields[k])]));
+};
 
 const st = () => sim.useSim.getState();
 function run(s, seconds, scale) {

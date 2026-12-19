@@ -129,12 +129,12 @@ export function CduPopout() {
         g.fillStyle = '#556';
         g.font = '20px sans-serif';
         g.textAlign = 'center';
-        g.fillText(profile.family === 'airbus' ? `${profile.cduName} unpowered (no AC power)` : 'CDU unpowered (AVIONICS off)', c.width / 2, c.height / 2);
+        g.fillText(`${profile.cduName} unpowered (${profile.fms.unpowered})`, c.width / 2, c.height / 2);
       } else drawCdu(g, c.width, c.height, s);
     };
     draw();
     return useSim.subscribe((s, prev) => {
-      if (s.fms !== prev.fms || s.elec !== prev.elec || s.ab !== prev.ab || s.eng !== prev.eng) draw();
+      if (s.fms !== prev.fms || s.sys !== prev.sys || s.eng !== prev.eng) draw();
     });
   }, [open, aircraft]);
 

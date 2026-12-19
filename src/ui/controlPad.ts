@@ -6,7 +6,7 @@
 import { leverLabel, PROFILES } from '../aircraft';
 import { DATA } from '../data/schema';
 import { getSimState, modelOf, RCLICK_CONTROLS, WHEEL_CONTROLS, type SimState } from '../sim/sim';
-import { mapRange } from '../sim/map';
+import { mapRange } from '../systems/map';
 import { useTrainer } from '../store';
 import { profileOf } from '../aircraft';
 
@@ -46,9 +46,9 @@ const vertical = (spec: PadSpec): PadSpec => ({ ...spec, kind: 'lever', dirs: ['
 const THROTTLE: PadSpec = {
   kind: 'lever',
   dirs: ['▼ Back', '▲ Forward'],
-  value: (s, id) => leverLabel(s, s.throttle[id === 'throttle_l' ? 0 : 1]),
+  value: (s, id) => leverLabel(s, s.levers[id === 'throttle_l' ? 0 : 1]),
 };
-const ADIRS = selector(['OFF', 'NAV', 'ATT'], (s, id) => s.ab.adirs[Number(id.slice(-1)) - 1]);
+const ADIRS = selector(['OFF', 'NAV', 'ATT'], (s, id) => s.sys.adirs?.modes[Number(id.slice(-1)) - 1] ?? 0);
 const ALT: PadSpec = { kind: 'knob', dirs: ['−', '+'], step: '100', big: '1,000', value: (s) => `${s.fgc.altSel.toLocaleString('en-US')} ft` };
 const HDG: PadSpec = { kind: 'knob', dirs: ['−', '+'], step: '1°', big: '10°', value: (s) => hdg(s.fgc.hdgBug) };
 const SPD: PadSpec = { kind: 'knob', dirs: ['−', '+'], step: '1', big: '10', value: (s) => (s.fgc.spdManaged && profileOf(s).managedSpeed ? 'managed' : `${s.fgc.spd} kt`) };
@@ -60,7 +60,7 @@ const SPECS: Record<string, PadSpec> = {
   throttle_l: THROTTLE,
   throttle_r: THROTTLE,
   flaps_lever: { kind: 'lever', dirs: ['▼ Flaps down', '▲ Flaps up'], value: (s) => PROFILES[s.aircraft].flapLabel(s.flaps) },
-  'elec.battery': { kind: 'lever', dirs: ['▼ Down', '▲ Up'], value: (s) => s.elec.battery },
+  'elec.battery': { kind: 'lever', dirs: ['▼ Down', '▲ Up'], value: (s) => s.sys.power?.battery ?? 'OFF' },
   hdg_knob: { ...HDG, push: 'Push (sync to heading)' },
   'ap.alt_knob': ALT,
   'ap.speed_knob': SPD,
@@ -70,25 +70,25 @@ const SPECS: Record<string, PadSpec> = {
   'adirs.1': ADIRS,
   'adirs.2': ADIRS,
   'adirs.3': ADIRS,
-  'lights.strobe': vertical(selector(['OFF', 'AUTO', 'ON'], (s) => s.ab.strobe)),
-  'lights.land': vertical(selector(['RETRACT', 'OFF', 'ON'], (s) => s.ab.land)),
-  'lights.nose': vertical(selector(['OFF', 'TAXI', 'T.O'], (s) => s.ab.nose)),
-  'eng.mode': selector(['CRANK', 'NORM', 'IGN/START'], (s) => s.ab.engMode),
+  'lights.strobe': vertical(selector(['OFF', 'AUTO', 'ON'], (s) => s.sys.extLights?.strobe ?? 0)),
+  'lights.land': vertical(selector(['RETRACT', 'OFF', 'ON'], (s) => s.sys.extLights?.land ?? 0)),
+  'lights.nose': vertical(selector(['OFF', 'TAXI', 'T.O'], (s) => s.sys.extLights?.nose ?? 0)),
+  'eng.mode': selector(['CRANK', 'NORM', 'IGN/START'], (s) => s.sys.engStart?.mode ?? 1),
   speedbrake: {
     kind: 'buttons',
     dirs: ['', ''],
     push: 'Arm / disarm spoilers',
     pull: 'Speed brakes in / out',
-    value: (s) => (s.ab.spoilerArm ? 'ARMED' : s.speedbrake ? 'EXTENDED' : 'RETRACTED'),
+    value: (s) => (s.sys.spoilers?.arm ? 'ARMED' : s.speedbrake ? 'EXTENDED' : 'RETRACTED'),
   },
   'fcu.spd': { ...SPD, ...FCU },
   'fcu.hdg': { ...HDG, ...FCU },
   'fcu.alt': { ...ALT, ...FCU },
   'fcu.vs': { ...VS, push: 'Push (level off)', pull: 'Pull (V/S)' },
-  'dcp.range': { kind: 'knob', dirs: ['− Closer', '+ Further'], push: 'Push (automatic range)', value: (s) => `${mapRange(s)} NM${s.map.range ? '' : ' (auto)'}` },
+  'dcp.range': { kind: 'knob', dirs: ['− Closer', '+ Further'], push: 'Push (automatic range)', value: (s) => `${mapRange(s)} NM${s.sys.map?.range ? '' : ' (auto)'}` },
   'ccp.zoom': { kind: 'knob', dirs: ['− Out', '+ In'], value: (s) => `${mapRange(s)} NM` },
-  'efis.nd_mode': selector(['LS', 'VOR', 'NAV', 'ARC', 'PLAN'], (s) => s.ab.ndMode),
-  'efis.nd_range': selector([], (s) => s.ab.ndRange),
+  'efis.nd_mode': selector(['LS', 'VOR', 'NAV', 'ARC', 'PLAN'], (s) => s.sys.map?.format ?? 0),
+  'efis.nd_range': selector([], (s) => s.sys.map?.range ?? 0),
   'efis.baro': { ...BARO, push: 'Push (QNH)', pull: 'Pull (STD)' },
 };
 

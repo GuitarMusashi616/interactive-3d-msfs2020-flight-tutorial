@@ -40,7 +40,7 @@
         "lights.strobe"
       ],
       "expect": {
-        "ab.strobe": 2
+        "sys.extLights.strobe": 2
       },
       "why": "The bright white flashes show everybody that you are on the runway. They stay on for the whole flight."
     },
@@ -52,7 +52,7 @@
         "lights.land"
       ],
       "expect": {
-        "ab.land": 2
+        "sys.extLights.land": 2
       },
       "why": "They light the runway and make you easy to see for other aircraft and birds during the climb."
     },
@@ -64,7 +64,7 @@
         "lights.nose"
       ],
       "expect": {
-        "ab.nose": 2
+        "sys.extLights.nose": 2
       },
       "why": "The T.O position adds the brighter takeoff light to the taxi light, for the runway ahead."
     },

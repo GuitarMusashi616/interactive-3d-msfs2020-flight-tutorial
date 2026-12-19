@@ -4,7 +4,7 @@
  * bank angle: centred, the aircraft flies straight and level. Thrust, drag and weight then decide whether
  * it can hold its speed. Approximate EXAMPLE performance, not data for either aircraft.
  */
-import { angleDiff, approach, clamp, type ControlAction, type S, type SimState } from './state';
+import { angleDiff, approach, clamp, setLevers, type ControlAction, type S, type SimState } from './state';
 import { nearestAirport } from './geo';
 import { onPavement, runwayInUse, runwayM, toRunway } from './taxi';
 import type { AircraftModel } from './model';
@@ -127,7 +127,7 @@ function takeOver(s: S): string | void {
   const wasAp = s.fgc.ap;
   if (wasAp) {
     s.fgc.ap = false;
-    s.ab.apDiscAt = s.t;
+    s.fgc.apDiscAt = s.t;
   }
   if (!byHand(s) || wasAp || !s.manual) {
     const f = s.flight;
@@ -147,7 +147,7 @@ function stick(s: S, axis: 'pitch' | 'roll', amount: number): string | void {
   const msg = takeOver(s);
   s.input[axis] = clamp(Math.round(s.input[axis] + amount), -STICK_MAX, STICK_MAX);
   if (axis === 'pitch' && f.onGround && amount > 0 && s.input.pitch > 0) {
-    const vr = s.ab.vrNow;
+    const vr = s.flight.vrNow;
     if (vr && f.ias > 25 && f.ias < vr - 5) return `The stick is back, but at ${Math.round(f.ias)} kt the aircraft is too slow: it lifts off at VR (${vr} kt).`;
   }
   return msg;
@@ -171,8 +171,7 @@ function thrust(s: S, put: (v: number) => number) {
   const p = profileOf(s);
   const min = s.flight.onGround ? 0 : p.idleDetent;
   const max = p.detents.length - 1;
-  const v = clamp(Math.round(put(Math.max(s.throttle[0], s.throttle[1])) * 20) / 20, min, max);
-  s.throttle = [v, v];
+  setLevers(s, clamp(Math.round(put(Math.max(...s.levers)) * 20) / 20, min, max));
 }
 
 /** Controls that are not a part of the cockpit model: the flight-control pad and the keyboard. */
@@ -239,7 +238,7 @@ export function roll(model: AircraftModel, s: S, dt: number, drive: number, extr
 
   // Rotation.
   const vr = model.vspeeds(s as SimState).vr;
-  s.ab.vrNow = vr;
+  f.vrNow = vr;
   const nose = i.pitch > 0 && f.ias > vr - 8 ? Math.min(12, 5 + i.pitch * 0.25) : 0;
   f.pitch = approach(f.pitch, nose, (nose ? 4 : 3) * dt);
   if (nose && f.ias >= vr - 4 && f.pitch >= 6) {

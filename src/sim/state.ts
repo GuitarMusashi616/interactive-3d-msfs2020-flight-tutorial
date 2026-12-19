@@ -7,8 +7,9 @@ import type { Draft } from 'immer';
 import type { AircraftId } from '../config';
 import { initialFms, type FmsState } from './fms';
 import { PROFILES } from '../aircraft';
+import type { PowerState, SysState } from '../systems/types';
 
-export type BattPos = 'OFF' | 'ON' | 'EMER';
+export type BattPos = PowerState['battery'];
 
 export type LatMode = 'ROL' | 'HDG' | 'NAV' | 'LOC' | 'TO';
 export type VertMode = 'PIT' | 'FLC' | 'VS' | 'ALT' | 'ALTS' | 'VPTH' | 'GS' | 'TO';
@@ -59,6 +60,8 @@ export interface Fgc {
    */
   locCapAt: number;
   gsCapAt: number;
+  /** Time (s.t) the pilot (or a touchdown) disconnected the AP: the disconnect warning plays ~1.5 s. */
+  apDiscAt: number;
 }
 
 export interface Flight {
@@ -76,70 +79,23 @@ export interface Flight {
   fuelLb: number;
   /** Ident of the airport whose scenery is drawn (nearest). */
   airport: string;
-}
-
-/** Airbus systems (only used by the A320; harmless defaults for the CJ4). */
-export interface AbSystems {
-  /** BAT 1, BAT 2 (A380: also BAT ESS and APU BAT). */
-  bat: boolean[];
-  /** Ground power is connected at the gate (EXT PWR AVAIL). */
-  extAvail: boolean;
-  extOn: boolean;
-  apuMaster: boolean;
-  apuStarting: boolean;
-  /** APU speed, %. */
-  apuN: number;
-  apuAvail: boolean;
-  apuBleed: boolean;
-  /** ADIRS mode selectors: 0 OFF, 1 NAV, 2 ATT. */
-  adirs: [number, number, number];
-  /** IR alignment progress 0..1 (1 = aligned). */
-  irsAlign: number;
-  /** ENG MODE selector: 0 CRANK, 1 NORM, 2 IGN/START. */
-  engMode: number;
-  packs: [boolean, boolean];
-  spoilerArm: boolean;
-  /** Ground spoilers deployed (after touchdown with spoilers armed). */
-  spoilersUp: boolean;
-  /** A320 pushbuttons: 0 OFF, 1 LO, 2 MED, 3 MAX. A380 selector: 0 DISARM, 1 BTV, 2 LO, 3 2, 4 3, 5 HI. */
-  autobrake: number;
-  /** A380: RTO (rejected takeoff) autobrake armed. */
-  rtoArm: boolean;
-  /** STROBE 0 OFF, 1 AUTO, 2 ON. */
-  strobe: number;
-  /** NOSE light 0 OFF, 1 TAXI, 2 T.O. */
-  nose: number;
-  /** LAND lights 0 RETRACT, 1 OFF, 2 ON. */
-  land: number;
-  /** Lower ECAM (system display) page. */
-  sdPage: 'ENG' | 'APU' | 'WHEEL' | 'DOOR' | 'ELEC' | 'FUEL' | 'BLEED' | 'STS' | 'CRZ' | 'FCTL' | 'HYD';
-  /** SD page forced by a pilot press (else automatic). */
-  sdManual: boolean;
-  /** ND mode: 0 LS, 1 VOR, 2 NAV, 3 ARC, 4 PLAN; range in NM. */
-  ndMode: number;
-  ndRange: number;
-  /** "RETARD" callout was given on this landing. */
-  retarded: boolean;
-  masterCaution: boolean;
-  /** Seconds since the AP was disconnected by the pilot (cavalry charge plays ~1.5 s). */
-  apDiscAt: number;
-  /** VR now, for messages (either aircraft; 0 before the first tick). */
+  /** VR at the last ground tick, for messages (0 before the first). */
   vrNow: number;
 }
 
 export interface SimState {
   aircraft: AircraftId;
-  /** CJ4 electrical. */
-  elec: { battery: BattPos; avionics: boolean };
-  ab: AbSystems;
+  /** One section per system module of the aircraft (`s.sys.apu`, …; see src/systems). */
+  sys: SysState;
   lights: { beacon: boolean; nav: boolean; taxi: boolean; logo: boolean; strobe: boolean; landing: boolean; seatbelt: boolean; wing: boolean };
   /** One per engine (two, or four for the A380). */
   eng: Engine[];
   /**
-   * Throttle detent index per lever (see the aircraft profile's detents); fractions are between detents.
-   * The A380's four levers move in pairs: [0] = levers 1 + 2, [1] = levers 3 + 4 (see leverOf).
+   * Thrust lever positions: detent index (see the aircraft profile's detents); fractions are between
+   * detents. One per lever the pilot moves; the profile's `engineLever` says which lever drives which
+   * engine (see leverOf).
    */
-  throttle: [number, number];
+  levers: number[];
   /** Flap lever position (CJ4: 0 / 15 / 35 degrees; A320: 0..4 = 0, 1, 2, 3, FULL). */
   flaps: number;
   gear: 'UP' | 'DOWN';
@@ -151,8 +107,6 @@ export interface SimState {
   flight: Flight;
   fms: FmsState;
   yokeHidden: [boolean, boolean];
-  /** CJ4 MFD map: range in NM (0: automatic), format, what is shown on it. */
-  map: { range: number; format: number; airports: boolean; data: boolean };
   /** Flight controls, in degrees: stick / yoke (+ back, + right), rudder and nose wheel (+ right); brake 0..1. */
   input: { pitch: number; roll: number; yaw: number; brake: number };
   /** The pilot moved the stick in flight: the trainer no longer follows the flight director for them. */
@@ -169,54 +123,31 @@ export interface SimState {
   t: number;
 }
 
-/** The throttle that drives engine `i` (the A380 has four engines on two lever pairs). */
-export const leverOf = (s: { eng: unknown[]; throttle: [number, number] }, i: number) => s.throttle[s.eng.length === 4 ? (i < 2 ? 0 : 1) : i];
+/** The thrust lever position that drives engine `i`. */
+export const leverOf = (s: { aircraft: AircraftId; levers: number[] }, i: number) => s.levers[PROFILES[s.aircraft].engineLever[i]];
+
+/** Every thrust lever to `v`. */
+export function setLevers(s: { levers: number[] }, v: number) {
+  s.levers = s.levers.map(() => v);
+}
 
 /** Mean N1 of the engines (0 for an engine that is not running). */
 export const meanN1 = (s: { eng: Engine[] }) => s.eng.reduce((t, e) => t + (e.running ? e.n1 : 0), 0) / s.eng.length;
 
 export const engine = (): Engine => ({ runStop: false, starting: false, running: false, ign: false, n1: 0, n2: 0, itt: 15 });
 
-export function initialAb(batteries = 2): AbSystems {
-  return {
-    bat: Array.from({ length: batteries }, () => false),
-    extAvail: true,
-    extOn: false,
-    apuMaster: false,
-    apuStarting: false,
-    apuN: 0,
-    apuAvail: false,
-    apuBleed: false,
-    adirs: [0, 0, 0],
-    irsAlign: 0,
-    engMode: 1,
-    packs: [true, true],
-    spoilerArm: false,
-    spoilersUp: false,
-    autobrake: 0,
-    rtoArm: false,
-    strobe: 0,
-    nose: 0,
-    land: 0,
-    sdPage: 'DOOR',
-    sdManual: false,
-    ndMode: 3,
-    ndRange: 10,
-    retarded: false,
-    masterCaution: false,
-    apDiscAt: -99,
-    vrNow: 0,
-  };
-}
-
-export function baseState(aircraft: AircraftId, fms: FmsState = initialFms(aircraft)): SimState {
+/**
+ * Cold and dark. `sys` comes from the aircraft's system modules (`model.sys.init()`); it is empty only
+ * for the placeholder state before the aircraft's code has loaded.
+ */
+export function baseState(aircraft: AircraftId, fms: FmsState = initialFms(aircraft), sys: SysState = {}): SimState {
+  const p = PROFILES[aircraft];
   return {
     aircraft,
-    elec: { battery: 'OFF', avionics: false },
-    ab: initialAb(PROFILES[aircraft].engines),
+    sys,
     lights: { beacon: false, nav: false, taxi: false, logo: false, strobe: false, landing: false, seatbelt: false, wing: false },
-    eng: Array.from({ length: PROFILES[aircraft].engines }, engine),
-    throttle: [PROFILES[aircraft].idleDetent, PROFILES[aircraft].idleDetent],
+    eng: Array.from({ length: p.engines }, engine),
+    levers: Array.from({ length: Math.max(...p.engineLever) + 1 }, () => p.idleDetent),
     flaps: 0,
     gear: 'DOWN',
     parkBrake: true,
@@ -229,7 +160,7 @@ export function baseState(aircraft: AircraftId, fms: FmsState = initialFms(aircr
       yd: false,
       hdgBug: 0,
       // The A320 FCU powers up at 100 ft; the CJ4 preselector starts at 0.
-      altSel: PROFILES[aircraft].altSelInit,
+      altSel: p.altSelInit,
       spd: 200,
       vsTarget: 0,
       crs1: 0,
@@ -245,11 +176,12 @@ export function baseState(aircraft: AircraftId, fms: FmsState = initialFms(aircr
       bank: false,
       navSource: 'FMS',
       athr: 'OFF',
-      spdManaged: PROFILES[aircraft].managedSpeed,
+      spdManaged: p.managedSpeed,
       vertManaged: false,
       ls: false,
       locCapAt: -1,
       gsCapAt: -1,
+      apDiscAt: -99,
     },
     flight: {
       lat: 0,
@@ -265,10 +197,10 @@ export function baseState(aircraft: AircraftId, fms: FmsState = initialFms(aircr
       onGround: true,
       fuelLb: 3400,
       airport: '',
+      vrNow: 0,
     },
     fms,
     yokeHidden: [false, false],
-    map: { range: 0, format: 0, airports: true, data: true },
     input: { pitch: 0, roll: 0, yaw: 0, brake: 0 },
     manual: false,
     assist: true,

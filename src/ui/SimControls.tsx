@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { MAX_TIME_SCALE, useSim } from '../sim/sim';
-import { MAP_FORMATS, mapRange } from '../sim/map';
+import { mapRange } from '../systems/map';
+import { settingsOf } from '../systems';
 import { push, turn } from './controlPad';
-import { profileOf } from '../aircraft';
 
 export const SPEEDS = [1, 2, 4, 8, 16];
 
@@ -79,32 +79,33 @@ export function SpeedControl() {
   );
 }
 
-/** The map display's knobs, as buttons: range and format. */
+/** The map display's knobs, as buttons: range and format (from the aircraft's map module settings). */
 export function MapControls() {
-  const a320 = useSim((s) => profileOf(s).family === 'airbus');
-  const range = useSim((s) => (a320 ? s.ab.ndRange : mapRange(s)));
-  const auto = useSim((s) => !a320 && !s.map.range);
-  const format = useSim((s) => (a320 ? (['LS', 'VOR', 'NAV', 'ARC', 'PLAN'][s.ab.ndMode] ?? '') : MAP_FORMATS[s.map.format]));
-  const mode = useSim((s) => s.ab.ndMode);
-  const knob = a320 ? 'efis.nd_range' : 'dcp.range';
+  const aircraft = useSim((s) => s.aircraft);
+  const set = settingsOf({ aircraft }, 'map');
+  const range = useSim((s) => mapRange(s));
+  const auto = useSim((s) => !!set?.autoRange && !s.sys.map?.range);
+  const format = useSim((s) => s.sys.map?.format ?? 0);
+  if (!set) return null;
+  const last = set.formats.length - 1;
   return (
-    <div className="map-controls" role="group" aria-label={a320 ? 'Navigation display' : 'MFD map'}>
-      <span>{a320 ? 'ND' : 'Map'}</span>
-      <button onClick={() => turn([knob], -1)} title="Closer: shorter range" aria-label="Shorter map range">−</button>
+    <div className="map-controls" role="group" aria-label={set.title}>
+      <span>{set.label}</span>
+      <button onClick={() => turn([set.rangeControl], -1)} title="Closer: shorter range" aria-label="Shorter map range">−</button>
       <b>{range} NM{auto ? ' auto' : ''}</b>
-      <button onClick={() => turn([knob], 1)} title="Further: longer range" aria-label="Longer map range">+</button>
+      <button onClick={() => turn([set.rangeControl], 1)} title="Further: longer range" aria-label="Longer map range">+</button>
       <button
         onClick={() => {
-          if (!a320) push('dcp.frmt');
-          else if (mode < 4) turn(['efis.nd_mode'], 1);
-          else for (let i = 0; i < 4; i++) turn(['efis.nd_mode'], -1);
+          if (set.formatCycles) push(set.formatControl);
+          else if (format < last) turn([set.formatControl], 1);
+          else for (let i = 0; i < last; i++) turn([set.formatControl], -1);
         }}
         title="Change the map format"
       >
-        {format}
+        {set.formats[format] ?? ''}
       </button>
-      {!a320 && !auto && (
-        <button onClick={() => push('dcp.range')} title="Automatic range: the next waypoint stays on the map">
+      {set.autoRange && !auto && (
+        <button onClick={() => push(set.rangeControl)} title="Automatic range: the next waypoint stays on the map">
           Auto
         </button>
       )}

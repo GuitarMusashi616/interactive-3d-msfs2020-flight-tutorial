@@ -10,7 +10,7 @@ export const A380_PROFILE: AircraftProfile = {
   assets: 'a380',
   cduName: 'MFD',
   // The FMS is on the MFD, which opens on the flight plan.
-  fms: { kind: 'airbus', startPage: 'AFPLN', directEngagesNav: true },
+  fms: { kind: 'airbus', startPage: 'AFPLN', directEngagesNav: true, unpowered: 'no AC power' },
   presetSpeeds: { climb: 175, cruise: 290, final: 140 },
   eyeHeight: 7.9,
   maxCruiseAlt: 43000,
@@ -20,6 +20,7 @@ export const A380_PROFILE: AircraftProfile = {
   // The FMS pages are on the MFD (beside the lower ECAM); the KCCU keyboard is in front of the pedestal.
   cduFrame: ['cdu.screen', 'cdu.l1', 'cdu.r6', 'cdu.z', 'cdu.init', 'cdu.fpln'],
   engines: 4,
+  engineLever: [0, 0, 1, 1],
   audio: { ...AIRBUS_AUDIO, fanHz: 50, fanGain: 0.12 },
   phoneTextures: { color: 512, data: 256 },
 };

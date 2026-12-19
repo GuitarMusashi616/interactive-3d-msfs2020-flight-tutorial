@@ -1,7 +1,17 @@
 /** A320neo: the Airbus family systems with the A320's weights, speeds and controls (EXAMPLE values). */
 import type { AircraftModel } from '../../sim/model';
 import type { AirbusSpec } from '../airbus/spec';
-import { AIRBUS_ACTIONS, makeAirbus } from '../airbus/sim';
+import { makeAirbus } from '../airbus/sim';
+import { AIRBUS_ADIRS, AIRBUS_APU, AIRBUS_ND, airbusGuidance, ecam, fadecEngines } from '../airbus/systems';
+import { buildSystems } from '../../systems';
+import { electrical } from '../../systems/power';
+import { apu } from '../../systems/apu';
+import { adirs } from '../../systems/adirs';
+import { airConditioning } from '../../systems/air';
+import { groundSpoilers } from '../../systems/spoilers';
+import { autobrake } from '../../systems/autobrake';
+import { lightSelectors } from '../../systems/lights';
+import { movingMap } from '../../systems/map';
 
 export const A320_SPEC: AirbusSpec = {
   zfwMin: 35,
@@ -38,11 +48,26 @@ export const A320_SPEC: AirbusSpec = {
   maxSpeed: 350,
   block: [4.0, 0.0058, 5, 18.5],
   burnScale: 4.2,
-
-  autobrake: [0, 3, 5, 8],
-  autobrakeNames: ['', 'LO', 'MED', 'MAX'],
-  rto: false,
-  landingAutobrake: 1,
 };
 
-export const A320: AircraftModel = makeAirbus('a320', A320_SPEC, AIRBUS_ACTIONS);
+/** The A320's systems, in tick order. */
+const SYSTEMS = buildSystems([
+  electrical({ batteries: ['elec.bat1', 'elec.bat2'], generators: ['elec.gen1', 'elec.gen2'] }),
+  apu(AIRBUS_APU),
+  adirs(AIRBUS_ADIRS),
+  fadecEngines(['eng.master1', 'eng.master2']),
+  airConditioning(['air.pack1', 'air.pack2']),
+  groundSpoilers(),
+  lightSelectors(),
+  airbusGuidance(),
+  ecam(),
+  autobrake({
+    names: ['', 'LO', 'MED', 'MAX'],
+    decel: [0, 3, 5, 8],
+    landing: 1,
+    buttons: { 'autobrake.lo': 1, 'autobrake.med': 2, 'autobrake.max': 3 },
+  }),
+  movingMap(AIRBUS_ND),
+]);
+
+export const A320: AircraftModel = makeAirbus('a320', A320_SPEC, SYSTEMS);

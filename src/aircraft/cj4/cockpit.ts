@@ -1,7 +1,8 @@
 /** The CJ4 cockpit model: screens, button lamps, levers and how each clip follows the simulator. */
 import { screenMaterial } from '../../displays/displays';
 import { between, knob, type CockpitConfig } from '../../scene/cockpitConfig';
-import { MAP_RANGES, mapRange } from '../../sim/map';
+import { mapRange } from '../../systems/map';
+import { CJ4_MAP } from './sim';
 import { DETENT_ANIM } from '../../sim/sim';
 import { CJ4_SCREENS } from './displays';
 
@@ -40,19 +41,19 @@ export const CJ4_COCKPIT: CockpitConfig = {
     HANDLING_YOKE_Lever_StickForeAft: 0.5 + s.input.pitch / 80,
     HANDLING_RudderPedals: 0.5 + s.input.yaw / 130,
     HANDLING_Lever_Flaps: s.flaps === 0 ? 0 : s.flaps === 15 ? 0.5 : 1,
-    ENGINE_Lever_Throttle_1: between(DETENT_ANIM, s.throttle[0]),
-    ENGINE_Lever_Throttle_2: between(DETENT_ANIM, s.throttle[1]),
+    ENGINE_Lever_Throttle_1: between(DETENT_ANIM, s.levers[0]),
+    ENGINE_Lever_Throttle_2: between(DETENT_ANIM, s.levers[1]),
     LANDING_GEAR_Lever_Gear: s.gear === 'DOWN' ? 1 : 0,
     LANDING_GEAR_Switch_ParkingBrake: s.parkBrake ? 1 : 0,
-    ELECTRICAL_Switch_Battery_Master_1: s.elec.battery === 'ON' ? 0 : s.elec.battery === 'OFF' ? 0.5 : 1,
-    ELECTRICAL_Switch_Avionics_Bus_1: s.elec.avionics ? 0 : 0.5,
+    ELECTRICAL_Switch_Battery_Master_1: s.sys.power?.battery === 'ON' ? 0 : s.sys.power?.battery === 'EMER' ? 1 : 0.5,
+    ELECTRICAL_Switch_Avionics_Bus_1: s.sys.power?.avionics ? 0 : 0.5,
     HANDLING_Lever_Spoilers: s.speedbrake ? 1 : 0,
     AUTOPILOT_Knob_Heading: knob(s.fgc.hdgBug, 1),
     AUTOPILOT_Knob_Altitude: knob(s.fgc.altSel, 100),
     AUTOPILOT_Knob_SpeedMach: knob(s.fgc.spd, 1),
     AUTOPILOT_Knob_Course_1: knob(s.fgc.crs1, 1),
     AUTOPILOT_Knob_Baro_1: knob(Math.round(s.fgc.baro * 100), 1),
-    MFD_Knob_Range_1: knob(MAP_RANGES.indexOf(mapRange(s)), 1, 12),
+    MFD_Knob_Range_1: knob(CJ4_MAP.ranges.indexOf(mapRange(s)), 1, 12),
   }),
   instant: new Set(['MFD_Knob_Range_1', 'AUTOPILOT_Knob_Heading', 'AUTOPILOT_Knob_Altitude', 'AUTOPILOT_Knob_SpeedMach', 'AUTOPILOT_Knob_Course_1', 'AUTOPILOT_Knob_Baro_1']),
 };

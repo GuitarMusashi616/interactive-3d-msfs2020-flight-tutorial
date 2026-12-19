@@ -35,8 +35,8 @@
       ],
       "match": "all",
       "expect": {
-        "throttle.0": 1,
-        "throttle.1": 1
+        "levers.0": 1,
+        "levers.1": 1
       },
       "why": "No autothrottle: without this the speed keeps building."
     },

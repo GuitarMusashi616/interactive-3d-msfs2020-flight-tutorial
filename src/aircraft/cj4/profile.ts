@@ -8,7 +8,7 @@ export const CJ4_PROFILE: AircraftProfile = {
   assets: 'cj4',
   family: 'citation',
   cduName: 'CDU',
-  fms: { kind: 'wt', startPage: 'STATUS', directEngagesNav: false },
+  fms: { kind: 'wt', startPage: 'STATUS', directEngagesNav: false, unpowered: 'AVIONICS off' },
   detents: ['IDLE', 'CRU', 'CLB', 'TO'],
   idleDetent: 0,
   flapSteps: [0, 15, 35],
@@ -28,6 +28,7 @@ export const CJ4_PROFILE: AircraftProfile = {
   mapControls: ['dcp.range', 'dcp.frmt', 'dcp.radar', 'dcp.terrwx', 'ccp.zoom', 'ccp.navdata', 'ccp.database'],
   hideableYokes: true,
   engines: 2,
+  engineLever: [0, 1],
   audio: { fanHz: 300, fanGain: 0.03, whineHz: 3300, apuGain: 0.06, raCalls: [1000, 500, 100, 50, 40, 30, 20, 10], airbusAlerts: false, parkingBrakePan: -0.3 },
   phoneTextures: { color: 1024, data: 512 },
 };

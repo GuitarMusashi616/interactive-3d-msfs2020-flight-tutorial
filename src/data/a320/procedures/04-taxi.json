@@ -42,7 +42,7 @@
         "speedbrake"
       ],
       "expect": {
-        "ab.spoilerArm": true
+        "sys.spoilers.arm": true
       },
       "why": "In a rejected takeoff they extend automatically and kill the lift."
     },
@@ -54,7 +54,7 @@
         "autobrake.max"
       ],
       "expect": {
-        "ab.autobrake": 3
+        "sys.autobrake.setting": 3
       },
       "why": "MAX brakes at full power if the takeoff is rejected."
     },
@@ -87,7 +87,7 @@
         "lights.nose"
       ],
       "expect": {
-        "ab.nose": 1
+        "sys.extLights.nose": 1
       },
       "why": "It lights the taxiway in front and shows others that you are moving."
     },

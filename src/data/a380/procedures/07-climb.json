@@ -21,8 +21,8 @@
         "display.pfd1"
       ],
       "expect": {
-        "throttle.0": 2,
-        "throttle.1": 2
+        "levers.0": 2,
+        "levers.1": 2
       },
       "why": "In the CL detent the autothrust controls the thrust for the rest of the flight."
     },
@@ -46,7 +46,7 @@
         "speedbrake"
       ],
       "expect": {
-        "ab.spoilerArm": false
+        "sys.spoilers.arm": false
       },
       "why": "They are only needed on the ground. Disarmed, they cannot extend by mistake in the air."
     },
@@ -113,7 +113,7 @@
         "lights.land"
       ],
       "expect": {
-        "ab.land": 0
+        "sys.extLights.land": 0
       },
       "why": "Above 10,000 ft there are few small aircraft and birds to warn. Retracted, the lights also cause no drag."
     },
@@ -125,7 +125,7 @@
         "lights.nose"
       ],
       "expect": {
-        "ab.nose": 0
+        "sys.extLights.nose": 0
       },
       "why": "The nose light sits on the landing gear, which is already up: it lights nothing in flight."
     }

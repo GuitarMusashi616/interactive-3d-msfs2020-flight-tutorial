@@ -536,10 +536,12 @@ Three kinds of step:
 ```
 
 - `expect` maps a dotted state path to a value, `{ "min": …, "max": … }` (numbers or references such as
-  `"vr"`, `"v2+15"`), `{ "in": [ … ] }` or `{ "includes": … }`. Paths: `elec`, `lights`, `eng.0`, `throttle.0`
-  (CJ4: 0 IDLE … 3 TO; A320: the lever position 0 REV … 1 TOGA), `flaps`, `gear`, `fgc` (autopilot),
-  `flight`, `fms`, `ab` (A320 systems: APU, ADIRS, ENG MODE…), plus `fmsWork` (the plan being edited, MOD
-  or active), `fmsMod`, `vr`, `v2`, `vapp`.
+  `"vr"`, `"v2+15"`), `{ "in": [ … ] }` or `{ "includes": … }`. Paths: `lights`, `eng.0`, `levers.0`
+  (thrust lever detent; CJ4: 0 IDLE … 3 TO; Airbus: 0 REV, 1 IDLE … 4 TOGA; the A380's levers move in
+  pairs, so it has two), `flaps`, `gear`, `fgc` (autopilot), `flight`, `fms`, `sys.<module>` (the aircraft's
+  system modules, see `src/systems/types.ts`: `sys.power.battery` on the CJ4; `sys.apu.avail`,
+  `sys.adirs.modes.0`, `sys.engStart.mode`, `sys.extLights.nose`… on the Airbus types), plus `fmsWork` (the
+  plan being edited, MOD or active), `fmsMod`, `vr`, `v2`, `vapp`.
 - `match: "all"` needs every target (e.g. both throttles). `set` writes extra state when the step is skipped
   or fast-forwarded (scalar `expect` values are applied automatically).
 - `npm run check-controls` validates targets, key tokens and state paths.
@@ -557,13 +559,17 @@ scripts/deploy.mjs           tests, builds and publishes to GitHub Pages (npm ru
 src/config.ts                chosen aircraft / route / sound settings
 src/aircraft/                ids.ts (the aircraft list), <id>/profile.ts (facts and traits that shared code
                              reads, in the main bundle); <id>/index.ts (the definition: one lazily loaded
-                             chunk per aircraft, reached through definitionOf()) with sim.ts (systems,
-                             controls, speeds), displays.ts and draw.ts (screens, power, drawing),
-                             cockpit.ts and exterior.ts (model wiring: lamps, screens, clips); airbus/ is
-                             shared by A320 / A380 (systems, MCDU, displays, spec.ts for what differs)
+                             chunk per aircraft, reached through definitionOf()) with sim.ts (its system
+                             modules with their settings, controls, speeds), displays.ts and draw.ts
+                             (screens, power, drawing), cockpit.ts and exterior.ts (model wiring: lamps,
+                             screens, clips); airbus/ is shared by A320 / A380 (family modules in
+                             systems.ts, MCDU, displays, spec.ts for what differs)
+src/systems/                 shared system modules (power, electrical, APU, ADIRS, packs, spoilers,
+                             autobrake, light selectors, moving map): each owns its state section
+                             `s.sys.<key>`, its controls and its tick; buildSystems() puts a list together
 src/data/<aircraft>/         controls.json, procedures/*.json (12 phases), one lazily loaded chunk per
                              aircraft; schema.ts, vars.ts (route templating)
-src/sim/                     simulation (sim.ts), FMS and CJ4 CDU pages (fms.ts), FMS front-end dispatch
+src/sim/                     simulation (sim.ts, state.ts), FMS and CJ4 CDU pages (fms.ts), FMS front-end dispatch
                              (cdu.ts), hand flying and ground handling (flying.ts), taxi layout and route (taxi.ts), nav DB + route generator (navdb.ts, routeplan.ts)
 src/displays/                display scheduler (displays.ts), instrument library (lib.ts), CDU text grid (cdu.ts)
 src/audio/                   Web Audio engine and the driver that turns sim events into sounds

@@ -161,7 +161,7 @@ function thrustNote(s: SimState): string {
 /** What the pad shows, rounded as shown: the pad re-renders only when one of these changes. */
 function padView(s: SimState) {
   const f = s.flight;
-  const lever = Math.max(...s.throttle);
+  const lever = Math.max(...s.levers);
   return {
     aircraft: s.aircraft,
     stickPitch: s.input.pitch,

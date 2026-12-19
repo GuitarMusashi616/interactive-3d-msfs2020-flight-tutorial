@@ -28,7 +28,7 @@
         "elec.bat1"
       ],
       "expect": {
-        "ab.bat.0": true
+        "sys.elec.bat.0": true
       },
       "why": "The batteries power the DC buses: the first systems wake up."
     },
@@ -40,7 +40,7 @@
         "elec.bat_ess"
       ],
       "expect": {
-        "ab.bat.2": true
+        "sys.elec.bat.2": true
       },
       "why": "The essential battery keeps the most important instruments and radios alive if everything else fails."
     },
@@ -52,7 +52,7 @@
         "elec.bat2"
       ],
       "expect": {
-        "ab.bat.1": true
+        "sys.elec.bat.1": true
       },
       "why": "The APU starter draws a lot of current. With the batteries on, the voltage stays high enough for the start and the emergency systems keep a reserve."
     },
@@ -64,7 +64,7 @@
         "elec.bat_apu"
       ],
       "expect": {
-        "ab.bat.3": true
+        "sys.elec.bat.3": true
       },
       "why": "The A380 has a battery of its own for the APU starter, so the start does not drain the aircraft batteries."
     },
@@ -76,7 +76,7 @@
         "elec.ext_pwr"
       ],
       "expect": {
-        "ab.extOn": true
+        "sys.elec.extOn": true
       },
       "why": "Ground power feeds all the AC buses without running the APU or the engines."
     },
@@ -105,9 +105,9 @@
       ],
       "match": "all",
       "expect": {
-        "ab.adirs.0": 1,
-        "ab.adirs.1": 1,
-        "ab.adirs.2": 1
+        "sys.adirs.modes.0": 1,
+        "sys.adirs.modes.1": 1,
+        "sys.adirs.modes.2": 1
       },
       "why": "The inertial reference systems must align before the aircraft moves: they need the aircraft still for several minutes."
     },
@@ -134,7 +134,7 @@
         "apu.master"
       ],
       "expect": {
-        "ab.apuMaster": true
+        "sys.apu.master": true
       },
       "why": "Opens the APU air intake flap and powers the APU control unit."
     },
@@ -146,7 +146,7 @@
         "apu.start"
       ],
       "expect": {
-        "ab.apuStarting": true
+        "sys.apu.starting": true
       },
       "why": "The APU (a small turbine in the tail) will give electrics and bleed air for the engine start."
     },
@@ -159,12 +159,12 @@
         "apu.start"
       ],
       "expect": {
-        "ab.apuAvail": true
+        "sys.apu.avail": true
       },
       "set": {
-        "ab.apuAvail": true,
-        "ab.apuN": 100,
-        "ab.apuStarting": false
+        "sys.apu.avail": true,
+        "sys.apu.n": 100,
+        "sys.apu.starting": false
       },
       "why": "The APU is a small jet engine in the tail: it needs about 30 seconds to reach full speed (shortened here). Only then can it supply electricity and air."
     },
@@ -176,7 +176,7 @@
         "apu.bleed"
       ],
       "expect": {
-        "ab.apuBleed": true
+        "sys.apu.bleed": true
       },
       "why": "Bleed air from the APU runs the packs now and the engine starters later."
     },
@@ -188,7 +188,7 @@
         "elec.ext_pwr"
       ],
       "expect": {
-        "ab.extOn": false
+        "sys.elec.extOn": false
       },
       "why": "The APU generator takes over, so the ground crew can disconnect the power cart before you push back."
     },
@@ -201,10 +201,10 @@
         "display.pfd1"
       ],
       "expect": {
-        "ab.irsAlign": 1
+        "sys.adirs.align": 1
       },
       "set": {
-        "ab.irsAlign": 1
+        "sys.adirs.align": 1
       },
       "why": "Alignment takes up to 10 minutes in the aircraft (about 45 s here). Program the MFD meanwhile in a real flight."
     },

@@ -2,6 +2,7 @@ import { power, type SimState } from '../../sim/sim';
 import { drawCdu } from '../../displays/cdu';
 import { baroText, drawAbNd, drawAbPfd, drawEwd, drawFcu, drawIsis, drawLcd, drawSd } from './draw';
 import type { DisplaySet, ScreenId } from '../../displays/types';
+import { abSys } from './sys';
 
 type Draw = DisplaySet['draw'];
 
@@ -47,4 +48,4 @@ export function airbusDisplays(sameAs: DisplaySet['sameAs'], own: Partial<Record
   };
 }
 
-const batteryShown = (id: 'bat1' | 'bat2', s: SimState) => s.ab.bat[id === 'bat1' ? 0 : 1] || power.avionics(s);
+const batteryShown = (id: 'bat1' | 'bat2', s: SimState) => abSys(s).elec.bat[id === 'bat1' ? 0 : 1] || power.avionics(s);

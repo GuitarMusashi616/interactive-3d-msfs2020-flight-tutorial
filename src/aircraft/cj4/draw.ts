@@ -6,7 +6,8 @@ import { COL, rad, text, box, type G } from '../../displays/lib';
 import { leverLabel } from '..';
 import { ilsGeometry, type SimState } from '../../sim/sim';
 import { cj4Vspeeds as vspeeds } from './sim';
-import { MAP_FORMATS, mapRange } from '../../sim/map';
+import { mapRange } from '../../systems/map';
+import { CJ4_MAP } from './sim';
 
 // ───────────────────────────── PFD ─────────────────────────────
 
@@ -404,8 +405,8 @@ export function drawMfd(g: G, W: number, H: number, s: SimState) {
   const [e1, e2] = s.eng;
   gauge(g, 88, 90, 56, e1.n1 / 105, e1.n1.toFixed(1), 'N1 %');
   gauge(g, 452, 90, 56, e2.n1 / 105, e2.n1.toFixed(1), 'N1 %');
-  text(g, leverLabel(s, s.throttle[0]), 88, 160, COL.C, 15, 'center');
-  text(g, leverLabel(s, s.throttle[1]), 452, 160, COL.C, 15, 'center');
+  text(g, leverLabel(s, s.levers[0]), 88, 160, COL.C, 15, 'center');
+  text(g, leverLabel(s, s.levers[1]), 452, 160, COL.C, 15, 'center');
   const row = (label: string, a: string, b: string, y: number, ca = COL.G, cb = COL.G) => {
     text(g, a, 205, y, ca, 18, 'right');
     text(g, label, W / 2, y, '#fff', 15, 'center');
@@ -450,7 +451,8 @@ function drawMap(g: G, x0: number, y0: number, w: number, h: number, s: SimState
   const legs = leg?.legs ?? [];
   const nextD = leg ? distanceNm(f, leg.to) : 0;
   const range = mapRange(s);
-  const format = MAP_FORMATS[s.map.format] ?? 'ARC';
+  const map = s.sys.map!;
+  const format = CJ4_MAP.formats[map.format] ?? 'ARC';
   const arc = format === 'ARC';
   const plan = format === 'PLAN';
   const ox = x0 + w / 2,
@@ -493,7 +495,7 @@ function drawMap(g: G, x0: number, y0: number, w: number, h: number, s: SimState
   text(g, String(range), ox - rpx * (arc ? 0.6 : 0.74), oy - rpx * (arc ? 0.82 : 0.74), COL.C, 16, 'center');
   text(g, String(range / 2), ox - rpx * (arc ? 0.31 : 0.4), oy - rpx * (arc ? 0.42 : 0.4), '#9aa4b0', 13, 'center');
   // Airports.
-  if (s.map.airports) {
+  if (map.airports) {
     const route = currentRoute();
     for (const a of AIRPORTS) {
       const own = a === route.origin || a === route.dest;
@@ -530,7 +532,7 @@ function drawMap(g: G, x0: number, y0: number, w: number, h: number, s: SimState
     g.closePath();
     g.fill();
     text(g, l.ident, p.x + 9, p.y - 10, c, 14);
-    if (s.map.data && l.alt) text(g, `${l.alt.ft}${l.alt.kind === '@' ? '' : l.alt.kind}`, p.x + 9, p.y + 6, COL.C, 12);
+    if (map.data && l.alt) text(g, `${l.alt.ft}${l.alt.kind === '@' ? '' : l.alt.kind}`, p.x + 9, p.y + 6, COL.C, 12);
   }
   // Own ship.
   const me = toXY(f);
@@ -547,7 +549,7 @@ function drawMap(g: G, x0: number, y0: number, w: number, h: number, s: SimState
   g.fill();
   g.restore();
   text(g, plan ? 'PLAN  NORTH UP' : `${format}  HDG ${String(Math.round(f.hdg) % 360 || 360).padStart(3, '0')}°`, x0 + 10, y0 + 16, '#fff', 14);
-  text(g, `RANGE ${range}${s.map.range ? '' : ' AUTO'}`, x0 + 10, y0 + 36, COL.C, 14);
+  text(g, `RANGE ${range}${map.range ? '' : ' AUTO'}`, x0 + 10, y0 + 36, COL.C, 14);
   text(g, 'EXAMPLE NAV DATA', x0 + w - 10, y0 + 16, COL.Y, 12, 'right');
   if (leg) text(g, `${leg.direct ? 'DIR ' : ''}${leg.to.ident} ${nextD.toFixed(1)} NM`, x0 + w - 10, y0 + 36, COL.M, 15, 'right');
   g.restore();
@@ -559,9 +561,10 @@ export function drawMfd2(g: G, W: number, H: number, s: SimState) {
   text(g, 'SYSTEMS / FLIGHT PLAN', W / 2, 22, '#fff', 17, 'center');
   text(g, '(trainer summary page)', W / 2, 44, COL.D, 13, 'center');
   const on = (b: boolean) => (b ? COL.G : COL.D);
+  const power = s.sys.power!;
   const lines: [string, string, string][] = [
-    ['BATTERY', s.elec.battery, s.elec.battery === 'OFF' ? COL.D : COL.G],
-    ['AVIONICS', s.elec.avionics ? 'ON' : 'OFF', on(s.elec.avionics)],
+    ['BATTERY', power.battery, power.battery === 'OFF' ? COL.D : COL.G],
+    ['AVIONICS', power.avionics ? 'ON' : 'OFF', on(power.avionics)],
     ['BEACON / NAV', `${s.lights.beacon ? 'ON' : 'OFF'} / ${s.lights.nav ? 'ON' : 'OFF'}`, on(s.lights.beacon || s.lights.nav)],
     ['STROBE / LDG', `${s.lights.strobe ? 'ON' : 'OFF'} / ${s.lights.landing ? 'ON' : 'OFF'}`, on(s.lights.strobe || s.lights.landing)],
     ['TAXI', s.lights.taxi ? 'ON' : 'OFF', on(s.lights.taxi)],

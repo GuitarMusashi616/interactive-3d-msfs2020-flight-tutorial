@@ -1,6 +1,7 @@
 /** The A380 exterior model: hidden parts, clips that follow the simulator, spinning parts and lights. */
 import { leverOf } from '../../sim/state';
 import { wheelRps, type ExteriorConfig } from '../../scene/exteriorConfig';
+import { abSys } from '../airbus/sys';
 
 /** A380 flap / slat travel (fraction of the clip) per lever position 0, 1, 2, 3, FULL. */
 const A380_FLAP = [0, 0.24, 0.52, 0.79, 1];
@@ -13,7 +14,7 @@ export const A380_EXTERIOR: ExteriorConfig = {
     const down = s.gear === 'DOWN';
     const main = down ? (s.flight.onGround ? 0.78 : 0.5) : 0;
     const f = Math.max(0, Math.min(4, Math.round(s.flaps)));
-    const speedbrake = s.ab.spoilersUp ? 1 : s.speedbrake ? 0.5 : 0;
+    const speedbrake = abSys(s).spoilers.up ? 1 : s.speedbrake ? 0.5 : 0;
     const rev = (i: number) => (leverOf(s, i) < 1 && s.flight.onGround ? 1 : 0);
     const out: Record<string, number> = {
       c_gear: down ? 1 : 0,
@@ -39,7 +40,7 @@ export const A380_EXTERIOR: ExteriorConfig = {
     }
     for (let i = 1; i <= 8; i++) {
       // Speed brakes use the middle spoilers; all eight extend as ground spoilers.
-      const v = s.ab.spoilersUp ? 1 : i >= 3 && i <= 6 ? speedbrake : 0;
+      const v = abSys(s).spoilers.up ? 1 : i >= 3 && i <= 6 ? speedbrake : 0;
       out[`l_spoiler${i}_key`] = v;
       out[`r_spoiler${i}_key`] = v;
     }

@@ -15,7 +15,7 @@
         "speedbrake"
       ],
       "expect": {
-        "ab.spoilerArm": false
+        "sys.spoilers.arm": false
       },
       "why": "The landing is over: put the aircraft back in its taxi state, so nothing can be hit or extend by mistake on the ground."
     },
@@ -39,7 +39,7 @@
         "lights.strobe"
       ],
       "expect": {
-        "ab.strobe": 1
+        "sys.extLights.strobe": 1
       },
       "why": "Strobes mean “on a runway or in flight”. In AUTO they go off on the ground and no longer dazzle others."
     },
@@ -51,7 +51,7 @@
         "lights.land"
       ],
       "expect": {
-        "ab.land": 0
+        "sys.extLights.land": 0
       },
       "why": "They are so bright that they would dazzle other pilots and the ground crew."
     },
@@ -63,7 +63,7 @@
         "lights.nose"
       ],
       "expect": {
-        "ab.nose": 1
+        "sys.extLights.nose": 1
       },
       "why": "The smaller taxi light is enough for the way to the gate."
     },
@@ -77,7 +77,7 @@
       ],
       "match": "all",
       "expect": {
-        "ab.apuStarting": true
+        "sys.apu.starting": true
       },
       "why": "The APU will power the aircraft when the engines stop."
     },
@@ -91,9 +91,9 @@
       ],
       "set": {
         "flight.ias": 0,
-        "ab.apuAvail": true,
-        "ab.apuN": 100,
-        "ab.apuStarting": false,
+        "sys.apu.avail": true,
+        "sys.apu.n": 100,
+        "sys.apu.starting": false,
         "flight.lat": "{standLat}",
         "flight.lon": "{standLon}",
         "flight.hdg": "{standHdg}",
@@ -233,7 +233,7 @@
         "lights.nose"
       ],
       "expect": {
-        "ab.nose": 0
+        "sys.extLights.nose": 0
       },
       "why": "It would shine straight at the people working in front of the aircraft."
     },
@@ -248,9 +248,9 @@
       ],
       "match": "all",
       "expect": {
-        "ab.adirs.0": 0,
-        "ab.adirs.1": 0,
-        "ab.adirs.2": 0
+        "sys.adirs.modes.0": 0,
+        "sys.adirs.modes.1": 0,
+        "sys.adirs.modes.2": 0
       },
       "why": "The navigation gyros are not needed while parked. (For a quick turnaround you would leave them on: they take minutes to align.)"
     }

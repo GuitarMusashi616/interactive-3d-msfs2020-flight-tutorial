@@ -3,8 +3,9 @@
 Goal: make adding more aircraft and higher-detail graphics options cheap. Each plane, tutorial and simulated FMS
 has its own adjustments, but most of the systems are shared.
 
-The findings below come from reading the code (December 2026), not from profiling. Phase 0 measures them before
-anything changes.
+The first findings came from reading the code (December 2026). The A380 was then profiled on 18 December 2026
+(see [Measurements](#measurements-december-2026)): that found the worst problem, the display texture uploads, which
+is now fixed, and changed the order of the rest. Phase 0 turns that one-off profiling into a repeatable tool.
 
 ## What we have now
 
@@ -31,31 +32,118 @@ Adding a fourth plane today means editing about 15 files.
   lines and the climb files in 8. The two `controls.json` files are about 1,300 lines each, with mostly the same
   controls.
 
-### Possible performance problems
+### Measurements (December 2026)
 
-1. **The post-processing pass is always on** (`src/scene/Highlight.tsx`). Every frame goes through a 4× MSAA
-   `EffectComposer` and the outline effect, even when nothing is highlighted.
-2. **The scene is drawn every frame, even when nothing moves.** A cold-and-dark cockpit at the gate uses the GPU
-   at full refresh rate.
-3. **All displays are redrawn and re-uploaded at 12 Hz** whether or not anything changed or the screen is in view
-   (`drawDisplays`). That includes the A320 FCU canvas at 1664 px and the 768² screens, and it continues in the
-   outside view.
-4. **Work and allocations repeat every frame even though the sim only changes at 10 Hz:**
+#### How it was measured
+
+- **Browser:** the Windows Chrome, driven by `playwright-core` run with the Windows `node.exe` (WSL's Chromium
+  lacks system libraries such as `libnspr4`, and with WSL's NAT networking a Windows Chrome debugging port can't
+  be reached from WSL). Headless Chrome with `--enable-gpu --ignore-gpu-blocklist` still renders on the real GPU
+  (ANGLE / Direct3D 11, RTX 4090). `--disable-gpu-vsync --disable-frame-rate-limit` uncaps the frame rate, so
+  the numbers show headroom rather than a 60 fps ceiling. Use headless windows only: visible test windows get
+  closed while you work. Close only the test's own Chrome, never all Chrome processes.
+- **Numbers:** frame times from a `requestAnimationFrame` loop. Main-thread script time per frame from CDP
+  `Performance.getMetrics` (`ScriptDuration`). Hot functions from the CDP `Profiler`. WebGL and 2D-canvas calls
+  counted by wrapping `WebGL2RenderingContext.prototype` and `CanvasRenderingContext2D.prototype` in an init
+  script. GPU timer queries (`EXT_disjoint_timer_query_webgl2`) are not available in Chrome, so GPU-side costs
+  were found by switching things off one at a time.
+- **Scenarios:** each lesson is opened through `__trainer.store.getState().selectProcedure(id)` and measured
+  after about 10 s. The phone layout uses `?ui=mobile`. `__trainer` has no access to the renderer: a temporary
+  `three: { gl, scene, camera }` entry was added to `DevHook` for these runs.
+- **Before / after:** the previous commit ran from a `git worktree` with its own Vite server on another port.
+
+#### Results (A380, 1280×720 window, frame rate uncapped)
+
+| Scenario | Before the display fix | After |
+|---|---|---|
+| Cold and dark, overhead or seat view | 200–380 fps | same |
+| Free flight on the ground, idle | ~350 fps | same |
+| Free flight, pressing flight-control keys | ~120 fps | — |
+| Cruise | ~165 fps | — |
+| Taxi | ~12 fps | ~120 fps |
+| Before takeoff / takeoff | 8–15 fps | ~135 fps |
+| ILS approach | ~9 fps | ~83 fps |
+
+The previous commit (A380 switch / lever fixes, quick zoom) gave the same numbers as the one before it in every
+scenario, desktop and phone layout. The lag had been there since the A380 was added; it shows once its displays
+are powered.
+
+#### What the measurements showed
+
+1. **Display texture uploads were the bottleneck (now fixed).** With the displays on, ~6 canvases a frame were
+   copied into WebGL textures. A 2D canvas lives on the GPU by default, and Chrome stalls the GPU at each copy into
+   WebGL. The time showed up inside unrelated GL calls (`uniformMatrix4fv`, `bindTexture`), not in
+   `texSubImage2D`. The frame rate got worse the longer it ran (13 → 9 fps over 15 s). Blocking only the canvas
+   uploads from page load took takeoff from 10 to 150 fps; skipping `generateMipmap` changed nothing. Fixed in
+   `src/displays/displays.ts`:
+   - canvases in main memory (`willReadFrequently: true`): an update is a plain upload, 10 → ~78 fps
+   - `premultiplyAlpha = true` on the (opaque) display textures: Chrome skips a per-pixel conversion
+   - a redraw that makes the same drawing calls as the picture already in the texture is not uploaded (the
+     calls are noted by a proxy around the context; the drawing code uses no images, gradients or `Path2D`)
+   - screens not drawn by the 3D view in the last 20 frames are not redrawn (`material.onBeforeRender`)
+
+   In the approach, uploads still take ~6 % of the time (screens that really change: PFD, ND).
+2. **Many experiments are misleading for this kind of stall.** Resizing the canvas, setting `scene.environment`
+   to null, or hiding groups of meshes each "fixed" the frame rate for a while: they reset the stalled pipeline or
+   forced recompiles. Only an experiment applied from page load is reliable.
+3. **`AdaptiveResolution` lowered the pixel ratio to 1 during the stall** without helping: the stall did not
+   depend on resolution. Lowering the resolution only helps when the GPU is fill-rate bound.
+4. **Draw calls are not a problem.** The batching in `staticBatch.ts` works: ~141 draw calls a frame in the
+   cockpit, ~146 at the runway, ~240 in the approach view. From the seat, 407 meshes and 2.9 M triangles are drawn
+   out of 4,244 cockpit meshes (and 1,730 exterior meshes).
+5. **Matrix updates are the main CPU cost once anything moves.** When any cockpit clip changes, `touch(scene)`
+   makes the next frame recompute the matrices of the whole cockpit. With flight-control keys pressed,
+   `updateMatrixWorld` was the top function (~20 % of the time), and the frame rate fell from ~380 to ~120 fps.
+   Only the nodes moved by the clips need updating.
+6. **Culling walks every object every frame.** `projectObject` and `intersectsObject` take ~10–15 % of the
+   time. The thousands of original meshes kept on `PICK_LAYER` for clicking are still visited by the renderer,
+   although it never draws them.
+7. **Steps that change the view hitch.** Skipping through lessons gave 100–230 ms frames in both builds. The
+   profile shows shader compilation (`getProgramInfoLog` ~440 ms across one lesson) and `setProgram`: materials
+   are compiled the first time they come into view.
+8. **The outside world costs nothing while the aircraft stands still.** `Sky` renders the world only when its key
+   changes (0 renders a second at the holding point). It was not measured in motion.
+9. **The display pacing feeds back on itself.** `drawDisplays` owes `screens × hz × dt` redraws, so at a low frame
+   rate it redraws more screens per frame (up to all of them), making the frame slower still.
+10. **The 2D drawing itself is cheap.** In takeoff the displays made ~3,700 `fillText`, ~2,900 `lineTo` and
+    ~2,300 `stroke` calls a second; even drawn in main memory, the drawing doesn't show up in the profile.
+
+Not measured: a real phone (the `?ui=mobile` runs used the desktop GPU), the A320 and CJ4 in flight, the outside
+view while moving, and memory use over a long session.
+
+### Performance problems
+
+Status after the measurements. Ordered by measured cost.
+
+1. **Display uploads (fixed).** See measurement 1. What's left: per-screen rates, and limiting redraws per frame
+   (measurement 9).
+2. **Whole-cockpit matrix updates whenever a lever, knob or stick moves** (measurement 5).
+3. **Culling visits the click-only meshes** (measurement 6).
+4. **Shader compiles on first view cause hitches on step changes** (measurement 7).
+5. **`AdaptiveResolution` lowers the resolution whatever the cause of a slow frame** (measurement 3).
+6. **The scene is drawn every frame, even when nothing moves.** On desktop this is cheap (200+ fps cold and
+   dark), but it keeps the GPU busy and drains phone batteries.
+7. **The post-processing pass is always on** (`src/scene/Highlight.tsx`). Every frame goes through a 4× MSAA
+   `EffectComposer` and the outline effect, even when nothing is highlighted. Not measured separately; with only
+   ~145 draw calls it is probably small on desktop but may matter on phones.
+8. **Work and allocations repeat every frame even though the sim only changes at 10 Hz:**
    - `cfg.anims(s)` builds a new object covering 100+ clips (`src/scene/Cockpit.tsx`).
    - Every lamp predicate runs.
    - `Sky` builds a string key of about 40 numbers.
    - `displays.ts` creates a new array with `[...screens.values()].filter`.
-5. **React re-renders on every sim tick:**
+
+   None of these showed up in the profiles; they matter mainly for phones.
+9. **React re-renders on every sim tick:**
    - `FlightPad` subscribes to the whole store with `useSim()`, so it re-renders 10 times a second.
    - `progressLines` is recalculated by 3 or 4 separate subscriptions on each tick.
    - Each tick runs immer `produce` over the whole state, FMS included. At 1000× speed that is about 200 sub-steps
      inside one draft.
-6. **The JS bundle is one 2.5 MB file**, containing every aircraft's data (eager `import.meta.glob`), all display
-   code, postprocessing and the inspector.
-7. **Models and textures are stored uncompressed.** The A320 `cockpit.bin` is 90 MB of raw floats. WebP textures
-   become uncompressed RGBA8 in GPU memory, and on phones they are shrunk on the CPU while loading. This is the
-   main obstacle to a high-detail graphics option.
-8. **All 22 airports are built at startup** (`src/scene/Sky.tsx`), although at most a few are ever visible.
+10. **The JS bundle is one 2.5 MB file**, containing every aircraft's data (eager `import.meta.glob`), all display
+    code, postprocessing and the inspector.
+11. **Models and textures are stored uncompressed.** The A320 `cockpit.bin` is 90 MB of raw floats. WebP textures
+    become uncompressed RGBA8 in GPU memory, and on phones they are shrunk on the CPU while loading. This is the
+    main obstacle to a high-detail graphics option.
+12. **All 22 airports are built at startup** (`src/scene/Sky.tsx`), although at most a few are ever visible.
 
 ## Target architecture
 
@@ -102,12 +190,20 @@ check added to `check-controls` fails the build if an id check comes back into s
 ### Each display is declared once
 
 ```ts
-{ id, size, hz, powered(s), draw(g, W, H, s), mirrorOf?, deps?(s) }
+{ id, size, hz, powered(s), draw(g, W, H, s), mirrorOf? }
 ```
 
-A scheduler redraws a screen only when it is visible, powered and changed (`deps`), at that screen's own rate
-(PFD around 20 Hz, FCU and LCDs around 2 Hz). `mirrorOf` replaces the `SAME_AS` table. Instruments shared by
-several aircraft (tapes, attitude, compass rose, FMA, CDU text grid) go into a library.
+A scheduler redraws a screen only when it is visible and powered, at that screen's own rate (PFD around 20 Hz, FCU
+and LCDs around 2 Hz), with a fixed maximum of redraws per frame so a slow frame doesn't bring more work. Two parts
+of this already exist in `drawDisplays`: visibility comes from the renderer (`material.onBeforeRender`), and
+"changed" is found by comparing the drawing calls with the last uploaded picture. That replaces the per-display
+`deps` function planned before: it cannot get out of date when a drawing starts using another field. It relies on
+the drawing code not using images, gradients or `Path2D` objects; the instrument library has to keep it that way,
+or include those objects in the comparison. Canvases stay in main memory (`willReadFrequently`). If drawing ever
+becomes a cost, it can move to a worker with `OffscreenCanvas`.
+
+`mirrorOf` replaces the `SAME_AS` table. Instruments shared by several aircraft (tapes, attitude, compass rose, FMA,
+CDU text grid) go into a library.
 
 ### The FMS splits in two layers
 
@@ -126,14 +222,19 @@ several aircraft (tapes, attitude, compass rose, FMA, CDU text grid) go into a l
 - **Every part of the renderer reads only its own settings.** Most changes take effect immediately; changing the
   texture set reloads the model.
 - **A default tier is picked from the GPU's capabilities.** The existing `AdaptiveResolution` keeps adjusting
-  within the chosen tier.
+  within the chosen tier, but only lowers the resolution when that actually raises the frame rate (otherwise it
+  costs sharpness for nothing, as during the display stall).
+- **Display canvas sizes count twice:** in memory and in upload time for every change. The A380 FCU canvas
+  (2048×1024) is the largest single upload; screens that change all the time (PFD, ND) are where resolution costs
+  the most.
 
 ## Phases
 
 | # | Work | Risk |
 |---|---|---|
-| 0 | **Baseline and safety net:** an in-browser stats probe through `__trainer` (frame time, draw calls, GPU memory from `renderer.info`); a Node benchmark that runs the sim at 1000×; a reference snapshot of the sim state at the end of every procedure and aircraft, so later refactors can be shown to leave the state identical | none |
-| 1 | **Quick performance fixes:** composer only while highlighting; display scheduler (visibility, change detection, per-screen rates); skip per-frame work when the sim hasn't changed; tighter `FlightPad` and `progressLines` subscriptions; lazy-load postprocessing, inspector and DevHook; build airports lazily; try rendering only when something changes | low |
+| 0 | **Baseline and safety net:** `__trainer.three` (renderer, scene, camera) in `DevHook`; a `scripts/perf.mjs` runner using the method in [Measurements](#how-it-was-measured), with the scenarios of the results table for every aircraft (plus free flight with control input and the phone layout), reporting fps, script time per frame, draw calls and canvas uploads, and comparing against another branch; a Node benchmark that runs the sim at 1000×; a reference snapshot of the sim state at the end of every procedure and aircraft, so later refactors can be shown to leave the state identical | none |
+| 1 | **Measured performance fixes**, in this order: (a) done: display uploads (main-memory canvases, unchanged pictures and hidden screens skipped); (b) update only the moved nodes' matrices instead of the whole cockpit after `touch`; (c) keep the click-only meshes out of the renderer's traversal; (d) compile all materials (`renderer.compileAsync`) after a model loads, including lamp, unlit and display materials, so step changes don't hitch; (e) per-screen display rates and a cap on redraws per frame; (f) `AdaptiveResolution` only when lowering resolution helps | low |
+| 1b | **Unmeasured fixes, mostly for phones** (measure on a real phone first): composer only while highlighting; render only when something changes; skip per-frame work when the sim hasn't changed; tighter `FlightPad` and `progressLines` subscriptions; lazy-load postprocessing, inspector and DevHook; build airports lazily | low |
 | 2 | **`AircraftDefinition` list**, moving the existing tables and `isAirbus` branches into it, with code split per aircraft | low, mostly moving code |
 | 3 | **Systems built from modules** and state split per module | medium |
 | 4 | **FMS split** into the shared core and per-cockpit front ends | medium |
@@ -141,8 +242,10 @@ several aircraft (tapes, attitude, compass rose, FMA, CDU text grid) go into a l
 | 6 | **Asset pipeline** in `setup-assets`: compressed meshes (meshopt) and GPU-compressed textures (KTX2/Basis) in 1k/2k/4k sets, replacing the runtime `compactTextures`; then the graphics settings | medium |
 | 7 | **High-detail features** behind the tiers (sun shadows, bloom, environment lighting from the sky render, higher-resolution displays, top-detail exterior) | — |
 
-Phase 1 doesn't depend on the others and gives a quick win. Phases 2–5 should come before plane #4. Phase 6 must
-come before any high-detail graphics work. Every phase has to pass `npm test` and the Phase 0 state snapshots.
+Phase 1 doesn't depend on the others and gives a quick win; each fix in it is checked with the Phase 0 runner
+against the branch before it. Phases 2–5 should come before plane #4. Phase 6 must come before any high-detail
+graphics work. Every phase has to pass `npm test` and the Phase 0 state snapshots, and must not lower the Phase 0
+frame rates.
 
 ## Adding a plane after Phases 2–5
 

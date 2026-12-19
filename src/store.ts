@@ -8,7 +8,8 @@ import { afterCduKey, applyStep, computeStart } from './sim/flow';
 import { applyPreset, checkExpect, getSimState, RCLICK_CONTROLS, syncRoute, useSim, WHEEL_CONTROLS, type SimState } from './sim/sim';
 import { onDepartureRunway } from './sim/flying';
 import { nearestAirport } from './sim/geo';
-import { currentRoute, distanceNm } from './sim/navdb';
+import { distanceNm } from './sim/navdb';
+import { currentRoute } from './sim/route';
 
 // The route database for the configured route. The lesson data comes with initTrainer() (App), once
 // loadAircraft() has loaded the aircraft's chunks.

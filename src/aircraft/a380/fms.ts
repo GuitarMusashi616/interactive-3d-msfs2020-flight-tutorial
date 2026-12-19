@@ -1,8 +1,9 @@
 import { findAirport } from '../../sim/navdb';
 import { emptyPlan } from '../../fms/plan';
 import { produce } from 'immer';
-import { AIRBUS_MCDU, mcduOf, pressMcdu } from '../airbus/mcdu';
+import { AIRBUS_MCDU, ARR_TABS, DEP_TABS, mcduOf, pressMcdu } from '../airbus/mcdu';
 import { charOfKey } from '../../fms/unit';
+import { setCurrentKey } from '../../fms/plan';
 import type { FmsState, FmsContext, FmsFrontEnd } from '../../fms/types';
 
 export const phases = ['PERFTO', 'PERFCLB', 'PERFCRZ', 'PERFDES', 'PERFAPPR'];
@@ -15,7 +16,7 @@ const inputs: Record<string, Record<string, number>> = {
   INITB: { R1: 5, R2: 5, R3: 4, L1: 4, L2: 3 },
   PERFTO: { L1: 3, L2: 3, L3: 3, R3: 1, R4: 2, R5: 4, R1: 4, L4: 5, L5: 5, L6: 5, R2: 5 },
   PERFAPPR: { L1: 5, L2: 3, L3: 7, R3: 4 },
-  AIRWAYS: { L1: 8, R1: 5 },
+  AIRWAYS: { L1: 8, R1: 5, L2: 8, R2: 5, L3: 8, R3: 5, L4: 8, R4: 5, L5: 8, R5: 5 },
   LATREV: { R3: 5 },
   RADNAV: { L3: 6 },
   ADIR: { L1: 5 },
@@ -92,6 +93,8 @@ function commit(state: FmsState, ctx: FmsContext): FmsState {
   }
   // Reuse the Airbus validators only at commit time. No scratchpad is exposed or persisted.
   const cg = state.page === 'INITB' && key === 'R3';
+  // The key the entry is made with (replayed after a SELECT DESIRED WPT choice).
+  setCurrentKey(cg ? 'R1' : key);
   const result = pressMcdu({ ...clean, scratch: (cg ? '/' : '') + text }, cg ? 'R1' : key, ctx);
   if (result.msg) return invalid(result.msg);
   return produce(result, (f) => {
@@ -132,6 +135,8 @@ export const A380_FMS: FmsFrontEnd<'mcdu'> = {
   keyboard: (e) => (e.key === 'Enter' ? 'ENT' : AIRBUS_MCDU.keyboard(e)),
   press(state, key, ctx) {
     if (!ctx.powered) return state;
+    // An entry made again after the SELECT DESIRED WPT page: straight to the Airbus validators.
+    if (state.select?.chosen) return pressMcdu(state, key, ctx);
     const edit = state.mcdu?.mfdEdit;
     if (key === 'BACK')
       return produce(state, (f) => {
@@ -175,8 +180,8 @@ export const A380_FMS: FmsFrontEnd<'mcdu'> = {
         const ab = mcduOf(f);
         const i = Number(key.slice(-1));
         ab.scroll = 0;
-        if (f.page === 'DEPARTURE') ab.depTab = (['RWY', 'SID', 'TRANS'] as const)[i];
-        if (f.page === 'ARRIVALA') ab.arrTab = (['APPR', 'VIA', 'STAR'] as const)[i];
+        if (f.page === 'DEPARTURE' && DEP_TABS[i]) ab.depTab = DEP_TABS[i];
+        if (f.page === 'ARRIVALA' && ARR_TABS[i]) ab.arrTab = ARR_TABS[i];
       });
     }
     const menu = selectors.indexOf(key);

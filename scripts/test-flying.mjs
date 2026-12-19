@@ -18,6 +18,7 @@ for (const id of (await load('/src/aircraft/ids.ts')).AIRCRAFT_IDS) await loadAi
 const taxi = await load('/src/sim/taxi.ts');
 const lnav = await load('/src/sim/lnav.ts');
 const navdb = await load('/src/sim/navdb.ts');
+const routeMod = await load('/src/sim/route.ts');
 const { PROFILES, AIRCRAFT_IDS } = await load('/src/aircraft/index.ts');
 
 let problems = 0;
@@ -196,7 +197,7 @@ for (const aircraft of AIRCRAFT_IDS.filter((a) => !only || a === only)) {
   // ── NAV ──
   for (const [origin, dest] of [['KJFK', 'KBOS'], ['KDEN', 'KORD'], ['PAOM', 'PANC'], ['KSFO', 'KLAX']]) for (const scale of [1, 100]) {
     const d = navdb.distanceNm(navdb.findAirport(origin), navdb.findAirport(dest));
-    config.useConfig.setState({ flight: { aircraft, origin, dest, depRwy: '', arrRwy: '', cruiseAlt: Math.min(30000, navdb.maxCruiseFor(d, 39000)) } });
+    config.useConfig.setState({ flight: { aircraft, origin, dest, depRwy: '', arrRwy: '', cruiseAlt: Math.min(30000, routeMod.maxCruiseFor(d, 39000)) } });
     syncRoute();
     schema.loadData(aircraft);
     const full = flow.computeStart(schema.DATA.procedures.find((p) => p.id === 'descent')).fms.act;
@@ -205,16 +206,22 @@ for (const aircraft of AIRCRAFT_IDS.filter((a) => !only || a === only)) {
     useSim.setState((s) => ({ flaps: 0, fms: { ...s.fms, act: full }, fgc: { ...s.fgc, ap: true, altSel: 15000, vert: 'FLC', spd: climbSpd(aircraft), lat: 'NAV', vnav: false } }));
     useSim.setState({ timeScale: scale });
     const legs = lnav.activeLegs(getSimState().fms);
-    let off = 0, since = 0, last = -1, seen = 0;
+    let off = 0, since = 0, last = -1, seen = 0, first = -1;
+    // Off track is measured on the en-route legs joined with a turn of 100° or less: the real SIDs,
+    // STARs and approach transitions have tighter turns than an aircraft at climb speed can fly.
+    const turnInto = (i) => (i < 2 ? 0 : Math.abs(((navdb.bearingDeg(legs[i - 1], legs[i]) - navdb.bearingDeg(legs[i - 2], legs[i - 1]) + 540) % 360) - 180));
     run(a320 || d < 900 ? 20000 / scale : 25000 / scale, (s) => {
       const leg = lnav.activeLeg(s.fms);
       if (leg.index !== last) { last = leg.index; since = s.t; seen++; }
+      // The waypoints behind the start (the first fixes of the SID) are passed at once.
+      if (first < 0 && s.t > 5) (first = leg.index), (seen = 1);
       // After a turn the aircraft may need a minute and a half to settle (longer when it flies slower).
-      if (s.t - since > (90 * 250) / climbSpd(aircraft)) off = Math.max(off, Math.abs(lnav.trackOf(s.flight, leg).xtk));
+      const measured = leg.to.src === 'rte' && legs[leg.index - 1]?.src === 'rte' && turnInto(leg.index) <= 100;
+      if (measured && s.t - since > (90 * 250) / climbSpd(aircraft)) off = Math.max(off, Math.abs(lnav.trackOf(s.flight, leg).xtk));
       return leg.index === legs.length - 1 && lnav.trackOf(s.flight, leg).toGo < 1;
     });
     useSim.setState({ timeScale: 1 });
-    check(last === legs.length - 1 && seen === legs.length - 1, `${origin}-${dest} ×${scale}: NAV flies every leg (${seen} of ${legs.length - 1})`);
+    check(last === legs.length - 1 && seen === legs.length - first, `${origin}-${dest} ×${scale}: NAV flies every leg (${seen} of ${legs.length - first} from leg ${first})`);
     // The A380 turns wider: it flies the climb 10 kt faster than the A320 and is limited to the same bank.
     check(off < (aircraft === 'a380' ? 0.35 : 0.3), `… and stays on the route (at most ${off.toFixed(2)} NM off)`);
   }
@@ -249,7 +256,7 @@ for (const aircraft of AIRCRAFT_IDS.filter((a) => !only || a === only)) {
   trainer.getState().startFree('descent');
   const t0 = getSimState();
   const iaf = lnav.activeLegs(t0.fms).find((l, i) => i >= t0.fms.activeLeg && l.alt && l.src !== 'sid');
-  check(!t0.flight.onGround && t0.flight.alt === navdb.currentRoute().cruiseAlt && t0.fgc.ap, `top of descent: level at ${t0.flight.alt} ft`);
+  check(!t0.flight.onGround && t0.flight.alt === routeMod.currentRoute().cruiseAlt && t0.fgc.ap, `top of descent: level at ${t0.flight.alt} ft`);
   fgc({ altSel: iaf.alt.ft });
   act(a320 ? desButton() : 'ap.vnav');
   let fast = 0;

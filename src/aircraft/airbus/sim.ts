@@ -10,7 +10,7 @@ import { planLegs } from '../../fms/plan';
 import { climbSpeed, landingSpeeds, perfOf, takeoffSpeeds, type PerfTables } from '../../fms/perf';
 import type { FmsState } from '../../fms/types';
 import { mcduOf } from './mcdu';
-import type { RouteInfo } from '../../sim/navdb';
+import type { RouteInfo } from '../../sim/route';
 import { ilsGeometry } from '../../sim/geo';
 import { navMessage } from '../../sim/lnav';
 import type { AircraftModel, PresetId } from '../../sim/model';

@@ -8,19 +8,34 @@
  */
 import { produce, type Draft } from 'immer';
 import { abWeights, airbusSpec, type AirbusSpec } from './spec';
-import { APPROACHES, AIRWAYS, SIDS, bearingDeg, distanceNm, findAirport, findFix, formatLatLon } from '../../sim/navdb';
+import { bearingDeg, distanceNm, findAirport, findFix, formatLatLon } from '../../sim/navdb';
 import {
   activatePlan,
+  airwayReaches,
+  airwayStartsAt,
   approachOf,
+  approachesFor,
+  arrivalStart,
   directIndex,
   editPlan,
   emptyPlan,
+  isAirway,
+  lastLegBefore,
   planDistance,
   planLegs,
+  resolveFix,
   selectApproach,
   selectRunway,
+  selectSid,
+  selectSidTrans,
+  selectStar,
+  selectStarTrans,
   selectTransition,
+  sidEnd,
   sidOf,
+  sidsFor,
+  starOf,
+  starsFor,
   startDirect,
   workingPlan,
 } from '../../fms/plan';
@@ -88,12 +103,14 @@ export interface McduFms {
   latRev: string | null;
   latRevKind: 'origin' | 'wpt' | 'dest' | null;
   /** DEPARTURE / ARRIVAL page list: what is listed. */
-  depTab: 'RWY' | 'SID' | 'TRANS';
-  arrTab: 'APPR' | 'VIA' | 'STAR';
+  depTab: (typeof DEP_TABS)[number];
+  arrTab: (typeof ARR_TABS)[number];
   /** Approach selected on the ARRIVAL page, waiting for a transition. */
   arrSelApproach: string | null;
-  /** AIRWAYS page entry being built. */
+  /** AIRWAYS page: the airway (or DCT) of the row being built, the route index of its first row and the rows made. */
   awyVia: string | null;
+  awyAt?: number;
+  awyCount?: number;
   /** F-PLN page scroll (rows). */
   scroll: number;
   /** Flight phase, for the PERF key and managed speeds. */
@@ -149,6 +166,48 @@ function parseFl(s: string, spec: AirbusSpec): number | null {
   return ft >= 1000 && ft <= spec.maxFl * 100 ? ft : null;
 }
 
+/** The DEPARTURE and ARRIVAL page tabs, in the order a selection steps through them. */
+export const DEP_TABS = ['RWY', 'SID', 'TRANS'] as const;
+export const ARR_TABS = ['APPR', 'VIA', 'STAR', 'TRANS'] as const;
+
+/** A line of the list under a DEPARTURE / ARRIVAL tab. */
+export interface AbProcItem {
+  label: string;
+  info?: string;
+  sel: boolean;
+  pick: (p: Draft<Plan>) => void;
+}
+
+/** The list under the open tab of the DEPARTURE or ARRIVAL page (rows 2–5, scrolled). */
+export function abProcList(plan: Plan, page: string, tab: string): AbProcItem[] {
+  if (page === 'DEPARTURE') {
+    const ap = plan.origin ? findAirport(plan.origin) : undefined;
+    if (!ap) return [];
+    if (tab === 'RWY')
+      return ap.runways.map((r) => ({ label: r.id, info: `${r.lengthFt}FT${r.ils ? ' ILS' : ''}`, sel: plan.depRwy === r.id, pick: (p) => selectRunway(p, ap, r.id) }));
+    if (tab === 'SID') return [...sidsFor(plan).map((x) => ({ label: x.name, sel: plan.sid === x.name, pick: (p: Draft<Plan>) => selectSid(p, x) })), { label: 'NO SID', sel: false, pick: (p) => selectSid(p, null) }];
+    const sid = sidOf(plan);
+    return [...(sid?.transitions ?? []).map((t) => ({ label: t.name, sel: plan.sidTrans === t.name, pick: (p: Draft<Plan>) => selectSidTrans(p, t.name) })), { label: 'NO TRANS', sel: false, pick: (p) => selectSidTrans(p, null) }];
+  }
+  if (tab === 'APPR') {
+    const ap = plan.dest ? findAirport(plan.dest) : undefined;
+    return approachesFor(plan).map((a) => {
+      const rw = ap?.runways.find((r) => r.id === a.runway);
+      return { label: a.name.replace(' ', ''), info: rw?.ils && a.type !== 'RNAV' ? `${String(rw.ils.course).padStart(3, '0')}° ${rw.ils.freq}` : undefined, sel: plan.approach === a.name, pick: (p) => selectApproach(p, a) };
+    });
+  }
+  if (tab === 'VIA') {
+    const app = approachOf(plan);
+    return (app?.transitions ?? []).map((t) => ({ label: t.name === 'VECTORS' ? 'NO VIA' : t.name, sel: plan.appTrans === t.name, pick: (p) => selectTransition(p, app!, t.name) }));
+  }
+  if (tab === 'STAR') return [...starsFor(plan).map((x) => ({ label: x.name, sel: plan.star === x.name, pick: (p: Draft<Plan>) => selectStar(p, x) })), { label: 'NO STAR', sel: false, pick: (p) => selectStar(p, null) }];
+  const star = starOf(plan);
+  return [...(star?.transitions ?? []).map((t) => ({ label: t.name, sel: plan.starTrans === t.name, pick: (p: Draft<Plan>) => selectStarTrans(p, t.name) })), { label: 'NO TRANS', sel: false, pick: (p) => selectStarTrans(p, null) }];
+}
+
+/** Rows 2–5 show four lines of a list. */
+const LIST_ROWS = 4;
+
 export interface FplnRowA {
   kind: 'origin' | 'wpt' | 'disc' | 'dest' | 'end';
   leg?: Leg;
@@ -161,22 +220,21 @@ export function abFplnRows(plan: Plan): FplnRowA[] {
   const legs = planLegs(plan);
   if (!legs.length) return [];
   const rows: FplnRowA[] = [];
-  const app = approachOf(plan);
-  const tr = app?.transitions.find((t) => t.name === plan.appTrans);
-  const arrivalStart = tr?.legs[0]?.ident ?? app?.legs[0]?.ident ?? plan.dest;
-  const enrouteLast = (() => {
-    const lastRoute = [...plan.route].reverse().find((r) => r.to);
-    if (lastRoute) return lastRoute.to;
-    const sid = sidOf(plan);
-    if (sid) return sid.legs[sid.legs.length - 1].ident;
-    return legs[0].ident;
-  })();
+  const arrival = plan.star || plan.approach ? arrivalStart(plan) : plan.dest;
+  const lastRoute = [...plan.route].reverse().find((r) => r.to);
+  const enrouteLast = lastRoute?.to ?? sidEnd(plan) ?? legs[0].ident;
+  // The en-route part joins the arrival when it ends where the arrival starts (merged into one leg).
+  const joins = arrival === enrouteLast || legs.some((l) => l.src === 'rte' && l.ident === arrival);
+  let discDone = false;
   legs.forEach((l, i) => {
     const kind: FplnRowA['kind'] = i === 0 ? 'origin' : i === legs.length - 1 && (l.src === 'dest' || l.src === 'app') ? 'dest' : 'wpt';
+    // A discontinuity after a vector leg of a procedure (heading to an altitude, then vectors).
+    if (l.disco && i > 0) rows.push({ kind: 'disc', ident: '' });
     rows.push({ kind, leg: l, ident: l.ident, legIndex: i });
-    const joins = arrivalStart === enrouteLast || (tr && tr.legs.length === 0 && !app) || false;
-    if (l.ident === enrouteLast && !joins && i < legs.length - 1 && (app ? l.src !== 'app' : true)) {
-      if (!app || tr?.legs[0]?.ident !== enrouteLast) rows.push({ kind: 'disc', ident: '' });
+    const next = legs[i + 1];
+    if (!discDone && !joins && next && l.src !== 'star' && l.src !== 'app' && (next.src === 'star' || next.src === 'app' || next.src === 'dest') && (plan.star || plan.approach)) {
+      rows.push({ kind: 'disc', ident: '' });
+      discDone = true;
     }
   });
   rows.push({ kind: 'end', ident: '' });
@@ -269,58 +327,24 @@ function lsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
       }
       if (ab.latRevKind !== 'dest' && side === 'R' && n === 5) {
         ab.awyVia = null;
+        ab.awyAt = plan.route.findIndex((r) => r.to === ab.latRev) + 1;
+        ab.awyCount = 0;
         return go(f, 'AIRWAYS');
       }
       if (ab.latRevKind !== 'dest' && side === 'R' && n === 3) {
         // NEXT WPT: insert a fix after the revised waypoint, as a DIRECT leg.
-        if (!findFix(s)) return fail(f, 'NOT IN DATABASE');
-        const p = editPlan(f);
-        const at = p.route.findIndex((r) => r.to === ab.latRev);
-        p.route.splice(at + 1, 0, { via: 'DIRECT', to: take(f) });
+        if (!s) return;
+        const at = plan.route.findIndex((r) => r.to === ab.latRev) + 1;
+        const fix = resolveFix(f, s, lastLegBefore(plan, at), [plan.origin, plan.dest].filter((x): x is string => !!x));
+        if (fix === 'select') return;
+        if (!fix) return fail(f, 'NOT IN DATABASE');
+        editPlan(f).route.splice(at, 0, { via: 'DIRECT', to: take(f), lat: fix.lat, lon: fix.lon });
         return go(f, 'AFPLN');
       }
       return fail(f, 'NOT ALLOWED');
     }
-    case 'DEPARTURE': {
-      const ap = plan.origin ? findAirport(plan.origin) : undefined;
-      if (!ap) return;
-      if (n === 6) {
-        if (side === 'L') {
-          if (f.mod) f.mod = null;
-          return go(f, 'AFPLN');
-        }
-        if (f.mod) return insertTmpy(f, ctx);
-        return;
-      }
-      if (side !== 'L' || n < 2) return;
-      const i = n - 2 + ab.scroll;
-      if (ab.depTab === 'RWY') {
-        const rw = ap.runways[i];
-        if (!rw) return;
-        selectRunway(editPlan(f), ap, rw.id);
-        ab.depTab = 'SID';
-        ab.scroll = 0;
-        return;
-      }
-      if (ab.depTab === 'SID') {
-        const list = SIDS[ap.ident] ?? [];
-        if (i === list.length) {
-          editPlan(f).sid = null; // NO SID
-          ab.depTab = 'TRANS';
-          return;
-        }
-        const sid = list[i];
-        if (!sid) return;
-        editPlan(f).sid = sid.name;
-        ab.depTab = 'TRANS';
-        return;
-      }
-      return; // TRANS: only "NO TRANS"
-    }
+    case 'DEPARTURE':
     case 'ARRIVALA': {
-      const ap = plan.dest ? findAirport(plan.dest) : undefined;
-      if (!ap) return;
-      const apps = APPROACHES[ap.ident] ?? [];
       if (n === 6) {
         if (side === 'L') {
           if (f.mod) f.mod = null;
@@ -329,25 +353,19 @@ function lsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
         if (f.mod) return insertTmpy(f, ctx);
         return;
       }
-      if (side !== 'L' || n < 2) return;
-      const i = n - 2;
-      if (ab.arrTab === 'APPR') {
-        const a = apps[i];
-        if (!a) return;
-        selectApproach(editPlan(f), a);
-        ab.arrSelApproach = a.name;
-        ab.arrTab = 'VIA';
-        return;
-      }
-      if (ab.arrTab === 'VIA') {
-        const a = apps.find((x) => x.name === (ab.arrSelApproach ?? plan.approach));
-        const tr = a?.transitions[i];
-        if (!a || !tr) return;
-        selectTransition(editPlan(f), a, tr.name);
-        ab.arrTab = 'STAR';
-        return;
-      }
-      return; // STAR: only "NO STAR"
+      if (n < 2) return;
+      const dep = f.page === 'DEPARTURE';
+      const tabs: readonly string[] = dep ? DEP_TABS : ARR_TABS;
+      const tab = dep ? ab.depTab : ab.arrTab;
+      const item = abProcList(plan, f.page, tab)[n - 2 + ab.scroll];
+      if (!item) return;
+      item.pick(editPlan(f));
+      // Step on to the next tab.
+      const next = tabs[Math.min(tabs.length - 1, tabs.indexOf(tab) + 1)];
+      if (dep) ab.depTab = next as McduFms['depTab'];
+      else ab.arrTab = next as McduFms['arrTab'];
+      ab.scroll = 0;
+      return;
     }
     case 'AIRWAYS': {
       if (n === 6) {
@@ -358,21 +376,33 @@ function lsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
         if (f.mod) return insertTmpy(f, ctx);
         return;
       }
-      if (n !== 1) return;
-      const from = ab.latRev;
+      // Rows 1–5: VIA (an airway, or DCT) then TO, one row after the other.
+      const count = ab.awyCount ?? 0;
+      if (n !== Math.min(count + 1, 5) || !s) return;
+      const ri = (ab.awyAt ?? 0) + count;
       if (side === 'L') {
-        const aw = AIRWAYS[s];
-        if (!aw) return fail(f, 'NOT IN DATABASE');
-        if (!from || !aw.includes(from)) return fail(f, 'NOT ALLOWED');
+        if (s === 'DCT') return void (ab.awyVia = take(f));
+        if (!isAirway(s)) return fail(f, 'NOT IN DATABASE');
+        if (!airwayStartsAt(plan, ri, s)) return fail(f, 'NOT ALLOWED');
         ab.awyVia = take(f);
         return;
       }
       if (!ab.awyVia) return fail(f, 'NOT ALLOWED');
-      const aw = AIRWAYS[ab.awyVia] ?? [];
-      if (!aw.includes(s) || aw.indexOf(s) <= aw.indexOf(from ?? '')) return fail(f, 'NOT ALLOWED');
-      const p = editPlan(f);
-      const at = p.route.findIndex((r) => r.to === from);
-      p.route.splice(at + 1, 0, { via: ab.awyVia, to: take(f) });
+      let entry: Plan['route'][number];
+      if (ab.awyVia === 'DCT') {
+        const fix = resolveFix(f, s, lastLegBefore(plan, ri), [plan.origin, plan.dest].filter((x): x is string => !!x));
+        if (fix === 'select') return;
+        if (!fix) return fail(f, 'NOT IN DATABASE');
+        entry = { via: 'DIRECT', to: s, lat: fix.lat, lon: fix.lon };
+      } else {
+        if (!findFix(s)) return fail(f, 'NOT IN DATABASE');
+        if (!airwayReaches(plan, ri, ab.awyVia, s)) return fail(f, 'NOT ALLOWED');
+        entry = { via: ab.awyVia, to: s };
+      }
+      take(f);
+      editPlan(f).route.splice(ri, 0, entry);
+      ab.awyVia = null;
+      ab.awyCount = count + 1;
       return;
     }
     case 'PERFTO': {
@@ -592,22 +622,25 @@ export function pressMcdu(state: FmsState, key: CduKey, ctx: FmsContext): FmsSta
         if (f.page === 'INIT' && key === 'NEXT') return go(f, 'INITB');
         if (f.page === 'INITB') return go(f, 'INIT');
         if (f.page === 'DEPARTURE') {
-          const order = ['RWY', 'SID', 'TRANS'] as const;
-          const i = order.indexOf(ab.depTab);
-          ab.depTab = order[Math.max(0, Math.min(2, i + (key === 'NEXT' ? 1 : -1)))];
+          const i = DEP_TABS.indexOf(ab.depTab);
+          ab.depTab = DEP_TABS[Math.max(0, Math.min(DEP_TABS.length - 1, i + (key === 'NEXT' ? 1 : -1)))];
           ab.scroll = 0;
         }
         if (f.page === 'ARRIVALA') {
-          const order = ['APPR', 'VIA', 'STAR'] as const;
-          const i = order.indexOf(ab.arrTab);
-          ab.arrTab = order[Math.max(0, Math.min(2, i + (key === 'NEXT' ? 1 : -1)))];
+          const i = ARR_TABS.indexOf(ab.arrTab);
+          ab.arrTab = ARR_TABS[Math.max(0, Math.min(ARR_TABS.length - 1, i + (key === 'NEXT' ? 1 : -1)))];
+          ab.scroll = 0;
         }
         return;
       case 'UP':
       case 'DOWN': {
-        if (f.page === 'AFPLN' || f.page === 'DEPARTURE') {
-          const rows = f.page === 'AFPLN' ? abFplnRows(workingPlan(f as FmsState)).length : 8;
+        if (f.page === 'AFPLN') {
+          const rows = abFplnRows(workingPlan(f as FmsState)).length;
           ab.scroll = Math.max(0, Math.min(Math.max(0, rows - 2), ab.scroll + (key === 'UP' ? 1 : -1)));
+        }
+        if (f.page === 'DEPARTURE' || f.page === 'ARRIVALA') {
+          const n = abProcList(workingPlan(f as FmsState), f.page, f.page === 'DEPARTURE' ? ab.depTab : ab.arrTab).length;
+          ab.scroll = Math.max(0, Math.min(Math.max(0, n - LIST_ROWS), ab.scroll + (key === 'UP' ? 1 : -1)));
         }
         return;
       }
@@ -723,54 +756,25 @@ export function renderMcdu(f: FmsState, ctx: FmsContext): CduScreen {
       set(6, 'left', null, [sg('<RETURN')]);
       break;
     }
-    case 'DEPARTURE': {
-      const ap = plan.origin ? findAirport(plan.origin) : undefined;
-      title = { center: [sg('DEPARTURES '), sg('FROM ', 'w', true), sg(plan.origin ?? '', 'g'), sg(' →')] };
-      set(1, 'left', [sg(' RWY      SID     TRANS', 'w', true)], [sg(`${plan.depRwy ?? '---'}`, tmpy ? 'y' : 'g'), sg(`     ${plan.sid ?? '------'}`, tmpy ? 'y' : 'g'), sg('  ------', 'g')]);
-      if (ap) {
-        if (ab.depTab === 'RWY') {
-          set(2, 'center', [sg('AVAILABLE RUNWAYS', 'w', true)], null);
-          ap.runways.slice(ab.scroll, ab.scroll + 4).forEach((r, k) =>
-            set(k + 2, 'left', k === 0 ? null : null, [sg(`<${r.id}`, 'c'), sg(`   ${r.lengthFt}FT`, 'c', true), sg(r.ils ? `  ILS` : '', 'c', true)]),
-          );
-        } else if (ab.depTab === 'SID') {
-          set(2, 'center', [sg('SIDS   AVAILABLE   TRANS', 'w', true)], null);
-          const list = SIDS[ap.ident] ?? [];
-          list.slice(0, 3).forEach((s, k) => set(k + 2, 'left', null, [sg(`<${s.name}`, plan.sid === s.name ? 'y' : 'c')]));
-          set(list.length + 2, 'left', null, [sg('<NO SID', 'c')]);
-        } else {
-          set(2, 'center', [sg('TRANS', 'w', true)], null);
-          set(2, 'right', null, [sg('NO TRANS>', 'c')]);
-        }
-      }
-      if (tmpy) {
-        set(6, 'left', null, [sg('<ERASE', 'a')]);
-        set(6, 'right', null, [sg('INSERT*', 'a')]);
-      } else set(6, 'left', null, [sg('<RETURN')]);
-      break;
-    }
+    case 'DEPARTURE':
     case 'ARRIVALA': {
-      const ap = plan.dest ? findAirport(plan.dest) : undefined;
-      title = { center: [sg('ARRIVAL '), sg('TO ', 'w', true), sg(plan.dest ?? '', 'g'), sg(' →')] };
-      set(1, 'left', [sg(' APPR     VIA', 'w', true)], [sg(`${(plan.approach ?? '------').replace(' ', '')}`, tmpy ? 'y' : 'g'), sg(`  ${plan.appTrans === 'VECTORS' ? 'NO VIA' : plan.appTrans ?? '------'}`, tmpy ? 'y' : 'g')]);
-      set(1, 'right', [sg('STAR ', 'w', true)], [sg('------', 'g')]);
-      if (ap) {
-        const apps = APPROACHES[ap.ident] ?? [];
-        if (ab.arrTab === 'APPR') {
-          set(2, 'center', [sg('APPR AVAILABLE', 'w', true)], null);
-          apps.slice(0, 4).forEach((a, k) => {
-            const rw = ap.runways.find((r) => r.id === a.runway);
-            set(k + 2, 'left', null, [sg(`<${a.name.replace(' ', '')}`, plan.approach === a.name ? 'y' : 'c'), sg(rw?.ils ? `  ${String(rw.ils.course).padStart(3, '0')}° ${rw.ils.freq}` : '', 'c', true)]);
-          });
-        } else if (ab.arrTab === 'VIA') {
-          set(2, 'center', [sg('APPR VIAS', 'w', true)], null);
-          const a = apps.find((x) => x.name === (ab.arrSelApproach ?? plan.approach));
-          a?.transitions.slice(0, 4).forEach((t, k) => set(k + 2, 'left', null, [sg(`<${t.name === 'VECTORS' ? 'NO VIA' : t.name}`, plan.appTrans === t.name ? 'y' : 'c')]));
-        } else {
-          set(2, 'center', [sg('STARS  AVAILABLE   TRANS', 'w', true)], null);
-          set(2, 'left', null, [sg('<NO STAR', 'c')]);
-        }
+      const dep = f.page === 'DEPARTURE';
+      const c: Color = tmpy ? 'y' : 'g';
+      if (dep) {
+        title = { center: [sg('DEPARTURES '), sg('FROM ', 'w', true), sg(plan.origin ?? '', 'g'), sg(' →')] };
+        set(1, 'left', [sg(' RWY      SID     TRANS', 'w', true)], [sg(`${(plan.depRwy ?? '---').padEnd(4)}`, c), sg(`  ${(plan.sid ?? '------').padEnd(7)}`, c), sg(` ${plan.sidTrans ?? '------'}`, c)]);
+      } else {
+        title = { center: [sg('ARRIVAL '), sg('TO ', 'w', true), sg(plan.dest ?? '', 'g'), sg(' →')] };
+        set(1, 'left', [sg(' APPR     VIA', 'w', true)], [sg(`${(plan.approach ?? '------').replace(' ', '')}`, c), sg(`  ${plan.appTrans === 'VECTORS' ? 'NO VIA' : plan.appTrans ?? '------'}`, c)]);
+        set(1, 'right', [sg('STAR  TRANS', 'w', true)], [sg(`${plan.star ?? '------'} ${plan.star ? plan.starTrans ?? '' : ''}`.trim(), c)]);
       }
+      const tab = dep ? ab.depTab : ab.arrTab;
+      const heads: Record<string, string> = dep
+        ? { RWY: 'AVAILABLE RUNWAYS', SID: 'SIDS   AVAILABLE', TRANS: 'TRANS  AVAILABLE' }
+        : { APPR: 'APPR AVAILABLE', VIA: 'APPR VIAS', STAR: 'STARS  AVAILABLE', TRANS: 'STAR TRANS AVAILABLE' };
+      const list = abProcList(plan, f.page, tab);
+      set(2, 'center', [sg(heads[tab], 'w', true)], null);
+      list.slice(ab.scroll, ab.scroll + LIST_ROWS).forEach((it, k) => set(k + 2, 'left', null, [sg(`<${it.label}`, it.sel ? 'y' : 'c'), sg(it.info ? `  ${it.info}` : '', 'c', true)]));
       if (tmpy) {
         set(6, 'left', null, [sg('<ERASE', 'a')]);
         set(6, 'right', null, [sg('INSERT*', 'a')]);
@@ -778,10 +782,19 @@ export function renderMcdu(f: FmsState, ctx: FmsContext): CduScreen {
       break;
     }
     case 'AIRWAYS': {
-      title = { center: [sg('AIRWAYS '), sg('FROM ', 'w', true), sg(ab.latRev ?? '', 'g')] };
-      const added = plan.route.find((r) => r.via === ab.awyVia && r.to);
-      set(1, 'left', [sg(' VIA', 'w', true)], [sg(ab.awyVia ?? '[    ]', ab.awyVia ? (tmpy ? 'y' : 'c') : 'c')]);
-      set(1, 'right', [sg('TO ', 'w', true)], [sg(added?.to ?? '[    ]', added ? 'y' : 'c')]);
+      const at = ab.awyAt ?? 0;
+      title = { center: [sg('AIRWAYS '), sg('FROM ', 'w', true), sg(lastLegBefore(plan, at)?.ident ?? ab.latRev ?? '', 'g')] };
+      const count = ab.awyCount ?? 0;
+      const made = plan.route.slice(at, at + count).slice(-4);
+      made.forEach((r, k) => {
+        set(k + 1, 'left', k === 0 ? [sg(' VIA', 'w', true)] : null, [sg(r.via === 'DIRECT' ? 'DCT' : r.via, tmpy ? 'y' : 'g')]);
+        set(k + 1, 'right', k === 0 ? [sg('TO ', 'w', true)] : null, [sg(r.to, tmpy ? 'y' : 'g')]);
+      });
+      const row = made.length + 1;
+      if (row <= 5) {
+        set(row, 'left', row === 1 ? [sg(' VIA', 'w', true)] : null, [sg(ab.awyVia ?? '[    ]', ab.awyVia ? 'y' : 'c')]);
+        set(row, 'right', row === 1 ? [sg('TO ', 'w', true)] : null, [sg('[    ]', 'c')]);
+      }
       if (tmpy) {
         set(6, 'left', null, [sg('<ERASE', 'a')]);
         set(6, 'right', null, [sg('INSERT*', 'a')]);

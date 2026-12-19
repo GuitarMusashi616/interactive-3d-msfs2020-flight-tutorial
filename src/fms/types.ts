@@ -13,11 +13,16 @@ import type { GtcFms } from '../aircraft/tbm930/gtc';
 export interface AltConstraint {
   ft: number;
   kind: 'A' | 'B' | '@';
+  /** Top of a window ("between") constraint; `ft` is its bottom. */
+  max?: number;
 }
 
 export interface RouteEntry {
   via: string; // 'DIRECT' or an airway ident
   to: string; // '' while an airway is waiting for its exit fix
+  /** Position of `to`, when it was chosen among fixes of the same name. */
+  lat?: number;
+  lon?: number;
 }
 
 export interface Plan {
@@ -25,6 +30,11 @@ export interface Plan {
   dest: string | null;
   depRwy: string | null;
   sid: string | null;
+  /** En-route transition of the SID. */
+  sidTrans: string | null;
+  star: string | null;
+  /** En-route transition of the STAR. */
+  starTrans: string | null;
   approach: string | null;
   appTrans: string | null;
   route: RouteEntry[];
@@ -38,8 +48,12 @@ export interface Leg {
   lon: number;
   alt?: AltConstraint;
   spd?: number;
-  src: 'rwy' | 'sid' | 'rte' | 'app' | 'dest';
+  src: 'rwy' | 'sid' | 'rte' | 'star' | 'app' | 'dest';
   via: string;
+  /** "(640)"-style point of a heading / course leg. */
+  pseudo?: boolean;
+  /** A discontinuity comes before this leg. */
+  disco?: boolean;
 }
 
 /** The front ends' sections of the FMS state, by key (an aircraft has only its front end's). */
@@ -68,6 +82,21 @@ export interface FmsState extends FmsSections {
   crzAlt: number | null;
   nav1: string;
   com1: string;
+  /** Several fixes have the typed name: the SELECT WPT page, and the entry to finish with the choice. */
+  select: WptSelect | null;
+}
+
+/** An entry waiting for the pilot to pick one of several fixes of the same name. */
+export interface WptSelect {
+  ident: string;
+  cands: { lat: number; lon: number; kind: string; region?: string; freq?: number; distNm: number }[];
+  /** Where the entry was made: page, page number, scratchpad and the key that made it. */
+  page: string;
+  pageNum: number;
+  scratch: string;
+  key: string;
+  /** The chosen fix, while the entry is replayed. */
+  chosen?: { lat: number; lon: number };
 }
 
 /** What the FMS needs to know about the aircraft. */
@@ -93,7 +122,7 @@ export const CDU_KEYS = [
   'IDX', 'FPLN', 'LEGS', 'DEPARR', 'PERF', 'DIR', 'TUN', 'PREV', 'NEXT', 'EXEC', 'MSG',
   'CLR', 'DIV', 'DOT', 'SP', 'PLUSMINUS', 'MFDADV', 'MFDDATA', 'DSPLMENU', 'BRTDIM',
   // Airbus MCDU
-  'MFD_IRS', 'MFD_TAB0', 'MFD_TAB1', 'MFD_TAB2',
+  'MFD_IRS', 'MFD_TAB0', 'MFD_TAB1', 'MFD_TAB2', 'MFD_TAB3',
   'MFD_ACTIVE', 'MFD_POSITION', 'MFD_SEC', 'MFD_DATA', 'MFD_FUEL', 'MFD_DEP', 'PERFTO', 'PERFCLB', 'PERFCRZ', 'PERFDES', 'PERFAPPR',
   'INIT', 'PROG', 'DATA', 'RADNAV', 'FUELPRED', 'SECFPLN', 'ATCCOMM', 'MENU', 'AIRPORT', 'UP', 'DOWN', 'OVFY',
   // Garmin G3X Touch (King Air)

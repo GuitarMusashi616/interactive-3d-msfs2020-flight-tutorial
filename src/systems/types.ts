@@ -4,7 +4,7 @@
  * An aircraft lists the modules it has, each with its settings (`autobrake({ … })`), in tick order:
  * see buildSystems() and the aircraft's sim.ts.
  */
-import type { RouteInfo } from '../sim/navdb';
+import type { RouteInfo } from '../sim/route';
 import type { ControlAction, S } from '../sim/state';
 import type { PresetId } from '../sim/model';
 

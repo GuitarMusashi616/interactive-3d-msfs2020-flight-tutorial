@@ -7,7 +7,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { AIRPORTS, currentRoute, localEN, type Airport, type Runway } from '../sim/navdb';
+import { AIRPORTS, localEN, type Airport, type Runway } from '../sim/navdb';
+import { currentRoute } from '../sim/route';
 import { PROFILES } from '../aircraft';
 import { getSimState } from '../sim/sim';
 import { runwayM, taxiInfo, toRunway, type P } from '../sim/taxi';

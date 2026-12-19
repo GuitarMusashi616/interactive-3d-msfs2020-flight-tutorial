@@ -20,6 +20,8 @@ export interface FlightSettings {
   cruiseAlt: number;
   /** Flight ID (flight number / call sign) for the FMS; empty = the aircraft's default (profile `flightId`). */
   flightId: string;
+  /** The pilot's route string ("SUMMR2.MCKEY Q480 IGN …"); empty = the trainer builds one. */
+  route?: string;
 }
 
 export interface SoundSettings {

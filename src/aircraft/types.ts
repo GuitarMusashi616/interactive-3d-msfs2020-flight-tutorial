@@ -1,8 +1,9 @@
 import type { AircraftId } from './ids';
+import type { LessonVars } from '../fms/lessons';
 import type { AircraftModel } from '../sim/model';
 import type { FmsFrontEnd } from '../fms/types';
 import type { PerfTables } from '../fms/perf';
-import type { RouteInfo } from '../sim/navdb';
+import type { RouteInfo } from '../sim/route';
 import type { DisplaySet } from '../displays/types';
 import type { CockpitConfig } from '../scene/cockpitConfig';
 import type { ExteriorConfig } from '../scene/exteriorConfig';
@@ -134,7 +135,7 @@ export interface AircraftDefinition {
   cockpit: CockpitConfig;
   exterior: ExteriorConfig;
   /** Template variables only this aircraft's lessons use (added to the route's). */
-  lessonVars?(r: RouteInfo): Record<string, string | number>;
+  lessonVars?(r: RouteInfo): LessonVars;
   /** Airbus family settings (weights, speeds, climb) read by the family code. */
   airbus?: AirbusSpec;
 }

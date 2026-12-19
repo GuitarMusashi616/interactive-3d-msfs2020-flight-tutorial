@@ -4,7 +4,7 @@
   "phase": "Preflight",
   "order": 2,
   "summary": "Program the flight in the MCDU: INIT A, the F-PLN with departure and airway, INIT B weights and the takeoff PERF page.",
-  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A320 practice (A320neo in flight simulator); for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds documentation and the aircraft checklist as the reference.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A320 practice (A320neo in flight simulator); for training reference only. The {origin}→{dest} route ({sidText}, {routeText}) is built by the trainer from the MSFS 2020 navigation data and is not an ATC clearance (a generated example when that data is missing); weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds documentation and the aircraft checklist as the reference.",
   "steps": [
     {
       "id": "init",
@@ -144,33 +144,83 @@
       "id": "rwy",
       "title": "Runway {depRwy}",
       "kind": "cdu",
-      "instruction": "Select runway {depRwy} with LSK {abRwyLskText}.",
+      "instruction": "Select runway {depRwy} in the RWY list (the line key next to it; ↑ scrolls the list).",
       "keys": [
-        "{abRwyLsk}"
+        "{rwyKeys}"
       ],
       "targets": [
-        "cdu.{abRwyLskLower}"
+        "{rwyTarget}"
       ],
       "expect": {
         "fmsWork.depRwy": "{depRwy}"
       },
-      "why": "The yellow text is the TEMPORARY flight plan: nothing is active until INSERT."
+      "why": "The yellow text is the TEMPORARY flight plan: nothing is active until INSERT. After the runway the page shows the SIDs for it."
     },
     {
       "id": "sid",
-      "title": "SID {sid}",
-      "kind": "cdu",
-      "instruction": "Select the {sid} departure with LSK 2L.",
-      "keys": [
-        "L2"
-      ],
-      "targets": [
-        "cdu.l2"
-      ],
-      "expect": {
-        "fmsWork.sid": "{sid}"
-      },
-      "why": "A SID is the published route out of the airport: it keeps you clear of terrain and other traffic. {sid} is a fictional example that ends at {sidEnd}."
+      "when": "{hasSid}",
+      "steps": [
+        {
+          "id": "sid",
+          "title": "SID {sid}",
+          "kind": "cdu",
+          "instruction": "Select {sid} in the SID list (the line key next to it; ↑ scrolls the list).",
+          "keys": [
+            "{sidKeys}"
+          ],
+          "targets": [
+            "{sidTarget}"
+          ],
+          "expect": {
+            "fmsWork.sid": "{sid}"
+          },
+          "why": "A SID is the published route out of the airport: it keeps you clear of terrain and other traffic. {sid} ends at {sidEnd}."
+        }
+      ]
+    },
+    {
+      "id": "nosid",
+      "when": "{noSid}",
+      "steps": [
+        {
+          "id": "nosid",
+          "title": "NO SID",
+          "kind": "cdu",
+          "instruction": "Select NO SID in the SID list (the line key next to it; ↑ scrolls the list).",
+          "keys": [
+            "{sidKeys}"
+          ],
+          "targets": [
+            "{sidTarget}"
+          ],
+          "expect": {
+            "fms.mcdu.depTab": "TRANS"
+          },
+          "why": "{origin} has no SID for runway {depRwy} in the database: the route starts at the runway."
+        }
+      ]
+    },
+    {
+      "id": "sidtrans",
+      "when": "{hasSidTrans}",
+      "steps": [
+        {
+          "id": "sidtrans",
+          "title": "Transition {sidTrans}",
+          "kind": "cdu",
+          "instruction": "Select {sidTrans} in the TRANS list (the line key next to it; ↑ scrolls the list).",
+          "keys": [
+            "{sidTransKeys}"
+          ],
+          "targets": [
+            "{sidTransTarget}"
+          ],
+          "expect": {
+            "fmsWork.sidTrans": "{sidTrans}"
+          },
+          "why": "The transition connects the end of the SID to the airways ({sidEnd})."
+        }
+      ]
     },
     {
       "id": "insert1",
@@ -184,96 +234,112 @@
         "cdu.r6"
       ],
       "expect": {
-        "fms.act.sid": "{sid}",
+        "fms.act.depRwy": "{depRwy}",
         "fmsMod": false
       },
       "why": "INSERT makes the temporary plan active (green). ERASE would discard it. Forgetting INSERT is a classic error."
     },
     {
-      "id": "latrev_end",
-      "title": "Lateral revision at {sidEnd}",
-      "kind": "cdu",
-      "instruction": "On F-PLN, press LSK 3L ({sidEnd}, the end of the SID).",
-      "keys": [
-        "FPLN",
-        "L3"
-      ],
-      "targets": [
-        "cdu.fpln",
-        "cdu.l3"
-      ],
-      "expect": {
-        "fms.page": "LATREV",
-        "fms.mcdu.latRev": "{sidEnd}"
-      },
-      "why": "The route continues from the last waypoint of the departure, so that is where you insert the airway."
+      "id": "rte",
+      "when": "{hasRoute}",
+      "steps": [
+        {
+          "id": "latrev_rte",
+          "title": "Lateral revision",
+          "kind": "cdu",
+          "instruction": "On F-PLN, press LSK 1L ({origin}) for its LAT REV page.",
+          "keys": [
+            "FPLN",
+            "L1"
+          ],
+          "targets": [
+            "cdu.fpln",
+            "cdu.l1"
+          ],
+          "expect": {
+            "fms.page": "LATREV",
+            "fms.mcdu.latRevKind": "origin"
+          },
+          "why": "The route to enter: {routeText}. The AIRWAYS page adds it after the departure ({sidEnd})."
+        },
+        {
+          "id": "airways",
+          "title": "AIRWAYS page",
+          "kind": "cdu",
+          "instruction": "Press LSK 5R (AIRWAYS>).",
+          "keys": [
+            "R5"
+          ],
+          "targets": [
+            "cdu.r5"
+          ],
+          "expect": {
+            "fms.page": "AIRWAYS"
+          },
+          "why": "Airways are entered as VIA (airway, or DCT for a direct leg) / TO (exit waypoint), one line after the other."
+        }
+      ]
     },
     {
-      "id": "airways",
-      "title": "AIRWAYS page",
-      "kind": "cdu",
-      "instruction": "Press LSK 5R (AIRWAYS>).",
-      "keys": [
-        "R5"
-      ],
-      "targets": [
-        "cdu.r5"
-      ],
-      "expect": {
-        "fms.page": "AIRWAYS"
-      },
-      "why": "Airways are entered as VIA (airway) / TO (exit waypoint)."
-    },
-    {
-      "id": "via",
-      "title": "Airway {airway}",
-      "kind": "cdu",
-      "instruction": "Type {airway}, then press LSK 1L (VIA).",
-      "keys": [
-        "{airway}",
-        "L1"
-      ],
-      "targets": [
-        "cdu.l1"
-      ],
-      "expect": {
-        "fms.mcdu.awyVia": "{airway}"
-      },
-      "why": "Airways are the motorways of the sky: one name enters a whole row of waypoints. {airway} is a fictional example ({awyText})."
-    },
-    {
-      "id": "to",
-      "title": "To {iaf}",
-      "kind": "cdu",
-      "instruction": "Type {iaf}, then press LSK 1R (TO).",
-      "keys": [
-        "{iaf}",
-        "R1"
-      ],
-      "targets": [
-        "cdu.r1"
-      ],
-      "expect": {
-        "fmsWork.route.0.to": "{iaf}"
-      },
-      "why": "You only give the point where you leave the airway: the computer adds every waypoint up to {iaf} by itself."
+      "id": "route",
+      "each": "route",
+      "steps": [
+        {
+          "id": "via",
+          "title": "VIA {viaAb}",
+          "kind": "cdu",
+          "instruction": "Type {viaAb}, then press LSK {row}L (VIA).",
+          "keys": [
+            "{viaKeys}"
+          ],
+          "targets": [
+            "{viaTarget}"
+          ],
+          "expect": {
+            "fms.mcdu.awyVia": "{viaAb}"
+          },
+          "why": "An airway must contain the waypoint before it; DCT is a direct leg."
+        },
+        {
+          "id": "to",
+          "title": "To {to}",
+          "kind": "cdu",
+          "instruction": "Type {to}, then press LSK {row}R (TO).{selText}",
+          "keys": [
+            "{toKeys}"
+          ],
+          "targets": [
+            "{toTarget}"
+          ],
+          "expect": {
+            "fmsWork.route.{i}.to": "{to}"
+          },
+          "why": "You only give the point where you leave the airway: the computer adds every waypoint up to {to} by itself."
+        }
+      ]
     },
     {
       "id": "insert2",
-      "title": "INSERT",
-      "kind": "cdu",
-      "instruction": "Press LSK 6R (INSERT*).",
-      "keys": [
-        "R6"
-      ],
-      "targets": [
-        "cdu.r6"
-      ],
-      "expect": {
-        "fms.act.route.0.to": "{iaf}",
-        "fmsMod": false
-      },
-      "why": "The route is now active. The arrival is loaded later, in cruise."
+      "when": "{hasRoute}",
+      "steps": [
+        {
+          "id": "insert2",
+          "title": "INSERT",
+          "kind": "cdu",
+          "instruction": "Press LSK 6R (INSERT*).",
+          "keys": [
+            "R6"
+          ],
+          "targets": [
+            "cdu.r6"
+          ],
+          "expect": {
+            "fms.act.route.{lastRouteIndex}.to": "{lastTo}",
+            "fmsMod": false
+          },
+          "why": "The route is now active. The arrival is loaded later, in cruise."
+        }
+      ]
     },
     {
       "id": "initb",

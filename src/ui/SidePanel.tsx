@@ -10,7 +10,7 @@ import { AlreadySet, AlreadySetButtons } from './AlreadySet';
 import { progressText } from './progress';
 import { PROFILES } from '../aircraft';
 import { flightIdOf, useConfig } from '../config';
-import { currentRoute } from '../sim/navdb';
+import { currentRoute } from '../sim/route';
 import { useMobile, useTouch } from '../mobile';
 
 export function SidePanel() {

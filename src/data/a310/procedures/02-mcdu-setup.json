@@ -1,7 +1,7 @@
 {
   "extends": "airbus/02-mcdu-setup",
   "summary": "Program the flight in the MCDU: INIT, the F-PLN with departure and airway, the weights on INIT page 2 and the TAKE OFF page.",
-  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A310 practice (iniBuilds A310-300 in flight simulator); for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds A310 documentation and the aircraft checklist as the reference.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A310 practice (iniBuilds A310-300 in flight simulator); for training reference only. The {origin}→{dest} route ({sidText}, {routeText}) is built by the trainer from the MSFS 2020 navigation data and is not an ATC clearance (a generated example when that data is missing); weights, V-speeds and all numbers are illustrative examples. Use the iniBuilds A310 documentation and the aircraft checklist as the reference.",
   "steps": {
     "remove": [
       "flaps",

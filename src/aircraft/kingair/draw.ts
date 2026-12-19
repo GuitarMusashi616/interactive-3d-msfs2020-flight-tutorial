@@ -3,7 +3,8 @@
  * flight plan pane) and the standby attitude display. Simplified look, driven by the trainer
  * simulation. Everything is drawn in 1280 × 800 units (layout.ts) and scaled to the canvas.
  */
-import { AIRPORTS, currentRoute, distanceNm, localEN } from '../../sim/navdb';
+import { AIRPORTS, distanceNm, localEN, navDataLabel } from '../../sim/navdb';
+import { currentRoute } from '../../sim/route';
 import { activeLeg, trackOf } from '../../sim/lnav';
 import { topOfDescent } from '../../fms/descent';
 import { COL, FONT, rad, text, box, type G } from '../../displays/lib';
@@ -610,7 +611,7 @@ function map(g: G, s: SimState) {
   button(g, zone('TOUCH_MFD_RANGE_IN'), '+');
   button(g, zone('TOUCH_MFD_RANGE_OUT'), '−');
   text(g, m.range ? '' : 'AUTO', 740, 218, COL.C, 16, 'center');
-  text(g, 'EXAMPLE NAV DATA', x1 - 10, y1 - 16, COL.Y, 14, 'right');
+  text(g, navDataLabel(), x1 - 10, y1 - 16, COL.Y, 14, 'right');
   if (leg) text(g, `${leg.direct ? 'D→ ' : ''}${leg.to.ident}  ${distanceNm(f, leg.to).toFixed(1)} NM`, x0 + 12, y1 - 18, COL.M, 20);
   g.restore();
 }

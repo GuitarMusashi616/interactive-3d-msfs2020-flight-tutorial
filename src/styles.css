@@ -947,7 +947,11 @@ button.link {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   letter-spacing: 0.05em;
 }
+.route-grid .route-string {
+  grid-column: 1 / -1;
+}
 .route-grid select,
+.route-grid input[type='text'],
 .flight-id input {
   background: var(--panel-2);
   border: 1px solid var(--line);

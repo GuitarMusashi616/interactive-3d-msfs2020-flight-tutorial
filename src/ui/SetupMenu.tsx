@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AIRCRAFT_IDS, PROFILES } from '../aircraft';
 import { cleanFlightId, DEFAULT_FLIGHT, DEFAULT_HELP, DEFAULT_SOUND, FLIGHT_ID_MAX, flightIdOf, useConfig, type FlightSettings, type HelpMode, type LessonHelp, type SoundSettings } from '../config';
-import { AIRPORTS, AIRPORT_REGIONS, bearingDeg, bestRunway, distanceNm, findAirport, maxCruiseFor } from '../sim/navdb';
+import { AIRPORTS, AIRPORT_REGIONS, bearingDeg, distanceNm, findAirport } from '../sim/navdb';
+import { chooseRunways, currentRoute, maxCruiseFor, parseRouteString } from '../sim/route';
+import { hasRealData } from '../sim/navdb';
 import { audio } from '../audio/engine';
 import { download, sizeMB, useModels } from '../localModels';
 import { useMobile } from '../mobile';
@@ -103,9 +105,10 @@ const HELP_ROWS: [keyof LessonHelp, string, string][] = [
 ];
 
 /**
- * Flight setup: aircraft, departure / arrival airports and runways, cruise level, and sound.
- * "Start" applies it: the trainer rebuilds the route (fictional SID, airway and approach between
- * the two real airports), reloads the lessons for the aircraft and puts you at the gate.
+ * Flight setup: aircraft, departure / arrival airports and runways, cruise level, an optional route
+ * string, and sound. "Start" applies it: the trainer rebuilds the route (real SID, airways, STAR and
+ * approach from the navigation database, src/sim/route.ts), reloads the lessons for the aircraft and
+ * puts you at the gate.
  */
 export function SetupMenu({ picker = false }: { picker?: boolean }) {
   const cfg = useConfig();
@@ -119,8 +122,18 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
   const dist = origin && dest ? distanceNm(origin, dest) : 0;
   const course = origin && dest ? bearingDeg(origin, dest) : 0;
   const ceiling = maxCruiseFor(dist, profile.maxCruiseAlt);
-  const autoDep = origin && dest ? bestRunway(origin, course).id : '';
-  const autoArr = origin && dest ? bestRunway(dest, course).id : '';
+  const runways = origin && dest ? chooseRunways({ route: f.route }, origin, dest) : null;
+  const autoDep = runways?.depRwy.id ?? '';
+  const autoArr = runways?.arrRwy.id ?? '';
+  // The pilot's route string, checked against the database (flown only when it is valid).
+  const real = !!origin && !!dest && hasRealData(origin.ident) && hasRealData(dest.ident);
+  const routeError = useMemo(() => {
+    if (!f.route?.trim() || !origin || !dest || !runways) return null;
+    if (!real) return 'Needs the navigation database for both airports.';
+    return parseRouteString(f.route, origin, dest, f.depRwy || runways.depRwy.id, f.arrRwy || runways.arrRwy.id).error ?? null;
+  }, [f.route, f.depRwy, f.arrRwy, origin, dest, runways, real]);
+  const cur = currentRoute();
+  const curText = cur.origin.ident === f.origin && cur.dest.ident === f.dest ? cur.text : null;
 
   const problem = useMemo(() => {
     if (!origin || !dest) return 'Pick both airports.';
@@ -290,7 +303,7 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
           <div className="route-grid">
             <label>
               <span className="muted small">From</span>
-              <select value={f.origin} onChange={(e) => set({ origin: e.target.value, depRwy: '' })}>
+              <select value={f.origin} onChange={(e) => set({ origin: e.target.value, depRwy: '', route: '' })}>
                 <AirportOptions />
               </select>
             </label>
@@ -307,7 +320,7 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
             </label>
             <label>
               <span className="muted small">To</span>
-              <select value={f.dest} onChange={(e) => set({ dest: e.target.value, arrRwy: '' })}>
+              <select value={f.dest} onChange={(e) => set({ dest: e.target.value, arrRwy: '', route: '' })}>
                 <AirportOptions />
               </select>
             </label>
@@ -352,6 +365,17 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
                 )}
               </span>
             </label>
+            <label className="route-string">
+              <span className="muted small">Route (optional: SID, airways and fixes, STAR)</span>
+              <input
+                type="text"
+                spellCheck={false}
+                value={f.route ?? ''}
+                placeholder={curText ?? 'Automatic'}
+                onChange={(e) => set({ route: e.target.value.toUpperCase() })}
+              />
+              {routeError && <span className="small warn">{routeError}: the automatic route is flown instead.</span>}
+            </label>
             <div className="route-info small">
               {dist > 0 && (
                 <>
@@ -364,8 +388,9 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
             </div>
           </div>
           <p className="muted small">
-            Airports and runways are real; the departure, airway, arrival and ILS between them are generated for
-            training (fictional, not for real-world or in-sim navigation).
+            Airports, runways, SIDs, airways, STARs and approaches come from the MSFS 2020 navigation data (simplified
+            for training: not for real-world navigation). Leave the route empty and the trainer picks one; where an
+            airport has no ILS approach in the data, a generated example ILS is used.
           </p>
         </section>
 

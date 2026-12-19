@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 50 140 140">
+ <defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#164975"/><stop offset="1" stop-color="#96d9f5"/></linearGradient>
+ <linearGradient id="body" x2="0" y2="1"><stop stop-color="#edfaff"/><stop offset=".32" stop-color="#fff"/><stop offset=".65" stop-color="#d6e1ed"/><stop offset="1" stop-color="#728ca9"/></linearGradient>
+ <linearGradient id="wing" x2=".3" y2="1"><stop stop-color="#f9ffff"/><stop offset="1" stop-color="#69819c"/></linearGradient>
+ </defs>
+ <path fill="url(#sky)" d="M0 -200H600V440H0Z"/>
+ <circle cx="470" cy="-30" r="120" fill="#fff" opacity=".09"/>
+ <path fill="#fff" opacity=".18" d="M0 205Q30 170 92 189Q118 151 202 199L289 222H0ZM340 228Q384 203 425 209Q510 146 552 187Q581 168 600 173V260H0V242Z"/>
+ <g transform="rotate(5 300 130)">
+  <path fill="url(#wing)" d="M214 132L366 80L384 79L318 129Z"/>
+  <path fill="#2b3446" d="M426 106L468 34H490L496 108Z"/>
+  <path fill="#c9a227" d="M450 72L480 38L486 38L456 74Z"/>
+  <path fill="url(#body)" d="M54 136Q56 124 82 118L146 108Q178 98 226 98H410L512 104Q524 108 512 113L420 138Q392 150 360 150H144Q60 152 54 136Z"/>
+  <path fill="#2b3446" d="M60 140Q160 144 300 140Q420 136 512 110L514 113Q420 140 360 150Q300 153 144 151Q66 152 60 140Z"/>
+  <path fill="#c9a227" d="M64 134Q170 136 300 132Q420 128 510 106L511 109Q420 133 300 137Q170 140 62 137Z"/>
+  <path fill="#152e47" d="M150 108L176 97H198L198 109ZM204 109V97H222L224 108Z"/>
+  <path fill="url(#wing)" d="M466 112L552 126L566 124L508 108Z"/>
+  <path fill="url(#wing)" d="M196 146L302 142L424 206L402 212L270 172Z"/>
+  <path fill="#2b3446" d="M58 124Q46 128 44 132Q46 136 58 138Z"/>
+  <path fill="#1d1f24" d="M46 126Q34 130 32 132Q34 134 46 138Z"/>
+  <ellipse cx="50" cy="132" rx="5" ry="58" fill="#dfe9f2" opacity=".28"/>
+  <path fill="#9aa7b4" d="M48 78L52 78L51 126H49ZM49 138H51L52 188L48 188Z"/><rect x="236" y="108" width="16" height="11" rx="4" fill="#1d3c59"/><rect x="262" y="108" width="16" height="11" rx="4" fill="#1d3c59"/><rect x="288" y="108" width="16" height="11" rx="4" fill="#1d3c59"/><rect x="314" y="108" width="16" height="11" rx="4" fill="#1d3c59"/>
+</g></svg>

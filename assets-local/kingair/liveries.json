@@ -1,0 +1,105 @@
+[
+ {
+  "id": "-aircraft-kingair350-livery-01-asobo-kingair350-livery-01-01",
+  "name": "Beechcraft King Air 350I 01 Livery",
+  "by": "Asobo Studio",
+  "package": "asobo-aircraft-kingair350-livery-01",
+  "textures": {
+   "kingair350i_airframe_decals_albd": "kingair350i_airframe_decals_albd-28178275",
+   "kingair350i_airframe_wings_albd": "kingair350i_airframe_wings_albd-26441c2f"
+  }
+ },
+ {
+  "id": "350-livery-aviators-asobo-kingair350-liveryaviators-aviators",
+  "name": "Beechcraft King Air 350I Aviators Club Livery",
+  "by": "Asobo Studio",
+  "atcId": "AS-XGSK",
+  "package": "asobo-aircraft-kingair350-livery-aviators",
+  "textures": {
+   "kingair350i_airframe_engines_albd": "kingair350i_airframe_engines_albd-eb7cb22f",
+   "kingair350i_airframe_fuselage_albd": "kingair350i_airframe_fuselage_albd-73c3df50",
+   "kingair350i_airframe_prop_static_albd": "kingair350i_airframe_prop_static_albd-f0d79c95",
+   "kingair350i_airframe_tail_albd": "kingair350i_airframe_tail_albd-7fb08b3a",
+   "kingair350i_airframe_wings_albd": "kingair350i_airframe_wings_albd-b1ed4bd9"
+  }
+ },
+ {
+  "id": "ir350-livery-emerald-asobo-kingair350-livery-emerald-emerald",
+  "name": "Beechcraft King Air 350I Emerald Livery",
+  "by": "Asobo Studio",
+  "package": "asobo-aircraft-kingair350-livery-emerald",
+  "textures": {
+   "kingair350i_airframe_engines_albd": "kingair350i_airframe_engines_albd-eb7cb22f",
+   "kingair350i_airframe_fuselage_albd": "kingair350i_airframe_fuselage_albd-73c3df50",
+   "kingair350i_airframe_prop_static_albd": "kingair350i_airframe_prop_static_albd-f0d79c95",
+   "kingair350i_airframe_tail_albd": "kingair350i_airframe_tail_albd-7fb08b3a",
+   "kingair350i_airframe_wings_albd": "kingair350i_airframe_wings_albd-b1ed4bd9"
+  }
+ },
+ {
+  "id": "ngair350-livery-global-asobo-kingair350-livery-global-global",
+  "name": "Beechcraft King Air 350I Global Livery",
+  "by": "Asobo Studio",
+  "package": "asobo-aircraft-kingair350-livery-global",
+  "textures": {
+   "kingair350i_airframe_engines_albd": "kingair350i_airframe_engines_albd-eb7cb22f",
+   "kingair350i_airframe_fuselage_albd": "kingair350i_airframe_fuselage_albd-73c3df50",
+   "kingair350i_airframe_prop_static_albd": "kingair350i_airframe_prop_static_albd-f0d79c95",
+   "kingair350i_airframe_tail_albd": "kingair350i_airframe_tail_albd-7fb08b3a",
+   "kingair350i_airframe_wings_albd": "kingair350i_airframe_wings_albd-b1ed4bd9"
+  }
+ },
+ {
+  "id": "ir350-livery-kenmore-asobo-kingair350-livery-kenmore-kenmore",
+  "name": "Beechcraft King Air 350I Kenmore Livery",
+  "by": "Asobo Studio",
+  "package": "asobo-aircraft-kingair350-livery-kenmore",
+  "textures": {
+   "kingair350i_airframe_engines_albd": "kingair350i_airframe_engines_albd-eb7cb22f",
+   "kingair350i_airframe_fuselage_albd": "kingair350i_airframe_fuselage_albd-73c3df50",
+   "kingair350i_airframe_prop_static_albd": "kingair350i_airframe_prop_static_albd-f0d79c95",
+   "kingair350i_airframe_tail_albd": "kingair350i_airframe_tail_albd-7fb08b3a",
+   "kingair350i_airframe_wings_albd": "kingair350i_airframe_wings_albd-b1ed4bd9"
+  }
+ },
+ {
+  "id": "-kingair350-livery-orbit-asobo-kingair350-livery-orbit-orbit",
+  "name": "Beechcraft King Air 350I Orbit Livery",
+  "by": "Asobo Studio",
+  "package": "asobo-aircraft-kingair350-livery-orbit",
+  "textures": {
+   "kingair350i_airframe_engines_albd": "kingair350i_airframe_engines_albd-eb7cb22f",
+   "kingair350i_airframe_fuselage_albd": "kingair350i_airframe_fuselage_albd-73c3df50",
+   "kingair350i_airframe_prop_static_albd": "kingair350i_airframe_prop_static_albd-f0d79c95",
+   "kingair350i_airframe_tail_albd": "kingair350i_airframe_tail_albd-7fb08b3a",
+   "kingair350i_airframe_wings_albd": "kingair350i_airframe_wings_albd-b1ed4bd9"
+  }
+ },
+ {
+  "id": "50-livery-pacifica-asobo-kingair350-livery-pacifica-pacifica",
+  "name": "Beechcraft King Air 350I Pacifica Livery",
+  "by": "Asobo Studio",
+  "package": "asobo-aircraft-kingair350-livery-pacifica",
+  "textures": {
+   "kingair350i_airframe_engines_albd": "kingair350i_airframe_engines_albd-eb7cb22f",
+   "kingair350i_airframe_fuselage_albd": "kingair350i_airframe_fuselage_albd-73c3df50",
+   "kingair350i_airframe_prop_static_albd": "kingair350i_airframe_prop_static_albd-f0d79c95",
+   "kingair350i_airframe_tail_albd": "kingair350i_airframe_tail_albd-7fb08b3a",
+   "kingair350i_airframe_wings_albd": "kingair350i_airframe_wings_albd-b1ed4bd9"
+  }
+ },
+ {
+  "id": "xbox-aviators-asobo-kingair350-livery-xbox-aviators-aviators",
+  "name": "Beechcraft King Air 350I Xbox Aviators Club Livery",
+  "by": "Asobo Studio",
+  "atcId": "AS-XGSK",
+  "package": "asobo-aircraft-kingair350-livery-xbox-aviators",
+  "textures": {
+   "kingair350i_airframe_engines_albd": "kingair350i_airframe_engines_albd-eb7cb22f",
+   "kingair350i_airframe_fuselage_albd": "kingair350i_airframe_fuselage_albd-73c3df50",
+   "kingair350i_airframe_prop_static_albd": "kingair350i_airframe_prop_static_albd-f0d79c95",
+   "kingair350i_airframe_tail_albd": "kingair350i_airframe_tail_albd-7fb08b3a",
+   "kingair350i_airframe_wings_albd": "kingair350i_airframe_wings_albd-b1ed4bd9"
+  }
+ }
+]

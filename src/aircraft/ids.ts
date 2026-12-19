@@ -1,0 +1,6 @@
+/**
+ * The trainable aircraft. This list drives the app, the asset server (vite.config.ts) and the tests:
+ * adding an id here (and its folder in src/aircraft/) is how a plane is added.
+ */
+export const AIRCRAFT_IDS = ['cj4', 'a320', 'a380'] as const;
+export type AircraftId = (typeof AIRCRAFT_IDS)[number];

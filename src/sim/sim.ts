@@ -6,7 +6,8 @@
  */
 import { create } from 'zustand';
 import { produce } from 'immer';
-import { currentAircraft, getFlight, isAirbus, type AircraftId } from '../config';
+import { currentAircraft, getFlight, type AircraftId } from '../config';
+import { profileOf } from '../aircraft';
 import { distanceNm, findFix, movePoint, setRoute, type RouteInfo } from './navdb';
 import { CDU_KEYS, planLegs, workingPlan, type CduKey, type FmsContext, type FmsState } from './fms';
 import { pressAny } from './cdu';
@@ -140,7 +141,7 @@ export const useSim = create<SimStore>((set, get) => ({
     // DIRECT TO: the Airbus goes there by itself; in the CJ4 it is up to the NAV mode.
     const to = fms.direct.ident;
     if (s.fgc.lat === 'NAV') return `Direct to ${to}.`;
-    if (!isAirbus(s.aircraft)) return `Direct to ${to}: press NAV on the autopilot panel to fly there.`;
+    if (!profileOf(s).fms.directEngagesNav) return `Direct to ${to}: press NAV on the autopilot panel to fly there.`;
     set({ fgc: { ...s.fgc, fd: true, lat: 'NAV', latArmed: s.fgc.latArmed === 'NAV' ? null : s.fgc.latArmed } });
     return `Direct to ${to}: NAV is engaged.`;
   },
@@ -433,7 +434,7 @@ export function applyPatch(s: SimState, expect: Record<string, Expectation> | un
     }
     for (const [path, v] of Object.entries(setPatch ?? {})) setPath(root, path, value(v));
     // Keep engines consistent when a patch says "running" (or switches a running engine off).
-    const a320 = isAirbus(d.aircraft);
+    const idle = profileOf(d).engineIdle;
     const written = new Set([...Object.keys(expect ?? {}), ...Object.keys(setPatch ?? {})]);
     d.eng.forEach((e, i) => {
       if (e.running && !e.runStop && written.has(`eng.${i}.runStop`)) e.running = false;
@@ -441,12 +442,11 @@ export function applyPatch(s: SimState, expect: Record<string, Expectation> | un
         e.starting = false;
         e.runStop = true;
         e.ign = false;
-        if (a320 && e.n2 < 58) Object.assign(e, { n1: 19.5, n2: 59, itt: 420 });
-        else if (!a320 && e.n2 < 50) Object.assign(e, { n1: 24, n2: 50, itt: 480 });
+        if (e.n2 < idle.minN2) Object.assign(e, { n1: idle.n1, n2: idle.n2, itt: idle.itt });
       }
     });
     if (written.has('flight.alt')) d.flight.agl = Math.max(0, d.flight.alt - nearestAirport(d.flight.lat, d.flight.lon).elevFt);
-    if (a320) {
+    if (profileOf(d).family === 'airbus') {
       if (written.has('ab.apuMaster') && !d.ab.apuMaster) Object.assign(d.ab, { apuAvail: false, apuStarting: false, apuBleed: false, apuN: 0 });
       else if (d.ab.apuAvail) Object.assign(d.ab, { apuMaster: true, apuStarting: false, apuN: 100 });
       if (d.ab.adirs.every((m) => m > 0) && d.ab.irsAlign > 0) d.ab.irsAlign = 1;
@@ -501,7 +501,7 @@ export function applyPreset(s: SimState, id: PresetId): SimState {
       }
       case 'climb': {
         Object.assign(f, movePoint(dep, dep.hdg, 4.5));
-        airborne(r.origin.elevFt + 1500, d.aircraft === 'a380' ? 175 : d.aircraft === 'a320' ? 165 : 170, dep.hdg);
+        airborne(r.origin.elevFt + 1500, profileOf(d).presetSpeeds.climb, dep.hdg);
         Object.assign(g, { vert: 'TO', lat: 'TO', fd: true, ap: false });
         break;
       }
@@ -519,7 +519,7 @@ export function applyPreset(s: SimState, id: PresetId): SimState {
         // Level at cruise, some way before the top of descent for the IAF constraint.
         const p = descentStart(r, id === 'tod' ? 8 : 22);
         Object.assign(f, { lat: p.lat, lon: p.lon });
-        airborne(r.cruiseAlt, d.aircraft === 'a380' ? 290 : isAirbus(d.aircraft) ? 280 : 250, p.hdg);
+        airborne(r.cruiseAlt, profileOf(d).presetSpeeds.cruise, p.hdg);
         Object.assign(g, { fd: true, ap: true, lat: 'NAV', vert: 'ALT', holdAlt: r.cruiseAlt, altSel: r.cruiseAlt, latArmed: null });
         d.fms.activeLeg = Math.max(1, legIndex(standardLegs(r)[p.legIndex]?.ident ?? r.iaf));
         break;
@@ -537,7 +537,7 @@ export function applyPreset(s: SimState, id: PresetId): SimState {
       case 'final': {
         const p = movePoint(arr, (arr.hdg + 180) % 360, 3.0);
         Object.assign(f, p);
-        airborne(arr.elevFt + 50 + 3.0 * 318, d.aircraft === 'a380' ? 140 : d.aircraft === 'a320' ? 135 : 120, arr.hdg);
+        airborne(arr.elevFt + 50 + 3.0 * 318, profileOf(d).presetSpeeds.final, arr.hdg);
         f.vs = -640;
         d.gear = 'DOWN';
         d.fms.nav1 = r.ils.freq;

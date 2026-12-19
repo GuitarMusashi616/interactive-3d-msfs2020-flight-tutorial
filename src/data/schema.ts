@@ -3,9 +3,19 @@ import type { AircraftId } from '../config';
 import { applyVars, routeVars } from './vars';
 import { currentRoute } from '../sim/navdb';
 
-// Per aircraft: ./<aircraft>/controls.json and every JSON in ./<aircraft>/procedures.
-const controlModules = import.meta.glob('./*/controls.json', { eager: true, import: 'default' });
-const procedureModules = import.meta.glob('./*/procedures/*.json', { eager: true, import: 'default' });
+// Per aircraft: ./<aircraft>/controls.json and every JSON in ./<aircraft>/procedures, one chunk per
+// aircraft (./<aircraft>/index.ts), loaded by preloadData().
+const bundles = import.meta.glob<{ controls: unknown; procedures: Record<string, unknown> }>('./*/index.ts');
+const raw = new Map<AircraftId, { controls: unknown; procedures: Record<string, unknown> }>();
+
+/** Loads an aircraft's lesson data; loadData() for that aircraft works once it has resolved. */
+export async function preloadData(aircraft: AircraftId): Promise<void> {
+  if (raw.has(aircraft)) return;
+  const load = bundles[`./${aircraft}/index.ts`];
+  if (!load) throw new Error(`No lesson data for ${aircraft}`);
+  const m = await load();
+  raw.set(aircraft, { controls: m.controls, procedures: m.procedures });
+}
 
 export const ControlSchema = z.object({
   label: z.string().min(1),
@@ -110,16 +120,18 @@ export interface TrainerData {
 
 function load(aircraft: AircraftId): Omit<TrainerData, 'aircraft'> {
   const errors: string[] = [];
-  const controlsParsed = ControlsFileSchema.safeParse(controlModules[`./${aircraft}/controls.json`]);
+  const data = raw.get(aircraft);
+  if (!data) return { controls: {}, procedures: [], errors: [`${aircraft}: lesson data not loaded (preloadData)`] };
+  const controlsParsed = ControlsFileSchema.safeParse(data.controls);
   const controls: Record<string, Control> = controlsParsed.success ? controlsParsed.data.controls : {};
   if (!controlsParsed.success) errors.push(`${aircraft}/controls.json: ${controlsParsed.error.message}`);
 
   const vars = routeVars(currentRoute(), aircraft);
   const procedures: Procedure[] = [];
-  for (const [file, raw] of Object.entries(procedureModules)) {
-    if (!file.startsWith(`./${aircraft}/`)) continue;
+  for (const [name, json] of Object.entries(data.procedures)) {
+    const file = `${aircraft}/${name.slice(2)}`;
     const missing = new Set<string>();
-    const parsed = ProcedureSchema.safeParse(applyVars(raw, vars, missing));
+    const parsed = ProcedureSchema.safeParse(applyVars(json, vars, missing));
     if (missing.size) errors.push(`${file}: unknown template variable(s) ${[...missing].map((m) => `{${m}}`).join(', ')}`);
     if (!parsed.success) {
       errors.push(`${file}: ${parsed.error.message}`);
@@ -153,12 +165,10 @@ export function loadData(aircraft: AircraftId): TrainerData {
   const r = currentRoute();
   const key = `${aircraft}|${r.origin.ident}|${r.dest.ident}|${r.depRwy.id}|${r.arrRwy.id}|${r.cruiseAlt}`;
   if (key === loadedKey) return DATA;
-  loadedKey = key;
+  // Not loaded yet (preloadData): an error now, loaded properly on the next call.
+  loadedKey = raw.has(aircraft) ? key : '';
   Object.assign(DATA, { aircraft, ...load(aircraft) });
   NODE_TO_CONTROL.clear();
   for (const [id, c] of Object.entries(DATA.controls)) for (const n of c.nodes) NODE_TO_CONTROL.set(n, id);
   return DATA;
 }
-
-/** Raw (untemplated) data of every aircraft, for tests. */
-export const AIRCRAFT_DATA_FILES = { controls: controlModules, procedures: procedureModules };

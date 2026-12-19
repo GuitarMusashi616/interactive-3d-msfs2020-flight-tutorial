@@ -1,17 +1,13 @@
 import * as THREE from 'three';
 import type { AircraftId } from '../config';
+import { PROFILES } from '../aircraft';
 
 /**
  * Phones kill a tab that uses too much graphics memory, and the full A320 cockpit textures need
  * almost 2 GB once decoded. On touch devices the images are scaled down as they are decoded, a few
  * at a time: colour and lit legends stay sharper than normal / roughness maps, which nobody can
- * tell apart on a small screen.
+ * tell apart on a small screen. The sizes are per aircraft (profile `phoneTextures`).
  */
-const LIMITS: Record<AircraftId, { color: number; data: number }> = {
-  cj4: { color: 1024, data: 512 },
-  a320: { color: 512, data: 256 },
-  a380: { color: 512, data: 256 },
-};
 const PARALLEL = 4;
 const OPTIONS: ImageBitmapOptions = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
 
@@ -58,7 +54,7 @@ export function compactTextures(aircraft: AircraftId) {
   const textureLoader = {
     isImageBitmapLoader: true,
     load(url: string, onLoad: (img: unknown) => void, _progress: unknown, onError: (e: unknown) => void) {
-      const limit = /_(norm|comp)\b/i.test(url) ? LIMITS[aircraft].data : LIMITS[aircraft].color;
+      const limit = /_(norm|comp)\b/i.test(url) ? PROFILES[aircraft].phoneTextures.data : PROFILES[aircraft].phoneTextures.color;
       manager.itemStart(url);
       queue.push(async () => {
         try {

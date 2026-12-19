@@ -3,9 +3,10 @@ import { useGLTF } from '@react-three/drei';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useTrainer, yokeNeeded } from '../store';
-import { getSimState, power } from '../sim/sim';
+import { getSimState, power, useSim } from '../sim/sim';
 import { PROFILES } from '../aircraft';
-import { COCKPITS, type CockpitConfig } from './cockpitConfig';
+import type { CockpitConfig } from './cockpitConfig';
+import { COCKPITS } from '../aircraft/cockpits';
 import { indexModel, registry } from './registry';
 import { compactTextures } from './compactTextures';
 import { animatedNodes, batchStatic, PICK_LAYER, normalizeClip, setClipFraction, touch } from './staticBatch';
@@ -192,31 +193,42 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
     setModelStatus('ready', missing);
   }, [scene, gltf.parser, setModelStatus]);
 
+  // The clips and lamps follow the sim state alone: while it is the same object and nothing is still
+  // gliding or fading, there is nothing to do.
+  const idle = useMemo(() => ({ stamp: null as object | null, settled: false }), [actions, lamps]);
   useFrame((_, dt) => {
     const s = getSimState();
-    const goal = cfg.anims(s);
-    movedNodes.length = 0;
-    for (const [name, a] of actions) {
-      const cur = shown.current.get(name);
-      const g = goal[name];
-      // Levers glide to their new position instead of jumping.
-      const next =
-        cur === undefined || cfg.instant?.has(name) || Math.abs(g - cur) < 0.002 ? g : cur + (g - cur) * Math.min(1, dt * 10);
-      if (next !== cur) {
-        shown.current.set(name, next);
-        setClipFraction(a, next);
-        movedNodes.push(...clipNodes.get(name)!);
+    const stamp = useSim.getState();
+    if (stamp !== idle.stamp || !idle.settled) {
+      idle.stamp = stamp;
+      const goal = cfg.anims(s);
+      movedNodes.length = 0;
+      for (const [name, a] of actions) {
+        const cur = shown.current.get(name);
+        const g = goal[name];
+        // Levers glide to their new position instead of jumping.
+        const next =
+          cur === undefined || cfg.instant?.has(name) || Math.abs(g - cur) < 0.002 ? g : cur + (g - cur) * Math.min(1, dt * 10);
+        if (next !== cur) {
+          shown.current.set(name, next);
+          setClipFraction(a, next);
+          movedNodes.push(...clipNodes.get(name)!);
+        }
       }
-    }
-    if (movedNodes.length) {
-      mixer.update(0);
-      touch(scene, movedNodes);
-    }
-    const powered = power.lamps(s);
-    for (const l of lamps) {
-      const goal = powered && cfg.lamps[l.node](s) ? LAMP_ON : 0;
-      const cur = l.mat.emissiveIntensity;
-      if (cur !== goal) l.mat.emissiveIntensity = Math.abs(goal - cur) < 0.02 ? goal : cur + (goal - cur) * Math.min(1, dt * 18);
+      if (movedNodes.length) {
+        mixer.update(0);
+        touch(scene, movedNodes);
+      }
+      let fading = false;
+      const powered = power.lamps(s);
+      for (const l of lamps) {
+        const goal = powered && cfg.lamps[l.node](s) ? LAMP_ON : 0;
+        const cur = l.mat.emissiveIntensity;
+        if (cur === goal) continue;
+        l.mat.emissiveIntensity = Math.abs(goal - cur) < 0.02 ? goal : cur + (goal - cur) * Math.min(1, dt * 18);
+        fading ||= l.mat.emissiveIntensity !== goal;
+      }
+      idle.settled = !movedNodes.length && !fading;
     }
     if (!PROFILES[aircraft].hideableYokes) return;
     const y1 = registry.byName.get('HANDLING_Yoke_Hider_1');

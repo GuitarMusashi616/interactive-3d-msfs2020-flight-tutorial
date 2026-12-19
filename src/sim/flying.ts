@@ -8,7 +8,7 @@ import { angleDiff, approach, clamp, type ControlAction, type S, type SimState }
 import { nearestAirport } from './geo';
 import { onPavement, runwayInUse, runwayM, toRunway } from './taxi';
 import type { AircraftModel } from './model';
-import { isAirbus } from '../config';
+import { profileOf } from '../aircraft';
 
 export const STICK_STEP = 10;
 export const STICK_MAX = 30;
@@ -167,9 +167,10 @@ export function nextDetent(v: number, dir: number, min: number, max: number): nu
   return clamp(dir > 0 ? Math.floor(v + 1.001) : Math.ceil(v - 1.001), min, max);
 }
 function thrust(s: S, put: (v: number) => number) {
-  const a320 = isAirbus(s.aircraft);
-  const min = a320 ? (s.flight.onGround ? 0 : 1) : 0;
-  const max = a320 ? 4 : 3;
+  // Reverse (below idle) only on the ground.
+  const p = profileOf(s);
+  const min = s.flight.onGround ? 0 : p.idleDetent;
+  const max = p.detents.length - 1;
   const v = clamp(Math.round(put(Math.max(s.throttle[0], s.throttle[1])) * 20) / 20, min, max);
   s.throttle = [v, v];
 }

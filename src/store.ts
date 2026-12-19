@@ -10,9 +10,9 @@ import { onDepartureRunway } from './sim/flying';
 import { nearestAirport } from './sim/geo';
 import { currentRoute } from './sim/navdb';
 
-// The route database and the lesson data for the configured aircraft / route.
+// The route database for the configured route. The lesson data comes with initTrainer() (App), once
+// preloadData() has loaded the aircraft's chunk.
 syncRoute();
-loadData(currentAircraft());
 
 /** 'free': no lesson, every control works and nobody helps with the flying. */
 export type Mode = 'learn' | 'practice' | 'free';
@@ -73,8 +73,7 @@ const INTERACTIVE_RE = /(push|knob|lever|switch|button|yoke|wheel)/i;
 const YOKE_TARGETS = new Set(['yoke', 'trim_switch', 'sidestick']);
 const CDU_KEY_SET = new Set<string>(CDU_KEYS);
 const isYokeHider = (id?: string) => id === 'yoke_hider_l' || id === 'yoke_hider_r';
-const MAP_CONTROLS = new Set(['dcp.range', 'dcp.frmt', 'dcp.radar', 'dcp.terrwx', 'ccp.zoom', 'ccp.navdata', 'ccp.database', 'efis.nd_mode', 'efis.nd_range']);
-const isMapControl = (id?: string) => !!id && MAP_CONTROLS.has(id);
+const isMapControl = (id?: string) => !!id && PROFILES[currentAircraft()].mapControls.includes(id);
 const isCduKey = (id?: string) => !!id && id.startsWith('cdu.') && CDU_KEY_SET.has(id.slice(4).toUpperCase());
 
 interface TrainerState {

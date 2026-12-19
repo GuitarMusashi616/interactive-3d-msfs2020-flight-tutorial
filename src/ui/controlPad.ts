@@ -8,7 +8,7 @@ import { DATA } from '../data/schema';
 import { getSimState, modelOf, RCLICK_CONTROLS, WHEEL_CONTROLS, type SimState } from '../sim/sim';
 import { mapRange } from '../sim/cj4';
 import { useTrainer } from '../store';
-import { isAirbus } from '../config';
+import { profileOf } from '../aircraft';
 
 type Dir = 1 | -1;
 
@@ -51,7 +51,7 @@ const THROTTLE: PadSpec = {
 const ADIRS = selector(['OFF', 'NAV', 'ATT'], (s, id) => s.ab.adirs[Number(id.slice(-1)) - 1]);
 const ALT: PadSpec = { kind: 'knob', dirs: ['−', '+'], step: '100', big: '1,000', value: (s) => `${s.fgc.altSel.toLocaleString('en-US')} ft` };
 const HDG: PadSpec = { kind: 'knob', dirs: ['−', '+'], step: '1°', big: '10°', value: (s) => hdg(s.fgc.hdgBug) };
-const SPD: PadSpec = { kind: 'knob', dirs: ['−', '+'], step: '1', big: '10', value: (s) => (s.fgc.spdManaged && isAirbus(s.aircraft) ? 'managed' : `${s.fgc.spd} kt`) };
+const SPD: PadSpec = { kind: 'knob', dirs: ['−', '+'], step: '1', big: '10', value: (s) => (s.fgc.spdManaged && profileOf(s).managedSpeed ? 'managed' : `${s.fgc.spd} kt`) };
 const VS: PadSpec = { kind: 'knob', dirs: ['−', '+'], step: '100', value: (s) => fpm(s.fgc.vsTarget) };
 const BARO: PadSpec = { kind: 'knob', dirs: ['−', '+'], step: '.01', value: (s) => (s.fgc.baroStd ? 'STD' : s.fgc.baro.toFixed(2)) };
 const FCU = { push: 'Push (managed)', pull: 'Pull (selected)' };

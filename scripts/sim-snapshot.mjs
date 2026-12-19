@@ -24,7 +24,8 @@ const config = await load('/src/config.ts');
 const sim = await load('/src/sim/sim.ts');
 const flow = await load('/src/sim/flow.ts');
 const schema = await load('/src/data/schema.ts');
-const { AIRCRAFT_IDS } = await load('/src/aircraft.ts');
+for (const id of (await load('/src/aircraft/ids.ts')).AIRCRAFT_IDS) await schema.preloadData(id);
+const { AIRCRAFT_IDS } = await load('/src/aircraft/index.ts');
 
 const round = (v) => (typeof v === 'number' && Number.isFinite(v) && v !== 0 ? Number(v.toPrecision(6)) : v);
 const canon = (v) =>

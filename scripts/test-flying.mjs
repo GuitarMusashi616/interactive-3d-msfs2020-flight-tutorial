@@ -13,6 +13,7 @@ const config = await load('/src/config.ts');
 const { useSim, getSimState, syncRoute, derived, modelOf } = await load('/src/sim/sim.ts');
 const flow = await load('/src/sim/flow.ts');
 const schema = await load('/src/data/schema.ts');
+for (const id of (await load('/src/aircraft/ids.ts')).AIRCRAFT_IDS) await schema.preloadData(id);
 const taxi = await load('/src/sim/taxi.ts');
 const lnav = await load('/src/sim/lnav.ts');
 const navdb = await load('/src/sim/navdb.ts');

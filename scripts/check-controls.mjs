@@ -9,6 +9,8 @@
  * (Full schema validation runs in the app with zod; this is a quick CLI check.)
  * Route-dependent values are `{template}` variables (see src/data/vars.ts); they are accepted here.
  * Use --quiet to print only problems and the summary; --aircraft cj4|a320|a380 to check one aircraft.
+ * Also: shared code (outside the aircraft and family files below) never compares aircraft ids; it reads the
+ * aircraft's traits (src/aircraft/<id>/profile.ts) instead.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -53,7 +55,7 @@ const names = fs.existsSync(namesFile) ? new Set(fs.readFileSync(namesFile, 'utf
 if (!names) console.warn(`assets-local/${aircraft}/node-names.txt not found: run \`npm run setup-assets -- --aircraft ${aircraft}\` to check node names.`);
 let cduControls = 0;
 for (const [id, c] of Object.entries(controls)) {
-  // Click boxes the app generates over the A380 MFD (src/scene/cockpitConfig.ts) are not model nodes.
+  // Click boxes the app generates over the A380 MFD (src/aircraft/a380/cockpit.ts) are not model nodes.
   const missing = names ? c.nodes.filter((n) => !names.has(n) && !/^MFD_CPT_LSK\d_[LR]$/.test(n)) : [];
   if (missing.length) bad(`${id}: node(s) not in model: ${missing.join(', ')}`);
   else if (id.startsWith('cdu.')) cduControls++;
@@ -89,5 +91,21 @@ for (const f of fs.readdirSync(procDir).filter((f) => f.endsWith('.json')).sort(
 console.log(`${aircraft}: ${Object.keys(controls).length} controls, ${orders.size} procedures, ${total} steps.`);
 grand = { controls: grand.controls + Object.keys(controls).length, procedures: grand.procedures + orders.size, steps: grand.steps + total };
 }
+// Shared code reads traits, never aircraft ids.
+const AIRCRAFT_CODE = [
+  /^src\/aircraft\//,
+  /^src\/data\//,
+  // Family / aircraft implementations not yet moved under src/aircraft/ (see docs/architecture-plan.md).
+  /^src\/sim\/(cj4|a320|mcdu)\.ts$/,
+  /^src\/displays\/draw(A320|A380)\.ts$/,
+];
+const ID_CHECK = new RegExp(`([!=]==\\s*'(${AIRCRAFT.join('|')})'|'(${AIRCRAFT.join('|')})'\\s*[!=]==|case\\s+'(${AIRCRAFT.join('|')})'|\\bisAirbus\\()`);
+const walk = (dir) => fs.readdirSync(path.join(REPO, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${dir}/${e.name}`) : [`${dir}/${e.name}`]));
+for (const file of walk('src').filter((f) => /\.tsx?$/.test(f) && !AIRCRAFT_CODE.some((r) => r.test(f)))) {
+  fs.readFileSync(path.join(REPO, file), 'utf8').split('\n').forEach((line, i) => {
+    if (ID_CHECK.test(line)) bad(`${file}:${i + 1}: aircraft id check in shared code (use a trait from the aircraft profile): ${line.trim()}`);
+  });
+}
+
 console.log(`${AIRCRAFT.length} aircraft, ${grand.controls} controls, ${grand.procedures} procedures, ${grand.steps} steps, ${problems} problem(s).`);
 process.exit(problems ? 1 : 0);

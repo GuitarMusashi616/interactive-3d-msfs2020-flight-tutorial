@@ -3,8 +3,7 @@ import { AIRPORTS, currentRoute, distanceNm, localEN } from '../sim/navdb';
 import { activeLeg, trackOf } from '../sim/lnav';
 import { planLegs, type Color, type Seg } from '../sim/fms';
 import { renderAny } from '../sim/cdu';
-import { leverLabel } from '../aircraft';
-import { isAirbus } from '../config';
+import { leverLabel, profileOf } from '../aircraft';
 import { fmsContext, ilsGeometry, type SimState } from '../sim/sim';
 import { cj4Vspeeds as vspeeds, MAP_FORMATS, mapRange } from '../sim/cj4';
 
@@ -659,7 +658,7 @@ export function drawCdu(g: G, W: number, H: number, s: SimState) {
   g.fillStyle = '#000';
   g.fillRect(0, 0, W, H);
   const scr = renderAny(s.fms, fmsContext(s));
-  const airbus = isAirbus(s.aircraft);
+  const airbus = profileOf(s).fms.kind === 'airbus';
   const cols = 24;
   const cw = (W - 20) / cols;
   const lh = H / 14;

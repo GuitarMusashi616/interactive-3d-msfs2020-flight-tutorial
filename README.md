@@ -81,11 +81,20 @@ Other scripts:
 - `npm run build`: type check + production build. `npm run typecheck`: types only.
 - `npm run check-controls`: for each aircraft, checks that every mapped node exists in the converted model and
   that procedure targets, CDU / MCDU key sequences and state paths are valid. `-- --aircraft a320` checks
-  one aircraft; `-- --quiet` prints only problems.
+  one aircraft; `-- --quiet` prints only problems. It also fails if shared code compares aircraft ids
+  instead of reading the aircraft's traits.
 - `npm run test-procedures`: runs every procedure of every aircraft against the simulation, on several
   routes, and reports steps that can't be completed.
 - `npm run test-flying`: flies by hand: taxi out, takeoff, climb, turns, taxi in; prints the climb rates.
+- `npm run sim-snapshot`: compares the simulator state after every procedure with the reference in
+  `scripts/sim-snapshot.json` (a refactor must leave it identical; `-- --update` writes a new one after an
+  intended change) and times the simulation at 1000×.
 - `npm test`: all of the above.
+- `npm run perf`: frame rate of every aircraft in a set of scenarios, in headless Chrome on the real GPU
+  (fps, worst frames, script time, draw calls, display uploads). `-- --compare main` measures another git
+  ref side by side; `-- --aircraft a380 --scenarios taxi,approach`, `--mobile`, `--profile`, `--shots dir`.
+  Under WSL it drives the Windows Chrome; elsewhere set `CHROME`. See the header of
+  [`scripts/perf.mjs`](scripts/perf.mjs).
 - `npm run build:pages`: the hosted build, as `npm run deploy` runs it (see [Live version](#live-version-github-pages)).
 
 ## Choosing the aircraft and the flight
@@ -453,9 +462,19 @@ Vite serves `assets-local/` at `/assets-local/` in dev and preview.
 - Everything that never moves is drawn as merged meshes, one per material and area
   ([`src/scene/staticBatch.ts`](src/scene/staticBatch.ts)). The original meshes stay in the scene on a layer the
   camera doesn't draw, for clicks, outlines and framing. A node that is hidden or changed at run time must be
-  animated or listed in `dynamicNodes` in [`cockpitConfig.ts`](src/scene/cockpitConfig.ts).
+  animated or listed in `dynamicNodes` in the aircraft's `src/aircraft/<id>/cockpit.ts`. Branches holding only
+  those click-only meshes are hidden from the renderer (`userData.pickOnly`); something drawn that is added
+  inside the model later needs `drawnAgain()`.
+- When a lever or knob moves, only the nodes its clip moves get new matrices. While the sim state is unchanged
+  and nothing is gliding, the cockpit does no per-frame work.
+- Shaders are compiled and textures uploaded in the background once a model has loaded
+  ([`src/scene/warmUp.ts`](src/scene/warmUp.ts)), so the first look at a panel doesn't hitch.
 - Mouse picking uses bounding volume trees ([`src/scene/fastPick.ts`](src/scene/fastPick.ts)), built while idle.
-- The displays redraw in turns at 12 Hz, and the render resolution steps down if the frame rate stays low.
+- Displays redraw at their own rates (PFD 12 Hz … battery 2 Hz), only while seen and only when the sim changed,
+  at most two a frame; a canvas whose drawing calls are unchanged is not uploaded again
+  ([`src/displays/displays.ts`](src/displays/displays.ts)).
+- The render resolution steps down if the frame rate stays low, and back up if that didn't help.
+- `npm run perf` measures all of it (see "Other scripts" under [Rebuilding the aircraft files](#rebuilding-the-aircraft-files-optional)).
 
 ## Adding a control mapping
 
@@ -475,7 +494,8 @@ Control ids map to glTF node names in `src/data/<aircraft>/controls.json`
 Find node names with the **Control inspector**, in `assets-local/<aircraft>/node-names.txt`, or in the
 game's model XML (e.g. `model/CJ4_Cockpit.xml`: `NODE_ID` / `ANIM_NAME` parameters and
 `<Component Node="…">`). Lamps, screens, hidden nodes and lever animations are set per
-aircraft in [`src/scene/cockpitConfig.ts`](src/scene/cockpitConfig.ts). Then run `npm run check-controls`.
+aircraft in `src/aircraft/<id>/cockpit.ts` (e.g. [A320](src/aircraft/a320/cockpit.ts)). Then run
+`npm run check-controls`.
 
 ## Adding a procedure step
 
@@ -530,15 +550,21 @@ scripts/setup-assets.mjs     source → assets-local/<aircraft>/ converter
 scripts/check-controls.mjs   mapping sanity check
 scripts/test-procedures.mjs  runs every procedure against the simulation on several routes
 scripts/test-flying.mjs      taxi, takeoff, climb and turns by hand
+scripts/sim-snapshot.mjs     simulator state after every procedure vs. a reference; sim benchmark
+scripts/perf.mjs             frame-rate runner (perf-browser.mjs runs in Chrome)
 scripts/deploy.mjs           tests, builds and publishes to GitHub Pages (npm run deploy)
-src/config.ts, aircraft.ts   chosen aircraft / route / sound settings; per-aircraft profiles (detents, eye, range)
-src/data/<aircraft>/         controls.json, procedures/*.json (12 phases); schema.ts, vars.ts (route templating)
+src/config.ts                chosen aircraft / route / sound settings
+src/aircraft/                ids.ts (the aircraft list), <id>/profile.ts (facts and traits that shared code
+                             reads), <id>/displays.ts (screens, power, drawing), <id>/cockpit.ts and
+                             exterior.ts (model wiring: lamps, screens, clips); airbus/ is shared by A320 / A380
+src/data/<aircraft>/         controls.json, procedures/*.json (12 phases), one lazily loaded chunk per
+                             aircraft; schema.ts, vars.ts (route templating)
 src/sim/                     simulation (sim.ts + cj4.ts / a320.ts), FMS (fms.ts), CJ4 CDU (cdu.ts),
                              A320 MCDU (mcdu.ts), hand flying and ground handling (flying.ts), taxi layout and route (taxi.ts), nav DB + route generator (navdb.ts, routeplan.ts)
 src/displays/                canvas screens drawn onto the screen meshes (draw.ts CJ4, drawA320.ts A320)
 src/audio/                   Web Audio engine and the driver that turns sim events into sounds
 src/store.ts                 zustand trainer state (steps, modes, click checking, fast-forward)
-src/scene/                   R3F scene: cockpit + exterior models and animations (cockpitConfig.ts), sky,
+src/scene/                   R3F scene: cockpit + exterior models and animations, sky,
                              camera rig (walking), highlight, step callout, dev hook
 src/mobile.ts                touch detection, touch UI state, mouse → touch wording
 src/ui/                      setup menu, phone layout (MobileHud.tsx, controlPad.ts), side panel, pop-out CDU / MCDU, toast / instruction bar, inspector

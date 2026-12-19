@@ -8,6 +8,7 @@
  * Browsers only start audio after a user gesture, so the context is created on the first click/key.
  */
 import type { AircraftId } from '../config';
+import { PROFILES } from '../aircraft';
 import { DEFAULT_SOUND, type SoundSettings } from '../config';
 
 type Bus = 'engines' | 'cockpit' | 'alerts' | 'ui';
@@ -256,8 +257,7 @@ class AudioEngine {
     if (!ctx || ctx.state !== 'running') return;
     const t = ctx.currentTime;
     const k = 0.12; // smoothing time constant (s)
-    const airbus = f.aircraft !== 'cj4';
-    const fanHz = f.aircraft === 'a380' ? 50 : airbus ? 66 : 300; // N1 100 % ≈ fan rotation (Hz)
+    const { fanHz, fanGain, whineHz: whine, apuGain } = PROFILES[f.aircraft].audio;
     const out = f.outside ? 1.6 : 1;
     for (let i = 0; i < 2; i++) {
       const v = this.eng[i];
@@ -265,17 +265,17 @@ class AudioEngine {
       const n2 = Math.max(0, f.n2[i]) / 100;
       v.roarFilter.frequency.setTargetAtTime(140 + n1 * 1900, t, k);
       v.roar.gain.setTargetAtTime(n2 > 0.02 ? (0.03 + n1 ** 2 * 0.55) * out : 0, t, k);
-      const whineHz = 180 + n2 * (airbus ? 2600 : 3300);
+      const whineHz = 180 + n2 * whine;
       v.whine.frequency.setTargetAtTime(whineHz, t, k);
       v.whine2.frequency.setTargetAtTime(whineHz * 1.51, t, k);
       v.whineGain.gain.setTargetAtTime(n2 > 0.02 ? (0.012 + n2 ** 1.5 * 0.035) * out : 0, t, k);
       v.fan.frequency.setTargetAtTime(Math.max(5, n1 * fanHz), t, k);
-      v.fanGain.gain.setTargetAtTime(n1 > 0.15 ? n1 ** 3 * (f.aircraft === 'a380' ? 0.12 : airbus ? 0.09 : 0.03) * out : 0, t, k);
+      v.fanGain.gain.setTargetAtTime(n1 > 0.15 ? n1 ** 3 * fanGain * out : 0, t, k);
     }
     if (this.apu) {
       const a = Math.max(0, f.apuN) / 100;
       this.apu.osc.frequency.setTargetAtTime(150 + a * 1150, t, k);
-      this.apu.gain.gain.setTargetAtTime(a * (airbus ? 0.09 : 0.06) * (f.outside ? 2 : 1), t, k);
+      this.apu.gain.gain.setTargetAtTime(a * apuGain * (f.outside ? 2 : 1), t, k);
     }
     if (this.wind) {
       const ias = Math.max(0, f.ias);

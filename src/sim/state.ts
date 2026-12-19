@@ -6,7 +6,6 @@
 import type { Draft } from 'immer';
 import type { AircraftId } from '../config';
 import { initialFms, type FmsState } from './fms';
-import { isAirbus } from '../config';
 import { PROFILES } from '../aircraft';
 
 export type BattPos = 'OFF' | 'ON' | 'EMER';
@@ -214,10 +213,10 @@ export function baseState(aircraft: AircraftId, fms: FmsState = initialFms(aircr
   return {
     aircraft,
     elec: { battery: 'OFF', avionics: false },
-    ab: initialAb(aircraft === 'a380' ? 4 : 2),
+    ab: initialAb(PROFILES[aircraft].engines),
     lights: { beacon: false, nav: false, taxi: false, logo: false, strobe: false, landing: false, seatbelt: false, wing: false },
     eng: Array.from({ length: PROFILES[aircraft].engines }, engine),
-    throttle: isAirbus(aircraft) ? [1, 1] : [0, 0],
+    throttle: [PROFILES[aircraft].idleDetent, PROFILES[aircraft].idleDetent],
     flaps: 0,
     gear: 'DOWN',
     parkBrake: true,
@@ -230,7 +229,7 @@ export function baseState(aircraft: AircraftId, fms: FmsState = initialFms(aircr
       yd: false,
       hdgBug: 0,
       // The A320 FCU powers up at 100 ft; the CJ4 preselector starts at 0.
-      altSel: isAirbus(aircraft) ? 100 : 0,
+      altSel: PROFILES[aircraft].altSelInit,
       spd: 200,
       vsTarget: 0,
       crs1: 0,
@@ -246,7 +245,7 @@ export function baseState(aircraft: AircraftId, fms: FmsState = initialFms(aircr
       bank: false,
       navSource: 'FMS',
       athr: 'OFF',
-      spdManaged: isAirbus(aircraft),
+      spdManaged: PROFILES[aircraft].managedSpeed,
       vertManaged: false,
       ls: false,
       locCapAt: -1,

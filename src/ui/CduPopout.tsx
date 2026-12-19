@@ -6,7 +6,7 @@ import { PROFILES } from '../aircraft';
 import { drawCdu } from '../displays/draw';
 import { currentStep } from '../store';
 import { entryHint } from '../sim/flow';
-import { isAirbus, useConfig } from '../config';
+import { useConfig } from '../config';
 import { useNextCduKey } from './useNextCduKey';
 import { touchText, useMobile } from '../mobile';
 
@@ -129,7 +129,7 @@ export function CduPopout() {
         g.fillStyle = '#556';
         g.font = '20px sans-serif';
         g.textAlign = 'center';
-        g.fillText(isAirbus(s.aircraft) ? `${profile.cduName} unpowered (no AC power)` : 'CDU unpowered (AVIONICS off)', c.width / 2, c.height / 2);
+        g.fillText(profile.family === 'airbus' ? `${profile.cduName} unpowered (no AC power)` : 'CDU unpowered (AVIONICS off)', c.width / 2, c.height / 2);
       } else drawCdu(g, c.width, c.height, s);
     };
     draw();
@@ -139,7 +139,7 @@ export function CduPopout() {
   }, [open, aircraft]);
 
   if (!open) return null;
-  const mcdu = isAirbus(aircraft);
+  const mcdu = PROFILES[aircraft].fms.kind === 'airbus';
   const k = (key: CduKey, label: string, cls = '', style?: CSSProperties) => (
     <button key={key} className={`cdu-key ${cls} ${key === nextKey ? 'next' : ''}`} style={style} title={key} onMouseDown={(e) => e.preventDefault()} onClick={() => cduKey(key)}>
       {label}

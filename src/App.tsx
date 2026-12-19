@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { initTrainer, useTrainer } from './store';
 import { CduPopout, useCduKeyboard } from './ui/CduPopout';
-import { DATA } from './data/schema';
+import { DATA, preloadData } from './data/schema';
 import { PROFILES } from './aircraft';
 import { registry } from './scene/registry';
 import { Scene } from './scene/Scene';
@@ -43,8 +43,20 @@ export function App() {
     document.querySelector('link[rel="icon"]')?.setAttribute('href', `${import.meta.env.BASE_URL}${p ? `${aircraft}-icon` : 'icon'}.svg`);
   }, [aircraft, firstRun]);
 
-  // A new flight setup (menu "Start"): reload the procedures, route and simulator.
-  useEffect(() => initTrainer(), [rev]);
+  // A new flight setup (menu "Start"): load that aircraft's lessons, then reload the procedures, route
+  // and simulator. The 3D view waits for it.
+  const [dataRev, setDataRev] = useState(-1);
+  useEffect(() => {
+    let cancelled = false;
+    preloadData(aircraft).then(() => {
+      if (cancelled) return;
+      initTrainer();
+      setDataRev(rev);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [rev, aircraft]);
 
   useEffect(() => {
     if (firstRun) return;
@@ -85,7 +97,7 @@ export function App() {
       {mobile && !collapsed && <button className="m-scrim" onClick={() => useTrainer.getState().togglePanel()} aria-label="Close the lesson panel" />}
       <SidePanel />
       <main className={`stage ${pad && !mobile ? 'with-pad' : ''}`}>
-        {assets === 'ok' && loaded === aircraft && <Scene key={aircraft} aircraft={aircraft} rev={rev} />}
+        {assets === 'ok' && loaded === aircraft && dataRev === rev && <Scene key={aircraft} aircraft={aircraft} rev={rev} />}
         {mobile ? <MobileHud /> : <InstructionBar />}
         {!mobile && pad && <FlightPad />}
         <FeedbackToast />

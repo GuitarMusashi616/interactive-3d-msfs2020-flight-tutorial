@@ -344,10 +344,17 @@ export function drawAbPfd(g: G, W: number, H: number, s: SimState) {
   }
 
   // Heading tape.
-  const hy = 600;
+  const portrait = s.aircraft === 'a380';
+  const hy = portrait ? 711 : 600;
   g.save();
   g.fillStyle = C.GR;
   g.fillRect(190, hy, 390, 56);
+  if (portrait) {
+    g.strokeStyle = C.W;
+    g.lineWidth = 2;
+    g.strokeRect(190, hy, 390, 56);
+    if (aligned) text(g, pad3(s.fgc.hdgBug), 578, hy - 13, C.C, 19, 'right');
+  }
   g.beginPath();
   g.rect(190, hy, 390, 56);
   g.clip();
@@ -371,7 +378,10 @@ export function drawAbPfd(g: G, W: number, H: number, s: SimState) {
   line(g, [[ax, hy - 12], [ax, hy + 20]], C.Y, 4);
   if (!aligned) text(g, 'HDG', ax, hy + 28, C.R, 30, 'center');
   if (s.fgc.ap && s.fgc.apDiscAt > s.t - 0.1) void 0;
-  if (f.onGround && s.parkBrake) text(g, 'PARK BRK', 40, 740, C.A, 18);
+  if (portrait && aligned) {
+    line(g, [[ax, hy + 10], [ax + 9, hy + 20], [ax, hy + 30], [ax - 9, hy + 20], [ax, hy + 10]], C.G, 3);
+  }
+  if (!portrait && f.onGround && s.parkBrake) text(g, 'PARK BRK', 40, 740, C.A, 18);
 }
 
 // ───────────────────────────── ND ─────────────────────────────

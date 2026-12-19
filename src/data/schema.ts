@@ -73,6 +73,7 @@ export const StepSchema = z
     set: z.record(z.string(), z.unknown()).optional(),
     /** CDU steps: the exact key sequence. Words that are not key names are typed letter by letter. */
     keys: z.array(z.string()).optional(),
+    keyHint: z.string().optional(),
     /** Controls to frame with the camera (defaults to targets). */
     frame: z.array(z.string()).optional(),
     /** 'outside': seen from the seat, with the `frame` display at the bottom and the runway above it. */
@@ -144,7 +145,7 @@ function load(aircraft: AircraftId): Omit<TrainerData, 'aircraft'> {
       for (const t of [...step.targets, ...(step.frame ?? [])])
         if (!controls[t]) errors.push(`${file}: step "${step.id}" targets unknown control "${t}"`);
       for (const k of step.keys ?? [])
-        if (!/^[A-Z0-9./ -]+$/.test(k)) errors.push(`${file}: step "${step.id}" has an invalid key token "${k}"`);
+        if (!/^[A-Z0-9_./ -]+$/.test(k)) errors.push(`${file}: step "${step.id}" has an invalid key token "${k}"`);
     }
     procedures.push(parsed.data);
   }

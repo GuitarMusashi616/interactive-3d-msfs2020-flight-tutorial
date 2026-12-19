@@ -38,7 +38,7 @@ const CDU_KEYS = new Set([
   'CLR', 'DIV', 'DOT', 'SP', 'PLUSMINUS', 'MFDADV', 'MFDDATA', 'DSPLMENU', 'BRTDIM',
   'INIT', 'PROG', 'DATA', 'RADNAV', 'FUELPRED', 'SECFPLN', 'ATCCOMM', 'MENU', 'AIRPORT', 'UP', 'DOWN', 'OVFY',
   'PROC',
-  'ENT', 'BACK', 'HOME', 'PFDHOME',
+  'MFD_DEP', 'MFD_FUEL', 'PERFAPPR', 'ENT', 'BACK', 'HOME', 'PFDHOME',
 ]);
 const SECTIONS = new Set([
   'sys', 'lights', 'eng', 'levers', 'flaps', 'gear', 'parkBrake', 'speedbrake', 'pitot', 'trim', 'fgc', 'flight', 'fms', 'yokeHidden',

@@ -167,7 +167,7 @@ export function SidePanel() {
               </button>
             </div>
             <p className="instruction">{step.instruction}</p>
-            {step.kind === 'cdu' && step.keys && (showTarget || s.mode === 'learn') && <div className="keys">{entryHint(step.keys)}</div>}
+            {step.kind === 'cdu' && step.keys && (showTarget || s.mode === 'learn') && <div className="keys">{step.keyHint ?? entryHint(step.keys)}</div>}
             {step.kind === 'click' && step.match === 'all' && step.targets.length > 1 && (
               <div className="chips">
                 {step.targets.map((t) => (

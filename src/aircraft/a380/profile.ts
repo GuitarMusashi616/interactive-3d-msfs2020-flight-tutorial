@@ -8,6 +8,7 @@ export const A380_PROFILE: AircraftProfile = {
   short: 'A380',
   subtitle: 'FlyByWire A380X · double-deck airliner',
   assets: 'a380',
+  fieldEntry: true,
   cduName: 'MFD',
   // The FMS is on the MFD, which opens on aircraft status.
   fms: { kind: 'airbus', startPage: 'DATA', directEngagesNav: true, unpowered: 'no AC power' },

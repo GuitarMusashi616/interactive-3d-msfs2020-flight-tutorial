@@ -2,10 +2,11 @@ import { fmsContext, type SimState } from '../../sim/sim';
 import { mcduOf, renderMcdu } from '../airbus/mcdu';
 import { abSys } from '../airbus/sys';
 import { abWeights } from '../airbus/spec';
+import { findAirport } from '../../sim/navdb';
 import { workingPlan } from '../../fms/plan';
 import type { Seg } from '../../fms/types';
 import { A380_PERF } from './sim';
-import { menus, phases, selectors } from './fms';
+import { inputLength, menus, phases, selectors } from './fms';
 
 type G = CanvasRenderingContext2D;
 const white = '#e2e1df',
@@ -103,7 +104,9 @@ function layout(s: SimState, g?: G) {
     area(x, y, w, h, key);
   }
   function field(x: number, y: number, w: number, value: string | number | null, key?: string, unit = '', empty = '□□□') {
-    rect(x, y, w, 33, ink, '#9898a5');
+    const editing = !!key && ab.mfdEdit?.key === key;
+    if (editing) value = ab.mfdEdit!.text + '▏';
+    rect(x, y, w, 33, editing ? '#083939' : ink, editing ? cyan : '#9898a5');
     text(
       value == null ? empty : String(value),
       x + w / 2 - (unit ? 12 : 0),
@@ -166,11 +169,11 @@ function layout(s: SimState, g?: G) {
     button('ACFT STATUS', 322, 116, 158, 'DATA');
     button('CPNY F-PLN REQ', 490, 116, 141);
     text('FROM', 60, 180);
-    field(119, 163, 91, f.act.origin, f.scratch.includes('/') ? 'R1' : 'MFD_FROM', '', '□□□□');
+    field(119, 163, 91, f.act.origin, 'R1', '', '□□□□');
     text('TO', 220, 180);
-    field(253, 163, 91, f.act.dest, f.scratch.includes('/') ? 'R1' : 'MFD_TO', '', '□□□□');
+    field(253, 163, 91, f.act.dest, 'R2', '', '□□□□');
     text('ALTN', 359, 180);
-    field(424, 163, 95, '----');
+    field(424, 163, 95, ab.alternate ?? '----', 'R3');
     for (let i = 0; i < 2; i++) {
       text(i ? 'ALTN RTE' : 'CPNY RTE', 24, 228 + i * 38);
       button('NONE', 142, 211 + i * 38, 173);
@@ -180,7 +183,7 @@ function layout(s: SimState, g?: G) {
     text('CRZ FL', 42, 336);
     field(133, 319, 98, f.crzAlt ? f.crzAlt / 100 : null, 'L6', 'FL');
     text('CRZ TEMP', 252, 336);
-    field(365, 319, 114, ab.crzTemp, f.scratch.includes('/') ? 'L6' : 'MFD_TEMP', '°C');
+    field(365, 319, 114, ab.crzTemp, 'R4', '°C');
     text('CI', 91, 380);
     field(133, 363, 90, ab.ci, 'L5');
     text('TROPO', 284, 380);
@@ -204,13 +207,16 @@ function layout(s: SimState, g?: G) {
     text('ZFW', 77, 188);
     field(137, 171, 139, ab.zfw?.toFixed(1) ?? null, 'R1', 'T');
     text('ZFWCG', 340, 188);
-    field(421, 171, 137, ab.zfwcg?.toFixed(1) ?? null, f.scratch.includes('/') ? 'R1' : 'MFD_CG', '%');
+    field(421, 171, 137, ab.zfwcg?.toFixed(1) ?? null, 'R3', '%');
     text('BLOCK', 53, 241);
     field(137, 224, 139, ab.block?.toFixed(1) ?? null, 'R2', 'T');
     button('FUEL PLANNING', 394, 224, 176);
     rule(279);
+    field(133, 303, 140, tons(ab.taxiFuel ?? A380_PERF.taxi ?? null), 'L1', 'T');
+    field(468, 303, 124, ab.passengers ?? '---', 'L2');
     ['TAXI', 'TRIP', 'RTE RSV', 'ALTN', 'FINAL'].forEach((label, i) => {
       text(label, 112, 320 + i * 51, white, 19, 105, 'right');
+      if (i === 0) return;
       text(
         [tons(A380_PERF.taxi ?? null), tons(w.trip), '---.-  5.0 %', '---.-  --:--', '---.-  --:--'][i],
         140,
@@ -220,6 +226,7 @@ function layout(s: SimState, g?: G) {
     });
     ['PAX NBR', 'CI', 'JTSN GW', 'TOW', 'LW'].forEach((label, i) => {
       text(label, 455, 320 + i * 51, white, 19, 115, 'right');
+      if (i === 0) return;
       text(['---', String(ab.ci ?? '---'), '---.-', tons(w.tow), tons(w.lw)][i], 483, 320 + i * 51, i >= 3 ? green : cyan);
     });
     rule(554);
@@ -227,6 +234,7 @@ function layout(s: SimState, g?: G) {
     text('MIN FUEL AT DEST', 410, 594, white, 18);
     text((plan.dest ?? '----') + '    --:--   ---.- T', 18, 637, green);
     text('---.- T', 468, 637, cyan);
+    text('ALTN   ' + (ab.alternate ?? '----'), 18, 678, green);
     button('RETURN', 9, 703, 115, 'PREV');
   } else if (page === 'IRS') {
     const ir = abSys(s).adirs;
@@ -333,7 +341,8 @@ function layout(s: SimState, g?: G) {
     }
     if (page === 'PERFTO') {
       text('RWY ' + (plan.depRwy ?? '---'), 16, 241, green);
-      text('T.O SHIFT ----', 408, 241);
+      text('T.O SHIFT', 374, 241);
+      field(499, 224, 119, ab.takeoffShift ?? '----', 'R1', 'M');
       rule(266);
       [ab.v1, ab.vr, ab.v2].forEach((speed, i) => {
         text(['V1', 'VR', 'V2'][i], 17, 299 + 46 * i);
@@ -346,20 +355,21 @@ function layout(s: SimState, g?: G) {
       area(385, 327, 231, 37, 'R4');
       text('○ DERATED', 390, 391, grey);
       rule(426);
-      text('FLAPS    THS       PACKS       ANTI ICE', 16, 453);
+      text('FLAPS   THS FOR      PACKS          ANTI ICE', 16, 453);
       field(15, 473, 74, ab.toConf, 'R3', '', '□');
-      field(104, 473, 126, ab.ths, f.scratch.includes('/') ? 'R3' : 'MFD_THS');
+      field(104, 473, 126, ab.takeoffCg?.toFixed(1) ?? null, 'R5', '%');
       button((abSys(s).air.packs.every(Boolean) ? 'ON' : abSys(s).air.packs.some(Boolean) ? 'MIX' : 'OFF') + ' ▼', 265, 473, 143);
       button('--- ▼', 446, 473, 170);
       rule(526);
+      const defaultAltitude = (findAirport(plan.origin ?? '')?.elevFt ?? 0) + 1500;
       text('THR RED', 34, 560);
-      field(151, 543, 141, '1500', undefined, 'FT');
+      field(151, 543, 141, ab.thrustReduction ?? defaultAltitude, 'L4', 'FT');
       text('ACCEL', 58, 607);
-      field(151, 590, 141, '1500', undefined, 'FT');
+      field(151, 590, 141, ab.acceleration ?? defaultAltitude, 'L5', 'FT');
       text('EO ACCEL', 345, 560);
-      field(464, 543, 139, '1500', undefined, 'FT');
+      field(464, 543, 139, ab.engineOutAccel ?? defaultAltitude, 'R2', 'FT');
       text('TRANS', 58, 653);
-      field(151, 636, 141, '18000', undefined, 'FT');
+      field(151, 636, 141, ab.transitionAlt ?? 18000, 'L6', 'FT');
       button('RETURN', 9, 702, 115, 'INIT');
       button('POS MONITOR', 212, 702, 173, 'PROG');
       button('CLB ►', 488, 702, 138, 'R6');
@@ -377,7 +387,8 @@ function layout(s: SimState, g?: G) {
           if (!value) continue;
           const key = (side === 'left' ? 'L' : 'R') + (i + 1);
           const color = colors[r.data[side]?.[0].c ?? 'w'];
-          if (/[<>*]/.test(value)) button(value, x, y + 16, width, key, false, color);
+          if (side !== 'center' && inputLength(page, key)) field(x, y + 16, width, value, key);
+          else if (/[<>*]/.test(value)) button(value, x, y + 16, width, key, false, color);
           else {
             text(value, x, y + 34, color, 23, width);
             if (side !== 'center') area(x, y - 10, width, 67, key);
@@ -388,7 +399,7 @@ function layout(s: SimState, g?: G) {
   }
   rule(748);
   button('MSG LIST', 8, 756, 114, 'MSG');
-  text(join(screen.scratch), 141, 775, f.msg ? amber : cyan, 22, 482);
+  text(f.msg ?? '', 141, 775, amber, 22, 482);
   if (ab.mfdMenu != null) {
     const menu = ab.mfdMenu;
     area(0, 105, 640, 695, menu === 4 ? 'MSG' : selectors[menu]);

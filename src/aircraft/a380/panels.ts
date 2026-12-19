@@ -116,6 +116,7 @@ export function drawPayload(g: G, W: number, H: number, s: SimState) {
     w = abWeights(s.fms, s.flight.fuelLb, A380_PERF);
   const mass = (t: number | null | undefined) => (t == null ? '---' : Math.round(t * 1000).toLocaleString('en-US') + ' KG');
   text('Load summary', 174, 426, white, 24);
+  text('Passengers  ' + (ab?.passengers ?? '---'), 300, 761, teal, 19);
   ['ZFW', 'ZFWCG', 'Block', 'Fuel on board', 'Gross weight'].forEach((label, i) => {
     text(label, 140, 488 + i * 54, white, 18);
     text(
@@ -183,19 +184,63 @@ export function drawFlightDisplay(g: G, W: number, H: number, s: SimState, nd: b
       }
     }
   } else {
-    g.fillRect(339, 1, 2, 199);
-    g.fillRect(607, 1, 2, 199);
-    g.fillText('S                  F', 169, 38);
-    g.fillText('GEAR', 473, 38);
-    g.fillText('SPLRS', 703, 38);
+    // Wing section, gear symbol and vertical stabilizer trim scale (video 00:39–00:40).
+    g.fillRect(324, 0, 2, 200);
     g.strokeStyle = white;
-    g.strokeRect(83, 82, 170, 12);
-    g.fillStyle = green;
-    g.fillRect(79 - 14 * Math.min(s.flaps, 3), 79, 9, 19);
-    g.fillRect(250 + 14 * s.flaps, 79, 9, 19);
-    g.fillText(['0', '1', '2', '3', 'FULL'][s.flaps] ?? '', 169, 144);
-    g.fillText(s.gear === 'DOWN' ? '▼   ▼   ▼' : 'UP', 473, 111);
-    g.fillText(abSys(s).spoilers.up ? 'EXT' : abSys(s).spoilers.arm ? 'ARM' : 'RET', 703, 111);
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(106, 93);
+    g.bezierCurveTo(85, 66, 207, 65, 234, 93);
+    g.closePath();
+    g.moveTo(115, 78);
+    g.lineTo(115, 93);
+    g.moveTo(209, 80);
+    g.lineTo(209, 93);
+    g.stroke();
+    g.strokeStyle = green;
+    if (s.flaps > 0) {
+      g.beginPath();
+      g.moveTo(106, 93);
+      g.lineTo(81, 93 + 5 * s.flaps);
+      g.moveTo(234, 93);
+      g.lineTo(234 + 12 * s.flaps, 93 + 8 * s.flaps);
+      g.stroke();
+      g.fillStyle = green;
+      g.fillText(['', '1', '2', '3', 'FULL'][s.flaps], 168, 46);
+    }
+    if (s.gear === 'DOWN') {
+      for (const x of [150, 168, 186]) {
+        g.beginPath();
+        g.moveTo(x - 12, 135);
+        g.lineTo(x + 12, 135);
+        g.lineTo(168 + (x - 168) * 0.32, 164);
+        g.closePath();
+        g.stroke();
+      }
+    }
+    const ab = s.fms.mcdu;
+    g.font = '20px monospace';
+    g.fillStyle = white;
+    g.fillText('T.O THS FOR', 416, 101);
+    g.fillStyle = ab?.takeoffCg == null ? amber : cyan;
+    g.fillText((ab?.takeoffCg?.toFixed(1) ?? '--.-') + '%', 541, 101);
+    g.fillStyle = '#7f9190';
+    g.fillRect(610, 2, 103, 193);
+    g.fillStyle = '#161820';
+    g.fillRect(630, 14, 36, 164);
+    g.fillRect(677, 14, 20, 164);
+    g.strokeStyle = green;
+    g.strokeRect(633, 48, 29, 77);
+    g.fillStyle = white;
+    for (let i = 0; i < 6; i++) g.fillRect(681, 20 + i * 26, 12, 15);
+    if (ab?.takeoffCg != null) {
+      g.fillStyle = amber;
+      g.fillText('►', 625, 96 - Math.max(-78, Math.min(78, (ab.takeoffCg - 35) * 4)));
+    }
+    g.strokeStyle = g.fillStyle = '#dc80d2';
+    g.strokeRect(717, 22, 80, 34);
+    g.fillText((ab?.takeoffCg?.toFixed(1) ?? '--.-') + '%', 757, 39);
+    g.fillRect(631, 34, 35, 4);
   }
   g.restore();
 }

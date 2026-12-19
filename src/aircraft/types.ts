@@ -22,6 +22,7 @@ export interface AircraftProfile {
   /** Systems family: which panels and display styles it uses (its system modules are in its sim.ts). */
   family: 'citation' | 'airbus' | 'turboprop';
   /** Name of the flight-management keyboard unit. */
+  fieldEntry?: boolean;
   cduName: 'CDU' | 'MCDU' | 'MFD' | 'GTC';
   fms: {
     /**

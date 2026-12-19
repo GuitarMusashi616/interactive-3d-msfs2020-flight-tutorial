@@ -20,10 +20,17 @@ Retain trainer data, keyboard entry and lesson sequencing. Flight-specific value
 
 ## Implementation notes
 
-The cockpit and pop-out use the same page coordinates. Type with the keyboard or KCCU, then select a field. Combined lesson entries still work. The captain's display and the pop-out operate the same FMS, with a mirrored first officer display. The yellow cursor is on the pop-out. The 3D view retains the trainer pointer and lesson highlights.
+The cockpit and pop-out use the same page coordinates. Select a field before typing on the keyboard or KCCU. Enter or selecting the next field commits the value. Escape cancels. FROM, TO, ALTN, ZFW, ZFWCG, FLAPS and THS FOR each have separate inputs. The footer shows messages only. The captain's display and the pop-out operate the same FMS, with a mirrored first officer display. The yellow cursor is on the pop-out. The 3D view retains the trainer pointer and lesson highlights.
 
 The startup page is DATA/STATUS. This changes the FMS state in the three power-up snapshots and the initial setup snapshot. Other snapshot fields are unchanged.
 
 The video also shows a UTC clock, rounded blue and dark red-brown attitude field, quarter-range arcs and lower portrait display areas at 00:53 and 16:05. The trainer now draws those elements. The lower ND plots available altitude constraints. It does not calculate a continuous predicted trajectory. The tablet provides a read-only cabin schematic and live load summary.
 
 Remaining limits include the physical KCCU trackball, independent copilot operation, airline requests, passenger boarding, database management, complete secondary plans, radio management and OIT applications. The trainer retains its existing navigation database and simplified performance, weight and engine models. The recording does not show enough detail to reproduce every subpage or radio setting.
+
+
+## Follow-up reference checks
+
+At 00:39–00:40 the heading tape meets the divider above a wing section, green gear symbol and vertical trim scale. At 08:08 and 15:54 both EFIS panels show CSTR, WPT, VORD, NDB and ARPT over VOR1, WX, TERR, TRAF and VOR2. At 15:01 the takeoff page shows numeric THS FOR, T.O SHIFT, THR RED and ACCEL entries.
+
+The lesson uses the tutorial’s example 484 passengers, 100 m shift and 35.2% takeoff balance. It retains the trainer’s route-specific speeds, fuel and 1,500 ft thrust reduction exercise. The alternate is a nearby database airport chosen solely for entry practice. Passenger count, runway shift, trim and altitude fields are illustrative and do not change the flight dynamics or guidance.

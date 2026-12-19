@@ -1,5 +1,4 @@
 /** A380 FCU / EFIS displays (the MFD's FMS view is in mfd.ts). */
-import { abSys } from '../airbus/sys';
 import type { SimState } from '../../sim/sim';
 import { fcuHdgText, latManaged } from '../airbus/draw';
 
@@ -15,7 +14,7 @@ const FCU_WINDOWS = {
   spdHdg: { u: [-0.035, 0.442], v: [0.021, 0.211] },
   altVs: { u: [0.57, 1.035], v: [0.021, 0.211] },
   // The baro windows beside each EFIS panel's baro knob (the long strips between its button rows,
-  // u 0.004–0.474, v 0.332–0.502 / 0.554–0.724, are mode/range windows, not the QNH one).
+  // u 0.004–0.474, v 0.332–0.502 / 0.554–0.724, carry two rows of EFIS labels, not the QNH one).
   baroL: { u: [0.576, 0.764], v: [0.347, 0.541] },
   baroR: { u: [0.787, 0.964], v: [0.347, 0.541] },
 } as const;
@@ -29,15 +28,22 @@ export function drawFcuA380(g: G, W: number, H: number, s: SimState, baro: strin
   for (const win of Object.values(FCU_WINDOWS)) {
     g.fillRect(win.u[0] * W, win.v[0] * H, (win.u[1] - win.u[0]) * W, (win.v[1] - win.v[0]) * H);
   }
-  const map = abSys(s).map;
+  // Each EFIS panel occupies one atlas rectangle with two rows behind the bezel.
+  const labels = [
+    ['CSTR', 'WPT', 'VORD', 'NDB', 'ARPT'],
+    ['VOR1', 'WX', 'TERR', 'TRAF', 'VOR2'],
+  ];
   for (const y of [0.332, 0.554]) {
-    g.fillRect(0.004 * W, y * H, 0.47 * W, 0.17 * H);
-    g.fillStyle = col;
-    g.font = '600 ' + Math.round(H * 0.068) + 'px monospace';
+    g.font = Math.round(H * 0.052) + 'px monospace';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.fillText(['LS', 'VOR', 'NAV', 'ARC', 'PLAN'][map.format] + '     ' + map.range + ' NM', W * 0.238, (y + 0.085) * H);
-    g.fillStyle = '#3024bf';
+    labels.forEach((row, i) => {
+      const centre = (y + (i ? 0.135 : 0.035)) * H;
+      g.fillStyle = '#3024bf';
+      g.fillRect(0.004 * W, centre - H * 0.04, 0.47 * W, H * 0.08);
+      g.fillStyle = col;
+      row.forEach((word, j) => g.fillText(word, (0.004 + (j + 0.5) * 0.094) * W, centre, 0.087 * W));
+    });
   }
   /** Text at (x, y) as fractions of a window. */
   const put = (win: keyof typeof FCU_WINDOWS, str: string, xf: number, yf: number, sizeF: number) => {

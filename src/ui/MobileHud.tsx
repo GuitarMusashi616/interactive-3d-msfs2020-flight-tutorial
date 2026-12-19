@@ -220,7 +220,7 @@ function StepCard() {
       {!compact && (
         <>
           <p className="m-instr">{touchText(step.instruction)}</p>
-          {step.kind === 'cdu' && step.keys && (shown || s.mode === 'learn') && <div className="keys">{entryHint(step.keys)}</div>}
+          {step.kind === 'cdu' && step.keys && (shown || s.mode === 'learn') && <div className="keys">{step.keyHint ?? entryHint(step.keys)}</div>}
           {progress && <div className="progress-line">{progress}</div>}
           {waits && <div className="waiting">Waiting for the aircraft…</div>}
           <AlreadySet />

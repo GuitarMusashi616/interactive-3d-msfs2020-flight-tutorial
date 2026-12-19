@@ -5,28 +5,51 @@
   "steps": {
     "change": {
       "dest": {
-        "instruction": "Click field 6L (the DEST line)."
+        "instruction": "Select DEST on the F-PLN page.",
+        "keyHint": "Select DEST on the F-PLN page."
       },
       "arrival": {
-        "instruction": "Click field 1R (ARRIVAL>)."
+        "instruction": "Select ARRIVAL.",
+        "keyHint": "Select ARRIVAL."
       },
       "appr": {
-        "instruction": "Select {appr} with field 2L."
+        "instruction": "Choose {appr} from APPR.",
+        "keyHint": "Choose {appr} from APPR.",
+        "why": "The ILS tunes automatically. Check the landing system on POSITION → NAVAIDS."
       },
       "via": {
-        "instruction": "Select the {iaf} VIA with field 3L."
+        "instruction": "Choose {iaf} from VIA.",
+        "keyHint": "Choose {iaf} from VIA."
       },
       "insert": {
-        "instruction": "Click field 6R (INSERT*)."
+        "instruction": "Review the temporary arrival and select INSERT*.",
+        "keyHint": "Review the temporary arrival and select INSERT*."
       },
       "perf": {
-        "instruction": "Press PERF, then NEXT PHASE (field 6R) twice."
+        "instruction": "Press PERF and select the APPR tab.",
+        "keyHint": "Press PERF and select the APPR tab.",
+        "keys": [
+          "PERF",
+          "PERFAPPR"
+        ]
       },
       "qnh": {
-        "instruction": "Type {qnh}, then click field 1L (QNH)."
+        "instruction": "Select QNH, type {qnh}, then press Enter.",
+        "keys": [
+          "L1",
+          "{qnh}",
+          "ENT"
+        ],
+        "keyHint": "QNH → {qnh} → ENTER"
       },
       "dh": {
-        "instruction": "Type {dh}, then click field 3R (RADIO / DH)."
+        "instruction": "Select RADIO, type {dh}, then press Enter.",
+        "keys": [
+          "R3",
+          "{dh}",
+          "ENT"
+        ],
+        "keyHint": "RADIO → {dh} → ENTER"
       }
     }
   }

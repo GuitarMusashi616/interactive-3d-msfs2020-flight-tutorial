@@ -24,14 +24,26 @@ try {
   assert.equal(s.fms.page, 'DATA');
   tap(65, 53, 'MFD_ACTIVE');
   tap(60, 95, 'INIT');
-  press(...'KJFK');
-  tap(151, 180, 'MFD_FROM');
-  press(...'KBOS');
-  tap(285, 180, 'MFD_TO');
-  assert.equal(s.fms.act.origin, 'KJFK');
-  assert.equal(s.fms.act.dest, 'KBOS');
-  press(...'TRN123');
+  const untouched = s.fms;
+  press(...'PANC', 'DIV', ...'KSEA');
+  assert.equal(s.fms, untouched);
+  tap(151, 180, 'R1');
+  press(...'PANC', 'DIV', ...'KSEA', 'ENT');
+  assert.equal(s.fms.act.origin, null);
+  assert.equal(s.fms.act.dest, null);
+  press('BACK');
+  tap(151, 180, 'R1');
+  press(...'PANX', 'CLR', 'C');
+  assert.equal(s.fms.scratch, '');
+  assert.equal(s.fms.mcdu.mfdEdit.text, 'PANC');
+  tap(285, 180, 'R2');
+  assert.equal(s.fms.act.origin, 'PANC');
+  press(...'KSEA', 'ENT');
+  assert.equal(s.fms.act.dest, 'KSEA');
+  assert.equal(s.fms.mcdu.mfdEdit, undefined);
+  assert.equal(definitionOf('a380').fms.keyboard({ key: 'Enter' }), 'ENT');
   tap(210, 134, 'L3');
+  press(...'TRN123', 'ENT');
   assert.equal(s.fms.mcdu.fltNbr, 'TRN123');
   tap(174, 580, 'MFD_DEP');
   tap(59, 292, 'L2');
@@ -43,8 +55,11 @@ try {
   assert.equal(s.fms.mod, null);
   tap(61, 710, 'INIT');
   tap(178, 655, 'NEXT');
-  press(...'361', 'DIV', ...'37');
   tap(204, 187, 'R1');
+  press(...'361', 'ENT');
+  assert.equal(s.fms.mcdu.zfwcg, null);
+  tap(488, 187, 'R3');
+  press(...'37', 'ENT');
   assert.equal(s.fms.mcdu.zfw, 361);
   assert.equal(s.fms.mcdu.zfwcg, 37);
   tap(68, 715, 'PREV');
@@ -60,9 +75,15 @@ try {
   assert.ok(anchor.visible);
   const position = new THREE.Vector3().setFromMatrixPosition(anchor.matrix);
   assert.equal(cduHit(s, position.x / 0.2 + 0.5, position.y / 0.25 + 0.5), 'L1');
-  press(...'145');
   tap(110, 297, 'L1');
+  press(...'145', 'ENT');
   assert.equal(s.fms.mcdu.v1, 145);
+  tap(165, 488, 'R5');
+  press('3', '5', 'DOT', '2', 'ENT');
+  assert.equal(s.fms.mcdu.takeoffCg, 35.2);
+  tap(537, 244, 'R1');
+  press('1', '0', '0', 'ENT');
+  assert.equal(s.fms.mcdu.takeoffShift, 100);
   tap(476, 196, 'PERFAPPR');
   assert.equal(s.fms.page, 'PERFAPPR');
   tap(216, 51, 'MFD_POSITION');
@@ -71,6 +92,28 @@ try {
   tap(57, 774, 'MSG');
   tap(57, 774, 'MSG');
   assert.equal(s.fms.mcdu.mfdMenu, undefined);
+  // Check both EFIS atlas rectangles, including horizontal spacing.
+  const words = [];
+  const ctx = {
+    fillRect() {},
+    fillText(word, x, y) {
+      words.push({ word, x, y });
+    },
+  };
+  definitionOf('a380').displays.draw('fcu', ctx, 2048, 1024, s);
+  for (const offset of [0, 10]) {
+    assert.deepEqual(
+      words.slice(offset, offset + 10).map((t) => t.word),
+      ['CSTR', 'WPT', 'VORD', 'NDB', 'ARPT', 'VOR1', 'WX', 'TERR', 'TRAF', 'VOR2'],
+    );
+    for (let j = 0; j < 5; j++) {
+      const top = words[offset + j],
+        bottom = words[offset + j + 5];
+      assert.equal(top.x, bottom.x);
+      assert.ok(bottom.y > top.y);
+      if (j) assert.ok(Math.abs(top.x - words[offset + j - 1].x - 2048 * 0.094) < 0.001);
+    }
+  }
   console.log('A380 MFD pointer and KCCU checks passed.');
 } finally {
   await server.close();

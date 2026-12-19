@@ -2,11 +2,104 @@ import { findAirport } from '../../sim/navdb';
 import { emptyPlan } from '../../fms/plan';
 import { produce } from 'immer';
 import { AIRBUS_MCDU, mcduOf, pressMcdu } from '../airbus/mcdu';
-import type { FmsFrontEnd } from '../../fms/types';
+import { charOfKey } from '../../fms/unit';
+import type { FmsState, FmsContext, FmsFrontEnd } from '../../fms/types';
 
 export const phases = ['PERFTO', 'PERFCLB', 'PERFCRZ', 'PERFDES', 'PERFAPPR'];
 export const menus = ['ACTIVE', 'POSITION', 'SEC INDEX', 'DATA'];
 export const selectors = ['MFD_ACTIVE', 'MFD_POSITION', 'MFD_SEC', 'MFD_DATA'];
+
+// Only these fields take text. The other soft keys navigate or select list items.
+const inputs: Record<string, Record<string, number>> = {
+  INIT: { L3: 8, R1: 4, R2: 4, R3: 4, R4: 3, L5: 3, L6: 5 },
+  INITB: { R1: 5, R2: 5, R3: 4, L1: 4, L2: 3 },
+  PERFTO: { L1: 3, L2: 3, L3: 3, R3: 1, R4: 2, R5: 4, R1: 4, L4: 5, L5: 5, L6: 5, R2: 5 },
+  PERFAPPR: { L1: 5, L2: 3, L3: 7, R3: 4 },
+  AIRWAYS: { L1: 8, R1: 5 },
+  LATREV: { R3: 5 },
+  RADNAV: { L3: 6 },
+  ADIR: { L1: 5 },
+};
+export const inputLength = (page: string, key: string) => inputs[page]?.[key];
+
+function commit(state: FmsState, ctx: FmsContext): FmsState {
+  const edit = state.mcdu?.mfdEdit;
+  if (!edit) return state;
+  if (state.msg === 'FIELD FULL' || state.msg === 'INVALID CHARACTER') return state;
+  const { key, text } = edit;
+  const clean = produce(state, (f) => {
+    delete mcduOf(f).mfdEdit;
+    f.msg = null;
+  });
+  if (!text) return clean;
+  const invalid = (msg = 'FORMAT ERROR') => ({ ...state, msg });
+  if (state.page === 'INIT' && ['R1', 'R2', 'R3'].includes(key)) {
+    if (!/^[A-Z]{4}$/.test(text) || !findAirport(text)) return invalid('NOT IN DATABASE');
+    return produce(clean, (f) => {
+      if (key === 'R3') {
+        mcduOf(f).alternate = text;
+        return;
+      }
+      const prop = key === 'R1' ? 'origin' : 'dest';
+      if (f.act[prop] === text) return;
+      const { origin, dest } = f.act;
+      f.act = { ...emptyPlan(), origin, dest, [prop]: text };
+      f.mod = null;
+      f.activeLeg = 0;
+      f.direct = null;
+      f.pendingDirect = null;
+      mcduOf(f).scroll = 0;
+    });
+  }
+  if (state.page === 'INIT' && key === 'R4') {
+    if (!/^-?\d{1,2}$/.test(text)) return invalid();
+    return produce(clean, (f) => {
+      mcduOf(f).crzTemp = Number(text);
+    });
+  }
+  if (state.page === 'INITB' && key === 'L2') {
+    if (!/^\d{1,3}$/.test(text) || Number(text) > 853) return invalid('ENTRY OUT OF RANGE');
+    return produce(clean, (f) => {
+      mcduOf(f).passengers = Number(text);
+    });
+  }
+  if (state.page === 'INITB' && key === 'L1') {
+    if (!/^\d{1,2}(?:\.\d)?$/.test(text)) return invalid();
+    return produce(clean, (f) => {
+      mcduOf(f).taxiFuel = Number(text);
+    });
+  }
+  if (state.page === 'PERFTO') {
+    if (key === 'R5') {
+      if (!/^\d{1,2}(?:\.\d)?$/.test(text)) return invalid();
+      return produce(clean, (f) => {
+        mcduOf(f).takeoffCg = Number(text);
+      });
+    }
+    const parameter = { R1: 'takeoffShift', L4: 'thrustReduction', L5: 'acceleration', L6: 'transitionAlt', R2: 'engineOutAccel' } as const;
+    if (Object.hasOwn(parameter, key)) {
+      if (!/^\d+$/.test(text)) return invalid();
+      return produce(clean, (f) => {
+        mcduOf(f)[parameter[key as keyof typeof parameter]] = Number(text);
+      });
+    }
+    if (key === 'R3') {
+      if (!/^[123]$/.test(text)) return invalid();
+      return produce(clean, (f) => {
+        mcduOf(f).toConf = Number(text);
+      });
+    }
+  }
+  // Reuse the Airbus validators only at commit time. No scratchpad is exposed or persisted.
+  const cg = state.page === 'INITB' && key === 'R3';
+  const result = pressMcdu({ ...clean, scratch: (cg ? '/' : '') + text }, cg ? 'R1' : key, ctx);
+  if (result.msg) return invalid(result.msg);
+  return produce(result, (f) => {
+    f.scratch = '';
+    // The family validators supply A320 defaults for combined entries.
+    if (state.page === 'INITB' && key === 'R1') mcduOf(f).zfwcg = mcduOf(state).zfwcg;
+  });
+}
 
 export const A380_FMS: FmsFrontEnd<'mcdu'> = {
   ...AIRBUS_MCDU,
@@ -25,6 +118,7 @@ export const A380_FMS: FmsFrontEnd<'mcdu'> = {
         ['MFD_FUEL', 'FUEL&LOAD'],
         ['SECFPLN', 'SEC INDEX'],
         ['MSG', 'MSG LIST'],
+        ['ENT', 'ENTER'],
       ],
       [
         ['PREV', '←'],
@@ -33,41 +127,48 @@ export const A380_FMS: FmsFrontEnd<'mcdu'> = {
         ['NEXT', '→'],
       ],
     ],
-    help: 'Type an entry, then select its field on the MFD. Backspace clears one character. F1–F6 select left fields, Shift+F1–F6 select right fields.',
+    help: 'Select a field, type its value, then press Enter or select another field. Backspace corrects the entry.',
   },
+  keyboard: (e) => (e.key === 'Enter' ? 'ENT' : AIRBUS_MCDU.keyboard(e)),
   press(state, key, ctx) {
     if (!ctx.powered) return state;
-    // The KCCU also accepts individual fields. Preserve slash entries for guided lessons.
-    if (state.page === 'INIT' && (key === 'MFD_FROM' || key === 'MFD_TO')) {
+    const edit = state.mcdu?.mfdEdit;
+    if (key === 'BACK')
       return produce(state, (f) => {
-        if (!findAirport(f.scratch)) {
-          f.msg = 'NOT IN DATABASE';
+        delete mcduOf(f).mfdEdit;
+        delete mcduOf(f).mfdMenu;
+        f.msg = null;
+      });
+    const ch = charOfKey(key);
+    if (ch !== undefined || key === 'CLR') {
+      if (!edit) return key === 'CLR' && state.msg ? { ...state, msg: null } : state;
+      return produce(state, (f) => {
+        if (key !== 'CLR' && (f.msg === 'INVALID CHARACTER' || f.msg === 'FIELD FULL')) return;
+        const rejected = f.msg === 'INVALID CHARACTER' || f.msg === 'FIELD FULL';
+        f.msg = null;
+        const active = mcduOf(f).mfdEdit!;
+        if (key === 'CLR') {
+          if (!rejected) active.text = active.text.slice(0, -1);
           return;
         }
-        const { origin, dest } = f.act;
-        f.act = { ...emptyPlan(), origin: key === 'MFD_FROM' ? f.scratch : origin, dest: key === 'MFD_TO' ? f.scratch : dest };
-        f.mod = null;
-        f.activeLeg = 0;
-        f.direct = null;
-        f.pendingDirect = null;
-        f.msg = null;
-        f.scratch = '';
-      });
-    }
-    if (key === 'MFD_TEMP' && state.page === 'INIT') {
-      return produce(state, (f) => {
-        if (!/^-?\d{1,2}$/.test(f.scratch)) {
-          f.msg = 'FORMAT ERROR';
+        if (ch === '/' && !(f.page === 'PERFAPPR' && active.key === 'L3')) {
+          f.msg = 'INVALID CHARACTER';
           return;
         }
-        mcduOf(f).crzTemp = Number(f.scratch);
-        f.msg = null;
-        f.scratch = '';
+        if (active.text.length < inputLength(f.page, active.key)) active.text += ch;
+        else f.msg = 'FIELD FULL';
       });
     }
-    if (key === 'MFD_CG' || key === 'MFD_THS') {
-      const next = pressMcdu({ ...state, scratch: '/' + state.scratch }, key === 'MFD_CG' ? 'R1' : 'R3', ctx);
-      return next.msg ? { ...next, scratch: state.scratch } : next;
+    const committed = commit(state, ctx);
+    if (committed.mcdu?.mfdEdit || key === 'ENT' || key === edit?.key) return committed;
+    state = committed;
+    if (inputLength(state.page, key)) {
+      return produce(state, (f) => {
+        const ab = mcduOf(f);
+        delete ab.mfdMenu;
+        ab.mfdEdit = { key, text: '' };
+        f.msg = null;
+      });
     }
     if (key.startsWith('MFD_TAB')) {
       return produce(state, (f) => {

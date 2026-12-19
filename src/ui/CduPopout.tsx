@@ -33,6 +33,7 @@ export function useCduKeyboard() {
       // Someone who tabbed to a button presses it with Enter / Space.
       if (!t.cduFocused && el?.matches('button:focus-visible') && /^( |Enter)$/.test(e.key)) return;
       if (e.key === 'Escape') {
+        if (getSimState().fms.mcdu?.mfdEdit) t.cduKey('BACK');
         t.setCduFocused(false);
         return;
       }
@@ -110,7 +111,7 @@ export function CduPopout() {
             <div>
               <span className="step-no">{stepNo}</span> {touchText(step.instruction)}
             </div>
-            {learn && step.keys && <div className="callout-keys">{entryHint(step.keys)}</div>}
+            {learn && step.keys && <div className="callout-keys">{step.keyHint ?? entryHint(step.keys)}</div>}
           </div>
         ) : mobile ? (
           <span className="cdu-step">{profile.cduName}</span>

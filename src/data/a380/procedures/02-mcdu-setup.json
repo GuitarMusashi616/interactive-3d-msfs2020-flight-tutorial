@@ -1,82 +1,620 @@
 {
   "extends": "airbus/02-mcdu-setup",
   "title": "FMS setup (MFD)",
-  "summary": "Program the flight on the MFD with the KCCU keyboard: INIT, the F-PLN with departure and airway, the weights and the takeoff PERF page. Click the named fields on the MFD. Field numbers are keyboard shortcuts.",
+  "summary": "Select each input before typing. Set up the route, fuel and load, then review the takeoff data on the MFD.",
   "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A380 practice (FlyByWire A380X in flight simulator); for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the FlyByWire A380X documentation and the aircraft checklist as the reference.",
-  "steps": {
-    "change": {
-      "init": {
-        "instruction": "Press INIT on the KCCU (the keyboard on the pedestal, left of the thrust levers). The page shows on the MFD."
+  "steps": [
+    {
+      "id": "status",
+      "title": "Check aircraft status",
+      "kind": "check",
+      "instruction": "On DATA/STATUS, check A380-800 and TRENT 972. The trainer uses an example navigation database.",
+      "why": "The status page identifies the aircraft and engine model before setup.",
+      "frame": [
+        "cdu.screen"
+      ]
+    },
+    {
+      "id": "init",
+      "title": "Open ACTIVE/INIT",
+      "kind": "cdu",
+      "instruction": "Press INIT on the KCCU or choose ACTIVE → INIT on the MFD.",
+      "keys": [
+        "INIT"
+      ],
+      "targets": [
+        "cdu.init"
+      ],
+      "expect": {
+        "fms.page": "INIT"
       },
-      "fromto": {
-        "instruction": "Type {origin}/{dest}, then click field 1R (FROM/TO).",
-        "detail": "Typo? CLR deletes one character. Click the MFD screen to type with your keyboard."
+      "why": "Select a field before typing. Backspace corrects a mistake. Enter confirms the value. You can also select the next field to confirm.",
+      "keyHint": "Open ACTIVE/INIT"
+    },
+    {
+      "id": "fltnbr",
+      "title": "Flight number",
+      "kind": "cdu",
+      "instruction": "Select FLT NBR, type TRN123, then press Enter.",
+      "keys": [
+        "L3",
+        "TRN123",
+        "ENT"
+      ],
+      "targets": [
+        "cdu.l3"
+      ],
+      "expect": {
+        "fms.mcdu.fltNbr": "TRN123"
       },
-      "fltnbr": {
-        "instruction": "Type TRN123, then click field 3L (FLT NBR)."
+      "why": "The flight number appears at the top right of the MFD.",
+      "keyHint": "FLT NBR → TRN123 → ENTER"
+    },
+    {
+      "id": "from",
+      "title": "Departure airport",
+      "kind": "cdu",
+      "instruction": "Select FROM, type {origin}, then press Enter.",
+      "keys": [
+        "R1",
+        "{origin}",
+        "ENT"
+      ],
+      "targets": [
+        "cdu.r1"
+      ],
+      "expect": {
+        "fms.act.origin": "{origin}"
       },
-      "ci": {
-        "instruction": "Type 30, then click field 5L (COST INDEX)."
+      "why": "Enter the departure airport alone. FROM and TO are separate four-letter fields.",
+      "keyHint": "FROM → {origin} → ENTER"
+    },
+    {
+      "id": "to_airport",
+      "title": "Arrival airport",
+      "kind": "cdu",
+      "instruction": "Select TO, type {dest}, then press Enter.",
+      "keys": [
+        "R2",
+        "{dest}",
+        "ENT"
+      ],
+      "targets": [
+        "cdu.r2"
+      ],
+      "expect": {
+        "fms.act.dest": "{dest}"
       },
-      "crz": {
-        "instruction": "Type {crzFl}, then click field 6L (CRZ FL/TEMP).",
-        "why": "The FMS plans the climb and descent profile for this level."
+      "why": "The destination completes the route endpoints. Changing either airport resets the route.",
+      "keyHint": "TO → {dest} → ENTER"
+    },
+    {
+      "id": "alternate",
+      "title": "Alternate airport",
+      "kind": "cdu",
+      "instruction": "Select ALTN, type {alternate}, then press Enter.",
+      "keys": [
+        "R3",
+        "{alternate}",
+        "ENT"
+      ],
+      "targets": [
+        "cdu.r3"
+      ],
+      "expect": {
+        "fms.mcdu.alternate": "{alternate}"
       },
-      "latrev_dep": {
-        "instruction": "Click field 1L ({origin}) to open its LAT REV page.",
-        "why": "Left fields on F-PLN open the LATeral REVision page for that waypoint."
+      "why": "This nearby airport is a data-entry example only. The trainer does not assess airport suitability.",
+      "keyHint": "ALTN → {alternate} → ENTER"
+    },
+    {
+      "id": "crz",
+      "title": "Cruise level {crzText}",
+      "kind": "cdu",
+      "instruction": "Select CRZ FL, type {crzFl}, then press Enter.",
+      "keys": [
+        "L6",
+        "{crzFl}",
+        "ENT"
+      ],
+      "targets": [
+        "cdu.l6"
+      ],
+      "expect": {
+        "fms.crzAlt": "{crzAlt}"
       },
-      "departure": {
-        "instruction": "Click field 1L (<DEPARTURE)."
+      "why": "The trainer fills CRZ TEMP with its calculated value. Temperature has a separate field.",
+      "keyHint": "CRZ FL → {crzFl} → ENTER"
+    },
+    {
+      "id": "ci",
+      "title": "Cost index",
+      "kind": "cdu",
+      "instruction": "Select CI, type 30, then press Enter.",
+      "keys": [
+        "L5",
+        "30",
+        "ENT"
+      ],
+      "targets": [
+        "cdu.l5"
+      ],
+      "expect": {
+        "fms.mcdu.ci": 30
       },
-      "rwy": {
-        "instruction": "Select runway {depRwy} with field {abRwyLskText}."
+      "why": "CI represents the trade-off between fuel and time in the flight plan.",
+      "keyHint": "CI → 30 → ENTER"
+    },
+    {
+      "id": "departure",
+      "title": "Open departure options",
+      "kind": "cdu",
+      "instruction": "Select DEPARTURE in the lower section of INIT.",
+      "keys": [
+        "MFD_DEP"
+      ],
+      "targets": [
+        "cdu.screen"
+      ],
+      "expect": {
+        "fms.page": "DEPARTURE"
       },
-      "sid": {
-        "instruction": "Select the {sid} departure with field 2L."
+      "why": "The runway and SID menus use the FROM airport.",
+      "keyHint": "Open departure options"
+    },
+    {
+      "id": "rwy",
+      "title": "Departure runway",
+      "kind": "cdu",
+      "instruction": "Choose {depRwy} from RWY.",
+      "keys": [
+        "{abRwyLsk}"
+      ],
+      "targets": [
+        "cdu.{abRwyLskLower}"
+      ],
+      "expect": {
+        "fmsWork.depRwy": "{depRwy}"
       },
-      "insert1": {
-        "instruction": "Click field 6R (INSERT*)."
+      "why": "The yellow text is the TEMPORARY flight plan: nothing is active until INSERT.",
+      "keyHint": "Departure runway"
+    },
+    {
+      "id": "sid",
+      "title": "Departure procedure",
+      "kind": "cdu",
+      "instruction": "Choose {sid} from SID.",
+      "keys": [
+        "L2"
+      ],
+      "targets": [
+        "cdu.l2"
+      ],
+      "expect": {
+        "fmsWork.sid": "{sid}"
       },
-      "latrev_end": {
-        "instruction": "On F-PLN, click field 3L ({sidEnd}, the end of the SID)."
+      "why": "A SID is the published route out of the airport: it keeps you clear of terrain and other traffic. {sid} is a fictional example that ends at {sidEnd}.",
+      "keyHint": "Departure procedure"
+    },
+    {
+      "id": "insert1",
+      "title": "Confirm departure",
+      "kind": "cdu",
+      "instruction": "Review the yellow temporary plan and select INSERT*.",
+      "keys": [
+        "R6"
+      ],
+      "targets": [
+        "cdu.r6"
+      ],
+      "expect": {
+        "fms.act.sid": "{sid}",
+        "fmsMod": false
       },
-      "airways": {
-        "instruction": "Click field 5R (AIRWAYS>)."
+      "why": "INSERT makes the temporary plan active (green). ERASE would discard it. Forgetting INSERT is a classic error.",
+      "keyHint": "Confirm departure"
+    },
+    {
+      "id": "latrev_end",
+      "title": "Revise the route",
+      "kind": "cdu",
+      "instruction": "On F-PLN, select {sidEnd}, the last fix of the departure.",
+      "keys": [
+        "L3"
+      ],
+      "targets": [
+        "cdu.fpln",
+        "cdu.l3"
+      ],
+      "expect": {
+        "fms.page": "LATREV",
+        "fms.mcdu.latRev": "{sidEnd}"
       },
-      "via": {
-        "instruction": "Type {airway}, then click field 1L (VIA)."
+      "why": "The route continues from the last waypoint of the departure, so that is where you insert the airway.",
+      "keyHint": "Revise the route"
+    },
+    {
+      "id": "airways",
+      "title": "Open airways",
+      "kind": "cdu",
+      "instruction": "Select AIRWAYS.",
+      "keys": [
+        "R5"
+      ],
+      "targets": [
+        "cdu.r5"
+      ],
+      "expect": {
+        "fms.page": "AIRWAYS"
       },
-      "to": {
-        "instruction": "Type {iaf}, then click field 1R (TO)."
+      "why": "Airways are entered as VIA (airway) / TO (exit waypoint).",
+      "keyHint": "Open airways"
+    },
+    {
+      "id": "via",
+      "title": "Airway",
+      "kind": "cdu",
+      "instruction": "Select VIA, type {airway}, then press Enter.",
+      "keys": [
+        "L1",
+        "{airway}",
+        "ENT"
+      ],
+      "targets": [
+        "cdu.l1"
+      ],
+      "expect": {
+        "fms.mcdu.awyVia": "{airway}"
       },
-      "insert2": {
-        "instruction": "Click field 6R (INSERT*)."
+      "why": "The airway begins at {sidEnd}.",
+      "keyHint": "VIA → {airway} → ENTER"
+    },
+    {
+      "id": "to",
+      "title": "Airway exit",
+      "kind": "cdu",
+      "instruction": "Select TO, type {iaf}, then press Enter.",
+      "keys": [
+        "R1",
+        "{iaf}",
+        "ENT"
+      ],
+      "targets": [
+        "cdu.r1"
+      ],
+      "expect": {
+        "fmsWork.route.0.to": "{iaf}"
       },
-      "initb": {
-        "instruction": "Press INIT, then the → key on the KCCU for the FUEL&LOAD page."
+      "why": "The exit fix connects the airway to the approach.",
+      "keyHint": "TO → {iaf} → ENTER"
+    },
+    {
+      "id": "insert2",
+      "title": "Confirm the route",
+      "kind": "cdu",
+      "instruction": "Check the temporary route and select INSERT*.",
+      "keys": [
+        "R6"
+      ],
+      "targets": [
+        "cdu.r6"
+      ],
+      "expect": {
+        "fms.act.route.0.to": "{iaf}",
+        "fmsMod": false
       },
-      "zfw": {
-        "instruction": "Type {zfwEntry}, then click field 1R (ZFW/ZFWCG)."
+      "why": "The route is now active. The arrival is loaded later, in cruise.",
+      "keyHint": "Confirm the route"
+    },
+    {
+      "id": "initb",
+      "title": "Open FUEL&LOAD",
+      "kind": "cdu",
+      "instruction": "Choose ACTIVE → FUEL&LOAD.",
+      "keys": [
+        "MFD_FUEL"
+      ],
+      "targets": [
+        "cdu.screen"
+      ],
+      "expect": {
+        "fms.page": "INITB"
       },
-      "block": {
-        "instruction": "Type {block}, then click field 2R (BLOCK)."
+      "why": "The upper section groups weight, balance and fuel. The lower section shows the trip and landing predictions.",
+      "keyHint": "Open FUEL&LOAD"
+    },
+    {
+      "id": "zfw",
+      "title": "Zero fuel weight",
+      "kind": "cdu",
+      "instruction": "Select ZFW, type {zfw}, then press Enter.",
+      "keys": [
+        "R1",
+        "{zfw}",
+        "ENT"
+      ],
+      "targets": [
+        "cdu.r1"
+      ],
+      "expect": {
+        "fms.mcdu.zfw": "{zfw}"
       },
-      "v1": {
-        "instruction": "Type {v1}, then click field 1L (V1)."
+      "why": "Enter the example loaded weight in tonnes before fuel.",
+      "keyHint": "ZFW → {zfw} → ENTER"
+    },
+    {
+      "id": "cg",
+      "title": "Zero fuel balance",
+      "kind": "cdu",
+      "instruction": "Select ZFWCG, type {zfwCg}, then press Enter.",
+      "keys": [
+        "R3",
+        "{zfwCg}",
+        "ENT"
+      ],
+      "targets": [
+        "cdu.r3"
+      ],
+      "expect": {
+        "fms.mcdu.zfwcg": "{zfwCg}"
       },
-      "vr": {
-        "instruction": "Type {vr}, then click field 2L (VR)."
+      "why": "Enter the centre of gravity separately as a percentage of mean aerodynamic chord.",
+      "keyHint": "ZFWCG → {zfwCg} → ENTER"
+    },
+    {
+      "id": "block",
+      "title": "Block fuel",
+      "kind": "cdu",
+      "instruction": "Select BLOCK, type {block}, then press Enter.",
+      "keys": [
+        "R2",
+        "{block}",
+        "ENT"
+      ],
+      "targets": [
+        "cdu.r2"
+      ],
+      "expect": {
+        "fms.mcdu.block": "{block}"
       },
-      "v2": {
-        "instruction": "Type {v2}, then click field 3L (V2)."
+      "why": "Block fuel is the planned fuel at the stand, in tonnes.",
+      "keyHint": "BLOCK → {block} → ENTER"
+    },
+    {
+      "id": "taxi_fuel",
+      "title": "Taxi fuel",
+      "kind": "cdu",
+      "instruction": "Select TAXI, type {taxiFuel}, then press Enter.",
+      "keys": [
+        "L1",
+        "{taxiFuel}",
+        "ENT"
+      ],
+      "targets": [
+        "cdu.l1"
+      ],
+      "expect": {
+        "fms.mcdu.taxiFuel": "{taxiFuel}"
       },
-      "flaps": {
-        "instruction": "Type 1/UP0.0, then click field 3R (FLAPS/THS)."
+      "why": "The trainer subtracts taxi fuel from the ramp weight to estimate takeoff weight.",
+      "keyHint": "TAXI → {taxiFuel} → ENTER"
+    },
+    {
+      "id": "pax",
+      "title": "Passenger count",
+      "kind": "cdu",
+      "instruction": "Select PAX NBR, type 484, then press Enter.",
+      "keys": [
+        "L2",
+        "484",
+        "ENT"
+      ],
+      "targets": [
+        "cdu.l2"
+      ],
+      "expect": {
+        "fms.mcdu.passengers": 484
       },
-      "flex": {
-        "instruction": "Type {flex}, then click field 4R (FLEX TO TEMP)."
-      }
+      "why": "The example count appears on the tablet. Passenger weight is already included in ZFW.",
+      "keyHint": "PAX NBR → 484 → ENTER"
+    },
+    {
+      "id": "perf",
+      "title": "Open takeoff performance",
+      "kind": "cdu",
+      "instruction": "Press PERF and check that T.O is selected.",
+      "keys": [
+        "PERF"
+      ],
+      "targets": [
+        "cdu.perf"
+      ],
+      "expect": {
+        "fms.page": "PERFTO"
+      },
+      "why": "Check the departure runway before entering performance data.",
+      "keyHint": "Open takeoff performance"
+    },
+    {
+      "id": "shift",
+      "title": "T.O SHIFT",
+      "kind": "cdu",
+      "instruction": "Select T.O SHIFT, type 100 and press Enter.",
+      "keys": [
+        "R1",
+        "100",
+        "ENT"
+      ],
+      "targets": [
+        "cdu.r1"
+      ],
+      "expect": {
+        "fms.mcdu.takeoffShift": 100
+      },
+      "why": "Use the example 100 m runway shift from the tutorial. This entry does not move the aircraft.",
+      "keyHint": "T.O SHIFT → 100 → ENTER"
+    },
+    {
+      "id": "v1",
+      "title": "V1 speed",
+      "kind": "cdu",
+      "instruction": "Select V1, type {v1}, then press Enter.",
+      "keys": [
+        "L1",
+        "{v1}",
+        "ENT"
+      ],
+      "targets": [
+        "cdu.l1"
+      ],
+      "expect": {
+        "fms.mcdu.v1": "{v1}"
+      },
+      "why": "Decision speed. Example values for this trainer — the real ones come from takeoff performance software.",
+      "keyHint": "V1 → {v1} → ENTER"
+    },
+    {
+      "id": "vr",
+      "title": "VR speed",
+      "kind": "cdu",
+      "instruction": "Select VR, type {vr}, then press Enter.",
+      "keys": [
+        "L2",
+        "{vr}",
+        "ENT"
+      ],
+      "targets": [
+        "cdu.l2"
+      ],
+      "expect": {
+        "fms.mcdu.vr": "{vr}"
+      },
+      "why": "VR is the speed at which you raise the nose. Earlier, the wings cannot lift the aircraft yet; later, you waste runway.",
+      "keyHint": "VR → {vr} → ENTER"
+    },
+    {
+      "id": "v2",
+      "title": "V2 speed",
+      "kind": "cdu",
+      "instruction": "Select V2, type {v2}, then press Enter.",
+      "keys": [
+        "L3",
+        "{v2}",
+        "ENT"
+      ],
+      "targets": [
+        "cdu.l3"
+      ],
+      "expect": {
+        "fms.mcdu.v2": "{v2}"
+      },
+      "why": "V2 is the speed at which the aircraft still climbs safely on one engine. The flight director (SRS) aims for V2 + 10 after liftoff.",
+      "keyHint": "V2 → {v2} → ENTER"
+    },
+    {
+      "id": "flaps",
+      "title": "Takeoff configuration",
+      "kind": "cdu",
+      "instruction": "Select FLAPS, type 1, then press Enter.",
+      "keys": [
+        "R3",
+        "1",
+        "ENT"
+      ],
+      "targets": [
+        "cdu.r3"
+      ],
+      "expect": {
+        "fms.mcdu.toConf": 1
+      },
+      "why": "Check the flap setting and trim separately on the T.O tab.",
+      "keyHint": "FLAPS → 1 → ENTER"
+    },
+    {
+      "id": "trim",
+      "title": "Takeoff balance",
+      "kind": "cdu",
+      "instruction": "Select THS FOR, type 35.2 and press Enter. Check the magenta value on the lower PFD.",
+      "keys": [
+        "R5",
+        "35.2",
+        "ENT"
+      ],
+      "targets": [
+        "cdu.r5"
+      ],
+      "expect": {
+        "fms.mcdu.takeoffCg": 35.2
+      },
+      "why": "THS FOR takes the planned takeoff centre of gravity in percent. It is separate from the zero fuel balance on FUEL&LOAD.",
+      "keyHint": "THS FOR → 35.2 → ENTER"
+    },
+    {
+      "id": "flex",
+      "title": "Flexible thrust",
+      "kind": "cdu",
+      "instruction": "Select FLEX, type {flex}, then press Enter.",
+      "keys": [
+        "R4",
+        "{flex}",
+        "ENT"
+      ],
+      "targets": [
+        "cdu.r4"
+      ],
+      "expect": {
+        "fms.mcdu.flex": "{flex}"
+      },
+      "why": "The example temperature selects FLEX on the takeoff page.",
+      "keyHint": "FLEX → {flex} → ENTER"
+    },
+    {
+      "id": "thr_red",
+      "title": "THR RED",
+      "kind": "cdu",
+      "instruction": "Select THR RED, type {thrRedAlt} and press Enter.",
+      "keys": [
+        "L4",
+        "{thrRedAlt}",
+        "ENT"
+      ],
+      "targets": [
+        "cdu.l4"
+      ],
+      "expect": {
+        "fms.mcdu.thrustReduction": "{thrRedAlt}"
+      },
+      "why": "Use the trainer’s example thrust reduction altitude for this airport.",
+      "keyHint": "THR RED → {thrRedAlt} → ENTER"
+    },
+    {
+      "id": "acceleration",
+      "title": "ACCEL",
+      "kind": "cdu",
+      "instruction": "Select ACCEL, type {thrRedAlt} and press Enter.",
+      "keys": [
+        "L5",
+        "{thrRedAlt}",
+        "ENT"
+      ],
+      "targets": [
+        "cdu.l5"
+      ],
+      "expect": {
+        "fms.mcdu.acceleration": "{thrRedAlt}"
+      },
+      "why": "Enter the acceleration altitude separately from the thrust reduction altitude.",
+      "keyHint": "ACCEL → {thrRedAlt} → ENTER"
+    },
+    {
+      "id": "check",
+      "title": "Cross-check takeoff data",
+      "kind": "check",
+      "instruction": "Check runway, shift, V1, VR, V2, FLAPS, THS FOR and FLEX. Review the PACKS indication against the aircraft configuration.",
+      "frame": [
+        "cdu.screen"
+      ],
+      "why": "A final scan helps catch transposed digits or a missing field."
     }
-  }
+  ]
 }

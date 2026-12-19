@@ -162,7 +162,7 @@ export interface FmsContext {
   onGround: boolean;
   gsKt: number;
   powered: boolean;
-  aircraft?: AircraftId;
+  aircraft: AircraftId;
   alt?: number;
   ias?: number;
 }

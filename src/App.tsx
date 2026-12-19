@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { initTrainer, useTrainer } from './store';
 import { CduPopout, useCduKeyboard } from './ui/CduPopout';
-import { DATA, preloadData } from './data/schema';
+import { DATA } from './data/schema';
+import { loadAircraft } from './aircraft/load';
 import { PROFILES } from './aircraft';
 import { registry } from './scene/registry';
 import { Scene } from './scene/Scene';
@@ -43,12 +44,12 @@ export function App() {
     document.querySelector('link[rel="icon"]')?.setAttribute('href', `${import.meta.env.BASE_URL}${p ? `${aircraft}-icon` : 'icon'}.svg`);
   }, [aircraft, firstRun]);
 
-  // A new flight setup (menu "Start"): load that aircraft's lessons, then reload the procedures, route
+  // A new flight setup (menu "Start"): load that aircraft's code and lessons, then reload the procedures, route
   // and simulator. The 3D view waits for it.
   const [dataRev, setDataRev] = useState(-1);
   useEffect(() => {
     let cancelled = false;
-    preloadData(aircraft).then(() => {
+    loadAircraft(aircraft).then(() => {
       if (cancelled) return;
       initTrainer();
       setDataRev(rev);

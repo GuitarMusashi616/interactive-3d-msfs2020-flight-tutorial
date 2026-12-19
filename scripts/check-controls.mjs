@@ -92,18 +92,27 @@ console.log(`${aircraft}: ${Object.keys(controls).length} controls, ${orders.siz
 grand = { controls: grand.controls + Object.keys(controls).length, procedures: grand.procedures + orders.size, steps: grand.steps + total };
 }
 // Shared code reads traits, never aircraft ids.
-const AIRCRAFT_CODE = [
-  /^src\/aircraft\//,
-  /^src\/data\//,
-  // Family / aircraft implementations not yet moved under src/aircraft/ (see docs/architecture-plan.md).
-  /^src\/sim\/(cj4|a320|mcdu)\.ts$/,
-  /^src\/displays\/draw(A320|A380)\.ts$/,
-];
+const AIRCRAFT_CODE = [/^src\/aircraft\//, /^src\/data\//];
 const ID_CHECK = new RegExp(`([!=]==\\s*'(${AIRCRAFT.join('|')})'|'(${AIRCRAFT.join('|')})'\\s*[!=]==|case\\s+'(${AIRCRAFT.join('|')})'|\\bisAirbus\\()`);
 const walk = (dir) => fs.readdirSync(path.join(REPO, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${dir}/${e.name}`) : [`${dir}/${e.name}`]));
 for (const file of walk('src').filter((f) => /\.tsx?$/.test(f) && !AIRCRAFT_CODE.some((r) => r.test(f)))) {
   fs.readFileSync(path.join(REPO, file), 'utf8').split('\n').forEach((line, i) => {
     if (ID_CHECK.test(line)) bad(`${file}:${i + 1}: aircraft id check in shared code (use a trait from the aircraft profile): ${line.trim()}`);
+  });
+}
+
+// Each aircraft's code is its own chunk (src/aircraft/<id>/index.ts, loaded by loadAircraft): shared code
+// reaches it through definitionOf(), and only the profiles (src/aircraft/index.ts) are in the main bundle.
+const FOLDER_IMPORT = /^\s*(?:import|export)\s+(?!type\b)[^'"]*from\s+'([^']*\/aircraft\/[a-z0-9]+\/[^']*|\.\.?\/[a-z0-9]+\/[^']*)'/;
+for (const file of walk('src').filter((f) => /\.tsx?$/.test(f))) {
+  const shared = !file.startsWith('src/aircraft/');
+  if (!shared && file !== 'src/aircraft/index.ts' && !/\/profile\.ts$/.test(file)) continue;
+  fs.readFileSync(path.join(REPO, file), 'utf8').split('\n').forEach((line, i) => {
+    const m = FOLDER_IMPORT.exec(line);
+    if (!m) return;
+    const target = path.posix.normalize(path.posix.join(path.posix.dirname(file), m[1]));
+    if (/^src\/aircraft\/[a-z0-9]+\//.test(target) && !/\/profile$/.test(target))
+      bad(`${file}:${i + 1}: imports aircraft code statically (use definitionOf()): ${line.trim()}`);
   });
 }
 

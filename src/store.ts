@@ -11,7 +11,7 @@ import { nearestAirport } from './sim/geo';
 import { currentRoute } from './sim/navdb';
 
 // The route database for the configured route. The lesson data comes with initTrainer() (App), once
-// preloadData() has loaded the aircraft's chunk.
+// loadAircraft() has loaded the aircraft's chunks.
 syncRoute();
 
 /** 'free': no lesson, every control works and nobody helps with the flying. */

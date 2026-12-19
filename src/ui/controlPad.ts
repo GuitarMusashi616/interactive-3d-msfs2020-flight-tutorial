@@ -6,7 +6,7 @@
 import { leverLabel, PROFILES } from '../aircraft';
 import { DATA } from '../data/schema';
 import { getSimState, modelOf, RCLICK_CONTROLS, WHEEL_CONTROLS, type SimState } from '../sim/sim';
-import { mapRange } from '../sim/cj4';
+import { mapRange } from '../sim/map';
 import { useTrainer } from '../store';
 import { profileOf } from '../aircraft';
 

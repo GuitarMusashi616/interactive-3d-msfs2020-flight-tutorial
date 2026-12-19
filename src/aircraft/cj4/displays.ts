@@ -1,5 +1,6 @@
 import { power } from '../../sim/sim';
-import { drawCdu, drawMfd, drawMfd2, drawPfd, drawStby } from '../../displays/draw';
+import { drawCdu } from '../../displays/cdu';
+import { drawMfd, drawMfd2, drawPfd, drawStby } from './draw';
 import type { DisplaySet, ScreenId } from '../../displays/types';
 
 /** CJ4: glTF material name → display. */

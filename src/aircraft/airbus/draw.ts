@@ -4,12 +4,12 @@
  * by the trainer simulation — not a replica.
  * Square displays are drawn in a 768 × 768 virtual space and scaled to the canvas.
  */
-import { bearingDeg, currentRoute, distanceNm, localEN, type Airport } from '../sim/navdb';
-import { planLegs } from '../sim/fms';
-import { ilsGeometry, power, type SimState } from '../sim/sim';
-import { a320SpeedTarget, a320Vspeeds, ab, autoBrakeName, CL, FLX, IDLE, REV, takeoffBrakeSet, TOGA } from '../sim/a320';
-import { abTypeOf, abWeights } from '../sim/mcdu';
-import { leverOf } from '../sim/state';
+import { bearingDeg, currentRoute, distanceNm, localEN, type Airport } from '../../sim/navdb';
+import { planLegs } from '../../sim/fms';
+import { ilsGeometry, power, type SimState } from '../../sim/sim';
+import { a320SpeedTarget, a320Vspeeds, ab, autoBrakeName, CL, FLX, IDLE, REV, takeoffBrakeSet, TOGA } from './sim';
+import { abWeights, airbusSpec } from './spec';
+import { leverOf } from '../../sim/state';
 
 type G = CanvasRenderingContext2D;
 const FONT = '"Roboto Mono", "DejaVu Sans Mono", Consolas, "Courier New", monospace';
@@ -600,7 +600,7 @@ export function drawEwd(g: G, W: number, H: number, s: SimState) {
   const tq = f.onGround && s.eng.every((e) => e.running) && s.fms.ab.phase !== 'DONE';
   if (tq) {
     left.push(['T.O', C.W]);
-    const tob = s.aircraft === 'a380' ? 'RTO' : 'MAX';
+    const tob = airbusSpec(s.aircraft).rto ? 'RTO' : 'MAX';
     left.push([`AUTO BRK ${takeoffBrakeSet(s) ? tob : '....' + tob}`, takeoffBrakeSet(s) ? C.G : C.C]);
     left.push([`SIGNS ${s.lights.seatbelt ? 'ON' : '.....ON'}`, s.lights.seatbelt ? C.G : C.C]);
     left.push([`SPLRS ${s.ab.spoilerArm ? 'ARM' : '.....ARM'}`, s.ab.spoilerArm ? C.G : C.C]);
@@ -822,7 +822,7 @@ export function drawSd(g: G, W: number, H: number, s: SimState) {
   text(g, `SAT ${Math.round(15 - (f.alt / 1000) * 1.98)} °C`, 30, 742, C.W, 18);
   const now = new Date();
   text(g, `${String(now.getUTCHours()).padStart(2, '0')} H ${String(now.getUTCMinutes()).padStart(2, '0')}`, 384, 726, C.G, 22, 'center');
-  const w = abWeights(s.fms, f.fuelLb, abTypeOf(s.aircraft));
+  const w = abWeights(s.fms, f.fuelLb, airbusSpec(s.aircraft));
   text(g, 'GW', 560, 726, C.W, 20);
   text(g, w.gw != null ? `${Math.round(w.gw * 1000)} KG` : '--- KG', V - 24, 726, w.gw != null ? C.G : C.C, 20, 'right');
 }

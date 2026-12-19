@@ -7,7 +7,7 @@ The first findings came from reading the code (December 2026). The A380 was then
 (see [Measurements](#measurements-december-2026)): that found the worst problem, the display texture uploads, which
 is now fixed, and changed the order of the rest. Phase 0 turns that one-off profiling into a repeatable tool.
 
-**Progress (18 December 2026):** Phases 0, 1 and 1b (partly) are done, and Phase 2 is mostly done. See
+**Progress (18 December 2026):** Phases 0, 1, 1b (partly) and 2 are done. See
 [Progress](#progress) for what changed, what the measurements showed and what is left. The sections below
 describe the state before that work.
 
@@ -308,27 +308,39 @@ there is not shader compiles. Not done in 1b, because it changes how phones rend
 to judge: the composer only while highlighting (needs `antialias` on the canvas instead), rendering only when
 something changes, and the immer draft at 1000× (5 ms a tick is acceptable).
 
-### Phase 2 (mostly done)
+### Phase 2 (done)
 
 - `src/aircraft/ids.ts` is the one aircraft list (`AircraftId` comes from it; `vite.config.ts` reads it).
 - `src/aircraft/<id>/profile.ts`: the facts and **traits** shared code reads (`family`, `fms.kind`,
   `fms.startPage`, `fms.directEngagesNav`, `managedSpeed`, `autothrust`, `altSelInit`, `engineIdle`,
-  `presetSpeeds`, `mapControls`, `audio.*`, `phoneTextures`). `src/aircraft/airbus/` holds what the Airbus
-  planes share. `isAirbus` and every id comparison are gone from shared code; `check-controls` fails if one
-  comes back (files still allowed to: `src/aircraft/`, `src/data/`, and the family code not moved yet:
-  `src/sim/{cj4,a320,mcdu}.ts`, `src/displays/draw{A320,A380}.ts`).
-- `src/aircraft/<id>/displays.ts`: screen map, mirrored screens (replaces `SAME_AS`), power rules and drawing
-  for each plane; `src/displays/displays.ts` is only the scheduler.
-- `src/aircraft/<id>/cockpit.ts` and `exterior.ts`: the model wiring that was in `cockpitConfig.ts` /
-  `Exterior.tsx`.
-- Lesson data is one chunk per aircraft (`src/data/<id>/index.ts`, `preloadData()`), loaded alongside the
-  app: 77–92 KB each instead of all three in the main bundle.
+  `presetSpeeds`, `mapControls`, `audio.*`, `phoneTextures`). The profiles are the only aircraft code in the
+  main bundle (`src/aircraft/index.ts`).
+- `src/aircraft/<id>/index.ts` exports the plane's **`AircraftDefinition`**: `model` (systems, controls,
+  speeds: `sim.ts`), `fms` (the front end's `press` / `render`), `displays`, `cockpit`, `exterior`,
+  `lessonVars` (template variables only its lessons use) and, for the Airbus types, `airbus` (an
+  `AirbusSpec`: weights, speeds, climb table, autobrake). Each definition is its own chunk, loaded by
+  `loadAircraft(id)` (`src/aircraft/load.ts`, together with the lesson data); shared code reaches it only
+  through `definitionOf(id)` (`src/aircraft/definitions.ts`). The `MODELS`, `COCKPITS`, `DISPLAYS`,
+  `EXTERIORS` and `SAME_AS` tables are gone.
+- The family code moved under `src/aircraft/`: `cj4/sim.ts`, `cj4/draw.ts`; `airbus/sim.ts` (`makeAirbus`),
+  `airbus/mcdu.ts`, `airbus/draw.ts`, `airbus/vars.ts`; `a380/draw.ts` (MFD, FCU). What differed between
+  the A320 and the A380 inside the family code (`AB_SPECS`, `abTypeOf`, `type === 'a380'` branches) is now
+  data in `a320/sim.ts` and `a380/sim.ts` (`A320_SPEC`, `A380_SPEC`).
+- Shared drawing: `src/displays/lib.ts` (fonts, colours, text and box helpers: the start of the instrument
+  library) and `src/displays/cdu.ts` (the CDU / MCDU text grid). `src/displays/displays.ts` is only the
+  scheduler. The map helpers for `s.map` are in `src/sim/map.ts`.
+- `check-controls` fails on an aircraft id check outside `src/aircraft/` and `src/data/` (no exceptions
+  left), and on a static import of a plane's code (`src/aircraft/<folder>/…` other than `profile.ts`) from
+  shared code or from the profiles, which would pull it back into the main bundle.
+- Bundle: the app's main path went from 1,803 KB (index + App) to 1,706 KB (index + App + the three.js /
+  sim chunk shared with the aircraft chunks). An aircraft adds its code chunk (CJ4 26 KB; A320 7 KB and
+  A380 12 KB, plus the 61 KB Airbus family chunk) and its lesson data (77–92 KB).
+- Sim snapshots unchanged; frame rates unchanged within run-to-run noise (A320 approach 180 → 173 fps and
+  script time 4.85 → 5.05 ms/frame in one run, the other direction in another).
 
-Left for Phase 2: the sim models (`MODELS` in `src/sim/sim.ts`, with `cj4.ts`, `a320.ts`, `mcdu.ts`) and the
-drawing code still live in `src/sim/` and `src/displays/`; the plane's code is not split into its own chunk
-(only its data is: the code is about 100 KB, three.js and React are most of the 1.4 MB app chunk); a few
-shared places still branch on `profile.family` where the state itself is per family (`s.ab`, `s.map`), which
-Phase 3 removes.
+Left for Phase 3: a few shared places still branch on `profile.family` where the state itself is per family
+(`s.ab`, `s.map`); the sim store starts with a bare `baseState` until the aircraft's code has loaded
+(`main.tsx` renders only after `loadAircraft`).
 
 ## Adding a plane after Phases 2–5
 

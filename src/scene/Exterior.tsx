@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { getSimState, power, type SimState } from '../sim/sim';
 import { PROFILES } from '../aircraft';
 import type { AircraftId } from '../config';
-import { EXTERIORS } from '../aircraft/exteriors';
+import { definitionOf } from '../aircraft/definitions';
 import type { ExteriorConfig, LightKind } from './exteriorConfig';
 import { registry } from './registry';
 
@@ -131,7 +131,7 @@ function makeGround(center: THREE.Vector3, groundY: number, span: number) {
 }
 
 export function Exterior({ aircraft }: { aircraft: AircraftId }) {
-  const cfg = EXTERIORS[aircraft];
+  const cfg = definitionOf(aircraft).exterior;
   const profile = PROFILES[aircraft];
   const gltf = useGLTF(`${import.meta.env.BASE_URL}assets-local/${profile.assets}/exterior.gltf?v=${encodeURIComponent(registry.version)}`, undefined, undefined, isMobile() ? compactTextures(aircraft) : undefined);
   const camera = useThree((s) => s.camera);

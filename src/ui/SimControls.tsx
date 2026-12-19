@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { MAX_TIME_SCALE, useSim } from '../sim/sim';
-import { MAP_FORMATS, mapRange } from '../sim/cj4';
+import { MAP_FORMATS, mapRange } from '../sim/map';
 import { push, turn } from './controlPad';
 import { profileOf } from '../aircraft';
 

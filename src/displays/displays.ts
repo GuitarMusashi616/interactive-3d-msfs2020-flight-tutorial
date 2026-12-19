@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import type { AircraftId } from '../config';
 import { useSim, type SimState } from '../sim/sim';
-import { DISPLAYS } from '../aircraft/displays';
+import { definitionOf } from '../aircraft/definitions';
 import type { ScreenId } from './types';
 
 export type { ScreenId } from './types';
@@ -106,7 +106,7 @@ function make(aircraft: AircraftId, id: ScreenId, size?: [number, number]): Scre
 
 /** The display material for a screen (created on first use, at `size` pixels if given). */
 export function screenMaterial(id: ScreenId, aircraft: AircraftId = 'cj4', size?: [number, number]): THREE.MeshBasicMaterial {
-  id = DISPLAYS[aircraft].sameAs[id] ?? id;
+  id = definitionOf(aircraft).displays.sameAs[id] ?? id;
   const key = `${aircraft}:${id}`;
   if (!screens.has(key)) screens.set(key, make(aircraft, id, size));
   return screens.get(key)!.material;
@@ -156,7 +156,7 @@ export function drawDisplays(s: SimState, dt: number) {
 
 function redraw(scr: Screen, s: SimState) {
   const { id, ctx, canvas } = scr;
-  const set = DISPLAYS[s.aircraft];
+  const set = definitionOf(s.aircraft).displays;
   if (!set.powered(id, s)) {
     if (scr.wasOn !== false) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);

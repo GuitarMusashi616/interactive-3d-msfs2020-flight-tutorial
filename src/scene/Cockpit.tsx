@@ -6,7 +6,7 @@ import { useTrainer, yokeNeeded } from '../store';
 import { getSimState, power, useSim } from '../sim/sim';
 import { PROFILES } from '../aircraft';
 import type { CockpitConfig } from './cockpitConfig';
-import { COCKPITS } from '../aircraft/cockpits';
+import { definitionOf } from '../aircraft/definitions';
 import { indexModel, registry } from './registry';
 import { compactTextures } from './compactTextures';
 import { animatedNodes, batchStatic, PICK_LAYER, normalizeClip, setClipFraction, touch } from './staticBatch';
@@ -115,7 +115,7 @@ function pick(e: ThreeEvent<PointerEvent | MouseEvent | WheelEvent>, touch = fal
 }
 
 export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
-  const cfg = COCKPITS[aircraft];
+  const cfg = definitionOf(aircraft).cockpit;
   const mobile = isMobile();
   const gltf = useGLTF(`${import.meta.env.BASE_URL}assets-local/${PROFILES[aircraft].assets}/cockpit.gltf?v=${encodeURIComponent(registry.version)}`, undefined, undefined, mobile ? compactTextures(aircraft) : undefined);
   const setModelStatus = useTrainer((s) => s.setModelStatus);

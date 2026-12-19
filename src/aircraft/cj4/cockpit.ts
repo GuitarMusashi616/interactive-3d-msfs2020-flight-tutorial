@@ -1,7 +1,7 @@
 /** The CJ4 cockpit model: screens, button lamps, levers and how each clip follows the simulator. */
 import { screenMaterial } from '../../displays/displays';
 import { between, knob, type CockpitConfig } from '../../scene/cockpitConfig';
-import { MAP_RANGES, mapRange } from '../../sim/cj4';
+import { MAP_RANGES, mapRange } from '../../sim/map';
 import { DETENT_ANIM } from '../../sim/sim';
 import { CJ4_SCREENS } from './displays';
 

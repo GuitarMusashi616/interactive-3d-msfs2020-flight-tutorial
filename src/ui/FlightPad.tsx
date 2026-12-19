@@ -5,8 +5,7 @@ import { meanN1 } from '../sim/state';
 import { useMobile } from '../mobile';
 import { byHand, STEER_MAX, STICK_MAX } from '../sim/flying';
 import { useShallow } from 'zustand/react/shallow';
-import { useSim, type SimState } from '../sim/sim';
-import { a320SpeedTarget, CL } from '../sim/a320';
+import { modelOf, useSim, type SimState } from '../sim/sim';
 import { APRON, connectors, RWY_WIDTH, standPoint, taxiInfo, TWY_WIDTH, TWY_X } from '../sim/taxi';
 import { currentStep, useTrainer } from '../store';
 import { cduKeyboardOn } from './CduPopout';
@@ -156,8 +155,7 @@ const deg = (v: number, plus: string, minus: string) => (v ? `${Math.abs(v)}° $
 /** Who sets the speed now. */
 function thrustNote(s: SimState): string {
   if (!profileOf(s).autothrust || s.flight.onGround || s.fgc.athr !== 'ACTIVE') return 'your thrust sets the speed';
-  const lever = Math.max(...s.throttle);
-  return lever < CL ? 'A/THR limited by the levers' : `A/THR holds ${a320SpeedTarget(s)} kt`;
+  return modelOf(s).athrNote?.(s) ?? 'your thrust sets the speed';
 }
 
 /** What the pad shows, rounded as shown: the pad re-renders only when one of these changes. */

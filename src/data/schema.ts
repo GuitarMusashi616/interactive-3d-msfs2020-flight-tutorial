@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { AircraftId } from '../config';
 import { applyVars, routeVars } from './vars';
 import { currentRoute } from '../sim/navdb';
+import { definitionLoaded } from '../aircraft/definitions';
 
 // Per aircraft: ./<aircraft>/controls.json and every JSON in ./<aircraft>/procedures, one chunk per
 // aircraft (./<aircraft>/index.ts), loaded by preloadData().
@@ -121,7 +122,7 @@ export interface TrainerData {
 function load(aircraft: AircraftId): Omit<TrainerData, 'aircraft'> {
   const errors: string[] = [];
   const data = raw.get(aircraft);
-  if (!data) return { controls: {}, procedures: [], errors: [`${aircraft}: lesson data not loaded (preloadData)`] };
+  if (!data || !definitionLoaded(aircraft)) return { controls: {}, procedures: [], errors: [`${aircraft}: not loaded (loadAircraft)`] };
   const controlsParsed = ControlsFileSchema.safeParse(data.controls);
   const controls: Record<string, Control> = controlsParsed.success ? controlsParsed.data.controls : {};
   if (!controlsParsed.success) errors.push(`${aircraft}/controls.json: ${controlsParsed.error.message}`);
@@ -165,8 +166,8 @@ export function loadData(aircraft: AircraftId): TrainerData {
   const r = currentRoute();
   const key = `${aircraft}|${r.origin.ident}|${r.dest.ident}|${r.depRwy.id}|${r.arrRwy.id}|${r.cruiseAlt}`;
   if (key === loadedKey) return DATA;
-  // Not loaded yet (preloadData): an error now, loaded properly on the next call.
-  loadedKey = raw.has(aircraft) ? key : '';
+  // Not loaded yet (loadAircraft): an error now, loaded properly on the next call.
+  loadedKey = raw.has(aircraft) && definitionLoaded(aircraft) ? key : '';
   Object.assign(DATA, { aircraft, ...load(aircraft) });
   NODE_TO_CONTROL.clear();
   for (const [id, c] of Object.entries(DATA.controls)) for (const n of c.nodes) NODE_TO_CONTROL.set(n, id);

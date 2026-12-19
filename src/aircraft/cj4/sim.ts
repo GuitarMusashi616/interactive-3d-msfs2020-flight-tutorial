@@ -2,11 +2,12 @@
  * Cessna Citation CJ4 model: cockpit control actions, engines, speeds. Approximate EXAMPLE values,
  * not CJ4 performance data.
  */
-import { approachOf, approachSpeeds, planLegs, takeoffSpeeds, weights, type FmsState } from './fms';
-import { bearingDeg, distanceNm, findAirport, type RouteInfo } from './navdb';
-import type { AircraftModel, PresetId } from './model';
-import { activeLeg, navMessage } from './lnav';
-import { nextDetent, stickAction, thrustFor } from './flying';
+import { approachOf, approachSpeeds, planLegs, takeoffSpeeds, weights, type FmsState } from '../../sim/fms';
+import { bearingDeg, distanceNm, findAirport, type RouteInfo } from '../../sim/navdb';
+import type { AircraftModel, PresetId } from '../../sim/model';
+import { MAP_FORMATS, MAP_RANGES, mapRange } from '../../sim/map';
+import { navMessage } from '../../sim/lnav';
+import { nextDetent, stickAction, thrustFor } from '../../sim/flying';
 import {
   approach,
   clamp,
@@ -19,17 +20,8 @@ import {
   type ControlAction,
   type S,
   type SimState,
-} from './state';
+} from '../../sim/state';
 
-export const MAP_RANGES = [5, 10, 25, 50, 100, 200, 300];
-export const MAP_FORMATS = ['ARC', 'ROSE', 'PLAN'] as const;
-/** Range of the MFD map (NM): the one selected, or one that shows the next waypoint. */
-export function mapRange(s: SimState): number {
-  if (s.map.range) return s.map.range;
-  const to = activeLeg(s.fms)?.to;
-  const d = to ? distanceNm(s.flight, to) : 10;
-  return s.flight.onGround && d < 5 ? 5 : (MAP_RANGES.find((r) => r >= d * 1.25) ?? 300);
-}
 const zoom = (s: S, dir: number) => {
   const i = MAP_RANGES.indexOf(mapRange(s as SimState));
   s.map.range = MAP_RANGES[clamp(i + dir, 0, MAP_RANGES.length - 1)];

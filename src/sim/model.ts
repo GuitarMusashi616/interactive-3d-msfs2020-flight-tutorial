@@ -37,6 +37,8 @@ export interface AircraftModel {
   groundForces(s: S, n1: number): { drive: number; brake: number };
   /** Lessons only: the trainer keeps the speed within these limits (kt). The thrust sets it in between. */
   speedLimits(s: S): [min: number, max: number];
+  /** Flight pad: what the active autothrust does (aircraft with `autothrust`). */
+  athrNote?(s: SimState): string;
   /** Called once on touchdown, after the generic code reset the autopilot. */
   touchdown(s: S): void;
   /** Aircraft-specific state for a scenario preset (after the generic code placed the aircraft). */

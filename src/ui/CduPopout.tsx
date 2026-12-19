@@ -3,7 +3,7 @@ import { useTrainer } from '../store';
 import { keyFromKeyboard, type CduKey } from '../sim/fms';
 import { getSimState, power, useSim } from '../sim/sim';
 import { PROFILES } from '../aircraft';
-import { drawCdu } from '../displays/draw';
+import { drawCdu } from '../displays/cdu';
 import { currentStep } from '../store';
 import { entryHint } from '../sim/flow';
 import { useConfig } from '../config';

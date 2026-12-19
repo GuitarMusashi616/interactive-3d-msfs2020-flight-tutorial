@@ -1,6 +1,6 @@
 import { power, type SimState } from '../../sim/sim';
-import { drawCdu } from '../../displays/draw';
-import { baroText, drawAbNd, drawAbPfd, drawEwd, drawFcu, drawIsis, drawLcd, drawSd } from '../../displays/drawA320';
+import { drawCdu } from '../../displays/cdu';
+import { baroText, drawAbNd, drawAbPfd, drawEwd, drawFcu, drawIsis, drawLcd, drawSd } from './draw';
 import type { DisplaySet, ScreenId } from '../../displays/types';
 
 type Draw = DisplaySet['draw'];

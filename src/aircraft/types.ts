@@ -1,4 +1,11 @@
 import type { AircraftId } from './ids';
+import type { AircraftModel } from '../sim/model';
+import type { CduKey, CduScreen, FmsContext, FmsState } from '../sim/fms';
+import type { RouteInfo } from '../sim/navdb';
+import type { DisplaySet } from '../displays/types';
+import type { CockpitConfig } from '../scene/cockpitConfig';
+import type { ExteriorConfig } from '../scene/exteriorConfig';
+import type { AirbusSpec } from './airbus/spec';
 
 /**
  * Static facts about one aircraft, and the traits that shared code reads instead of checking aircraft
@@ -11,7 +18,7 @@ export interface AircraftProfile {
   subtitle: string;
   /** Folder under /assets-local/. */
   assets: string;
-  /** Systems family: which state sections, panels and display styles it uses (see sim/a320.ts, sim/cj4.ts). */
+  /** Systems family: which state sections, panels and display styles it uses (see airbus/sim.ts, cj4/sim.ts). */
   family: 'citation' | 'airbus';
   /** Name of the flight-management keyboard unit. */
   cduName: 'CDU' | 'MCDU' | 'MFD';
@@ -74,4 +81,25 @@ export interface AircraftProfile {
   };
   /** Largest texture sizes on phones (colour / data maps): decoded memory. */
   phoneTextures: { color: number; data: number };
+}
+
+/**
+ * Everything code-side about one aircraft: its own chunk (src/aircraft/<id>/index.ts), loaded with
+ * loadAircraft() before the aircraft is used. The profile above stays in the main bundle.
+ */
+export interface AircraftDefinition {
+  /** Systems, controls, speeds and flight-model settings for the simulation. */
+  model: AircraftModel;
+  /** The FMS front end: page logic and keyboard of its CDU / MCDU / MFD. */
+  fms: {
+    press(f: FmsState, key: CduKey, ctx: FmsContext): FmsState;
+    render(f: FmsState, ctx: FmsContext): CduScreen;
+  };
+  displays: DisplaySet;
+  cockpit: CockpitConfig;
+  exterior: ExteriorConfig;
+  /** Template variables only this aircraft's lessons use (added to the route's). */
+  lessonVars?(r: RouteInfo): Record<string, string | number>;
+  /** Airbus family settings (weights, speeds, autobrake) read by the family code. */
+  airbus?: AirbusSpec;
 }

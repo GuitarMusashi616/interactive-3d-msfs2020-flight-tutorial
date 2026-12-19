@@ -11,8 +11,7 @@ import { profileOf } from '../aircraft';
 import { distanceNm, findFix, movePoint, setRoute, type RouteInfo } from './navdb';
 import { CDU_KEYS, planLegs, workingPlan, type CduKey, type FmsContext, type FmsState } from './fms';
 import { pressAny } from './cdu';
-import { CJ4 } from './cj4';
-import { A320, A380 } from './a320';
+import { definitionLoaded, definitionOf } from '../aircraft/definitions';
 import { ilsGeometry, nearestAirport } from './geo';
 import { acceleration, byHand, FLY_ACTIONS, handFly, roll, speedOnPitch, trackArrival } from './flying';
 import { activeLegs, navHeading, sequence } from './lnav';
@@ -39,8 +38,8 @@ export { ilsGeometry, nearestAirport } from './geo';
 export const DETENTS = ['IDLE', 'CRU', 'CLB', 'TO'] as const;
 export const DETENT_ANIM = [0, 0.67, 0.86, 1];
 
-export const MODELS: Record<AircraftId, AircraftModel> = { cj4: CJ4, a320: A320, a380: A380 };
-export const modelOf = (s: { aircraft: AircraftId }) => MODELS[s.aircraft] ?? CJ4;
+/** The simulation model of the aircraft a state belongs to (its code must be loaded: loadAircraft). */
+export const modelOf = (s: { aircraft: AircraftId }): AircraftModel => definitionOf(s.aircraft).model;
 
 /** Rebuilds the route database from the menu settings (idempotent). */
 export function syncRoute(): RouteInfo {
@@ -51,7 +50,7 @@ export function syncRoute(): RouteInfo {
 /** Cold & dark at the gate of the chosen origin. */
 export function initialSim(aircraft: AircraftId = currentAircraft()): SimState {
   const r = syncRoute();
-  const model = MODELS[aircraft];
+  const model = definitionOf(aircraft).model;
   const s = baseState(aircraft);
   const g = gatePosition(r);
   s.flight = { ...s.flight, lat: g.lat, lon: g.lon, hdg: g.hdg, alt: r.origin.elevFt, airport: r.origin.ident, fuelLb: model.tripFuelLb(r) };
@@ -114,7 +113,8 @@ export const cduKeyOf = (controlId: string) => controlId.slice(4).toUpperCase() 
 const CAPTURE_MIN_S = 4;
 
 export const useSim = create<SimStore>((set, get) => ({
-  ...initialSim(),
+  // Until the aircraft's code has loaded (main.tsx waits for it before rendering): a bare placeholder.
+  ...(definitionLoaded(currentAircraft()) ? initialSim() : baseState(currentAircraft())),
   timeScale: 1,
   paused: false,
   apply: (controlId, kind, input) => {

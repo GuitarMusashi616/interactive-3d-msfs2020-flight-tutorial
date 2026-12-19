@@ -379,8 +379,9 @@ four engines on the E/WD and the SD ENG / ELEC / BLEED pages. The captain's **MF
 of MFD tabs; the real MFD is a cursor screen driven by the KCCU trackball, so here its six field rows on each side are
 click areas over the screen. Typing goes through the **KCCU** keys on the pedestal (or the pop-out and the keyboard).
 
-[`src/sim/sim.ts`](src/sim/sim.ts), with [`cj4.ts`](src/sim/cj4.ts) and [`a320.ts`](src/sim/a320.ts),
-is a small state model. CJ4: electrics, lights, engines (start sequence,
+[`src/sim/sim.ts`](src/sim/sim.ts), with each aircraft's model ([`cj4/sim.ts`](src/aircraft/cj4/sim.ts), and
+[`airbus/sim.ts`](src/aircraft/airbus/sim.ts) with the [A320](src/aircraft/a320/sim.ts) and [A380](src/aircraft/a380/sim.ts)
+settings), is a small state model. CJ4: electrics, lights, engines (start sequence,
 spool, ITT), throttle detents (IDLE / CRU / CLB / TO), flaps, gear, brakes, autopilot modes (ROL, HDG, NAV,
 LOC, TO / PIT, FLC, VS, ALT, ALTS, VPATH, GS; AP, YD, FD, VNAV, APPR, ½ bank, NAV source) and a very simple
 flight model that always follows the flight director. Levers in the cockpit model follow it (flaps at 15 =
@@ -555,13 +556,16 @@ scripts/perf.mjs             frame-rate runner (perf-browser.mjs runs in Chrome)
 scripts/deploy.mjs           tests, builds and publishes to GitHub Pages (npm run deploy)
 src/config.ts                chosen aircraft / route / sound settings
 src/aircraft/                ids.ts (the aircraft list), <id>/profile.ts (facts and traits that shared code
-                             reads), <id>/displays.ts (screens, power, drawing), <id>/cockpit.ts and
-                             exterior.ts (model wiring: lamps, screens, clips); airbus/ is shared by A320 / A380
+                             reads, in the main bundle); <id>/index.ts (the definition: one lazily loaded
+                             chunk per aircraft, reached through definitionOf()) with sim.ts (systems,
+                             controls, speeds), displays.ts and draw.ts (screens, power, drawing),
+                             cockpit.ts and exterior.ts (model wiring: lamps, screens, clips); airbus/ is
+                             shared by A320 / A380 (systems, MCDU, displays, spec.ts for what differs)
 src/data/<aircraft>/         controls.json, procedures/*.json (12 phases), one lazily loaded chunk per
                              aircraft; schema.ts, vars.ts (route templating)
-src/sim/                     simulation (sim.ts + cj4.ts / a320.ts), FMS (fms.ts), CJ4 CDU (cdu.ts),
-                             A320 MCDU (mcdu.ts), hand flying and ground handling (flying.ts), taxi layout and route (taxi.ts), nav DB + route generator (navdb.ts, routeplan.ts)
-src/displays/                canvas screens drawn onto the screen meshes (draw.ts CJ4, drawA320.ts A320)
+src/sim/                     simulation (sim.ts), FMS and CJ4 CDU pages (fms.ts), FMS front-end dispatch
+                             (cdu.ts), hand flying and ground handling (flying.ts), taxi layout and route (taxi.ts), nav DB + route generator (navdb.ts, routeplan.ts)
+src/displays/                display scheduler (displays.ts), instrument library (lib.ts), CDU text grid (cdu.ts)
 src/audio/                   Web Audio engine and the driver that turns sim events into sounds
 src/store.ts                 zustand trainer state (steps, modes, click checking, fast-forward)
 src/scene/                   R3F scene: cockpit + exterior models and animations, sky,

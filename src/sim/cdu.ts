@@ -1,12 +1,11 @@
-/** CDU (CJ4) / MCDU (A320) / MFD FMS pages (A380) dispatch: one entry point for key presses and rendering. */
-import { PROFILES } from '../aircraft';
-import { pressKey, renderCdu, type CduKey, type CduScreen, type FmsContext, type FmsState } from './fms';
-import { pressMcdu, renderMcdu } from './mcdu';
+/** The aircraft's FMS front end (CDU, MCDU or MFD pages): one entry point for key presses and rendering. */
+import { definitionOf } from '../aircraft/definitions';
+import type { CduKey, CduScreen, FmsContext, FmsState } from './fms';
 
 export function pressAny(f: FmsState, key: CduKey, ctx: FmsContext): FmsState {
-  return PROFILES[ctx.aircraft ?? 'cj4'].fms.kind === 'airbus' ? pressMcdu(f, key, ctx) : pressKey(f, key, ctx);
+  return definitionOf(ctx.aircraft).fms.press(f, key, ctx);
 }
 
 export function renderAny(f: FmsState, ctx: FmsContext): CduScreen {
-  return PROFILES[ctx.aircraft ?? 'cj4'].fms.kind === 'airbus' ? renderMcdu(f, ctx) : renderCdu(f, ctx);
+  return definitionOf(ctx.aircraft).fms.render(f, ctx);
 }

@@ -6,14 +6,14 @@
  * move in pairs), more batteries, an autobrake selector with RTO and its own weights and speeds.
  * Deliberately simplified; all numbers are approximate EXAMPLE values, not Airbus data.
  */
-import { abApproachSpeeds, abManagedSpeed, abTakeoffSpeeds, abTypeOf, abWeights, climbSpeedA320, climbSpeedA380 } from './mcdu';
-import type { AircraftId } from '../config';
-import { approachOf, planLegs, type FmsState } from './fms';
-import { distanceNm, findAirport, type RouteInfo } from './navdb';
-import { ilsGeometry } from './geo';
-import { navMessage } from './lnav';
-import type { AircraftModel, PresetId } from './model';
-import { lerp, nextDetent, stickAction, thrustForSpeed } from './flying';
+import { abManagedSpeed, abWeights, airbusSpec, type AirbusSpec } from './spec';
+import { definitionOf } from '../definitions';
+import { approachOf, planLegs, type FmsState } from '../../sim/fms';
+import { distanceNm, findAirport, type RouteInfo } from '../../sim/navdb';
+import { ilsGeometry } from '../../sim/geo';
+import { navMessage } from '../../sim/lnav';
+import type { AircraftModel, PresetId } from '../../sim/model';
+import { lerp, nextDetent, stickAction, thrustForSpeed } from '../../sim/flying';
 import {
   approach,
   clamp,
@@ -25,7 +25,7 @@ import {
   type ControlAction,
   type S,
   type SimState,
-} from './state';
+} from '../../sim/state';
 
 /** Thrust lever detents: 0 REV, 1 IDLE, 2 CL, 3 FLX/MCT, 4 TOGA. */
 export const REV = 0;
@@ -52,11 +52,10 @@ function acPower(s: SimState) {
 
 export function a320Vspeeds(s: SimState) {
   const f = s.fms;
-  const type = abTypeOf(s.aircraft);
-  const w = abWeights(f, s.flight.fuelLb, type);
-  const tow = w.tow ?? (type === 'a380' ? 420 : 64);
-  const calc = abTakeoffSpeeds(tow, type);
-  const app = abApproachSpeeds(w.lw ?? (type === 'a380' ? 380 : 60), f.ab.ldgConf, type);
+  const spec = airbusSpec(s.aircraft);
+  const w = abWeights(f, s.flight.fuelLb, spec);
+  const calc = spec.takeoffSpeeds(w.tow ?? spec.guess.tow);
+  const app = spec.approachSpeeds(w.lw ?? spec.guess.lw, f.ab.ldgConf);
   return {
     v1: f.ab.v1 ?? calc.v1,
     vr: f.ab.vr ?? calc.vr,
@@ -75,17 +74,21 @@ export function a320Vspeeds(s: SimState) {
 export function a320SpeedTarget(s: SimState): number {
   const v = a320Vspeeds(s);
   if (s.fgc.vert === 'TO' && !s.flight.onGround) return v.v2 + 10; // SRS
-  return s.fgc.spdManaged ? abManagedSpeed(s.fms, s.flight.alt, s.flaps, v.v2, v.vapp, abTypeOf(s.aircraft)) : s.fgc.spd;
+  return s.fgc.spdManaged ? abManagedSpeed(s.fms, s.flight.alt, s.flaps, v.v2, v.vapp, airbusSpec(s.aircraft)) : s.fgc.spd;
 }
 
 /** The autobrake setting as the ECAM names it ('' = off). */
 export function autoBrakeName(s: SimState): string {
-  if (s.aircraft === 'a380') return s.ab.rtoArm && s.flight.onGround ? 'RTO' : ['', 'BTV', 'LO', '2', '3', 'HI'][s.ab.autobrake] ?? '';
-  return ['', 'LO', 'MED', 'MAX'][s.ab.autobrake] ?? '';
+  const spec = airbusSpec(s.aircraft);
+  if (spec.rto && s.ab.rtoArm && s.flight.onGround) return 'RTO';
+  return spec.autobrakeNames[s.ab.autobrake] ?? '';
 }
 
-/** The autobrake is set for takeoff (A320: MAX, A380: RTO armed). */
-export const takeoffBrakeSet = (s: SimState) => (s.aircraft === 'a380' ? s.ab.rtoArm : s.ab.autobrake === 3);
+/** The autobrake is set for takeoff (RTO armed, or MAX where there is no RTO button). */
+export function takeoffBrakeSet(s: SimState): boolean {
+  const spec = airbusSpec(s.aircraft);
+  return spec.rto ? s.ab.rtoArm : s.ab.autobrake === spec.autobrakeNames.indexOf('MAX');
+}
 
 // ───────────────────────────── controls ─────────────────────────────
 
@@ -103,7 +106,7 @@ const lever = (i: 0 | 1): ControlAction => ({
   },
 });
 
-function master(i: number): ControlAction {
+export function master(i: number): ControlAction {
   return {
     click: (s) => {
       const e = s.eng[i];
@@ -158,7 +161,8 @@ function apEngage(s: S): string | void {
   s.fgc.ap = true;
 }
 
-const ACTIONS_A320: Record<string, ControlAction> = {
+/** The A320's controls; other types start from these. */
+export const AIRBUS_ACTIONS: Record<string, ControlAction> = {
   // Electrical
   'elec.bat1': { click: toggle((s) => s.ab.bat[0], (s, v) => (s.ab.bat[0] = v)) },
   'elec.bat2': { click: toggle((s) => s.ab.bat[1], (s, v) => (s.ab.bat[1] = v)) },
@@ -459,33 +463,6 @@ const ACTIONS_A320: Record<string, ControlAction> = {
   'ecam.clr': { click: (s) => void (s.ab.masterCaution = false) },
 };
 
-/** A380: same panels, plus engines 3 and 4, BAT ESS / APU BAT and the autobrake selector with RTO. */
-const { 'autobrake.lo': _lo, 'autobrake.med': _med, 'autobrake.max': _max, ...SHARED } = ACTIONS_A320;
-void _lo;
-void _med;
-void _max;
-const ACTIONS_A380: Record<string, ControlAction> = {
-  ...SHARED,
-  'elec.bat_ess': { click: toggle((s) => s.ab.bat[2], (s, v) => (s.ab.bat[2] = v)) },
-  'elec.bat_apu': { click: toggle((s) => s.ab.bat[3], (s, v) => (s.ab.bat[3] = v)) },
-  'elec.gen3': { click: () => 'Engine generators are left ON: they take over when the engines run.' },
-  'elec.gen4': { click: () => 'Engine generators are left ON: they take over when the engines run.' },
-  'eng.master3': master(2),
-  'eng.master4': master(3),
-  // Selector: DISARM, BTV, LO, 2, 3, HI (click = one position clockwise, right-click = back).
-  'autobrake.sel': {
-    click: (s) => void (s.ab.autobrake = Math.min(5, s.ab.autobrake + 1)),
-    rclick: (s) => void (s.ab.autobrake = Math.max(0, s.ab.autobrake - 1)),
-    wheel: (s, a) => void (s.ab.autobrake = clamp(s.ab.autobrake + (a.dir ?? 1), 0, 5)),
-  },
-  'autobrake.rto': {
-    click: (s) => {
-      if (!s.flight.onGround) return 'RTO is armed on the ground, for the takeoff.';
-      s.ab.rtoArm = !s.ab.rtoArm;
-    },
-  },
-};
-
 const RANGES = [10, 20, 40, 80, 160, 320];
 
 function setVertKeep(s: S, m: 'VS') {
@@ -517,7 +494,7 @@ export function toConfigProblem(s: SimState): string | null {
   if (s.flaps < 1 || s.flaps > 3) return 'FLAPS NOT IN T.O CONFIG';
   if (s.speedbrake) return 'SPD BRK NOT RETRACTED';
   if (s.parkBrake && !s.flight.onGround) return 'PARK BRK ON';
-  if (!takeoffBrakeSet(s)) return s.aircraft === 'a380' ? 'RTO AUTO BRK not armed' : 'AUTO BRK MAX recommended for takeoff';
+  if (!takeoffBrakeSet(s)) return airbusSpec(s.aircraft).rto ? 'RTO AUTO BRK not armed' : 'AUTO BRK MAX recommended for takeoff';
   return null;
 }
 
@@ -577,7 +554,7 @@ function autoThrust(s: S): number {
   const g = s.fgc;
   if ((g.vert === 'FLC' && g.altSel > f.alt + 100) || g.vert === 'TO') return 86; // THR CLB
   if (g.vert === 'FLC' && g.altSel < f.alt - 100) return IDLE_N1; // THR IDLE
-  return thrustForSpeed(s.aircraft === 'a380' ? A380 : A320, s, a320SpeedTarget(s as SimState));
+  return thrustForSpeed(definitionOf(s.aircraft).model, s, a320SpeedTarget(s as SimState));
 }
 
 function systems(s: S, dt: number) {
@@ -682,38 +659,11 @@ function autoSdPage(s: SimState): SimState['ab']['sdPage'] {
 
 // ───────────────────────────── model ─────────────────────────────
 
-/**
- * Climb rate by altitude (ft/min) at climb thrust and a typical weight: brisk near the ground, about
- * 1,500 in the mid twenties and a few hundred near the ceiling, as published climb profiles show.
- */
-const AB_CLIMB: [number, number][] = [[0, 2400], [5000, 2300], [10000, 2100], [15000, 1900], [20000, 1600], [24000, 1400], [30000, 1100], [35000, 750], [39000, 400], [41000, 150]];
-
-/** A380: heavier, so a slower climb, and a ceiling near FL430. */
-const A380_CLIMB: [number, number][] = [[0, 2200], [5000, 2100], [10000, 1900], [15000, 1700], [20000, 1450], [25000, 1250], [30000, 1000], [35000, 700], [39000, 450], [43000, 120]];
-
-interface AirbusSpec {
-  id: Extract<AircraftId, 'a320' | 'a380'>;
-  actions: Record<string, ControlAction>;
-  wheelbase: number;
-  climb: [number, number][];
-  climbSpeed: (alt: number) => number;
-  /** Reference takeoff weight (t) for the climb rate table. */
-  refTow: number;
-  glideSpeed: number;
-  /** Minimum speed per flap lever position. */
-  minSpeed: number[];
-  maxSpeed: number;
-  /** Autobrake deceleration (kt/s) per selector position, once the ground spoilers are out. */
-  autobrake: number[];
-  /** Block fuel (t) for a trip: base + per NM, within [min, max]. */
-  block: [base: number, perNm: number, min: number, max: number];
-  burnScale: number;
-}
-
-function makeAirbus(spec: AirbusSpec): AircraftModel {
+/** An Airbus model: the family's systems with one type's settings and controls. */
+export function makeAirbus(id: AircraftModel['id'], spec: AirbusSpec, actions: Record<string, ControlAction>): AircraftModel {
   const model: AircraftModel = {
-    id: spec.id,
-    actions: spec.actions,
+    id,
+    actions,
     powerLeft: (s) => acPower(s),
     powerAvionics: (s) => acPower(s),
     powerLamps: (s) => ab.dc(s),
@@ -728,7 +678,7 @@ function makeAirbus(spec: AirbusSpec): AircraftModel {
       climbN1: 86,
       climb: spec.climb,
       climbSpeed: spec.climbSpeed,
-      climbFactor: (s) => clamp(spec.refTow / (abWeights(s.fms as FmsState, s.flight.fuelLb, abTypeOf(s.aircraft)).tow ?? spec.refTow), 0.8, 1.2),
+      climbFactor: (s) => clamp(spec.refTow / (abWeights(s.fms as FmsState, s.flight.fuelLb, spec).tow ?? spec.refTow), 0.8, 1.2),
       glideSpeed: spec.glideSpeed,
       glide: 17,
       extraDrag: (s) => (s.gear === 'DOWN' ? 0.55 : 0) + s.flaps * 0.14 + (s.speedbrake ? 0.8 : 0),
@@ -748,6 +698,7 @@ function makeAirbus(spec: AirbusSpec): AircraftModel {
       return { drive: rev && s.flight.ias < 1 ? 0 : drive, brake };
     },
     speedLimits: (s) => [model.performance.minSpeed(s) + 10, spec.maxSpeed],
+    athrNote: (s) => (Math.max(...s.throttle) < CL ? 'A/THR limited by the levers' : `A/THR holds ${a320SpeedTarget(s)} kt`),
     touchdown(s) {
       if (s.ab.spoilerArm) s.ab.spoilersUp = true;
       s.fgc.athr = 'OFF';
@@ -802,8 +753,7 @@ function makeAirbus(spec: AirbusSpec): AircraftModel {
           d.throttle = [CL, CL];
           Object.assign(g, { athr: 'ACTIVE', spdManaged: true, navSource: 'LOC1', ls: true, crs1: r.ils.course });
           d.ab.spoilerArm = true;
-          // A320: LO; A380: selector at LO.
-          d.ab.autobrake = d.ab.autobrake || (spec.id === 'a380' ? 2 : 1);
+          d.ab.autobrake = d.ab.autobrake || spec.landingAutobrake;
           d.fms.ab.phase = 'APPROACH';
           break;
         case 'rollout':
@@ -823,35 +773,3 @@ function makeAirbus(spec: AirbusSpec): AircraftModel {
   };
   return model;
 }
-
-export const A320: AircraftModel = makeAirbus({
-  id: 'a320',
-  actions: ACTIONS_A320,
-  wheelbase: 12.6,
-  climb: AB_CLIMB,
-  climbSpeed: climbSpeedA320,
-  refTow: 65,
-  glideSpeed: 205,
-  minSpeed: [155, 128, 118, 113, 108],
-  maxSpeed: 350,
-  autobrake: [0, 3, 5, 8],
-  block: [4.0, 0.0058, 5, 18.5],
-  burnScale: 4.2,
-});
-
-export const A380: AircraftModel = makeAirbus({
-  id: 'a380',
-  actions: ACTIONS_A380,
-  wheelbase: 30.4,
-  climb: A380_CLIMB,
-  climbSpeed: climbSpeedA380,
-  refTow: 450,
-  glideSpeed: 230,
-  minSpeed: [180, 128, 122, 116, 112],
-  maxSpeed: 340,
-  // DISARM, BTV, LO, 2, 3, HI
-  autobrake: [0, 4, 3, 5, 7, 9],
-  block: [8, 0.028, 20, 250],
-  // Four engines, about 12 t of fuel an hour in cruise.
-  burnScale: 10.5,
-});

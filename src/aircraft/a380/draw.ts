@@ -3,8 +3,8 @@
  * here it shows the trainer's MCDU pages in the MFD style, and the six field rows on each side are
  * clickable (invisible hit boxes over the screen edges, see cockpitConfig.ts).
  */
-import type { SimState } from '../sim/sim';
-import { drawCdu } from './draw';
+import type { SimState } from '../../sim/sim';
+import { drawCdu } from '../../displays/cdu';
 
 type G = CanvasRenderingContext2D;
 const FONT = '"Roboto Mono", "DejaVu Sans Mono", Consolas, "Courier New", monospace';

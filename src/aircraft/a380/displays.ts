@@ -1,6 +1,6 @@
 import type { ScreenId } from '../../displays/types';
-import { baroText } from '../../displays/drawA320';
-import { drawFcuA380, drawMfdFms } from '../../displays/drawA380';
+import { baroText } from '../airbus/draw';
+import { drawFcuA380, drawMfdFms } from './draw';
 import { airbusDisplays } from '../airbus/displays';
 
 /**

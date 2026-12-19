@@ -52,6 +52,7 @@ export type McduPage =
 
 /** The MCDU's own entries (`fms.mcdu`): INIT / PERF data (weights in tonnes, speeds in kt) and page state. */
 export interface McduFms {
+  mfdMenu?: number;
   fltNbr: string | null;
   ci: number | null;
   crzTemp: number | null;

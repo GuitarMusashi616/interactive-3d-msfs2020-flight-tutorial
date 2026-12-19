@@ -17,3 +17,13 @@ Reference is the supplied 16:31 FlyByWire FMS Setup tutorial. Times are approxim
 | 12:00–15:15 | ACTIVE/PERF has phase tabs, cruise limits, boxed V speeds, green F/S/O, thrust radio buttons, flaps, THS, packs, anti-ice and acceleration fields. Adjacent ENGINE page has four columns of amber XX and gauge arcs above a divided status strip and recall area. | Separate PERF pages with NEXT PHASE, combined flaps/trim. Generic ENG page uses zeros and simpler oil and vibration text. |
 
 Retain trainer data, keyboard entry and lesson sequencing. Flight-specific values in the recording are examples. Unavailable services and unmodelled parameters should be dimmed or dashed. The recording does not establish the behaviour of unseen pages or switches.
+
+## Implementation notes
+
+The cockpit and pop-out use the same page coordinates. Type with the keyboard or KCCU, then select a field. Combined lesson entries still work. The captain's display and the pop-out operate the same FMS, with a mirrored first officer display. The yellow cursor is on the pop-out. The 3D view retains the trainer pointer and lesson highlights.
+
+The startup page is DATA/STATUS. This changes the FMS state in the three power-up snapshots and the initial setup snapshot. Other snapshot fields are unchanged.
+
+The video also shows a UTC clock, rounded blue and dark red-brown attitude field, quarter-range arcs and lower portrait display areas at 00:53 and 16:05. The trainer now draws those elements. The lower ND plots available altitude constraints. It does not calculate a continuous predicted trajectory. The tablet provides a read-only cabin schematic and live load summary.
+
+Remaining limits include the physical KCCU trackball, independent copilot operation, airline requests, passenger boarding, database management, complete secondary plans, radio management and OIT applications. The trainer retains its existing navigation database and simplified performance, weight and engine models. The recording does not show enough detail to reproduce every subpage or radio setting.

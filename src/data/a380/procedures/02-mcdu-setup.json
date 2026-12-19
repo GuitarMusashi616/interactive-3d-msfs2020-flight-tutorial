@@ -1,7 +1,7 @@
 {
   "extends": "airbus/02-mcdu-setup",
   "title": "FMS setup (MFD)",
-  "summary": "Program the flight on the MFD with the KCCU keyboard: INIT, the F-PLN with departure and airway, the weights and the takeoff PERF page. The A380 MFD is a cursor screen; here its pages work like an MCDU, and the fields at the screen edges are clicked.",
+  "summary": "Program the flight on the MFD with the KCCU keyboard: INIT, the F-PLN with departure and airway, the weights and the takeoff PERF page. Click the named fields on the MFD. Field numbers are keyboard shortcuts.",
   "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A380 practice (FlyByWire A380X in flight simulator); for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the FlyByWire A380X documentation and the aircraft checklist as the reference.",
   "steps": {
     "change": {
@@ -54,7 +54,7 @@
         "instruction": "Click field 6R (INSERT*)."
       },
       "initb": {
-        "instruction": "Press INIT, then the → key on the KCCU for the second page (weights)."
+        "instruction": "Press INIT, then the → key on the KCCU for the FUEL&LOAD page."
       },
       "zfw": {
         "instruction": "Type {zfwEntry}, then click field 1R (ZFW/ZFWCG)."

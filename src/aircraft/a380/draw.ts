@@ -1,10 +1,10 @@
 /** A380 FCU / EFIS displays (the MFD's FMS view is in mfd.ts). */
+import { abSys } from '../airbus/sys';
 import type { SimState } from '../../sim/sim';
 import { fcuHdgText, latManaged } from '../airbus/draw';
 
 type G = CanvasRenderingContext2D;
 const FONT = '"Roboto Mono", "DejaVu Sans Mono", Consolas, "Courier New", monospace';
-
 
 /**
  * The A380 FCU "screen" is one mesh with six windows cut out of one texture atlas (UV regions below,
@@ -15,7 +15,7 @@ const FCU_WINDOWS = {
   spdHdg: { u: [-0.035, 0.442], v: [0.021, 0.211] },
   altVs: { u: [0.57, 1.035], v: [0.021, 0.211] },
   // The baro windows beside each EFIS panel's baro knob (the long strips between its button rows,
-  // u 0.004–0.474, v 0.332–0.502 / 0.554–0.724, stay blank: they are separate windows, not the QNH one).
+  // u 0.004–0.474, v 0.332–0.502 / 0.554–0.724, are mode/range windows, not the QNH one).
   baroL: { u: [0.576, 0.764], v: [0.347, 0.541] },
   baroR: { u: [0.787, 0.964], v: [0.347, 0.541] },
 } as const;
@@ -24,12 +24,28 @@ export function drawFcuA380(g: G, W: number, H: number, s: SimState, baro: strin
   g.fillStyle = '#050403';
   g.fillRect(0, 0, W, H);
   const fg = s.fgc;
-  const col = '#ffb15a';
+  const col = '#eeeaff';
+  g.fillStyle = '#3024bf';
+  for (const win of Object.values(FCU_WINDOWS)) {
+    g.fillRect(win.u[0] * W, win.v[0] * H, (win.u[1] - win.u[0]) * W, (win.v[1] - win.v[0]) * H);
+  }
+  const map = abSys(s).map;
+  for (const y of [0.332, 0.554]) {
+    g.fillRect(0.004 * W, y * H, 0.47 * W, 0.17 * H);
+    g.fillStyle = col;
+    g.font = '600 ' + Math.round(H * 0.068) + 'px monospace';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(['LS', 'VOR', 'NAV', 'ARC', 'PLAN'][map.format] + '     ' + map.range + ' NM', W * 0.238, (y + 0.085) * H);
+    g.fillStyle = '#3024bf';
+  }
   /** Text at (x, y) as fractions of a window. */
   const put = (win: keyof typeof FCU_WINDOWS, str: string, xf: number, yf: number, sizeF: number) => {
     const w = FCU_WINDOWS[win];
-    const x0 = Math.max(0, w.u[0]) * W, x1 = Math.min(1, w.u[1]) * W;
-    const y0 = w.v[0] * H, y1 = w.v[1] * H;
+    const x0 = Math.max(0, w.u[0]) * W,
+      x1 = Math.min(1, w.u[1]) * W;
+    const y0 = w.v[0] * H,
+      y1 = w.v[1] * H;
     g.font = `700 ${Math.round((y1 - y0) * sizeF)}px ${FONT}`;
     g.fillStyle = col;
     g.textAlign = 'center';
@@ -51,7 +67,13 @@ export function drawFcuA380(g: G, W: number, H: number, s: SimState, baro: strin
   put('altVs', String(fg.altSel).padStart(5, '0'), 0.25, 0.62, 0.5);
   if (fg.vnav) dot('altVs', 0.47);
   put('altVs', 'V/S', 0.75, 0.2, 0.22);
-  put('altVs', fg.vert === 'VS' ? `${fg.vsTarget >= 0 ? '+' : '-'}${String(Math.abs(fg.vsTarget / 100)).padStart(2, '0')}oo` : '-----', 0.76, 0.62, 0.5);
+  put(
+    'altVs',
+    fg.vert === 'VS' ? `${fg.vsTarget >= 0 ? '+' : '-'}${String(Math.abs(fg.vsTarget / 100)).padStart(2, '0')}oo` : '-----',
+    0.76,
+    0.62,
+    0.5,
+  );
   // EFIS panel baro windows: QNH (hPa, or inHg where that is the local unit) or STD.
   for (const w of ['baroL', 'baroR'] as const) {
     if (!s.fgc.baroStd) put(w, 'QNH', 0.5, 0.25, 0.26);

@@ -295,7 +295,7 @@ export const useTrainer = create<TrainerState>((set, get) => {
       : step.kind === 'cdu'
         ? 'This step is done on the CDU.'
         : '';
-    const name = info.controlId ? DATA.controls[info.controlId].label : humanize(info.nodeName);
+    const name = info.controlId ? DATA.controls[info.controlId]?.label ?? info.controlId : humanize(info.nodeName);
     if (info.controlId || INTERACTIVE_RE.test(info.path.join(' '))) {
       const n = s.wrongClicks + 1;
       set({ wrongClicks: n });

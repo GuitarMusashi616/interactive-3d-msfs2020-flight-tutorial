@@ -141,14 +141,16 @@ export function drawAbPfd(g: G, W: number, H: number, s: SimState) {
   } else {
     g.save();
     g.beginPath();
-    g.rect(190, 130, 390, 400);
+    const widebody = s.aircraft === 'a380';
+    if (widebody) g.roundRect(202, 140, 364, 380, 136);
+    else g.rect(190, 130, 390, 400);
     g.clip();
     g.translate(ax, ay);
     g.rotate(rad(-f.roll));
     const off = f.pitch * PX;
-    g.fillStyle = '#2b8cf2';
+    g.fillStyle = widebody ? '#205da9' : '#2b8cf2';
     g.fillRect(-600, -900 + off, 1200, 900);
-    g.fillStyle = '#8b5a2b';
+    g.fillStyle = widebody ? '#55252b' : '#8b5a2b';
     g.fillRect(-600, off, 1200, 900);
     line(g, [[-600, off], [600, off]], C.W, 3);
     for (let p = -30; p <= 30; p += 2.5) {
@@ -433,17 +435,21 @@ export function drawAbNd(g: G, W: number, H: number, s: SimState, fo = false) {
       const x2 = ox + Math.sin(rel) * (rpx - l),
         y2 = oy - Math.cos(rel) * (rpx - l);
       line(g, [[x1, y1], [x2, y2]], C.W, 2);
-      if (a % 30 === 0) text(g, String(a / 10), ox + Math.sin(rel) * (rpx - 34), oy - Math.cos(rel) * (rpx - 34), C.W, 20, 'center');
+      if (a % (s.aircraft === 'a380' && arc ? 10 : 30) === 0) text(g, String(a / 10), ox + Math.sin(rel) * (rpx - 34), oy - Math.cos(rel) * (rpx - 34), C.W, 20, 'center');
     }
-    // Inner range ring.
+    // A380 ARC shows quarter-range intervals.
+    const quarters = s.aircraft === 'a380' && arc;
     g.strokeStyle = C.W;
-    g.setLineDash([4, 10]);
-    g.beginPath();
-    if (arc) g.arc(ox, oy, rpx / 2, Math.PI * 1.17, Math.PI * 1.83);
-    else g.arc(ox, oy, rpx / 2, 0, Math.PI * 2);
-    g.stroke();
+    g.setLineDash(quarters ? [12, 8] : [4, 10]);
+    for (const part of quarters ? [0.25, 0.5, 0.75] : [0.5]) {
+      const radius = rpx * part;
+      g.beginPath();
+      if (arc) g.arc(ox, oy, radius, Math.PI * 1.17, Math.PI * 1.83);
+      else g.arc(ox, oy, radius, 0, Math.PI * 2);
+      g.stroke();
+      text(g, String((arc ? range : range / 2) * part), ox - radius * 0.76, oy - radius * 0.66, C.C, 18, 'center');
+    }
     g.setLineDash([]);
-    text(g, String(arc ? range / 2 : range / 4), ox - rpx * 0.38, oy - rpx * 0.33, C.C, 18, 'center');
   }
   // Airports of the route.
   const r = currentRoute();

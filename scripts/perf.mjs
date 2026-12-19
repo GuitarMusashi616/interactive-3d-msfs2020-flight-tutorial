@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Frame-rate check in a real browser on the real GPU (see docs/architecture-plan.md, "How it was measured").
+ * Frame-rate check in a real browser on the real GPU (see docs/architecture.md, "Testing and performance workflow").
  * Starts a Vite server, opens each aircraft in headless Chrome with the frame rate uncapped, and measures
  * the scenarios: fps, 95th-percentile and worst frame, frames over 50 ms, main-thread script time per
  * frame, draw calls per frame and canvas → texture uploads per second.

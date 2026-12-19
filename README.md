@@ -631,6 +631,9 @@ Three kinds of step:
 
 ## Project layout
 
+How the pieces fit together, the rules shared code follows, the test / performance workflow and a
+step-by-step guide to adding an aircraft are in [docs/architecture.md](docs/architecture.md).
+
 ```
 scripts/setup-assets.mjs     source → assets-local/<aircraft>/ converter (scripts/assets/: DDS decoding,
                              KTX2 texture sets, the ktx tool download)

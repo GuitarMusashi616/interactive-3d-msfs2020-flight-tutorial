@@ -29,6 +29,8 @@ export function DevHook() {
       currentStep: () => currentStep(useTrainer.getState()),
       registry,
       config: useConfig,
+      /** The renderer, scene and camera (for performance checks: scripts/perf.mjs). */
+      three: { gl, scene, camera },
       /** Names of the cockpit meshes under a screen pixel (nearest first). */
       pick(x: number, y: number) {
         const r = gl.domElement.getBoundingClientRect();
@@ -87,6 +89,6 @@ export function DevHook() {
     const w = window as unknown as { __cj4: typeof api; __trainer: typeof api };
     w.__trainer = api;
     w.__cj4 = api;
-  }, [camera, gl, controls]);
+  }, [camera, gl, scene, controls]);
   return null;
 }

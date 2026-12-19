@@ -5,7 +5,7 @@ import { FreeFlightCard } from './FreeFlight';
 import { toggleFlightPad, useFlightPad } from './FlightPad';
 import { entryHint } from '../sim/flow';
 import { useSim } from '../sim/sim';
-import { MapControls, SpeedControl } from './SimControls';
+import { SpeedControl } from './SimControls';
 import { AlreadySet, AlreadySetButtons } from './AlreadySet';
 import { progressLines } from './progress';
 import { PROFILES } from '../aircraft';
@@ -273,7 +273,6 @@ export function SidePanel() {
           Fly
         </button>
         <SpeedControl />
-        <MapControls />
         <label className="toggle" title="Developer tool: show node names under the mouse">
           <input type="checkbox" checked={s.inspector} onChange={s.toggleInspector} /> Inspector
         </label>

@@ -257,8 +257,10 @@ const ACTIONS: Record<string, ControlAction> = {
     },
   },
   // MFD map
+  // Turn (click: further, right-click: closer); push the centre for the automatic range.
   'dcp.range': {
-    click: (s) => void (s.map.range = 0),
+    click: (s, a) => (/_Push_/.test(a.node) ? void (s.map.range = 0) : zoom(s, 1)),
+    rclick: (s) => zoom(s, -1),
     wheel: (s, a) => zoom(s, a.dir ?? 1),
   },
   'ccp.zoom': {
@@ -271,6 +273,7 @@ const ACTIONS: Record<string, ControlAction> = {
   'ccp.database': overlay('data'),
   'dcp.radar': { click: () => 'There is no weather in this trainer, so the radar has nothing to show. Use the RANGE knob and FRMT for the map.' },
   'dcp.terrwx': { click: () => 'TERR/WX: terrain and weather are not simulated on the map. Use the RANGE knob and FRMT for the map.' },
+  'dcp.tfc': { click: () => 'TFC: there is no other traffic in this trainer, so the map has none to show. Use the RANGE knob and FRMT for the map.' },
   'dcp.nav': {
     click: (s) => {
       s.fgc.navSource = s.fgc.navSource === 'FMS' ? 'LOC1' : 'FMS';

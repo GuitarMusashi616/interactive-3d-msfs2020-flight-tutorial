@@ -387,7 +387,7 @@
         "MFD_Knob_Range_1",
         "MFD_Knob_Range_Push_1"
       ],
-      "instructions": "Scroll to change the range of the map on the MFD (5 to 300 NM). Click (push): automatic range, so that the next waypoint stays on the map. It works at any time."
+      "instructions": "Scroll, or click (further) / right-click (closer), to change the range of the map on the MFD (5 to 300 NM). Click the centre (push): automatic range, so that the next waypoint stays on the map. It works at any time."
     },
     "dcp.frmt": {
       "label": "FRMT button (map format)",
@@ -412,9 +412,20 @@
       "panel": "Display control panel (glareshield, left)",
       "location": "on the pilot's display control panel at the left end of the glareshield",
       "nodes": [
-        "push_pilot_DCP_TERRWX"
+        "push_pilot_DCP_TERRWX",
+        "CCP_Push_terrWX_1"
       ],
       "instructions": "Terrain or weather on the map in the aircraft. Not simulated in this trainer."
+    },
+    "dcp.tfc": {
+      "label": "TFC button (traffic on the map)",
+      "panel": "Display control panel (glareshield, left)",
+      "location": "on the pilot's display control panel at the left end of the glareshield, and on the cursor control panel on the pedestal",
+      "nodes": [
+        "push_pilot_DCP_TFC",
+        "CCP_Push_tfc_1"
+      ],
+      "instructions": "Traffic (TCAS) on the map in the aircraft. There is no other traffic in this trainer."
     },
     "ccp.zoom": {
       "label": "Map ZOOM switch",

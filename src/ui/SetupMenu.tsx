@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AIRCRAFT_IDS, PROFILES } from '../aircraft';
-import { DEFAULT_FLIGHT, DEFAULT_SOUND, useConfig, type FlightSettings, type SoundSettings } from '../config';
+import { DEFAULT_FLIGHT, DEFAULT_HELP, DEFAULT_SOUND, useConfig, type FlightSettings, type HelpMode, type LessonHelp, type SoundSettings } from '../config';
 import { AIRPORTS, bearingDeg, bestRunway, distanceNm, findAirport, maxCruiseFor } from '../sim/navdb';
 import { audio } from '../audio/engine';
 import { download, sizeMB, useModels } from '../localModels';
@@ -20,6 +20,11 @@ function Slider({ label, value, onChange, disabled }: { label: string; value: nu
     </label>
   );
 }
+
+const HELP_ROWS: [keyof LessonHelp, string, string][] = [
+  ['configure', 'Set up the cockpit for me', 'Switches, levers, engines, autopilot and FMS as that step expects'],
+  ['teleport', 'Move the aircraft for me', 'To where that step starts: position, altitude, speed'],
+];
 
 /**
  * Flight setup: aircraft, departure / arrival airports and runways, cruise level, and sound.
@@ -215,6 +220,50 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
             Airports and runways are real; the departure, airway, arrival and ILS between them are generated for
             training (fictional, not for real-world or in-sim navigation).
           </p>
+        </section>
+
+        <section>
+          <h3>Lessons</h3>
+          <p className="muted small">When you jump to another step or lesson (the step list, Skip, the next lesson):</p>
+          <table className="help-grid">
+            <thead>
+              <tr>
+                <th />
+                <th scope="col">Learn</th>
+                <th scope="col">Practice</th>
+              </tr>
+            </thead>
+            <tbody>
+              {HELP_ROWS.map(([key, label, hint]) => (
+                <tr key={key}>
+                  <th scope="row">
+                    {label}
+                    <span className="muted small">{hint}</span>
+                  </th>
+                  {(['learn', 'practice'] as HelpMode[]).map((mode) => (
+                    <td key={mode}>
+                      <input
+                        type="checkbox"
+                        aria-label={`${label} (${mode} mode)`}
+                        checked={cfg.help[mode][key]}
+                        onChange={(e) => cfg.setHelp(mode, { [key]: e.target.checked })}
+                      />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="btns">
+            <button
+              onClick={() => {
+                cfg.setHelp('learn', DEFAULT_HELP.learn);
+                cfg.setHelp('practice', DEFAULT_HELP.practice);
+              }}
+            >
+              Defaults
+            </button>
+          </div>
         </section>
 
         <section>

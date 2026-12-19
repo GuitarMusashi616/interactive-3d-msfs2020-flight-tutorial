@@ -33,9 +33,22 @@ export interface SoundSettings {
   ui: number;
 }
 
+/**
+ * What the trainer does for you when you jump to another step or lesson (pick it in the list, Skip,
+ * next lesson): set the cockpit up as that step expects, and / or move the aircraft to where it begins.
+ */
+export interface LessonHelp {
+  /** Switches, levers, engines, autopilot and FMS as the step expects. */
+  configure: boolean;
+  /** Position, altitude and speed (and the flight controls are centred). */
+  teleport: boolean;
+}
+export type HelpMode = 'learn' | 'practice';
+
 export interface Config {
   flight: FlightSettings;
   sound: SoundSettings;
+  help: Record<HelpMode, LessonHelp>;
   /** Bumped whenever a new flight setup is applied: the trainer reloads its data and sim. */
   rev: number;
   menuOpen: boolean;
@@ -43,6 +56,7 @@ export interface Config {
   firstRun: boolean;
   applyFlight: (f: FlightSettings) => void;
   setSound: (p: Partial<SoundSettings>) => void;
+  setHelp: (mode: HelpMode, p: Partial<LessonHelp>) => void;
   setMenuOpen: (v: boolean) => void;
 }
 
@@ -65,25 +79,41 @@ export const DEFAULT_SOUND: SoundSettings = {
   ui: 0.5,
 };
 
+/** Learn mode does everything for you; practice mode leaves the aircraft exactly as you flew it. */
+export const DEFAULT_HELP: Record<HelpMode, LessonHelp> = {
+  learn: { configure: true, teleport: true },
+  practice: { configure: false, teleport: false },
+};
+
 const KEY = 'cockpit-trainer-config-v1';
 
-function load(): { flight: FlightSettings; sound: SoundSettings } {
+type Saved = Pick<Config, 'flight' | 'sound' | 'help'>;
+
+function load(): Saved {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null') as { flight?: Partial<FlightSettings>; sound?: Partial<SoundSettings> } | null;
+    const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null') as {
+      flight?: Partial<FlightSettings>;
+      sound?: Partial<SoundSettings>;
+      help?: Partial<Record<HelpMode, Partial<LessonHelp>>>;
+    } | null;
     if (raw)
       return {
         flight: { ...DEFAULT_FLIGHT, ...raw.flight },
         sound: { ...DEFAULT_SOUND, ...raw.sound },
+        help: {
+          learn: { ...DEFAULT_HELP.learn, ...raw.help?.learn },
+          practice: { ...DEFAULT_HELP.practice, ...raw.help?.practice },
+        },
       };
   } catch {
     /* storage blocked or corrupt: defaults */
   }
-  return { flight: { ...DEFAULT_FLIGHT }, sound: { ...DEFAULT_SOUND } };
+  return { flight: { ...DEFAULT_FLIGHT }, sound: { ...DEFAULT_SOUND }, help: structuredClone(DEFAULT_HELP) };
 }
 
-function save(c: Pick<Config, 'flight' | 'sound'>) {
+function save(c: Saved) {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ flight: c.flight, sound: c.sound }));
+    localStorage.setItem(KEY, JSON.stringify({ flight: c.flight, sound: c.sound, help: c.help }));
   } catch {
     /* ignore */
   }
@@ -94,6 +124,7 @@ const initial = load();
 export const useConfig = create<Config>((set, get) => ({
   flight: initial.flight,
   sound: initial.sound,
+  help: initial.help,
   rev: 0,
   menuOpen: true,
   firstRun: true,
@@ -103,6 +134,10 @@ export const useConfig = create<Config>((set, get) => ({
   },
   setSound: (p) => {
     set((s) => ({ sound: { ...s.sound, ...p } }));
+    save(get());
+  },
+  setHelp: (mode, p) => {
+    set((s) => ({ help: { ...s.help, [mode]: { ...s.help[mode], ...p } } }));
     save(get());
   },
   setMenuOpen: (menuOpen) => {

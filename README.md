@@ -146,7 +146,7 @@ For the A320neo, the same 12 phases follow the Airbus flow:
 | 9 | Managed descent | FCU altitude, push the ALT knob, top of descent |
 | 10 | ILS approach | LS, APPR, LOC / G/S capture, flaps 1–FULL, gear, auto brake |
 | 11 | Landing | minimums, AP off, "RETARD", reverse, 70 kt |
-| 12 | After landing & shutdown | spoilers / flaps up, APU, engines off, park brake, ADIRS off |
+| 12 | After landing & shutdown | spoilers / flaps up, APU, engines off, park brake, ADIRS off, APU and batteries off (cold & dark) |
 
 The A380 follows the same Airbus flow, with its differences:
 
@@ -158,7 +158,7 @@ The A380 follows the same Airbus flow, with its differences:
 | 4 | Before taxi & taxi | RTO pushbutton armed instead of auto brake MAX |
 | 10 | ILS approach | AUTO BRK selector to LO |
 | 11 | Landing | reversers on the inner engines only |
-| 12 | After landing & shutdown | four ENG MASTER switches |
+| 12 | After landing & shutdown | four ENG MASTER switches, then APU and all four batteries off (cold & dark) |
 
 Picking a procedure (or a step in the list) **fast-forwards** the aircraft: every earlier step is applied
 in order from cold & dark, then the procedure's start position is set. So the FMS route, V-speeds,
@@ -183,7 +183,12 @@ engines and lights are already as you left them.
   ADIRS ON BAT), as do the FCU AP1 / A/THR / LOC / APPR bars, AUTO BRK, the gear lights and the ECAM page keys.
 - **Practice mode**: you only get the instruction; press **Hint**, or make 2 wrong clicks, to reveal the target.
   The camera never moves by itself: look around and walk as you like. **Show me** (after a hint) glides to the
-  target, **⌂ Seat** goes back to the pilot's eye point.
+  target, **⌂ Seat** goes back to the pilot's eye point. Jumping to another step or lesson (the step list, **Skip**, the
+  next lesson) leaves the cockpit and the aircraft exactly as you left them.
+- **Menu → Lessons** sets, separately for Learn and Practice, whether a jump **sets up the cockpit for you** (switches,
+  levers, engines, autopilot, FMS as that step expects) and whether it **moves the aircraft** to where that step starts.
+  By default Learn does both and Practice neither. **Restart** always puts everything back to the start of the lesson.
+- **After takeoff** the climb lesson carries on from where you are, with the stick, rudder and thrust where you hold them.
 - **Steps are checked against the simulated aircraft**, not just against clicks: "Flaps 15" completes when the
   flaps are at 15, "HDG mode" when the FMA shows HDG, a CDU step when the FMS holds the entry. Steps that
   wait for the aircraft (engine spool-up, altitude capture, glideslope) complete on their own. If the state
@@ -203,7 +208,10 @@ engines and lights are already as you left them.
   The **«** button collapses the panel.
 - **⏱** speeds up the simulation (2×–16×) for climbs and descents. Choose **---** to type any speed up to 1000×. On the keyboard,
   **.** goes one step faster (1× → 2× → 4× → 8× → 16×) and **,** one step slower.
-- **Map / ND** changes the range and format of the map display (the same as the knobs in the cockpit).
+- **The map** is set with the knobs in the cockpit, at any time, in any step: on the CJ4 the RANGE knob on the display control
+  panel (scroll, or click further / right-click closer; click its centre for automatic range), FRMT for ARC / ROSE / PLAN, and on
+  the pedestal ZOOM, NAV DATA and DATA BASE; on the Airbus the EFIS ND mode and range selectors. On a touch screen, tap the knob
+  for its pad.
 
 ### Flying and taxiing
 
@@ -347,8 +355,8 @@ The screens are drawn on canvases mapped onto the real screen meshes. CJ4:
   selected altitude, VSI, HSI with heading bug, FMS (magenta) or LOC1 (green) course and deviation,
   glideslope, radio altitude.
 - **MFD 1**: engine indications (N1, N2, ITT, fuel, throttle detent), flaps / gear / trim, and the map with the
-  route: ARC, ROSE or PLAN (FRMT on the display control panel), 5 to 300 NM (RANGE knob, or ZOOM on the pedestal; push RANGE
-  for automatic), airports and altitudes on or off (NAV DATA, DATA BASE). No weather or terrain. **MFD 2**: a systems / flight-plan summary page (trainer-specific).
+  route: ARC, ROSE or PLAN (FRMT on the display control panel), 5 to 300 NM (RANGE knob: scroll, or click / right-click; ZOOM on the pedestal; push the
+  centre of RANGE for automatic), airports and altitudes on or off (NAV DATA, DATA BASE). No weather or terrain. **MFD 2**: a systems / flight-plan summary page (trainer-specific).
 - Power: BATTERY powers the standby and the pilot's PFD / MFD; AVIONICS powers the right side and the CDUs
   (simplified).
 

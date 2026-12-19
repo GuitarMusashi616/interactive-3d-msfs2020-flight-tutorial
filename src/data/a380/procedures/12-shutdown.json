@@ -253,6 +253,92 @@
         "ab.adirs.2": 0
       },
       "why": "The navigation gyros are not needed while parked. (For a quick turnaround you would leave them on: they take minutes to align.)"
+    },
+    {
+      "id": "nav_off",
+      "title": "NAV lights off",
+      "instruction": "Switch the NAV lights off (EXT LT panel).",
+      "targets": [
+        "lights.nav"
+      ],
+      "expect": {
+        "lights.nav": false
+      },
+      "why": "They stay on only while the aircraft is powered, and you are about to remove the power."
+    },
+    {
+      "id": "apu_off",
+      "title": "APU MASTER off",
+      "instruction": "Press APU MASTER SW to shut the APU down.",
+      "targets": [
+        "apu.master"
+      ],
+      "expect": {
+        "ab.apuMaster": false
+      },
+      "why": "The APU has been powering the aircraft since the engines stopped. Without it (and without ground power) only the batteries are left."
+    },
+    {
+      "id": "bat1_off",
+      "title": "BAT 1 off",
+      "instruction": "Press BAT 1 on the overhead ELEC panel: the OFF light comes on.",
+      "targets": [
+        "elec.bat1"
+      ],
+      "expect": {
+        "ab.bat.0": false
+      },
+      "why": "Batteries left on drain flat while the aircraft is parked."
+    },
+    {
+      "id": "bat_ess_off",
+      "title": "BAT ESS off",
+      "instruction": "Press BAT ESS on the overhead ELEC panel: the OFF light comes on.",
+      "targets": [
+        "elec.bat_ess"
+      ],
+      "expect": {
+        "ab.bat.2": false
+      },
+      "why": "Batteries left on drain flat while the aircraft is parked."
+    },
+    {
+      "id": "bat2_off",
+      "title": "BAT 2 off",
+      "instruction": "Press BAT 2 on the overhead ELEC panel: the OFF light comes on.",
+      "targets": [
+        "elec.bat2"
+      ],
+      "expect": {
+        "ab.bat.1": false
+      },
+      "why": "Batteries left on drain flat while the aircraft is parked."
+    },
+    {
+      "id": "bat_apu_off",
+      "title": "APU BAT off",
+      "instruction": "Press APU BAT on the overhead ELEC panel: the OFF light comes on.",
+      "targets": [
+        "elec.bat_apu"
+      ],
+      "expect": {
+        "ab.bat.3": false
+      },
+      "why": "Batteries left on drain flat while the aircraft is parked."
+    },
+    {
+      "id": "dark",
+      "title": "Cockpit cold & dark",
+      "kind": "check",
+      "instruction": "Every screen goes dark: the aircraft is shut down and ready to leave.",
+      "frame": [
+        "display.pfd1",
+        "display.ewd"
+      ],
+      "expect": {
+        "powered.left": false
+      },
+      "why": "Cold & dark is how you found it before the power-up, and how the next crew expects to find it."
     }
   ]
 }

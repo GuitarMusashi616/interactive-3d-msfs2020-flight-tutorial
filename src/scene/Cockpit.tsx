@@ -13,7 +13,7 @@ import { buildPickTrees } from './fastPick';
 import { pickControl } from './pick';
 import { isAdjustable } from '../ui/controlPad';
 import { buzz, isMobile, useTouch } from '../mobile';
-import { currentStep } from '../store';
+import { currentStep, isMapControl } from '../store';
 import type { AircraftId } from '../config';
 
 interface MaterialHints {
@@ -230,7 +230,8 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
     }
     const step = currentStep(useTrainer.getState());
     const touch = useTouch.getState();
-    if (isAdjustable(info.controlId) && (!step || step.targets.includes(info.controlId))) {
+    // The map knobs (and every control, with all controls live) can be turned at any time.
+    if (isAdjustable(info.controlId) && (!step || step.targets.includes(info.controlId) || isMapControl(info.controlId) || useTrainer.getState().openControls)) {
       touch.select(info.controlId);
       return;
     }

@@ -24,7 +24,7 @@ function localAssets(): Plugin {
     return [id, sets.filter((set) => !hosted || HOSTED_TEXTURE_SETS.includes(set))];
   }));
   const published = (id: string, name: string) => {
-    const set = /^tex-(\w+)[\\/]/.exec(name)?.[1];
+    const set = /(?:^|[\\/])tex-(\w+)[\\/]/.exec(name)?.[1];
     return !set || textureSets[id].includes(set);
   };
   const manifests = Object.fromEntries(AIRCRAFT_IDS.map((id) => {

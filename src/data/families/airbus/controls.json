@@ -782,6 +782,90 @@
       "label": "MCDU BRT/DIM key",
       "panel": "MCDU (pedestal)",
       "instructions": "Click the key, or type on your keyboard while the MCDU is focused."
+    },
+    "lights.nosmoking": {
+      "label": "NO SMOKING sign selector",
+      "panel": "Overhead panel",
+      "instructions": "Left-click: up one position. Right-click: down one position. Or scroll. (OFF / AUTO / ON)",
+      "kind": "cabin"
+    },
+    "lights.emer_exit": {
+      "label": "EMER EXIT LT selector",
+      "panel": "Overhead panel",
+      "instructions": "Left-click: up one position. Right-click: down one position. Or scroll. (OFF / ARM / ON: ON lights the exit signs in the cabin)",
+      "kind": "cabin"
+    },
+    "lights.dome": {
+      "label": "DOME light selector",
+      "panel": "Overhead panel",
+      "instructions": "Left-click: up one position. Right-click: down one position. Or scroll. (OFF / DIM / BRT)",
+      "kind": "cabin"
+    },
+    "lights.ann": {
+      "label": "ANN LT selector",
+      "panel": "Overhead panel",
+      "instructions": "Left-click: up one position. Right-click: down one position. Or scroll. (DIM / BRT / TEST: TEST lights every annunciator)",
+      "kind": "cabin"
+    },
+    "lights.integ": {
+      "label": "Panel integral lighting knob",
+      "panel": "Overhead panel",
+      "instructions": "Scroll up / left-click: brighter. Scroll down / right-click: dimmer.",
+      "kind": "cabin"
+    },
+    "lights.flood": {
+      "label": "Flood light knobs",
+      "panel": "Glareshield / pedestal",
+      "instructions": "Scroll up / left-click: brighter. Scroll down / right-click: dimmer.",
+      "kind": "cabin"
+    },
+    "door.cockpit": {
+      "label": "Cockpit door",
+      "panel": "Cockpit door",
+      "instructions": "Click to open or close the door (with the cabin interior on, you can walk into the cabin).",
+      "kind": "cabin"
+    },
+    "pa.briefing": {
+      "label": "PA key (crew briefing)",
+      "panel": "Audio control panel",
+      "instructions": "Click to make the captain's welcome and safety briefing to the passengers. Click again to stop it.",
+      "kind": "cabin"
+    },
+    "brt.pfd1": {
+      "label": "Captain PFD brightness knob",
+      "panel": "Main instrument panel",
+      "instructions": "Scroll up / left-click: brighter. Scroll down / right-click: dimmer.",
+      "kind": "cabin"
+    },
+    "brt.nd1": {
+      "label": "Captain ND brightness knob",
+      "panel": "Main instrument panel",
+      "instructions": "Scroll up / left-click: brighter. Scroll down / right-click: dimmer.",
+      "kind": "cabin"
+    },
+    "brt.pfd2": {
+      "label": "First officer PFD brightness knob",
+      "panel": "Main instrument panel",
+      "instructions": "Scroll up / left-click: brighter. Scroll down / right-click: dimmer.",
+      "kind": "cabin"
+    },
+    "brt.nd2": {
+      "label": "First officer ND brightness knob",
+      "panel": "Main instrument panel",
+      "instructions": "Scroll up / left-click: brighter. Scroll down / right-click: dimmer.",
+      "kind": "cabin"
+    },
+    "brt.ewd": {
+      "label": "Upper ECAM brightness knob",
+      "panel": "Centre pedestal",
+      "instructions": "Scroll up / left-click: brighter. Scroll down / right-click: dimmer.",
+      "kind": "cabin"
+    },
+    "brt.sd": {
+      "label": "Lower ECAM brightness knob",
+      "panel": "Centre pedestal",
+      "instructions": "Scroll up / left-click: brighter. Scroll down / right-click: dimmer.",
+      "kind": "cabin"
     }
   }
 }

@@ -29,8 +29,12 @@ export const ControlSchema = z.object({
   nodes: z.array(z.string().min(1)).min(1),
   /** How to operate it with the mouse / keyboard. */
   instructions: z.string().min(1),
-  /** 'map': a map display knob (range / format); it works in any step and gets its own buttons. */
-  kind: z.enum(['map']).optional(),
+  /**
+   * 'map': a map display knob (range / format); it works in any step and gets its own buttons.
+   * 'cabin': cabin signs, interior lights, display brightness, the cockpit door, the PA: no lesson needs
+   * them, so they work in any step too.
+   */
+  kind: z.enum(['map', 'cabin']).optional(),
 });
 
 /** The controls after overlays are resolved (src/data/overlay.ts): control id → control. */

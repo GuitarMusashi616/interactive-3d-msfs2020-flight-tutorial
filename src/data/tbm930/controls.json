@@ -969,6 +969,27 @@
         "GEN_GTC_NEXT"
       ],
       "instructions": "Touch the key."
+    },
+    "lights.cabin": {
+      "label": "CABIN light switch",
+      "panel": "Lighting panel",
+      "location": "on the interior lighting panel",
+      "nodes": [
+        "SWITCH_LIGHT_CABIN",
+        "INTLIGHTS_PUSH_CABIN"
+      ],
+      "instructions": "Left-click: up one position. Right-click: down one position. Or scroll. (OFF / DIM / BRT)",
+      "kind": "cabin"
+    },
+    "lights.integ": {
+      "label": "PANEL lighting knob",
+      "panel": "Lighting panel",
+      "location": "on the interior lighting panel",
+      "nodes": [
+        "INTLIGHTS_KNOB_PANEL"
+      ],
+      "instructions": "Scroll up / left-click: brighter. Scroll down / right-click: dimmer.",
+      "kind": "cabin"
     }
   }
 }

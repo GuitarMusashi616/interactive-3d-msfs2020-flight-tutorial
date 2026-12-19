@@ -158,6 +158,29 @@ export interface Pt6State {
   ff: number;
 }
 
+/** Cabin signs, interior lights, cockpit door and PA (cabin.ts). Selectors are 0..2, dimmers 0..1. */
+export interface CabinState {
+  /** NO SMOKING: 0 OFF, 1 AUTO, 2 ON. */
+  noSmoking: number;
+  /** EMER EXIT LT: 0 OFF, 1 ARM, 2 ON. */
+  emerExit: number;
+  /** DOME: 0 OFF, 1 DIM, 2 BRT. */
+  dome: number;
+  /** ANN LT: 0 DIM, 1 BRT, 2 TEST (every lamp on). */
+  ann: number;
+  /** Panel integral (back) lighting and flood lights. */
+  integ: number;
+  flood: number;
+  /** Cabin lights: 0 OFF, 1 DIM, 2 BRT. */
+  cabin: number;
+  /** Display brightness by screen id (missing = full). */
+  brt: Record<string, number>;
+  /** The cockpit door is open. */
+  door: boolean;
+  /** Bumped by each press of the PA / crew briefing button (the sound driver plays or stops it). */
+  pa: number;
+}
+
 /** One section per system module; an aircraft has only the sections of its modules. */
 export interface SysState {
   power?: PowerState;
@@ -176,6 +199,7 @@ export interface SysState {
   turboprop?: TurbopropState;
   /** The TBM 930's own engine module (tbm930/sim.ts). */
   pt6?: Pt6State;
+  cabin?: CabinState;
 }
 export type SysKey = keyof SysState;
 
@@ -184,6 +208,7 @@ export interface SysSettings {
   autobrake: import('./autobrake').AutobrakeSettings;
   map: import('./map').MapSettings;
   turboprop: import('./turboprop').TurbopropSettings;
+  cabin: import('./cabin').CabinSettings;
 }
 
 export interface SystemModule<K extends SysKey = SysKey> {

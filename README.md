@@ -78,7 +78,15 @@ npm run setup-assets -- --ext-lod 1                        # exterior LOD (CJ4, 
 npm run setup-assets -- --texture-sets 1k,2k               # texture sets to build (default 1k,2k,4k)
 npm run setup-assets -- --uastc-data                       # normal / occlusion-roughness-metal maps as UASTC (sharper, ~5× larger)
 npm run setup-assets -- --no-exterior                      # cockpit only (no ✈ Outside view)
+npm run setup-assets -- --parts cabin,liveries             # rebuild only these parts (cockpit, exterior, cabin, liveries; default all)
+npm run setup-assets -- --livery-source "/path/to/liveries" # another folder of livery packages (repeatable)
 ```
+
+The simulator folder defaults to the first of `/mnt/d/Flight Simulator`, `/mnt/d/MSFS 2020` and `/mnt/c/MSFS 2020`
+that exists. **Liveries** are looked up in the aircraft's own package (its `texture.*` folders) and in every package
+under `Updates/Community`, `Community`, `Updates/Official/Steam` and the `--livery-source` folders whose `aircraft.cfg`
+names the aircraft as its `base_container`. **The passenger cabin** (A320neo, A380) is the part of the interior model
+behind the cockpit wall.
 
 An aircraft that is not installed is skipped. The A320 needs the base `microsoft-aircraft-a320neo` package;
 the iniBuilds V2 update (`microsoft-aircraft-a320neo-enhanced`) is used on top of it when present. The A380 is the
@@ -120,9 +128,19 @@ The **☰** button (or the route link under the panel title) opens the setup men
 on the first visit.
 
 - **Aircraft**: CJ4, A320neo, A380, A310, King Air 350i or TBM 930. A card is greyed out until `setup-assets` has converted that aircraft.
-- **From / To**: 22 built-in airports (KJFK, KBOS, KLAX, KSFO, KORD, KATL, KDEN, KSEA, KMIA, CYYZ, EGLL, LFPG,
-  EHAM, EDDF, LEMD, and in Alaska PANC Anchorage, PAFA Fairbanks, PAJN Juneau, PAKT Ketchikan, PABE Bethel,
-  PAOM Nome, PABR Utqiagvik), with a departure and an arrival runway each ("Auto" picks the one best aligned with
+- **Livery**: the paint schemes `setup-assets` found for the selected aircraft (its own and installed community
+  liveries); **Default** is the model's own. It applies at once, to the exterior and (where the livery repaints
+  them) the cabin and cockpit, and is remembered per aircraft.
+- **Passenger cabin** (A320neo and A380; **off by default**): shows the cabin behind the cockpit door. Open the
+  door (`door.cockpit`, the door handle behind you) and walk back with the arrow keys. It is a large extra download
+  (about 60–80 MB) and several million more triangles, so slower computers may stutter.
+- **From / To**: 47 built-in airports, grouped by region: North America (KJFK, KBOS, KLAX, KSFO, KORD, KATL, KDEN,
+  KSEA, KMIA, CYYZ), Europe (EGLL, LFPG, EHAM, EDDF, LEMD), Alaska (PANC Anchorage, PAFA Fairbanks, PAJN Juneau,
+  PAKT Ketchikan, PABE Bethel, PAOM Nome, PABR Utqiagvik), Hawaii (PHNL Honolulu, PHOG Kahului, PHKO Kona, PHTO Hilo,
+  PHLI Lihue), Japan (RJTT Haneda, RJAA Narita, RJBB Kansai, RJOO Itami, RJGG Chubu, RJCC New Chitose, RJFF Fukuoka,
+  ROAH Naha, RJNO Oki on Okinoshima in Shimane), Korea (RKSI Incheon, RKSS Gimpo, RKPK Gimhae, RKPC Jeju), Thailand
+  (VTBS Suvarnabhumi, VTBD Don Mueang, VTSP Phuket, VTCC Chiang Mai) and Vietnam (VVTS Tan Son Nhat, VVNB Noi Bai,
+  VVDN Da Nang), with a departure and an arrival runway each ("Auto" picks the one best aligned with
   the route). The route must be at least 100 NM and within the aircraft's range (CJ4 2,000 NM,
   A320 3,400 NM, A380 8,000 NM, A310 4,800 NM, King Air 1,800 NM, TBM 930 1,700 NM).
 - **Cruise level**: from 6,000 ft up to what the route length allows (at most FL450 for the CJ4, FL390 for
@@ -368,10 +386,12 @@ and the exterior model loads at the first trip outside. The CJ4 is much lighter 
 | ↑ / ↓ | walk forward / back (level with the floor, in the direction you are looking) |
 | ← / → | sidestep left / right |
 | Shift + arrows | walk twice as fast |
+| PageUp / PageDown | up / down (the A380's two cabin decks) |
 | Ctrl+Space | back to the pilot's seat (same as **⌂ Seat**) |
 
-You can walk out of the cockpit and down the cabin aisle to the aft bulkhead; the camera stays inside the
-cabin. In the **✈ Outside** view the arrow keys walk around the aircraft freely. (The arrow keys don't act
+You can walk around the cockpit; the camera stays inside it. With the **Passenger cabin** option on and the
+cockpit door open, you can walk through the door and down the cabin aisles (on the A380, PageUp / PageDown takes you
+between the main and upper decks). In the **✈ Outside** view the arrow keys walk around the aircraft freely. (The arrow keys don't act
 while a form field, such as the procedure picker, has focus.)
 
 ### Outside view
@@ -418,6 +438,25 @@ DATA and MENU.
 **Navigation data is a small built-in example** ([`src/sim/navdb.ts`](src/sim/navdb.ts)): 22 airports with
 simplified runways, a few VORs and, for each flight, a generated fictional SID, airway and approach. V-speeds
 come from a made-up formula. None of it is real data.
+
+### Cabin signs, lighting and PA
+
+These controls work at any time (not only in a lesson step) and don't count as wrong clicks:
+
+- **Signs**: seat belts, no smoking (OFF / AUTO / ON; AUTO is on below 10,000 ft) and the emergency exit lights
+  (OFF / ARM / ON; ARM lights them only when the power fails). With the passenger cabin shown, the signs over the
+  seats and the exit signs light up (A320neo), and the cabin chimes when the seat belt or no smoking sign changes.
+- **Cockpit lighting**: the integral (panel backlighting) and flood light knobs, the dome light (OFF / DIM / BRT) and
+  the annunciator light switch (TEST lights every lamp, DIM dims them). Each needs electrical power.
+- **Display brightness**: the PFD / ND / ECAM (A320), PFD / MFD (CJ4) and display (King Air) brightness knobs dim
+  their screens.
+- **Cabin lights** (CJ4, King Air, TBM 930 cabin switches): the cabin's light strips and glowing panels follow them
+  (Airbus cabins stay at BRT: their cabin lights are on the cabin crew's panel).
+- **Cockpit door** (A320neo, A380, A310): opens and closes it. **PA** (crew briefing): see [Sound](#sound).
+
+Which aircraft has which: A320neo all of them; A380 signs, panel / glareshield / pedestal lighting, door and PA;
+A310 signs, dome light, door and PA; CJ4 the passenger safety push, lighting, cabin and display knobs; King Air
+emergency lights, cabin, panel / cockpit lighting and display knobs; TBM 930 cabin and panel lighting.
 
 ### Displays and simulation
 
@@ -515,8 +554,13 @@ into a texture behind the cockpit, only when the aircraft or the view moves.
 
 ## Sound
 
-All sounds are **synthesized** in the browser with the Web Audio API ([`src/audio/`](src/audio)); no sound
-files are read from the simulator installation. Audio starts at the first click or key press (browser autoplay rules) and pauses
+All sounds but one are **synthesized** in the browser with the Web Audio API ([`src/audio/`](src/audio)); no
+sound files are read from the simulator installation. The exception is the captain's welcome and safety briefing
+([`public/audio/crew-briefing.wav`](public/audio/crew-briefing.wav), about 90 s), played over the cabin PA when you
+press the PA / crew briefing button (A320 audio control panel PA key, A380 overhead PA, A310 PA push), after the
+seat-belt chime. It was made for this project with Windows text to speech (no freely licensed recording of a real
+briefing could be found) and is filtered to sound like a cabin loudspeaker: quieter and muffled from the cockpit, full
+when you are in the cabin. Press again to stop it. Audio starts at the first click or key press (browser autoplay rules) and pauses
 while the tab is hidden.
 
 - **Engines**: per-engine roar, turbine whine and fan buzz that follow N1 / N2, panned left / right; the APU.
@@ -525,7 +569,7 @@ while the tab is hidden.
 - **Cockpit**: avionics fans, igniter ticks, clicks for buttons, switches, knobs, keys and levers, the gear
   and flap motors.
 - **Alerts**: master caution chime, autopilot disconnect (the A320 cavalry charge, the CJ4 warble), the
-  altitude alert, the seat-belt chime.
+  altitude alert, the seat-belt and no-smoking chimes.
 - **Callouts** (speech synthesis): the radio-altitude callouts (A320 2,500 … 10, CJ4 1,000 / 500 / 100 … 10),
   "hundred above", "minimums" and the A320 "retard".
 - **Trainer**: soft tones for a correct step, a wrong click and a completed procedure.
@@ -569,6 +613,14 @@ It reads from the game folder **read-only** and writes only to `assets-local/<ai
    in material `extras`. (The real PFD/MFD/FMS are HTML/JS gauges; the trainer draws its own, see above.)
 5. Writes `meta.json` (pilot eye from `cameras.cfg`, texture reports, whether the exterior was converted)
    and `node-names.txt` (cockpit nodes).
+6. **Cabin** (A320neo, A380): the passenger cabin from the interior model (everything behind the cockpit wall),
+   as `cabin.gltf` / `cabin.bin` in the cockpit's coordinate frame, with the textures the cockpit doesn't already
+   have in `cabin/tex-*/`, and `cabin-node-names.txt`.
+7. **Liveries**: for every livery package found (see the options above), the textures that differ from the
+   aircraft's own and that the exterior or cabin uses (matched by file name, with the package's `texture.cfg`
+   fallbacks), encoded like the others into a shared pool `liveries/tex-*/` (identical files are stored once), plus
+   any extra model a livery brings (e.g. a decal layer, in `liveries/models/`). `liveries.json` lists them: name,
+   author, registration and the textures each replaces. BC1 / BC2 (DXT3) / BC3 / BC7 DDS sources are decoded.
 
 The app checks for `assets-local/<aircraft>/meta.json` to know which aircraft are available.
 
@@ -576,7 +628,10 @@ Vite serves `assets-local/` at `/assets-local/` in dev and preview.
 
 **What is committed.** The models and the 1k and 2k texture sets are in the repository (about 7 + 36 + 44 MB of 1k
 and 21 + 86 + 143 + 39 MB of 2k textures for the CJ4, A320, A380 and A310; 8 MB of 1k and 21 MB of 2k for the King Air;
-9 MB of 1k and 22 MB of 2k for the TBM 930); `tex-4k/` is in `.gitignore` and built locally with
+9 MB of 1k and 22 MB of 2k for the TBM 930). The optional parts come on top: the A320 and A380 cabins (about 60 and
+80 MB with their textures) and the liveries (A320 40 MB, A380 164 MB, A310 30 MB, CJ4 12 MB, TBM 930 9 MB, King Air
+2 MB). They are not part of an aircraft's download on the hosted site: they are fetched when the cabin option or a
+livery is chosen. `tex-4k/` folders are in `.gitignore` and built locally with
 `npm run setup-assets` (it would add several hundred MB to every clone). The hosted build publishes only the
 committed sets (`HOSTED_TEXTURE_SETS` in `vite.config.ts`).
 

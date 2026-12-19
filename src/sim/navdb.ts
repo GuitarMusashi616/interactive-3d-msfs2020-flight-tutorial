@@ -32,6 +32,8 @@ export interface Airport extends Fix {
   elevFt: number;
   runways: Runway[];
   city: string;
+  /** Group in the airport lists (North America, Europe, Alaska, Japan…). */
+  region: string;
 }
 
 export interface ProcLeg {
@@ -129,14 +131,19 @@ function airport(ident: string, name: string, city: string, lat: number, lon: nu
     runways.push({ id: lo, hdg, lat: a.lat, lon: a.lon, lengthFt, elevFt });
     runways.push({ id: hi, hdg: (hdg + 180) % 360, lat: b.lat, lon: b.lon, lengthFt, elevFt });
   }
-  return { ident, name, city, lat, lon, kind: 'airport', elevFt, runways };
+  return { ident, name, city, lat, lon, kind: 'airport', elevFt, runways, region: '' };
 }
 
+/** Puts airports in a group of the airport lists. */
+const region = (name: string, list: Airport[]) => list.map((a) => ({ ...a, region: name }));
+
 export const AIRPORTS: Airport[] = [
+  ...region('North America', [
   {
     ident: 'KJFK',
     name: 'NEW YORK KENNEDY',
     city: 'New York',
+    region: '',
     lat: 40.6398,
     lon: -73.7789,
     kind: 'airport',
@@ -152,6 +159,7 @@ export const AIRPORTS: Airport[] = [
     ident: 'KBOS',
     name: 'BOSTON LOGAN',
     city: 'Boston',
+    region: '',
     lat: 42.3656,
     lon: -71.0096,
     kind: 'airport',
@@ -195,6 +203,8 @@ export const AIRPORTS: Airport[] = [
     ['05', '23', 47, 11120, 600, -400],
     ['06L', '24R', 47, 9697, -900, 900],
   ]),
+  ]),
+  ...region('Europe', [
   airport('EGLL', 'LONDON HEATHROW', 'London', 51.47, -0.4543, 83, [
     ['09L', '27R', 90, 12802, 0, 830],
     ['09R', '27L', 90, 12008, 0, -590],
@@ -215,7 +225,11 @@ export const AIRPORTS: Airport[] = [
     ['14R', '32L', 142, 11483, -1200, -500],
     ['18R', '36L', 180, 13711, 300, 300],
   ]),
-  // Alaska. Two runways (four ends) per airport at most: the FMS departure pages list no more than that.
+  ]),
+  // Two runways (four ends) per airport at most: the FMS departure pages list no more than that.
+  // Runway headings are true (local magnetic variation applied: about 7–9° W in Japan and Korea, 10° E
+  // in Hawaii).
+  ...region('Alaska', [
   airport('PANC', 'ANCHORAGE INTL', 'Anchorage', 61.1741, -149.9982, 152, [
     ['07R', '25L', 90, 12400, -500, -700],
     ['15', '33', 165, 10960, -650, 1150],
@@ -232,7 +246,104 @@ export const AIRPORTS: Airport[] = [
     ['03', '21', 39, 6176, 200, 300],
   ]),
   airport('PABR', 'WILEY POST UTQIAGVIK', 'Utqiagvik', 71.2854, -156.766, 49, [['08', '26', 90, 7100]]),
+  ]),
+  ...region('Hawaii', [
+    airport('PHNL', 'HONOLULU INTL', 'Honolulu', 21.3187, -157.9224, 13, [
+      ['08L', '26R', 88, 12312, -600, 450],
+      ['08R', '26L', 88, 12000, 700, -900],
+    ]),
+    airport('PHOG', 'KAHULUI', 'Kahului (Maui)', 20.8986, -156.4305, 54, [
+      ['02', '20', 30, 6995, 0, 0],
+      ['05', '23', 60, 4990, -350, -250],
+    ]),
+    airport('PHKO', 'ELLISON ONIZUKA KONA', 'Kona', 19.7388, -156.0456, 47, [['17', '35', 176, 11000]]),
+    airport('PHTO', 'HILO INTL', 'Hilo', 19.7214, -155.0485, 38, [
+      ['08', '26', 87, 9800, 0, 0],
+      ['03', '21', 37, 5600, -500, -350],
+    ]),
+    airport('PHLI', 'LIHUE', 'Lihue (Kauai)', 21.976, -159.339, 153, [
+      ['03', '21', 35, 6500, 0, 0],
+      ['17', '35', 170, 6500, 350, -250],
+    ]),
+  ]),
+  ...region('Japan', [
+    airport('RJTT', 'TOKYO HANEDA', 'Tokyo', 35.5533, 139.7811, 21, [
+      ['16L', '34R', 150, 11024, 700, 0],
+      ['05', '23', 43, 8202, 900, -1600],
+    ]),
+    airport('RJAA', 'TOKYO NARITA', 'Narita', 35.7647, 140.3864, 141, [
+      ['16R', '34L', 150, 13123, -500, -300],
+      ['16L', '34R', 150, 8202, 1300, 800],
+    ]),
+    airport('RJBB', 'OSAKA KANSAI', 'Osaka (Kansai)', 34.4273, 135.244, 26, [
+      ['06R', '24L', 51, 11483, 700, -600],
+      ['06L', '24R', 51, 13123, -800, 700],
+    ]),
+    airport('RJOO', 'OSAKA ITAMI', 'Osaka (Itami)', 34.7855, 135.4382, 50, [
+      ['14R', '32L', 136, 9843, -150, -150],
+      ['14L', '32R', 136, 5997, 200, 200],
+    ]),
+    airport('RJGG', 'NAGOYA CHUBU CENTRAIR', 'Nagoya', 34.8584, 136.8054, 15, [['18', '36', 177, 11483]]),
+    airport('RJCC', 'SAPPORO NEW CHITOSE', 'Sapporo', 42.7752, 141.6923, 82, [
+      ['01R', '19L', 358, 9843, 200, 0],
+      ['01L', '19R', 358, 9843, -100, 0],
+    ]),
+    airport('RJFF', 'FUKUOKA', 'Fukuoka', 33.5859, 130.4511, 32, [['16', '34', 151, 9186]]),
+    airport('ROAH', 'OKINAWA NAHA', 'Naha (Okinawa)', 26.1958, 127.6459, 12, [
+      ['18L', '36R', 177, 9843, 400, 0],
+      ['18R', '36L', 177, 8858, -900, -300],
+    ]),
+    // Oki Airport on Dōgo, the largest of the Oki Islands (Okinoshima, Shimane). Flights go to Osaka Itami.
+    airport('RJNO', 'OKI', 'Okinoshima (Oki Islands)', 36.1811, 133.325, 311, [['08', '26', 77, 6562]]),
+  ]),
+  ...region('Korea', [
+    airport('RKSI', 'SEOUL INCHEON', 'Seoul (Incheon)', 37.4691, 126.451, 23, [
+      ['15L', '33R', 146, 12303, 200, 130],
+      ['15R', '33L', 146, 12303, -250, -170],
+    ]),
+    airport('RKSS', 'SEOUL GIMPO', 'Seoul (Gimpo)', 37.5583, 126.7906, 59, [
+      ['14R', '32L', 135, 11811, -200, -200],
+      ['14L', '32R', 135, 10499, 150, 150],
+    ]),
+    airport('RKPK', 'BUSAN GIMHAE', 'Busan', 35.1795, 128.9382, 6, [
+      ['18R', '36L', 175, 10499, -150, 0],
+      ['18L', '36R', 175, 9000, 50, 0],
+    ]),
+    airport('RKPC', 'JEJU INTL', 'Jeju', 33.5113, 126.4929, 118, [
+      ['07', '25', 61, 10433, 0, 0],
+      ['13', '31', 126, 6234, 300, 300],
+    ]),
+  ]),
+  ...region('Thailand', [
+    airport('VTBS', 'BANGKOK SUVARNABHUMI', 'Bangkok', 13.69, 100.7501, 5, [
+      ['01L', '19R', 15, 12139, -1100, 0],
+      ['01R', '19L', 15, 13123, 1100, 0],
+    ]),
+    airport('VTBD', 'BANGKOK DON MUEANG', 'Bangkok (Don Mueang)', 13.9126, 100.6067, 9, [
+      ['03L', '21R', 33, 12139, -200, 0],
+      ['03R', '21L', 33, 11483, 200, 0],
+    ]),
+    airport('VTSP', 'PHUKET INTL', 'Phuket', 8.1132, 98.3169, 82, [['09', '27', 88, 9843]]),
+    airport('VTCC', 'CHIANG MAI INTL', 'Chiang Mai', 18.7668, 98.9626, 1036, [['18', '36', 181, 10171]]),
+  ]),
+  ...region('Vietnam', [
+    airport('VVTS', 'HO CHI MINH TAN SON NHAT', 'Ho Chi Minh City', 10.8188, 106.6519, 33, [
+      ['07L', '25R', 73, 10000, 0, 200],
+      ['07R', '25L', 73, 12467, 0, -200],
+    ]),
+    airport('VVNB', 'HANOI NOI BAI', 'Hanoi', 21.2212, 105.8072, 39, [
+      ['11L', '29R', 112, 12467, 100, 250],
+      ['11R', '29L', 112, 10499, -100, -250],
+    ]),
+    airport('VVDN', 'DA NANG INTL', 'Da Nang', 16.0439, 108.1993, 33, [
+      ['17L', '35R', 168, 10000, 100, 0],
+      ['17R', '35L', 168, 10000, -100, 0],
+    ]),
+  ]),
 ];
+
+/** The airport list groups, in menu order. */
+export const AIRPORT_REGIONS = [...new Set(AIRPORTS.map((a) => a.region))];
 
 export function findAirport(ident: string): Airport | undefined {
   return AIRPORTS.find((a) => a.ident === ident);

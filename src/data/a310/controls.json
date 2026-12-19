@@ -1080,6 +1080,37 @@
       "nodes": [
         "PUSH_MCDUL_DOWN"
       ]
+    },
+    "lights.nosmoking": {
+      "location": "on the SIGNS panel at the front edge of the overhead, below SEAT BELTS",
+      "nodes": [
+        "NoSmoking"
+      ]
+    },
+    "lights.emer_exit": {
+      "location": "on the overhead, the EMER EXIT LT switch",
+      "nodes": [
+        "EmergExit_Switch"
+      ]
+    },
+    "lights.dome": {
+      "location": "on the overhead, the DOME light switch",
+      "nodes": [
+        "DOME_LIGHTS"
+      ]
+    },
+    "door.cockpit": {
+      "location": "behind you: the cockpit door",
+      "nodes": [
+        "COCKPIT_DOOR"
+      ]
+    },
+    "pa.briefing": {
+      "location": "on the audio control panels: the PA key",
+      "nodes": [
+        "CPT_PA_PUSH",
+        "FO_PA_PUSH"
+      ]
     }
   }
 }

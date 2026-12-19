@@ -1,4 +1,5 @@
 /** The King Air cockpit model: G3X screens and their touch fields, lamps, levers and switch clips. */
+import { cabinClips } from '../../systems/cabin';
 import * as THREE from 'three';
 import { screenMaterial, type ScreenId } from '../../displays/displays';
 import { between, knob, remapUvs, uvFrame, type CockpitConfig } from '../../scene/cockpitConfig';
@@ -113,6 +114,11 @@ export const KA_COCKPIT: CockpitConfig = {
       LIGHTING_Switch_Light_Logo: sw(s.lights.logo),
       LIGHTING_Switch_Light_Wing_1: sw(s.lights.wing),
       SAFETY_Switch_FastenSeatBelt: sw(s.lights.seatbelt),
+      ...cabinClips(s, {
+        sel: { LIGHTING_Switch_Light_Emergency: 'emerExit', LIGHTING_Switch_Light_Cabin_1: 'cabin' },
+        dim: { LIGHTING_Knob_Panel_1: 'integ', LIGHTING_Knob_Panel_2: 'integ', LIGHTING_Knob_SidePanel: 'integ', LIGHTING_Knob_Cockpit_1: 'flood', LIGHTING_Knob_Cockpit_2: 'flood', LIGHTING_Knob_Glareshield: 'flood', LIGHTING_Knob_Pedestal: 'flood' },
+        brt: { LIGHTING_Knob_Avionics_1: 'pfd1', LIGHTING_Knob_Avionics_2: 'pfd2' },
+      }),
       DEICE_Switch_Pitot_1: sw(s.pitot[0]),
       DEICE_Switch_Pitot_2: sw(s.pitot[1]),
       AUTOPILOT_Knob_Heading: knob(s.fgc.hdgBug, 1),

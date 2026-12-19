@@ -942,6 +942,29 @@ button.link {
   padding: 7px 8px;
   color: var(--text);
 }
+.aircraft-options {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+.aircraft-options label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.aircraft-options label.check {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.4;
+}
+.aircraft-options select {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 8px;
+  color: var(--text);
+}
 .route-info {
   align-self: center;
   line-height: 1.5;

@@ -3,6 +3,7 @@
  * and how each clip follows the simulator. The touch controller (GTC) is a screen: invisible click
  * boxes laid over it (addParts) stand for its touch buttons and keypad keys.
  */
+import { cabinClips } from '../../systems/cabin';
 import * as THREE from 'three';
 import { screenMaterial, type ScreenId } from '../../displays/displays';
 import { knob, remapUvs, uvFrame, type CockpitConfig } from '../../scene/cockpitConfig';
@@ -116,6 +117,7 @@ export const TBM_COCKPIT: CockpitConfig = {
     const e = s.sys.srcElec;
     const t = s.sys.pt6;
     return {
+      ...cabinClips(s, { sel: { SWITCH_LIGHT_CABIN: 'cabin' }, dim: { INTLIGHTS_KNOB_PANEL: 'integ' } }),
       lever_throttle: lever.y,
       // INVERT_ANIM: the clip's start is the lever moved sideways into the start gate.
       lever_throttle_horizontal: lever.gate ? 0 : 1,

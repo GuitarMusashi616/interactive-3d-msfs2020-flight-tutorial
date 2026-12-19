@@ -2,6 +2,7 @@
  * Cessna Citation CJ4 model: cockpit control actions, engines, speeds. Approximate EXAMPLE values,
  * not CJ4 performance data.
  */
+import { cabin } from '../../systems/cabin';
 import { approachOf, planLegs } from '../../fms/plan';
 import { landingSpeeds, takeoffSpeeds, type PerfTables } from '../../fms/perf';
 import type { FmsState } from '../../fms/types';
@@ -131,7 +132,12 @@ function cj4Engines(): SystemModule {
 }
 
 /** The CJ4's systems, in tick order. */
-const SYSTEMS = buildSystems([batterySwitch(), cj4Engines(), movingMap(CJ4_MAP)]);
+const SYSTEMS = buildSystems([
+  batterySwitch(),
+  cj4Engines(),
+  movingMap(CJ4_MAP),
+  cabin({ pushSigns: true, brightness: { 'brt.pfd1': ['pfd1'], 'brt.pfd2': ['pfd2'], 'brt.mfd1': ['mfd1'], 'brt.mfd2': ['mfd2'] } }),
+]);
 
 const flapIndex = (v: number) => Math.max(0, FLAP_STEPS.indexOf(v as 0 | 15 | 35));
 

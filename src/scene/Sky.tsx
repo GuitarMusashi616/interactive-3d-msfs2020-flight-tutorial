@@ -34,6 +34,22 @@ const COAST: Record<string, [bearing: number, metres: number]> = {
   PAKT: [230, 1500],
   PAOM: [190, 2500],
   PABR: [340, 2500],
+  PHNL: [180, 1500],
+  PHOG: [0, 1300],
+  PHKO: [260, 1500],
+  PHTO: [20, 1600],
+  PHLI: [90, 1400],
+  RJTT: [110, 1500],
+  RJBB: [300, 1500],
+  RJGG: [270, 1200],
+  RJFF: [320, 4000],
+  ROAH: [270, 1200],
+  RJNO: [180, 1500],
+  RKSI: [230, 2500],
+  RKPC: [0, 1300],
+  RKPK: [200, 6000],
+  VTSP: [270, 1000],
+  VVDN: [90, 4000],
 };
 
 /** How much farmland, dry land and northern forest there is at a place (they blend over a few degrees). */

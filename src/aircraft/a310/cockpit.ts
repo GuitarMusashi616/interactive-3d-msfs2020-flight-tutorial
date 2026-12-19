@@ -1,4 +1,5 @@
 /** The A310 cockpit model: screens, button lamps, levers and how each clip follows the simulator. */
+import { cabinClips } from '../../systems/cabin';
 import * as THREE from 'three';
 import { screenMaterial, type ScreenId } from '../../displays/displays';
 import { remapUvs, type CockpitConfig } from '../../scene/cockpitConfig';
@@ -123,6 +124,7 @@ export const A310_COCKPIT: CockpitConfig = {
     const lever = (v: number) => Math.max(0, Math.min(1, (v - IDLE) / (TOGA - IDLE)));
     const f = Math.max(0, Math.min(4, Math.round(s.flaps)));
     return {
+      ...cabinClips(s, { door: ['COCKPIT_DOOR'] }),
       CPT_CONTROL_COLUMN: 0.5 + s.input.pitch / 70,
       FO_CONTROL_COLUMN: 0.5 + s.input.pitch / 70,
       CPT_YOKE: 0.5 + s.input.roll / 70,

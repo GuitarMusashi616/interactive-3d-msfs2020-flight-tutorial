@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { Texture2DDecoder } from 'texture2ddecoder.js';
 /**
- * DDS (BC1 / BC3 / BC4 / BC5 / signed BC5 / BC7) decoding for setup-assets.
+ * DDS (BC1 / BC2 (DXT3) / BC3 / BC4 / BC5 / signed BC5 / BC7) decoding for setup-assets.
  */
 const FOURCC = (s) => s.charCodeAt(0) | (s.charCodeAt(1) << 8) | (s.charCodeAt(2) << 16) | (s.charCodeAt(3) << 24);
 
@@ -16,9 +16,9 @@ export function parseDds(buf) {
   if (fourcc === FOURCC('DX10')) {
     const dxgi = buf.readUInt32LE(128);
     offset = 148;
-    format = { 71: 'BC1', 72: 'BC1', 77: 'BC3', 78: 'BC3', 80: 'BC4', 83: 'BC5', 84: 'BC5S', 98: 'BC7', 99: 'BC7' }[dxgi] || `DXGI_${dxgi}`;
+    format = { 71: 'BC1', 72: 'BC1', 74: 'BC2', 75: 'BC2', 77: 'BC3', 78: 'BC3', 80: 'BC4', 83: 'BC5', 84: 'BC5S', 98: 'BC7', 99: 'BC7' }[dxgi] || `DXGI_${dxgi}`;
   } else {
-    format = { [FOURCC('DXT1')]: 'BC1', [FOURCC('DXT5')]: 'BC3', [FOURCC('ATI1')]: 'BC4', [FOURCC('BC4U')]: 'BC4',
+    format = { [FOURCC('DXT1')]: 'BC1', [FOURCC('DXT3')]: 'BC2', [FOURCC('DXT5')]: 'BC3', [FOURCC('ATI1')]: 'BC4', [FOURCC('BC4U')]: 'BC4',
       [FOURCC('ATI2')]: 'BC5', [FOURCC('BC5U')]: 'BC5', [FOURCC('BC5S')]: 'BC5S' }[fourcc] ||
       buf.toString('latin1', 84, 88);
   }
@@ -43,6 +43,36 @@ function selectMip(buf, dds, maxSize) {
     h = Math.max(1, h >> 1);
   }
   throw new Error('no mip');
+}
+
+/** BC2 (DXT3): explicit 4-bit alpha + a four-colour BC1 block, decoded in JavaScript (RGBA). */
+function decodeBc2(data, w, h) {
+  const out = new Uint8Array(w * h * 4);
+  const bw = Math.max(1, Math.ceil(w / 4));
+  const c = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  const rgb = (v, o) => { o[0] = ((v >> 11) & 31) * 255 / 31; o[1] = ((v >> 5) & 63) * 255 / 63; o[2] = (v & 31) * 255 / 31; };
+  for (let by = 0; by < Math.ceil(h / 4); by++)
+    for (let bx = 0; bx < bw; bx++) {
+      const o = (by * bw + bx) * 16;
+      if (o + 16 > data.length) continue;
+      rgb(data[o + 8] | (data[o + 9] << 8), c[0]);
+      rgb(data[o + 10] | (data[o + 11] << 8), c[1]);
+      for (let k = 0; k < 3; k++) {
+        c[2][k] = (2 * c[0][k] + c[1][k]) / 3;
+        c[3][k] = (c[0][k] + 2 * c[1][k]) / 3;
+      }
+      const idx = data[o + 12] | (data[o + 13] << 8) | (data[o + 14] << 16) | (data[o + 15] << 24);
+      for (let i = 0; i < 16; i++) {
+        const x = bx * 4 + (i & 3), y = by * 4 + (i >> 2);
+        if (x >= w || y >= h) continue;
+        const p = (y * w + x) * 4;
+        const col = c[(idx >>> (2 * i)) & 3];
+        out[p] = col[0]; out[p + 1] = col[1]; out[p + 2] = col[2];
+        const a = (data[o + (i >> 1)] >> ((i & 1) * 4)) & 15;
+        out[p + 3] = a * 17;
+      }
+    }
+  return out;
 }
 
 /** Signed BC5 (BC5_SNORM) → tangent-space normal map RGBA, with green flipped (DirectX → OpenGL/glTF). */
@@ -111,6 +141,7 @@ export async function decodeDds(file, maxSize) {
   const wasm = { BC1: 'decodeBc1', BC3: 'decodeBc3', BC4: 'decodeBc4', BC5: 'decodeBc5', BC7: 'decodeBc7' }[dds.format];
   let rgba;
   if (dds.format === 'BC5S') rgba = decodeBc5Signed(data, w, h);
+  else if (dds.format === 'BC2') rgba = decodeBc2(data, w, h);
   else if (!wasm) throw new Error(`unsupported DDS format ${dds.format}`);
   else {
     // Decode in strips of block rows: a texture without mipmaps (e.g. 4096² with a single level)

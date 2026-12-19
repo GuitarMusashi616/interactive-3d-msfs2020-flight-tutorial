@@ -9,6 +9,7 @@ import { useSim, type SimState } from '../sim/sim';
 import { definitionOf } from '../aircraft/definitions';
 import type { ScreenId } from './types';
 import { useGraphics } from '../graphics';
+import { screenBrightness } from '../systems/cabin';
 
 export type { ScreenId } from './types';
 
@@ -179,6 +180,12 @@ export function drawDisplays(s: SimState, dt: number) {
     // upload it, rather than trust the picture left in the texture.
     if (c.away && !away) Object.assign(c, { stamp: null, due: 0, drawn: null, wasOn: null });
     c.away = away;
+  }
+  // Brightness knobs: the screen's material is tinted down (never quite black while powered).
+  for (const c of screens.values()) {
+    if (c.aircraft !== s.aircraft) continue;
+    const v = 0.06 + 0.94 * screenBrightness(s, c.id);
+    if (c.material.color.r !== v) c.material.color.setScalar(v);
   }
   for (let n = 0; n < MAX_PER_FRAME; n++) {
     let scr: Screen | null = null;

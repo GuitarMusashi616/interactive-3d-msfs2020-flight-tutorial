@@ -753,6 +753,71 @@
         "TOUCH_MFD_BKSP"
       ],
       "instructions": "Touch to delete the last character typed."
+    },
+    "lights.emer_exit": {
+      "label": "EMER LIGHTS switch",
+      "panel": "Overhead panel",
+      "location": "on the overhead panel",
+      "nodes": [
+        "LIGHTING_Switch_Light_Emergency"
+      ],
+      "instructions": "Left-click: up one position. Right-click: down one position. Or scroll. (OFF / ARM / ON)",
+      "kind": "cabin"
+    },
+    "lights.cabin": {
+      "label": "CABIN lights switch",
+      "panel": "Overhead panel",
+      "location": "on the overhead panel",
+      "nodes": [
+        "LIGHTING_Switch_Light_Cabin_1"
+      ],
+      "instructions": "Left-click: up one position. Right-click: down one position. Or scroll. (OFF / DIM / BRT)",
+      "kind": "cabin"
+    },
+    "lights.integ": {
+      "label": "PANEL lighting knobs",
+      "panel": "Overhead panel",
+      "location": "on the overhead lighting panel",
+      "nodes": [
+        "LIGHTING_Knob_Panel_1",
+        "LIGHTING_Knob_Panel_2",
+        "LIGHTING_Knob_SidePanel"
+      ],
+      "instructions": "Scroll up / left-click: brighter. Scroll down / right-click: dimmer.",
+      "kind": "cabin"
+    },
+    "lights.flood": {
+      "label": "COCKPIT / GLARESHIELD / PEDESTAL light knobs",
+      "panel": "Overhead panel",
+      "location": "on the overhead lighting panel",
+      "nodes": [
+        "LIGHTING_Knob_Cockpit_1",
+        "LIGHTING_Knob_Cockpit_2",
+        "LIGHTING_Knob_Glareshield",
+        "LIGHTING_Knob_Pedestal"
+      ],
+      "instructions": "Scroll up / left-click: brighter. Scroll down / right-click: dimmer.",
+      "kind": "cabin"
+    },
+    "brt.pfd1": {
+      "label": "Pilot avionics brightness knob",
+      "panel": "Overhead panel",
+      "location": "on the overhead lighting panel",
+      "nodes": [
+        "LIGHTING_Knob_Avionics_1"
+      ],
+      "instructions": "Scroll up / left-click: brighter. Scroll down / right-click: dimmer.",
+      "kind": "cabin"
+    },
+    "brt.pfd2": {
+      "label": "Copilot avionics brightness knob",
+      "panel": "Overhead panel",
+      "location": "on the overhead lighting panel",
+      "nodes": [
+        "LIGHTING_Knob_Avionics_2"
+      ],
+      "instructions": "Scroll up / left-click: brighter. Scroll down / right-click: dimmer.",
+      "kind": "cabin"
     }
   }
 }

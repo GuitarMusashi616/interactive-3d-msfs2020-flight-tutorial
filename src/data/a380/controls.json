@@ -1093,6 +1093,52 @@
         "PUSH_KCCUL_DOWN"
       ],
       "instructions": "Click the key, or type on your keyboard while the FMS is focused."
+    },
+    "lights.nosmoking": {
+      "location": "on the SIGNS panel of the overhead, next to SEAT BELTS",
+      "nodes": [
+        "SWITCH_OVHD_INTLT_NOSMOKING"
+      ]
+    },
+    "lights.emer_exit": {
+      "location": "on the SIGNS panel of the overhead",
+      "nodes": [
+        "SWITCH_OVHD_INTLT_EMEREXIT"
+      ]
+    },
+    "lights.ann": {
+      "location": "on the INT LT panel of the overhead",
+      "nodes": [
+        "SWITCH_OVHD_INTLT_ANNLT"
+      ]
+    },
+    "lights.integ": {
+      "location": "on the glareshield, the PANEL lighting knob",
+      "nodes": [
+        "LIGHTING_Knob_Panel"
+      ],
+      "label": "PANEL lighting knob"
+    },
+    "lights.flood": {
+      "location": "on the glareshield and pedestal: the flood lighting knobs",
+      "nodes": [
+        "LIGHTING_Knob_Glareshield",
+        "LIGHTING_Knob_Pedestal"
+      ]
+    },
+    "door.cockpit": {
+      "location": "behind you: the cockpit door",
+      "nodes": [
+        "COCKPITDOOR_OPEN_CLICK",
+        "DOOR_LEVER"
+      ]
+    },
+    "pa.briefing": {
+      "location": "on the overhead: the PA pushbutton",
+      "nodes": [
+        "PUSH_OVHD_PA"
+      ],
+      "label": "PA pushbutton (crew briefing)"
     }
   }
 }

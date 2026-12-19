@@ -12,6 +12,7 @@ import { airConditioning } from '../../systems/air';
 import { groundSpoilers } from '../../systems/spoilers';
 import { autobrake } from '../../systems/autobrake';
 import { lightSelectors } from '../../systems/lights';
+import { cabin } from '../../systems/cabin';
 import { movingMap } from '../../systems/map';
 
 export const A380_SPEC: AirbusSpec = {
@@ -61,6 +62,7 @@ const SYSTEMS = buildSystems([
   airConditioning(['air.pack1', 'air.pack2']),
   groundSpoilers(),
   lightSelectors(),
+  cabin({}),
   airbusGuidance(),
   ecam(),
   autobrake({

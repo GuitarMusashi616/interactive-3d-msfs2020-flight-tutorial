@@ -1,4 +1,5 @@
 /** The A320 cockpit model: screens, button lamps, levers and how each clip follows the simulator. */
+import { cabinClips } from '../../systems/cabin';
 import { screenMaterial, type ScreenId } from '../../displays/displays';
 import { knob, remapUvs, type CockpitConfig } from '../../scene/cockpitConfig';
 import type { SimState } from '../../sim/sim';
@@ -54,6 +55,7 @@ export const A320_COCKPIT: CockpitConfig = {
     APU_START_SEQ1: (s) => abSys(s).apu.avail,
     APU_START_SEQ2: (s) => abSys(s).apu.starting,
     PROBE_HEAT_SEQ2: (s) => s.pitot[0],
+    LT_SIGN_EMEREXIT_ANN_SEQ2: (s) => (s.sys.cabin?.emerExit ?? 0) === 0,
     ND_SEL_FD_CPT_SEQ1: (s) => s.fgc.fd,
     ND_SEL_FD_CPT_SEQ2: (s) => s.fgc.fd,
     ND_SEL_LS_CPT_SEQ1: (s) => s.fgc.ls,
@@ -86,6 +88,12 @@ export const A320_COCKPIT: CockpitConfig = {
     ),
   },
   anims: (s) => ({
+    ...cabinClips(s, {
+      sel: { LT_SIGN_NOSMOKING: 'noSmoking', LT_SIGN_EMEREXIT: 'emerExit', LT_DOME: 'dome', LT_ANN: 'ann' },
+      dim: { LT_INTEG: 'integ', LT_PED_INTEG: 'integ', LT_FCU_INTEG: 'integ', LT_PED_FLOOD_CPT: 'flood', LT_PED_FLOOD_FO: 'flood' },
+      brt: { PFD_BRT_CPT: 'pfd1', ND_BRT_CPT: 'nd1', PFD_BRT_FO: 'pfd2', ND_BRT_FO: 'nd2', ECAM_BRT_UPPER: 'ewd', ECAM_BRT_LOWER: 'sd' },
+      door: ['COCKPITDOOR'],
+    }),
     SIDE_STICK_PITCH_CPT: 0.5 + s.input.pitch / 70,
     SIDE_STICK_ROLL_CPT: 0.5 + s.input.roll / 70,
     TILLERS: 0.5 + (s.flight.onGround ? s.input.yaw / 130 : 0),

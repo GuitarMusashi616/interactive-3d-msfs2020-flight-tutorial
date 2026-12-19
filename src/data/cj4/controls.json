@@ -1194,6 +1194,88 @@
         "AttitudeBackup_Screen"
       ],
       "instructions": "A display: nothing to click, just read it."
+    },
+    "lights.nosmoking": {
+      "label": "PASS SAFETY button",
+      "panel": "Exterior lights panel (front of pedestal)",
+      "location": "on the EXTERIOR LIGHTS panel, next to SEAT BELT",
+      "nodes": [
+        "LIGHTING_Push_Light_Safety",
+        "LIGHTING_Push_Light_Safety_SEQ1"
+      ],
+      "instructions": "Click to turn the passenger safety (NO SMOKING) signs on or off.",
+      "kind": "cabin"
+    },
+    "lights.integ": {
+      "label": "Panel lighting master knob",
+      "panel": "Lighting panel",
+      "location": "on the lighting panel left of the PFD",
+      "nodes": [
+        "LIGHTING_Knob_Master"
+      ],
+      "instructions": "Scroll up / left-click: brighter. Scroll down / right-click: dimmer.",
+      "kind": "cabin"
+    },
+    "lights.flood": {
+      "label": "FLOOD light knob",
+      "panel": "Lighting panel",
+      "location": "on the lighting panel",
+      "nodes": [
+        "LIGHTING_Knob_Flood"
+      ],
+      "instructions": "Scroll up / left-click: brighter. Scroll down / right-click: dimmer.",
+      "kind": "cabin"
+    },
+    "lights.cabin": {
+      "label": "Cabin light knobs",
+      "panel": "Lighting panel",
+      "location": "on the lighting panel",
+      "nodes": [
+        "LIGHTING_Knob_Cabin_1",
+        "LIGHTING_Knob_Cabin_2"
+      ],
+      "instructions": "Left-click: up one position. Right-click: down one position. Or scroll. (OFF / DIM / BRT)",
+      "kind": "cabin"
+    },
+    "brt.pfd1": {
+      "label": "Left PFD brightness knob",
+      "panel": "Lighting panel",
+      "location": "on the pilot's lighting panel",
+      "nodes": [
+        "LIGHTING_Knob_PFD_1"
+      ],
+      "instructions": "Scroll up / left-click: brighter. Scroll down / right-click: dimmer.",
+      "kind": "cabin"
+    },
+    "brt.pfd2": {
+      "label": "Right PFD brightness knob",
+      "panel": "Lighting panel",
+      "location": "on the copilot's lighting panel",
+      "nodes": [
+        "LIGHTING_Knob_PFD_2"
+      ],
+      "instructions": "Scroll up / left-click: brighter. Scroll down / right-click: dimmer.",
+      "kind": "cabin"
+    },
+    "brt.mfd1": {
+      "label": "Left MFD brightness knob",
+      "panel": "Lighting panel",
+      "location": "on the pilot's lighting panel",
+      "nodes": [
+        "LIGHTING_Knob_Avionics_MFD_1"
+      ],
+      "instructions": "Scroll up / left-click: brighter. Scroll down / right-click: dimmer.",
+      "kind": "cabin"
+    },
+    "brt.mfd2": {
+      "label": "Right MFD brightness knob",
+      "panel": "Lighting panel",
+      "location": "on the copilot's lighting panel",
+      "nodes": [
+        "LIGHTING_Knob_Avionics_MFD_2"
+      ],
+      "instructions": "Scroll up / left-click: brighter. Scroll down / right-click: dimmer.",
+      "kind": "cabin"
     }
   }
 }

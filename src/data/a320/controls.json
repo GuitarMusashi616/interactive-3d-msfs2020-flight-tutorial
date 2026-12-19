@@ -907,6 +907,96 @@
       "nodes": [
         "MCDU_CPT_BRTDIM"
       ]
+    },
+    "lights.nosmoking": {
+      "location": "on the SIGNS panel of the overhead, next to SEAT BELTS",
+      "nodes": [
+        "LT_SIGN_NOSMOKING"
+      ]
+    },
+    "lights.emer_exit": {
+      "location": "on the SIGNS panel of the overhead, right of NO SMOKING",
+      "nodes": [
+        "LT_SIGN_EMEREXIT"
+      ]
+    },
+    "lights.dome": {
+      "location": "on the INT LT panel of the overhead",
+      "nodes": [
+        "LT_DOME"
+      ]
+    },
+    "lights.ann": {
+      "location": "on the INT LT panel of the overhead, next to DOME",
+      "nodes": [
+        "LT_ANN"
+      ]
+    },
+    "lights.integ": {
+      "location": "on the INT LT panel of the overhead (OVHD INTEG LT), and on the pedestal and glareshield",
+      "nodes": [
+        "LT_INTEG",
+        "LT_PED_INTEG",
+        "LT_FCU_INTEG"
+      ]
+    },
+    "lights.flood": {
+      "location": "on the centre pedestal: the FLOOD LT knobs either side",
+      "nodes": [
+        "LT_PED_FLOOD_CPT",
+        "LT_PED_FLOOD_FO"
+      ]
+    },
+    "door.cockpit": {
+      "location": "behind you: the cockpit door",
+      "nodes": [
+        "COCKPITDOOR",
+        "CKCPT_DOOR_SWITCH"
+      ]
+    },
+    "pa.briefing": {
+      "location": "on the audio control panels of the pedestal: the PA key at the bottom",
+      "nodes": [
+        "ACP_CPT_PA_SEL",
+        "ACP_FO_PA_SEL",
+        "ACP_OVHD_PA_SEL"
+      ]
+    },
+    "brt.pfd1": {
+      "location": "on the captain's side of the main panel, outboard of the PFD",
+      "nodes": [
+        "PFD_BRT_CPT"
+      ]
+    },
+    "brt.nd1": {
+      "location": "on the captain's side of the main panel, below the PFD brightness knob",
+      "nodes": [
+        "ND_BRT_CPT"
+      ]
+    },
+    "brt.pfd2": {
+      "location": "on the first officer's side of the main panel, outboard of the PFD",
+      "nodes": [
+        "PFD_BRT_FO"
+      ]
+    },
+    "brt.nd2": {
+      "location": "on the first officer's side of the main panel, below the PFD brightness knob",
+      "nodes": [
+        "ND_BRT_FO"
+      ]
+    },
+    "brt.ewd": {
+      "location": "on the ECAM control panel of the pedestal: UPPER DISPLAY",
+      "nodes": [
+        "ECAM_BRT_UPPER"
+      ]
+    },
+    "brt.sd": {
+      "location": "on the ECAM control panel of the pedestal: LOWER DISPLAY",
+      "nodes": [
+        "ECAM_BRT_LOWER"
+      ]
     }
   }
 }

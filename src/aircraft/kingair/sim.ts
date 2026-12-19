@@ -3,6 +3,7 @@
  * the Collins-style autopilot panel, the G3X Touch displays' controls and the speeds. Approximate
  * EXAMPLE values, not King Air performance data.
  */
+import { cabin } from '../../systems/cabin';
 import { approachOf, planLegs } from '../../fms/plan';
 import { landingSpeeds, takeoffSpeeds, type PerfTables } from '../../fms/perf';
 import type { FmsState } from '../../fms/types';
@@ -101,7 +102,7 @@ const powerLever = (i: 0 | 1): ControlAction => ({
 });
 
 /** The King Air's systems, in tick order. The map's range buttons zoom in or out by the button touched. */
-const SYSTEMS = buildSystems([batterySwitch(), turboprop(KA_ENGINES), movingMap(KA_MAP)], {
+const SYSTEMS = buildSystems([batterySwitch(), turboprop(KA_ENGINES), movingMap(KA_MAP), cabin({ brightness: { 'brt.pfd1': ['pfd1', 'mfd1'], 'brt.pfd2': ['pfd2'] } })], {
   actions: {
     'map.range': {
       click: (s, a) => zoomMap(s, /_IN$/.test(a.node) ? -1 : 1),

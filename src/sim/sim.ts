@@ -6,10 +6,10 @@
  */
 import { create } from 'zustand';
 import { produce } from 'immer';
-import { currentAircraft, getFlight, type AircraftId } from '../config';
-import { profileOf } from '../aircraft';
-import { distanceNm, movePoint } from './navdb';
-import { setRoute, type RouteInfo } from './route';
+import { currentAircraft, getFlight, type AircraftId, type FlightSettings } from '../config';
+import { PROFILES, profileOf } from '../aircraft';
+import { bearingDeg, distanceNm, findAirport, movePoint } from './navdb';
+import { autoCruiseFor, setRoute, type RouteInfo } from './route';
 import { planLegs, workingPlan } from '../fms/plan';
 import { CDU_KEYS, type CduKey, type FmsContext, type FmsState } from '../fms/types';
 import { initialFms, pressFms } from '../fms/unit';
@@ -43,10 +43,19 @@ export const DETENT_ANIM = [0, 0.67, 0.86, 1];
 /** The simulation model of the aircraft a state belongs to (its code must be loaded: loadAircraft). */
 export const modelOf = (s: { aircraft: AircraftId }): AircraftModel => definitionOf(s.aircraft).model;
 
+/** The cruise altitude of the menu settings: the chosen one, or (0 = Auto) the sensible one for the trip. */
+export function cruiseAltOf(f: FlightSettings): number {
+  if (f.cruiseAlt > 0) return f.cruiseAlt;
+  const a = findAirport(f.origin);
+  const b = findAirport(f.dest);
+  const ceiling = PROFILES[f.aircraft]?.maxCruiseAlt ?? 35000;
+  return a && b ? autoCruiseFor(distanceNm(a, b), ceiling, bearingDeg(a, b)) : Math.min(24000, ceiling);
+}
+
 /** Rebuilds the route database from the menu settings (idempotent). */
 export function syncRoute(): RouteInfo {
   const f = getFlight();
-  return setRoute({ origin: f.origin, dest: f.dest, depRwy: f.depRwy || undefined, arrRwy: f.arrRwy || undefined, cruiseAlt: f.cruiseAlt, route: f.route || undefined });
+  return setRoute({ origin: f.origin, dest: f.dest, depRwy: f.depRwy || undefined, arrRwy: f.arrRwy || undefined, cruiseAlt: cruiseAltOf(f), route: f.route || undefined });
 }
 
 /** Cold & dark at the gate of the chosen origin. */

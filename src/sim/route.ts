@@ -114,19 +114,33 @@ export function bestRunway(ap: Airport, course: number, among = ap.runways): Run
   return [...among].sort((a, b) => diff(a.hdg, course) - diff(b.hdg, course))[0] ?? ap.runways[0];
 }
 
-/** Highest sensible cruise altitude for a trip (room to climb at ~380 ft/NM and descend at ~318 ft/NM). */
+/**
+ * Highest sensible cruise altitude for a trip: room to climb at ~300 ft/NM on average (airliners climb ever more
+ * slowly up high), to descend at ~318 ft/NM (3°), and to cruise for at least the last 15 % of the way.
+ */
 export function maxCruiseFor(distNm: number, ceiling: number): number {
-  const fit = Math.floor(((distNm - 20) / (1 / 380 + 1 / 318)) / 1000) * 1000;
+  const fit = Math.floor(((distNm * 0.85 - 20) / (1 / 300 + 1 / 318)) / 1000) * 1000;
   return Math.max(6000, Math.min(ceiling, fit));
 }
 
-/** NM added for a turn of more than 90° at `b` (from the course a → b onto b → c). */
+/**
+ * The automatic cruise level (menu "Auto"): the highest sensible one for the trip (maxCruiseFor), lowered to
+ * the semicircular rule if needed: odd thousands flying east (course 000–179°), even thousands flying west.
+ */
+export function autoCruiseFor(distNm: number, ceiling: number, courseDeg: number): number {
+  let alt = maxCruiseFor(distNm, ceiling);
+  const east = ((courseDeg % 360) + 360) % 360 < 180;
+  if (((alt / 1000) % 2 === 1) !== east) alt -= 1000;
+  return Math.max(6000, alt);
+}
+
 /** The turn (degrees, 0–180) at b, flying a → b → c. */
 function turnDeg(a: { lat: number; lon: number }, b: { lat: number; lon: number }, c: { lat: number; lon: number }): number {
   if (distanceNm(a, b) < 0.5 || distanceNm(b, c) < 0.5) return 0;
   return Math.abs(((bearingDeg(b, c) - bearingDeg(a, b) + 540) % 360) - 180);
 }
 
+/** NM added for a turn of more than 90° at `b` (from the course a → b onto b → c). */
 function turnPenalty(a: { lat: number; lon: number } | undefined, b: { lat: number; lon: number }, c: { lat: number; lon: number }): number {
   if (!a || distanceNm(a, b) < 0.5 || distanceNm(b, c) < 0.5) return 0;
   const turn = Math.abs(((bearingDeg(b, c) - bearingDeg(a, b) + 540) % 360) - 180);

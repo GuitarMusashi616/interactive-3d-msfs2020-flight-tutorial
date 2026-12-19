@@ -38,6 +38,9 @@ export function airbusListVars(r: RouteInfo, mfd: boolean): LessonVars {
       toKeys: mfd ? [`R${row}`, e.to, 'ENT', ...e.sel] : [e.to, `R${row}`, ...e.sel],
       viaTarget: `cdu.l${row}`,
       toTarget: `cdu.r${row}`,
+      toWhy: e.awy
+        ? `You only give the point where you leave the airway: the computer adds every waypoint up to ${e.to} by itself.`
+        : `A direct leg: no VIA is needed. A TO typed on an empty line is a straight line (DCT) to ${e.to}.`,
       row,
     };
   });

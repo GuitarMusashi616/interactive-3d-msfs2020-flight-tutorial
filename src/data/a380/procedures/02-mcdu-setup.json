@@ -302,7 +302,7 @@
           "expect": {
             "fms.page": "AIRWAYS"
           },
-          "why": "Airways are entered as VIA (airway, or DCT for a direct leg) / TO (exit waypoint), one line after the other.",
+          "why": "Airways are entered as VIA (the airway) / TO (its exit waypoint), one line after the other. A direct leg is just a TO on an empty line.",
           "keyHint": "Open airways"
         }
       ]
@@ -325,8 +325,9 @@
           "expect": {
             "fms.mcdu.awyVia": "{viaAb}"
           },
-          "why": "An airway must contain the waypoint before it; DCT is a direct leg.",
-          "keyHint": "VIA → {viaAb} → ENTER"
+          "why": "An airway must contain the waypoint before it. (A direct leg needs no VIA: you type only its TO.)",
+          "keyHint": "VIA → {viaAb} → ENTER",
+          "when": "{awy}"
         },
         {
           "id": "to",
@@ -342,7 +343,7 @@
           "expect": {
             "fmsWork.route.{i}.to": "{to}"
           },
-          "why": "The computer adds every waypoint up to {to} by itself.",
+          "why": "{toWhy}",
           "keyHint": "TO → {to} → ENTER"
         }
       ]

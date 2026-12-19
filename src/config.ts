@@ -16,7 +16,7 @@ export interface FlightSettings {
   /** Departure / arrival runway ids ("04L"); empty = the trainer picks the best aligned one. */
   depRwy: string;
   arrRwy: string;
-  /** Cruise altitude in feet (e.g. 24000 = FL240). */
+  /** Cruise altitude in feet (e.g. 24000 = FL240); 0 = Auto (the sensible level for the trip). */
   cruiseAlt: number;
   /** Flight ID (flight number / call sign) for the FMS; empty = the aircraft's default (profile `flightId`). */
   flightId: string;
@@ -79,7 +79,7 @@ export const DEFAULT_FLIGHT: FlightSettings = {
   dest: 'KBOS',
   depRwy: '04L',
   arrRwy: '04R',
-  cruiseAlt: 24000,
+  cruiseAlt: 0,
   flightId: '',
 };
 

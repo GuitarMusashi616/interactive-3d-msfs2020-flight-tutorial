@@ -15,7 +15,7 @@ import {
   approachItems,
   approachOf,
   arrivalStart,
-  directIndex,
+  prepareDirect,
   editPlan,
   emptyPlan,
   isAirway,
@@ -228,7 +228,7 @@ function handleLsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
         return;
       }
       // A later waypoint of the plan put on the first line: fly straight to it.
-      if (idx === f.activeLeg && !f.mod) return directTo(f, s);
+      if (idx === f.activeLeg && !f.mod) return directTo(f, s, ctx);
       return fail(f, 'NOT AVAILABLE');
     }
     case 'DEPARR': {
@@ -342,7 +342,7 @@ function handleLsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
     case 'DIR': {
       const legs = planLegs(f.act);
       if (n === 6) return;
-      if (s) return directTo(f, s);
+      if (s) return directTo(f, s, ctx);
       const idx = f.activeLeg + (f.pageNum - 1) * 5 + (n - 1);
       if (legs[idx]) f.pendingDirect = idx;
       return;
@@ -350,11 +350,9 @@ function handleLsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
   }
 }
 
-function directTo(f: D, ident: string) {
-  const i = directIndex(f as FmsState, ident);
-  if (i < 0) return fail(f, findFix(ident) ? 'NOT IN FPLN' : 'NOT IN DATA BASE');
+function directTo(f: D, ident: string, ctx: FmsContext) {
+  if (prepareDirect(f, ident, ctx)) return fail(f, 'NOT IN DATA BASE');
   take(f);
-  f.pendingDirect = i;
 }
 
 function fplnLsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {

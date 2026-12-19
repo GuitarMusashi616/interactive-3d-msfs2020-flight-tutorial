@@ -21,10 +21,18 @@ export function ilsGeometry(s: SimState) {
   const d = distanceNm(rw, f);
   const brgFromThr = bearingDeg(rw, f); // runway → aircraft
   const back = (rw.ils.course + 180) % 360;
+  const off = angleDiff(back, brgFromThr); // angle off the extended centreline, seen from the threshold
   // + = aircraft LEFT of the inbound course (so the needle sits to the right: fly right).
-  const xtkNm = d * Math.sin((angleDiff(back, brgFromThr) * Math.PI) / 180);
-  const locDev = clamp(angleDiff(back, brgFromThr) / 2.5, -2.5, 2.5); // dots (±2.5° full scale)
-  const gsAlt = rw.elevFt + 50 + d * 318;
-  const gsDev = clamp((f.alt - gsAlt) / Math.max(150, d * 60), -2.5, 2.5); // + = above
-  return { rw, apt: apt!, d, xtkNm, locDev, gsAlt, gsDev, course: rw.ils.course, freqOk: s.fms.nav1 === rw.ils.freq };
+  const xtkNm = d * Math.sin((off * Math.PI) / 180);
+  /** Distance out along the extended centreline (NM): negative once past the threshold. */
+  const along = d * Math.cos((off * Math.PI) / 180);
+  /**
+   * Inside the localizer's front course coverage (±35° out to 25 NM): on the approach side of the runway.
+   * Past the threshold, or beside it, the beams give nothing to capture or follow.
+   */
+  const front = along > 0.3 && Math.abs(off) < 35 && d < 25;
+  const locDev = clamp(off / 2.5, -2.5, 2.5); // dots (±2.5° full scale)
+  const gsAlt = rw.elevFt + 50 + Math.max(0, along) * 318;
+  const gsDev = clamp((f.alt - gsAlt) / Math.max(150, Math.max(0, along) * 60), -2.5, 2.5); // + = above
+  return { rw, apt: apt!, d, along, front, xtkNm, locDev, gsAlt, gsDev, course: rw.ils.course, freqOk: s.fms.nav1 === rw.ils.freq };
 }

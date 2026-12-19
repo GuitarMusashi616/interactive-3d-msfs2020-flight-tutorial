@@ -15,7 +15,7 @@ import {
   airwayStartsAt,
   approachItems,
   approachOf,
-  directIndex,
+  prepareDirect,
   editPlan,
   emptyPlan,
   isAirway,
@@ -172,11 +172,9 @@ function fplLsk(f: D, side: 'L' | 'R', n: number) {
   });
 }
 
-function directTo(f: D, ident: string) {
-  const i = directIndex(f as FmsState, ident);
-  if (i < 0) return fail(f, findFix(ident) ? 'NOT IN FLIGHT PLAN' : 'NOT IN DATABASE');
+function directTo(f: D, ident: string, ctx: FmsContext) {
+  if (prepareDirect(f, ident, ctx)) return fail(f, 'NOT IN DATABASE');
   take(f);
-  f.pendingDirect = i;
 }
 
 function activateDirect(f: D, ctx: FmsContext) {
@@ -209,7 +207,7 @@ function handleLsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
     }
     case 'DIR': {
       if (n === 6) return side === 'R' ? activateDirect(f, ctx) : goPage(f, 'FPL');
-      if (s) return directTo(f, s);
+      if (s) return directTo(f, s, ctx);
       const idx = f.activeLeg + (f.pageNum - 1) * 5 + (n - 1);
       if (planLegs(plan)[idx]) f.pendingDirect = idx;
       return;

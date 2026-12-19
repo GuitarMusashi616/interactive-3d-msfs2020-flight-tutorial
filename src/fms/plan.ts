@@ -407,13 +407,80 @@ export function pageOf<T>(items: T[], pageNum: number, per: number): { items: T[
 
 // ───────────────────────────── direct-to and activation ─────────────────────────────
 
-/** Index of waypoint `ident` among the active legs not yet flown (-1 if it is not there). */
+/**
+ * Index of waypoint `ident` among the active legs: the next one of that name still to fly, else one already
+ * flown (DIRECT TO it flies the plan again from there). -1 if it is not in the plan.
+ */
 export function directIndex(f: FmsState, ident: string): number {
-  return planLegs(f.act).findIndex((l, k) => k >= f.activeLeg && l.ident === ident);
+  const legs = planLegs(f.act);
+  const ahead = legs.findIndex((l, k) => k >= f.activeLeg && l.ident === ident);
+  return ahead >= 0 ? ahead : legs.findIndex((l, k) => k >= 1 && !l.pseudo && l.ident === ident);
+}
+
+/**
+ * Select a DIRECT TO by name: a waypoint of the plan (directIndex), else any fix of the database (the nearest
+ * of that name to `near`, the aircraft), which goes into the plan in front of the active waypoint when the
+ * DIRECT TO starts. Returns an error message, or null when the DIRECT TO is pending.
+ */
+export function prepareDirect(f: D, ident: string, near: { lat: number; lon: number }): string | null {
+  const i = directIndex(f as FmsState, ident);
+  if (i >= 0) {
+    f.pendingDirect = i;
+    f.pendingDirectFix = null;
+    return null;
+  }
+  const ctx = [f.act.origin, f.act.dest].filter((x): x is string => !!x);
+  const fix = findFix(ident, ctx, near);
+  if (!fix) return 'NOT IN DATABASE';
+  f.pendingDirect = -1;
+  f.pendingDirectFix = { ident, lat: fix.lat, lon: fix.lon };
+  return null;
+}
+
+/** The waypoint of the pending DIRECT TO, if any. */
+export function pendingDirectIdent(f: FmsState): string | undefined {
+  if (f.pendingDirect == null) return undefined;
+  return f.pendingDirect < 0 ? f.pendingDirectFix?.ident : planLegs(f.act)[f.pendingDirect]?.ident;
+}
+
+/**
+ * The plan with a DIRECT leg to `fix` (a route entry), and the fix's leg index. It goes where the plan carries
+ * on from the fix best: in front of the waypoint still to fly that is nearest to it (route entries only, so
+ * before or after the route when that waypoint is in the departure or the arrival).
+ */
+function planWithFix(plan: Plan, activeLeg: number, fix: { ident: string; lat: number; lon: number }): { plan: Plan; index: number } {
+  const legs = planLegs(plan);
+  const active = Math.max(1, activeLeg);
+  const entry = { via: 'DIRECT', to: fix.ident, lat: fix.lat, lon: fix.lon };
+  let best: { plan: Plan; index: number; score: number } | null = null;
+  for (let k = 0; k <= plan.route.length; k++) {
+    const p = { ...plan, route: [...plan.route.slice(0, k), entry, ...plan.route.slice(k)] };
+    const l = planLegs(p);
+    const index = l.findIndex((x) => x.src === 'rte' && x.ident === fix.ident);
+    const next = l[index + 1];
+    if (index < 0) continue;
+    // Where the plan goes on after the fix, among the legs still to fly (or the end of the plan).
+    const at = next ? legs.findIndex((x, i) => i >= active && x.ident === next.ident) : legs.length;
+    if (at < 0) continue;
+    const score = next ? distanceNm(fix, next) : 1e6;
+    if (!best || score < best.score) best = { plan: p, index, score };
+  }
+  return best ?? { plan, index: active };
 }
 
 /** Start the pending DIRECT TO from the present position. */
 export function startDirect(f: D, ctx: FmsContext) {
+  if (f.pendingDirect != null && f.pendingDirect < 0) {
+    const fix = f.pendingDirectFix;
+    if (!fix) {
+      f.pendingDirect = null;
+      return;
+    }
+    const t = planWithFix(isDraft(f) ? current(f).act : (f.act as Plan), f.activeLeg, fix);
+    f.act = t.plan;
+    f.pendingDirect = t.index;
+  }
+  f.pendingDirectFix = null;
   const leg = planLegs(f.act as Plan)[f.pendingDirect!];
   f.activeLeg = f.pendingDirect!;
   f.pendingDirect = null;

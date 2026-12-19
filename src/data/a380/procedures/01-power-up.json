@@ -22,10 +22,7 @@
         "instruction": "Switch NAV on (EXT LT panel)."
       },
       "apu_master": {
-        "instruction": "Press the APU MASTER SW: ON lights blue, the APU page appears on the SD (system display).",
-        "frame": [
-          "apu.master"
-        ]
+        "instruction": "Press the APU MASTER SW: ON lights blue, the APU page appears on the SD (system display)."
       },
       "apu_avail": {
         "frame": [

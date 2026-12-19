@@ -107,8 +107,7 @@
         "apu.master"
       ],
       "frame": [
-        "apu.master",
-        "display.sd"
+        "apu.master"
       ],
       "expect": {
         "sys.apu.master": true

@@ -27,7 +27,12 @@ interface CalloutSpec {
   /** Other targets get a small name tag (e.g. "both throttles"). */
   others: string[];
   kind: Step['kind'];
+  /** Check steps: the other displays, which the card should rather not cover (the ND beside the PFD). */
+  soft: string[];
 }
+
+/** Every display of the aircraft (controls named `display.*`). */
+const displayIds = () => Object.keys(DATA.controls).filter((id) => id.startsWith('display.'));
 
 /** Check steps with a `frame` point at the display (or control) to watch. */
 export const hasCheckCallout = (step: Step | undefined) => step?.kind === 'check' && !!step.frame?.length;
@@ -38,18 +43,19 @@ function useCalloutSpec(): CalloutSpec | null {
   const clicked = useTrainer((s) => s.clickedTargets);
   const ready = useTrainer((s) => s.modelStatus === 'ready');
   const nextKey = useNextCduKey();
+  const closed = useTrainer((s) => s.calloutClosed);
   return useMemo(() => {
-    if (!ready || !step) return null;
+    if (!ready || !step || closed) return null;
     if (!active) return null;
-    if (hasCheckCallout(step)) return { anchor: step.frame![0], avoid: step.frame!, others: [], kind: 'check' };
+    if (hasCheckCallout(step)) return { anchor: step.frame![0], avoid: step.frame!, others: [], kind: 'check', soft: displayIds().filter((id) => !step.frame!.includes(id)) };
     if (step.kind === 'check') return null;
     if (step.kind === 'cdu') {
-      return { anchor: nextKey ? cduControl(nextKey) : 'cdu.screen', avoid: cduFrame(), others: [], kind: 'cdu' };
+      return { anchor: nextKey ? cduControl(nextKey) : 'cdu.screen', avoid: cduFrame(), others: [], kind: 'cdu', soft: [] };
     }
     const t = highlightTargets(step, clicked);
     if (!t.length) return null;
-    return { anchor: t[0], avoid: t, others: t.slice(1), kind: step.kind };
-  }, [ready, step, active, clicked, nextKey]);
+    return { anchor: t[0], avoid: t, others: t.slice(1), kind: step.kind, soft: [] };
+  }, [ready, step, active, clicked, nextKey, closed]);
 }
 
 /** Screen-space geometry shared between the in-canvas tracker and the DOM card (CSS px, canvas-relative). */
@@ -60,11 +66,38 @@ const geom = {
   ax: 0,
   ay: 0,
   avoid: { l: 0, t: 0, r: 0, b: 0 },
+  /** Screen rects the card should avoid if it can (other displays). */
+  soft: [] as Rect[],
   layout: null as null | (() => void),
 };
 
+interface Rect {
+  l: number;
+  t: number;
+  r: number;
+  b: number;
+}
+
 const V = new THREE.Vector3();
 const corners = Array.from({ length: 8 }, () => new THREE.Vector3());
+
+/** The screen rect (CSS px) of a world box. */
+function screenRect(box: THREE.Box3, camera: THREE.Camera, width: number, height: number): Rect {
+  const { min, max } = box;
+  let i = 0;
+  for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) corners[i++].set(x, y, z);
+  let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+  for (const c of corners) {
+    c.project(camera);
+    const px = ((c.x + 1) / 2) * width;
+    const py = ((1 - c.y) / 2) * height;
+    l = Math.min(l, px);
+    r = Math.max(r, px);
+    t = Math.min(t, py);
+    b = Math.max(b, py);
+  }
+  return { l, t, r, b };
+}
 
 /** In the <Canvas>: projects the anchor and the avoid box every frame. */
 export function StepLabel() {
@@ -91,21 +124,14 @@ export function StepLabel() {
     const on = V.z < 1 && Math.abs(V.x) < 1.2 && Math.abs(V.y) < 1.2 && !cameraOutside(camera);
     geom.ax = ((V.x + 1) / 2) * size.width;
     geom.ay = ((1 - V.y) / 2) * size.height;
-    const { min, max } = avoid;
-    let i = 0;
-    for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) corners[i++].set(x, y, z);
-    let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
-    for (const c of corners) {
-      c.project(camera);
-      const px = ((c.x + 1) / 2) * size.width;
-      const py = ((1 - c.y) / 2) * size.height;
-      l = Math.min(l, px);
-      r = Math.max(r, px);
-      t = Math.min(t, py);
-      b = Math.max(b, py);
-    }
+    const { l, t, r, b } = screenRect(avoid, camera, size.width, size.height);
     const pad = 10;
     geom.avoid = { l: l - pad, t: t - pad, r: r + pad, b: b + pad };
+    geom.soft = [];
+    for (const id of spec.soft) {
+      const box = controlBox(id);
+      if (box && !box.isEmpty()) geom.soft.push(screenRect(box, camera, size.width, size.height));
+    }
     geom.w = size.width;
     geom.h = size.height;
     geom.visible = on;
@@ -149,7 +175,16 @@ function place(cw: number, ch: number, prefer: Side | null) {
     below: { x: clampX(ax - cw / 2), y: A.b + m, fits: A.b + m + ch <= H - edge },
   };
   const order = prefer ? [prefer, ...SIDES.filter((s) => s !== prefer)] : SIDES;
-  const fit = order.find((s) => cand[s].fits);
+  // Of the sides that fit, the one that covers the least of the other displays (the order breaks ties).
+  const covered = (x: number, y: number) =>
+    geom.soft.reduce((sum, R) => sum + Math.max(0, Math.min(x + cw, R.r) - Math.max(x, R.l)) * Math.max(0, Math.min(y + ch, R.b) - Math.max(y, R.t)), 0);
+  let fit: Side | undefined;
+  let least = Infinity;
+  for (const s of order) {
+    if (!cand[s].fits) continue;
+    const c = covered(cand[s].x, cand[s].y);
+    if (c < least - 1) [fit, least] = [s, c];
+  }
   if (fit) return { side: fit, ...cand[fit] };
   // Nothing fits (zoomed right in): the clamped spot that covers the least of the avoid area.
   let best = { side: order[0], x: 0, y: 0, overlap: Infinity };
@@ -226,9 +261,14 @@ export function StepCallout() {
       <div ref={cardRef} className="callout-card" style={{ visibility: 'hidden' }}>
         <div className="callout-target">
           <span>{title}</span>
-          <button className={why ? 'on' : ''} onClick={useTrainer.getState().toggleWhy} aria-expanded={why}>
-            Why?
-          </button>
+          <span className="callout-buttons">
+            <button className={why ? 'on' : ''} onClick={useTrainer.getState().toggleWhy} aria-expanded={why}>
+              Why?
+            </button>
+            <button className="callout-close" onClick={useTrainer.getState().closeCallout} title="Hide this card until the next step (pick the step again in the list to bring it back)" aria-label="Close">
+              ✕
+            </button>
+          </span>
         </div>
         <div className="callout-instr">{step.instruction}</div>
         {spec.kind === 'cdu' && step.keys ? (

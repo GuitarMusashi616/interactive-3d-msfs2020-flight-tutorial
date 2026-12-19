@@ -171,3 +171,19 @@ export const useGraphics = create<GraphicsState>((set, get) => {
 
 /** The tier in effect (the forced, chosen or detected one). */
 export const tierOf = (s: GraphicsState): Tier => forced ?? s.tier ?? s.autoTier;
+
+/**
+ * After a lost WebGL context: turn down what takes the most graphics memory (multisampling, pixel ratio,
+ * ambient occlusion, display canvas size, then the texture set), one notch per loss.
+ */
+export function lightenGraphics() {
+  const g = useGraphics.getState();
+  const s = g.settings;
+  if (s.msaa > 4 || s.maxDpr > 2 || s.ao || s.displayScale > 1) {
+    if (s.msaa > 4) g.set('msaa', 4);
+    if (s.maxDpr > 2) g.set('maxDpr', 2);
+    if (s.ao) g.set('ao', false);
+    if (s.displayScale > 1) g.set('displayScale', 1);
+  } else if (s.msaa > 0) g.set('msaa', 0);
+  else if (s.textureSet !== '1k') g.set('textureSet', s.textureSet === '4k' ? '2k' : '1k');
+}

@@ -647,6 +647,15 @@ kbd {
   justify-content: space-between;
   gap: 8px;
 }
+.callout-buttons {
+  display: flex;
+  gap: 4px;
+  flex: none;
+  align-self: flex-start;
+}
+.callout-target button.callout-close {
+  padding: 0 6px;
+}
 .callout-target button {
   pointer-events: auto;
   flex: none;

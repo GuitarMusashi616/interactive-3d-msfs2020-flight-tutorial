@@ -72,8 +72,10 @@ export interface FmsState extends FmsSections {
   msg: string | null;
   act: Plan;
   mod: Plan | null;
-  /** Direct-to waiting for EXEC / INSERT: index into the active legs. */
+  /** Direct-to waiting for EXEC / INSERT: index into the active legs (-1: `pendingDirectFix`, not in the plan). */
   pendingDirect: number | null;
+  /** A pending DIRECT TO a fix that is not in the plan: it goes in front of the active waypoint when it starts. */
+  pendingDirectFix?: { ident: string; lat: number; lon: number } | null;
   /** Index of the active ("TO") leg in the active legs. */
   activeLeg: number;
   /** DIRECT TO: where it was started, until its waypoint is passed. */

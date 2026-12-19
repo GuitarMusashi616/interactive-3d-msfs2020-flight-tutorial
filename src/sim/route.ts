@@ -114,10 +114,30 @@ export function bestRunway(ap: Airport, course: number, among = ap.runways): Run
   return [...among].sort((a, b) => diff(a.hdg, course) - diff(b.hdg, course))[0] ?? ap.runways[0];
 }
 
-/** Highest sensible cruise altitude for a trip (room to climb at ~380 ft/NM and descend at ~318 ft/NM). */
+/**
+ * Highest sensible cruise altitude for a trip: room to climb at ~300 ft/NM on average (airliners climb ever more
+ * slowly up high), to descend at ~318 ft/NM (3°), and to cruise for at least the last 15 % of the way.
+ */
 export function maxCruiseFor(distNm: number, ceiling: number): number {
-  const fit = Math.floor(((distNm - 20) / (1 / 380 + 1 / 318)) / 1000) * 1000;
+  const fit = Math.floor(((distNm * 0.85 - 20) / (1 / 300 + 1 / 318)) / 1000) * 1000;
   return Math.max(6000, Math.min(ceiling, fit));
+}
+
+/**
+ * The automatic cruise level (menu "Auto"): the highest sensible one for the trip (maxCruiseFor), lowered to
+ * the semicircular rule if needed: odd thousands flying east (course 000–179°), even thousands flying west.
+ */
+export function autoCruiseFor(distNm: number, ceiling: number, courseDeg: number): number {
+  let alt = maxCruiseFor(distNm, ceiling);
+  const east = ((courseDeg % 360) + 360) % 360 < 180;
+  if (((alt / 1000) % 2 === 1) !== east) alt -= 1000;
+  return Math.max(6000, alt);
+}
+
+/** The turn (degrees, 0–180) at b, flying a → b → c. */
+function turnDeg(a: { lat: number; lon: number }, b: { lat: number; lon: number }, c: { lat: number; lon: number }): number {
+  if (distanceNm(a, b) < 0.5 || distanceNm(b, c) < 0.5) return 0;
+  return Math.abs(((bearingDeg(b, c) - bearingDeg(a, b) + 540) % 360) - 180);
 }
 
 /** NM added for a turn of more than 90° at `b` (from the course a → b onto b → c). */
@@ -323,7 +343,7 @@ function realRoute(req: RouteRequest, origin: Airport, dest: Airport): RouteInfo
   // Approach: an ILS to the arrival runway (the first in the list: no suffix, else Z, Y…); else a
   // generated example ILS.
   const ilsApps = apps.filter((a) => a.runway === arrRwy.id && a.type === 'ILS');
-  const approach = ilsApps.find((a) => !a.name.includes('-')) ?? ilsApps.sort((a, b) => b.name.localeCompare(a.name))[0] ?? exampleApproach(dest, arrRwy, origin);
+  let approach = ilsApps.find((a) => !a.name.includes('-')) ?? ilsApps.sort((a, b) => b.name.localeCompare(a.name))[0] ?? exampleApproach(dest, arrRwy, origin);
   const finalStart = pos(approach.legs[0]) ?? arrRwy;
 
   // STAR and transition: the shortest total distance from the origin via its entry.
@@ -358,6 +378,31 @@ function realRoute(req: RouteRequest, origin: Airport, dest: Airport): RouteInfo
     else if (end && !approach.legs.some((l) => l.ident === end)) {
       const near = trans.filter((t) => pos(t.legs[0]) && pos(body[body.length - 1]) && distanceNm(pos(t.legs[0])!, pos(body[body.length - 1])!) < 3);
       if (near[0]) appTrans = near[0].name;
+    }
+    // Straight from the STAR's end to the approach's first fix would be a U-turn there (the STAR ends on the
+    // runway side of the final): join through a transition instead, the one with the gentlest turns.
+    const ends = body.map(pos).filter((p): p is NonNullable<typeof p> => !!p);
+    const last = ends[ends.length - 1];
+    // Generated approach fixes have no position in the procedure: look them up.
+    const at = (l: ProcLeg | undefined) => {
+      const f = l && !pos(l) ? findFix(l.ident, [dest.ident], dest) : undefined;
+      return pos(l) ?? (f ? { ident: l!.ident, lat: f.lat, lon: f.lon } : null);
+    };
+    const first = at(approach.legs[0]);
+    const second = at(approach.legs[1]);
+    if (appTrans === 'VECTORS' && last && first && second && turnDeg(last, first, second) > 90) {
+      if (approach.example) {
+        const endAlt = [...body].reverse().find((l) => l.alt)?.alt?.ft;
+        approach = exampleApproach(dest, arrRwy, last, undefined, endAlt ?? Infinity);
+        appTrans = approach.transitions.find((t) => t.legs.length)?.name ?? 'VECTORS';
+      } else {
+        const joinScore = (t: (typeof trans)[number]) => {
+          const pts = [last, ...t.legs.map(at).filter((p): p is NonNullable<typeof p> => !!p), first];
+          return pathNm(pts) + pts.slice(1, -1).reduce((sum, p, i) => sum + turnPenalty(pts[i], p, pts[i + 2]) * 3, 0) + turnPenalty(pts[pts.length - 2], first, second) * 3;
+        };
+        const better = [...trans].sort((a, b) => joinScore(a) - joinScore(b))[0];
+        if (better && joinScore(better) < pathNm([last, first]) + turnPenalty(last, first, second) * 3) appTrans = better.name;
+      }
     }
   } else if (trans.length) {
     const score = (t: (typeof trans)[number]) => {
@@ -487,7 +532,7 @@ const wpt = (ident: string, p: { lat: number; lon: number }) => {
 };
 
 /** A generated ILS approach: CF 12 NM and FF 6 NM out on the extended centreline, and an IAF transition. */
-function exampleApproach(dest: Airport, arrRwy: Runway, from: { lat: number; lon: number }, name = makeNamer(`${dest.ident}-${arrRwy.id}`)): Approach {
+function exampleApproach(dest: Airport, arrRwy: Runway, from: { lat: number; lon: number }, name = makeNamer(`${dest.ident}-${arrRwy.id}`), maxIafAlt = Infinity): Approach {
   const r = rng(`${dest.ident}/${arrRwy.id}`);
   const elev = dest.elevFt;
   const inbound = arrRwy.hdg;
@@ -497,9 +542,14 @@ function exampleApproach(dest: Airport, arrRwy: Runway, from: { lat: number; lon
   const ff = wpt(`FF${arrRwy.id}`, ffP);
   const cfAlt = round100(elev + 3000);
   const ffAlt = round100(elev + 1900);
-  const iafP = movePoint(cfP, bearingDeg(cfP, from), 25);
+  // The IAF towards where the flight comes from, but at most 60° off the extended centreline (beside the
+  // final rather than on the runway side of it), so the turn onto the final at the CF stays gentle.
+  const outbound = (inbound + 180) % 360;
+  const side = ((bearingDeg(cfP, from) - outbound + 540) % 360) - 180;
+  const iafP = Math.abs(side) <= 60 ? movePoint(cfP, bearingDeg(cfP, from), 25) : movePoint(cfP, outbound + Math.sign(side) * 60, 15);
   const iaf = wpt(name(), iafP);
-  const iafAlt = Math.ceil((cfAlt + 7000) / 1000) * 1000;
+  // Not above the altitude the arrival before it ends at.
+  const iafAlt = Math.max(cfAlt + 1000, Math.min(Math.ceil((cfAlt + 7000) / 1000) * 1000, maxIafAlt));
   if (!arrRwy.ils) arrRwy.ils = Object.assign({ ident: `I${dest.ident.slice(1, 4)}`, freq: ILS_FREQS[Math.floor(r() * ILS_FREQS.length)], course: Math.round(arrRwy.hdg) % 360 }, { example: true });
   const approach: Approach = {
     name: `ILS ${arrRwy.id}`,

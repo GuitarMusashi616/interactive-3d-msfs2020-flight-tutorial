@@ -16,7 +16,8 @@ import {
   approachOf,
   approachesFor,
   arrivalStart,
-  directIndex,
+  prepareDirect,
+  pendingDirectIdent,
   editPlan,
   emptyPlan,
   isAirway,
@@ -387,7 +388,8 @@ function lsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
         ab.awyVia = take(f);
         return;
       }
-      if (!ab.awyVia) return fail(f, 'NOT ALLOWED');
+      // A TO without a VIA is a direct leg (no need to type DCT first).
+      if (!ab.awyVia) ab.awyVia = 'DCT';
       let entry: Plan['route'][number];
       if (ab.awyVia === 'DCT') {
         const fix = resolveFix(f, s, lastLegBefore(plan, ri), [plan.origin, plan.dest].filter((x): x is string => !!x));
@@ -505,10 +507,9 @@ function lsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
         return go(f, 'AFPLN');
       }
       if (side === 'L' && n === 1) {
-        const i = directIndex(f as FmsState, s);
-        if (i < 0) return fail(f, 'NOT IN DATABASE');
+        const err = prepareDirect(f, s, ctx);
+        if (err) return fail(f, err);
         take(f);
-        f.pendingDirect = i;
         return;
       }
       if (side === 'L' && n >= 2) {
@@ -888,7 +889,7 @@ export function renderMcdu(f: FmsState, ctx: FmsContext): CduScreen {
     case 'ADIR': {
       title = { center: [sg('DIR TO', f.pendingDirect != null ? 'y' : 'w')] };
       const legs = planLegs(f.act);
-      set(1, 'left', [sg(' WAYPOINT', 'w', true)], [sg(f.pendingDirect != null ? legs[f.pendingDirect]?.ident ?? '' : '[      ]', f.pendingDirect != null ? 'y' : 'c')]);
+      set(1, 'left', [sg(' WAYPOINT', 'w', true)], [sg(f.pendingDirect != null ? pendingDirectIdent(f) ?? '' : '[      ]', f.pendingDirect != null ? 'y' : 'c')]);
       for (let k = 0; k < 4; k++) {
         const leg = legs[f.activeLeg + k];
         if (leg) set(k + 2, 'left', k === 0 ? [sg(' F-PLN WPTS', 'w', true)] : null, [sg(`←${leg.ident}`, 'c')]);

@@ -103,7 +103,8 @@ function layout(s: SimState, g?: G) {
     text(t, x + w / 2, y + h / 2, key ? color : grey, 19, w - 10, 'center');
     area(x, y, w, h, key);
   }
-  function field(x: number, y: number, w: number, value: string | number | null, key?: string, unit = '', empty = '□□□') {
+  /** `computed`: a value the FMS worked out itself (small font, as on the real MFD) rather than one the crew entered. */
+  function field(x: number, y: number, w: number, value: string | number | null, key?: string, unit = '', empty = '□□□', computed = false) {
     const editing = !!key && ab.mfdEdit?.key === key;
     if (editing) value = ab.mfdEdit!.text + '▏';
     rect(x, y, w, 33, editing ? '#083939' : ink, editing ? cyan : '#9898a5');
@@ -112,7 +113,7 @@ function layout(s: SimState, g?: G) {
       x + w / 2 - (unit ? 12 : 0),
       y + 17,
       value == null ? amber : cyan,
-      23,
+      computed && !editing ? 18 : 23,
       w - (unit ? 34 : 8),
       'center',
     );
@@ -368,11 +369,11 @@ function layout(s: SimState, g?: G) {
       rule(526);
       const defaultAltitude = (findAirport(plan.origin ?? '')?.elevFt ?? 0) + 1500;
       text('THR RED', 34, 560);
-      field(151, 543, 141, ab.thrustReduction ?? defaultAltitude, 'L4', 'FT');
+      field(151, 543, 141, ab.thrustReduction ?? defaultAltitude, 'L4', 'FT', undefined, ab.thrustReduction == null);
       text('ACCEL', 58, 607);
-      field(151, 590, 141, ab.acceleration ?? defaultAltitude, 'L5', 'FT');
+      field(151, 590, 141, ab.acceleration ?? defaultAltitude, 'L5', 'FT', undefined, ab.acceleration == null);
       text('EO ACCEL', 345, 560);
-      field(464, 543, 139, ab.engineOutAccel ?? defaultAltitude, 'R2', 'FT');
+      field(464, 543, 139, ab.engineOutAccel ?? defaultAltitude, 'R2', 'FT', undefined, ab.engineOutAccel == null);
       text('TRANS', 58, 653);
       field(151, 636, 141, ab.transitionAlt ?? 18000, 'L6', 'FT');
       button('RETURN', 9, 702, 115, 'INIT');

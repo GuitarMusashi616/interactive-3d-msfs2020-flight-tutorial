@@ -6,10 +6,10 @@
  */
 import { create } from 'zustand';
 import { produce } from 'immer';
-import { currentAircraft, getFlight, type AircraftId } from '../config';
-import { profileOf } from '../aircraft';
-import { distanceNm, movePoint } from './navdb';
-import { setRoute, type RouteInfo } from './route';
+import { currentAircraft, getFlight, type AircraftId, type FlightSettings } from '../config';
+import { PROFILES, profileOf } from '../aircraft';
+import { bearingDeg, distanceNm, findAirport, movePoint } from './navdb';
+import { autoCruiseFor, setRoute, type RouteInfo } from './route';
 import { planLegs, workingPlan } from '../fms/plan';
 import { CDU_KEYS, type CduKey, type FmsContext, type FmsState } from '../fms/types';
 import { initialFms, pressFms } from '../fms/unit';
@@ -43,10 +43,19 @@ export const DETENT_ANIM = [0, 0.67, 0.86, 1];
 /** The simulation model of the aircraft a state belongs to (its code must be loaded: loadAircraft). */
 export const modelOf = (s: { aircraft: AircraftId }): AircraftModel => definitionOf(s.aircraft).model;
 
+/** The cruise altitude of the menu settings: the chosen one, or (0 = Auto) the sensible one for the trip. */
+export function cruiseAltOf(f: FlightSettings): number {
+  if (f.cruiseAlt > 0) return f.cruiseAlt;
+  const a = findAirport(f.origin);
+  const b = findAirport(f.dest);
+  const ceiling = PROFILES[f.aircraft]?.maxCruiseAlt ?? 35000;
+  return a && b ? autoCruiseFor(distanceNm(a, b), ceiling, bearingDeg(a, b)) : Math.min(24000, ceiling);
+}
+
 /** Rebuilds the route database from the menu settings (idempotent). */
 export function syncRoute(): RouteInfo {
   const f = getFlight();
-  return setRoute({ origin: f.origin, dest: f.dest, depRwy: f.depRwy || undefined, arrRwy: f.arrRwy || undefined, cruiseAlt: f.cruiseAlt, route: f.route || undefined });
+  return setRoute({ origin: f.origin, dest: f.dest, depRwy: f.depRwy || undefined, arrRwy: f.arrRwy || undefined, cruiseAlt: cruiseAltOf(f), route: f.route || undefined });
 }
 
 /** Cold & dark at the gate of the chosen origin. */
@@ -206,10 +215,21 @@ function step(s: S, dt: number) {
     sequence(s, legs, bank);
     if (g.lat === 'HDG') targetHdg = g.hdgBug;
     if (g.lat === 'NAV') targetHdg = navHeading(s, legs) ?? f.hdg;
-    if (g.latArmed === 'LOC' && ils && Math.abs(ils.xtkNm) < 1.2 && ils.d < 25) {
-      g.lat = 'LOC';
-      g.latArmed = null;
-      g.locCapAt = s.t;
+    // LOC capture: in front of the runway, flying towards it (not away or across from behind), and as close
+    // to the centreline as the turn onto it needs: the steeper the intercept, the earlier the turn starts.
+    if (g.latArmed === 'LOC' && ils?.front) {
+      const cut = Math.abs(angleDiff(f.hdg, ils.course));
+      const turnNm = (Math.max(f.gs, 120) ** 2 / (11.26 * Math.tan((bank * Math.PI) / 180)) / 6076) * (1 - Math.cos((Math.min(cut, 90) * Math.PI) / 180));
+      if (cut < 110 && Math.abs(ils.xtkNm) < Math.min(2.5, turnNm + 0.3)) {
+        g.lat = 'LOC';
+        g.latArmed = null;
+        g.locCapAt = s.t;
+      }
+    }
+    // Past the runway (a missed approach flown on): LOC lets go and holds the heading.
+    if (g.lat === 'LOC' && ils && ils.along < -1) {
+      g.lat = 'HDG';
+      g.hdgBug = Math.round(f.hdg) % 360 || 360;
     }
     // LOC* (capture) until the aircraft is on the beam and lined up with it, shown for a few seconds at least.
     if (g.lat !== 'LOC' || !ils) g.locCapAt = -1;
@@ -242,7 +262,9 @@ function step(s: S, dt: number) {
       if (g.vert === 'ALT' && f.alt - vnavTarget > 300 && g.altSel < f.alt - 300 && pathAlt != null && pathAlt <= f.alt + 100)
         g.vert = 'VPTH';
     }
-    if (g.vertArmed.includes('GS') && ils && g.lat === 'LOC' && ils.gsDev < 0.15 && ils.d < 12) {
+    // G/S captures as the beam comes down onto the aircraft (from just below, or on it), only in front of the
+    // runway. Far below it (or above it), it stays armed.
+    if (g.vertArmed.includes('GS') && ils?.front && g.lat === 'LOC' && ils.gsDev < 0.15 && ils.gsDev > -0.6 && ils.along < 15) {
       g.vert = 'GS';
       g.vertArmed = g.vertArmed.filter((m) => m !== 'GS');
       g.gsCapAt = s.t;
@@ -274,7 +296,7 @@ function step(s: S, dt: number) {
         vsTarget = -f.gs * 5.3 + (pathAlt != null ? clamp((pathAlt - f.alt) * 2, -800, 800) : 0);
         break;
       case 'GS':
-        if (ils) vsTarget = -f.gs * 5.3 + clamp((ils.gsAlt - f.alt) * 3, -600, 600);
+        if (ils) vsTarget = -f.gs * 5.3 + clamp((ils.gsAlt - f.alt) * 3, -600, 900);
         if (f.agl < 45) vsTarget = -Math.max(160, f.agl * 14); // flare
         break;
     }
@@ -530,14 +552,19 @@ export function applyPreset(s: SimState, id: PresetId): SimState {
         break;
       }
       case 'approach': {
-        // On the extended localizer 8 NM outside the final approach fix (and far enough out to be below the
-        // glideslope at the CF altitude), 4 NM left of the inbound course, on a 15° intercept heading.
+        // Radar vectors onto the localizer: 3 NM left of the inbound course on a standard 30° intercept, level
+        // at the CF altitude. Far enough out to be established on the localizer 2 NM before the final approach
+        // fix and before the glideslope comes down to that altitude (it is then captured from below).
         const crs = r.ils.course;
         const ff = [...standardLegs(r)].reverse().find((l) => l.ident === r.ff);
-        const out = Math.max((ff ? distanceNm(arr, ff) : 5) + 8, (r.cfAlt - arr.elevFt) / 318 + 3);
-        Object.assign(f, movePoint(movePoint(arr, crs + 180, out), crs - 90, 4));
-        airborne(r.cfAlt, 190, (crs + 15) % 360);
-        Object.assign(g, { fd: true, ap: true, lat: 'HDG', hdgBug: Math.round(crs + 15) % 360 || 360, vert: 'ALT', holdAlt: r.cfAlt, altSel: r.cfAlt, vnav: false, appr: false, latArmed: null, vertArmed: [] });
+        const ffNm = ff ? distanceNm(arr, ff) : 5;
+        const gsMeets = (r.cfAlt - arr.elevFt - 50) / 318;
+        const established = Math.max(ffNm, gsMeets) + 2;
+        const offset = 3;
+        const out = established + offset / Math.tan((30 * Math.PI) / 180) + 1.5;
+        Object.assign(f, movePoint(movePoint(arr, crs + 180, out), crs - 90, offset));
+        airborne(r.cfAlt, 190, (crs + 30) % 360);
+        Object.assign(g, { fd: true, ap: true, lat: 'HDG', hdgBug: Math.round(crs + 30) % 360 || 360, vert: 'ALT', holdAlt: r.cfAlt, altSel: r.cfAlt, vnav: false, appr: false, latArmed: null, vertArmed: [] });
         d.fms.activeLeg = legIndex(r.ff);
         break;
       }

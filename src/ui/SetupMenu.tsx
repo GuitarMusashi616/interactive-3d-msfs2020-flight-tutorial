@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AIRCRAFT_IDS, PROFILES } from '../aircraft';
 import { cleanFlightId, DEFAULT_FLIGHT, DEFAULT_HELP, DEFAULT_SOUND, FLIGHT_ID_MAX, flightIdOf, useConfig, type FlightSettings, type HelpMode, type LessonHelp, type SoundSettings } from '../config';
 import { AIRPORTS, AIRPORT_REGIONS, bearingDeg, distanceNm, findAirport } from '../sim/navdb';
-import { chooseRunways, currentRoute, maxCruiseFor, parseRouteString } from '../sim/route';
+import { autoCruiseFor, chooseRunways, currentRoute, maxCruiseFor, parseRouteString } from '../sim/route';
 import { hasRealData } from '../sim/navdb';
 import { audio } from '../audio/engine';
 import { download, sizeMB, useModels } from '../localModels';
@@ -122,6 +122,10 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
   const dist = origin && dest ? distanceNm(origin, dest) : 0;
   const course = origin && dest ? bearingDeg(origin, dest) : 0;
   const ceiling = maxCruiseFor(dist, profile.maxCruiseAlt);
+  // "Auto" (0): the sensible level for this trip and aircraft.
+  const autoAlt = autoCruiseFor(dist, profile.maxCruiseAlt, course);
+  const crzAlt = f.cruiseAlt || autoAlt;
+  const fl = (a: number) => (a >= 18000 ? `FL${a / 100}` : `${a.toLocaleString()} ft`);
   const runways = origin && dest ? chooseRunways({ route: f.route }, origin, dest) : null;
   const autoDep = runways?.depRwy.id ?? '';
   const autoArr = runways?.arrRwy.id ?? '';
@@ -150,9 +154,9 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
     audio.resume();
   };
 
-  // Keep the cruise level legal for the trip and aircraft.
+  // Keep the cruise level legal for the trip and aircraft (Auto always is).
   useEffect(() => {
-    if (!dist) return;
+    if (!dist || !f.cruiseAlt) return;
     const clamped = Math.max(MIN_CRUISE, Math.min(ceiling, f.cruiseAlt));
     if (clamped !== f.cruiseAlt) set({ cruiseAlt: clamped });
   }, [ceiling, dist, f.cruiseAlt]);
@@ -337,10 +341,11 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
             </label>
             <label>
               <span className="muted small">Cruise level</span>
-              <select value={f.cruiseAlt} onChange={(e) => set({ cruiseAlt: Number(e.target.value) })} disabled={!levels.length}>
+              <select value={f.cruiseAlt} onChange={(e) => set({ cruiseAlt: Number(e.target.value) })} disabled={!levels.length} title="Auto picks the highest level the trip leaves time to climb to, cruise at and descend from (odd levels eastbound, even westbound)">
+                <option value={0}>Auto ({fl(autoAlt)})</option>
                 {levels.map((a) => (
                   <option key={a} value={a}>
-                    {a >= 18000 ? `FL${a / 100}` : `${a.toLocaleString()} ft`}
+                    {fl(a)}
                   </option>
                 ))}
               </select>
@@ -452,7 +457,7 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
 
         <footer className="menu-foot">
           <span className={problem ? 'warn small' : 'muted small'}>
-            {problem ?? `${profile.short} · ${flightIdOf(f)} · ${f.origin} → ${f.dest} · ${f.cruiseAlt >= 18000 ? `FL${f.cruiseAlt / 100}` : `${f.cruiseAlt} ft`}`}
+            {problem ?? `${profile.short} · ${flightIdOf(f)} · ${f.origin} → ${f.dest} · ${fl(crzAlt)}`}
           </span>
           <div className="btns">
             {!firstRun && <button onClick={() => cfg.setMenuOpen(false)}>Cancel</button>}

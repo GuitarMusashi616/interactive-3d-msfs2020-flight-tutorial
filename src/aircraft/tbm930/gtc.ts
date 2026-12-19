@@ -14,7 +14,7 @@ import {
   airwayReaches,
   airwayStartsAt,
   approachItems,
-  directIndex,
+  prepareDirect,
   editPlan,
   emptyPlan,
   isAirway,
@@ -197,9 +197,7 @@ function enter(f: D, field: GtcField, text: string, ctx: FmsContext): string | v
       return;
     }
     case 'dir': {
-      const i = directIndex(f as FmsState, text);
-      if (i < 0) return findFix(text) ? 'NOT IN THE FLIGHT PLAN' : 'NOT IN DATA BASE';
-      f.pendingDirect = i;
+      if (prepareDirect(f, text, ctx)) return 'NOT IN DATA BASE';
       return;
     }
     case 'com1':

@@ -302,7 +302,7 @@
           "expect": {
             "fms.page": "AIRWAYS"
           },
-          "why": "Airways are entered as VIA (airway, or DCT for a direct leg) / TO (exit waypoint), one line after the other.",
+          "why": "Airways are entered as VIA (the airway) / TO (its exit waypoint), one line after the other. A direct leg is just a TO on an empty line.",
           "keyHint": "Open airways"
         }
       ]
@@ -325,8 +325,9 @@
           "expect": {
             "fms.mcdu.awyVia": "{viaAb}"
           },
-          "why": "An airway must contain the waypoint before it; DCT is a direct leg.",
-          "keyHint": "VIA → {viaAb} → ENTER"
+          "why": "An airway must contain the waypoint before it. (A direct leg needs no VIA: you type only its TO.)",
+          "keyHint": "VIA → {viaAb} → ENTER",
+          "when": "{awy}"
         },
         {
           "id": "to",
@@ -342,7 +343,7 @@
           "expect": {
             "fmsWork.route.{i}.to": "{to}"
           },
-          "why": "The computer adds every waypoint up to {to} by itself.",
+          "why": "{toWhy}",
           "keyHint": "TO → {to} → ENTER"
         }
       ]
@@ -516,7 +517,7 @@
       "expect": {
         "fms.mcdu.takeoffShift": 100
       },
-      "why": "Use the example 100 m runway shift from the tutorial. This entry does not move the aircraft.",
+      "why": "T.O SHIFT tells the FMS how far down the runway the takeoff roll really starts, in metres, when you line up past the threshold (for example after entering from an intersection taxiway). The FMS moves its runway position by that much, so the aircraft symbol on the ND and the position update at takeoff power are right, and the performance software knows that much less runway is left. This tutorial uses 100 m as an example of such an entry (the trainer lines the A380 up just past the threshold after the turn onto the runway). On a real full-length takeoff it is usually left blank. Typing it does not move the aircraft.",
       "keyHint": "T.O SHIFT → 100 → ENTER"
     },
     {
@@ -630,46 +631,18 @@
       "expect": {
         "fms.mcdu.flex": "{flex}"
       },
-      "why": "The example temperature selects FLEX on the takeoff page.",
+      "why": "FLEX (flexible, or \"assumed temperature\") takeoff: the engines are told the outside air is {flex} °C, so they deliver only the thrust they could make on such a hot day, less than full takeoff (TOGA) thrust. Hot air is thin, so this is a reduced but still certified thrust setting. The temperature comes from the takeoff performance calculation: the lighter the aircraft and the longer the runway, the higher it can be. {flex} °C is a typical value for this example's weight and runway; it must be above the real outside temperature and at most the A380's limit of 75 °C. Reduced thrust saves fuel and a lot of engine wear, and full TOGA thrust is always available by pushing the thrust levers all the way forward.",
       "keyHint": "FLEX → {flex} → ENTER"
     },
     {
       "id": "thr_red",
-      "title": "THR RED",
-      "kind": "cdu",
-      "instruction": "Select THR RED, type {thrRedAlt} and press Enter.",
-      "keys": [
-        "L4",
-        "{thrRedAlt}",
-        "ENT"
+      "title": "THR RED / ACCEL",
+      "kind": "check",
+      "instruction": "Check THR RED and ACCEL: both already show {thrRedAlt} ft in small blue figures. Nothing to type unless your departure needs different values.",
+      "frame": [
+        "cdu.screen"
       ],
-      "targets": [
-        "cdu.l4"
-      ],
-      "expect": {
-        "fms.mcdu.thrustReduction": "{thrRedAlt}"
-      },
-      "why": "Use the trainer’s example thrust reduction altitude for this airport.",
-      "keyHint": "THR RED → {thrRedAlt} → ENTER"
-    },
-    {
-      "id": "acceleration",
-      "title": "ACCEL",
-      "kind": "cdu",
-      "instruction": "Select ACCEL, type {thrRedAlt} and press Enter.",
-      "keys": [
-        "L5",
-        "{thrRedAlt}",
-        "ENT"
-      ],
-      "targets": [
-        "cdu.l5"
-      ],
-      "expect": {
-        "fms.mcdu.acceleration": "{thrRedAlt}"
-      },
-      "why": "Enter the acceleration altitude separately from the thrust reduction altitude.",
-      "keyHint": "ACCEL → {thrRedAlt} → ENTER"
+      "why": "The FMS fills in both altitudes itself: {thrRedAlt} ft is the field elevation ({originElev} ft) plus 1,500 ft, the standard noise and safety height. Small figures mean the FMS computed the value; large ones mean the crew typed it. THR RED (thrust reduction) is where the PFD flashes LVR CLB and you pull the thrust levers back from FLEX/TOGA to the CL detent. ACCEL (acceleration) is where the flight director stops holding V2 + 10 and lowers the nose to speed up and retract the flaps. You would only overwrite them when a noise-abatement procedure or company rule asks for different heights, for example 3,000 ft above the field."
     },
     {
       "id": "check",

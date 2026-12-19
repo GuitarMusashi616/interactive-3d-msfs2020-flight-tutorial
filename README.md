@@ -15,7 +15,7 @@ Created in [T3 Code](https://t3.codes).
 ## Run it locally
 
 You need [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 22 or newer. All three aircraft are already in the
-repository (`assets-local/`, about 450 MB), so there is nothing to download in the app and no simulator is needed.
+repository (`assets-local/`, about 490 MB), so there is nothing to download in the app and no simulator is needed.
 
 ```bash
 git clone https://github.com/guitarmusashi616/interactive-3d-msfs2020-flight-tutorial.git
@@ -45,19 +45,26 @@ the `gh-pages` branch, which GitHub Pages serves. A failing test or build leaves
 On `main` the script replaces the site. On any other branch it publishes a **preview** at
 `…/interactive-3d-msfs2020-flight-tutorial/preview/<branch>/` and leaves the site itself alone.
 
-The deployment includes both aircraft folders from `assets-local`. Select a plane to download it.
+The deployment includes the aircraft folders from `assets-local` with the 1k and 2k texture sets (not the 4k
+set, which is only built locally). Select a plane to download it: the models plus the texture set your graphics
+setting uses (see [Graphics settings](#graphics-settings)).
 The illustration and progress bar fill with color during the download. Select the ready plane to
 start the tutorial. Your browser reuses cached files on later visits unless site data is cleared
 or evicted. You can also choose **Open assets-local folder** to use files from disk for this visit.
 
 ## Rebuilding the aircraft files (optional)
 
-Only needed to convert the models again, for example in another quality. It takes Node.js ≥ 22 (Linux / WSL) and a
-compatible aircraft installation.
+Only needed to convert the models again, or to build the 4k texture set (not in the repository). It takes Node.js ≥ 22
+(Linux / WSL), a compatible aircraft installation and the Khronos KTX-Software `ktx` encoder:
 
 ```bash
-npm run setup-assets              # builds assets-local/<aircraft>/ for every installed aircraft (CJ4 ≈6 s, A320 ≈75 s, A380 ≈2 min)
+npm run setup-ktx                 # downloads KTX-Software 4.4.2 into .tools/ktx/ (Linux x86-64; SHA-256 checked)
+npm run setup-assets              # builds assets-local/<aircraft>/ for every installed aircraft
 ```
+
+Elsewhere, install [KTX-Software 4.4](https://github.com/KhronosGroup/KTX-Software/releases) and set `KTX` to its
+`ktx` binary. A first run with all three texture sets takes about 1 min for the CJ4 and several minutes for each
+Airbus (32 threads); encoded textures are cached in `.cache/ktx2/`, so later runs only re-encode what changed.
 
 Options for the asset step:
 
@@ -66,7 +73,8 @@ npm run setup-assets -- --source "/path/to/flight-simulator"
 npm run setup-assets -- --aircraft a320                    # one aircraft only (cj4 | a320 | a380 | all)
 npm run setup-assets -- --lod 1                            # lighter cockpit model (LOD00 is the default)
 npm run setup-assets -- --ext-lod 1                        # exterior LOD (CJ4 and A380 default 00, A320 default 02)
-npm run setup-assets -- --max-size 2048                    # full-res textures (default 1024)
+npm run setup-assets -- --texture-sets 1k,2k               # texture sets to build (default 1k,2k,4k)
+npm run setup-assets -- --uastc-data                       # normal / occlusion-roughness-metal maps as UASTC (sharper, ~5× larger)
 npm run setup-assets -- --no-exterior                      # cockpit only (no ✈ Outside view)
 ```
 
@@ -81,11 +89,20 @@ Other scripts:
 - `npm run build`: type check + production build. `npm run typecheck`: types only.
 - `npm run check-controls`: for each aircraft, checks that every mapped node exists in the converted model and
   that procedure targets, CDU / MCDU key sequences and state paths are valid. `-- --aircraft a320` checks
-  one aircraft; `-- --quiet` prints only problems.
+  one aircraft; `-- --quiet` prints only problems. It also fails if shared code compares aircraft ids
+  instead of reading the aircraft's traits.
 - `npm run test-procedures`: runs every procedure of every aircraft against the simulation, on several
   routes, and reports steps that can't be completed.
 - `npm run test-flying`: flies by hand: taxi out, takeoff, climb, turns, taxi in; prints the climb rates.
+- `npm run sim-snapshot`: compares the simulator state after every procedure with the reference in
+  `scripts/sim-snapshot.json` (a refactor must leave it identical; `-- --update` writes a new one after an
+  intended change) and times the simulation at 1000×.
 - `npm test`: all of the above.
+- `npm run perf`: frame rate of every aircraft in a set of scenarios, in headless Chrome on the real GPU
+  (fps, worst frames, script time, draw calls, display uploads). `-- --compare main` measures another git
+  ref side by side; `-- --aircraft a380 --scenarios taxi,approach`, `--mobile`, `--profile`, `--shots dir`.
+  Under WSL it drives the Windows Chrome; elsewhere set `CHROME`. See the header of
+  [`scripts/perf.mjs`](scripts/perf.mjs).
 - `npm run build:pages`: the hosted build, as `npm run deploy` runs it (see [Live version](#live-version-github-pages)).
 
 ## Choosing the aircraft and the flight
@@ -146,7 +163,7 @@ For the A320neo, the same 12 phases follow the Airbus flow:
 | 9 | Managed descent | FCU altitude, push the ALT knob, top of descent |
 | 10 | ILS approach | LS, APPR, LOC / G/S capture, flaps 1–FULL, gear, auto brake |
 | 11 | Landing | minimums, AP off, "RETARD", reverse, 70 kt |
-| 12 | After landing & shutdown | spoilers / flaps up, APU, engines off, park brake, ADIRS off |
+| 12 | After landing & shutdown | spoilers / flaps up, APU, engines off, park brake, ADIRS off, APU and batteries off (cold & dark) |
 
 The A380 follows the same Airbus flow, with its differences:
 
@@ -158,7 +175,7 @@ The A380 follows the same Airbus flow, with its differences:
 | 4 | Before taxi & taxi | RTO pushbutton armed instead of auto brake MAX |
 | 10 | ILS approach | AUTO BRK selector to LO |
 | 11 | Landing | reversers on the inner engines only |
-| 12 | After landing & shutdown | four ENG MASTER switches |
+| 12 | After landing & shutdown | four ENG MASTER switches, then APU and all four batteries off (cold & dark) |
 
 Picking a procedure (or a step in the list) **fast-forwards** the aircraft: every earlier step is applied
 in order from cold & dark, then the procedure's start position is set. So the FMS route, V-speeds,
@@ -183,7 +200,12 @@ engines and lights are already as you left them.
   ADIRS ON BAT), as do the FCU AP1 / A/THR / LOC / APPR bars, AUTO BRK, the gear lights and the ECAM page keys.
 - **Practice mode**: you only get the instruction; press **Hint**, or make 2 wrong clicks, to reveal the target.
   The camera never moves by itself: look around and walk as you like. **Show me** (after a hint) glides to the
-  target, **⌂ Seat** goes back to the pilot's eye point.
+  target, **⌂ Seat** goes back to the pilot's eye point. Jumping to another step or lesson (the step list, **Skip**, the
+  next lesson) leaves the cockpit and the aircraft exactly as you left them.
+- **Menu → Lessons** sets, separately for Learn and Practice, whether a jump **sets up the cockpit for you** (switches,
+  levers, engines, autopilot, FMS as that step expects) and whether it **moves the aircraft** to where that step starts.
+  By default Learn does both and Practice neither. **Restart** always puts everything back to the start of the lesson.
+- **After takeoff** the climb lesson carries on from where you are, with the stick, rudder and thrust where you hold them.
 - **Steps are checked against the simulated aircraft**, not just against clicks: "Flaps 15" completes when the
   flaps are at 15, "HDG mode" when the FMA shows HDG, a CDU step when the FMS holds the entry. Steps that
   wait for the aircraft (engine spool-up, altitude capture, glideslope) complete on their own. If the state
@@ -203,7 +225,10 @@ engines and lights are already as you left them.
   The **«** button collapses the panel.
 - **⏱** speeds up the simulation (2×–16×) for climbs and descents. Choose **---** to type any speed up to 1000×. On the keyboard,
   **.** goes one step faster (1× → 2× → 4× → 8× → 16×) and **,** one step slower.
-- **Map / ND** changes the range and format of the map display (the same as the knobs in the cockpit).
+- **The map** is set with the knobs in the cockpit, at any time, in any step: on the CJ4 the RANGE knob on the display control
+  panel (scroll, or click further / right-click closer; click its centre for automatic range), FRMT for ARC / ROSE / PLAN, and on
+  the pedestal ZOOM, NAV DATA and DATA BASE; on the Airbus the EFIS ND mode and range selectors. On a touch screen, tap the knob
+  for its pad.
 
 ### Flying and taxiing
 
@@ -277,8 +302,8 @@ portrait and landscape. Add `?ui=mobile` or `?ui=desktop` to the address to forc
 | **CDU** / **MCDU** | keypad sheet; in Learn mode the next key is outlined |
 | Eye button | hides every panel |
 
-To fit a phone's memory, textures are scaled down while loading and the exterior model loads at the first
-trip outside. The CJ4 is much lighter than the A320.
+To fit a phone's memory, phones get the Medium graphics tier (1k textures, compressed on the GPU: ASTC or ETC2)
+and the exterior model loads at the first trip outside. The CJ4 is much lighter than the A320.
 
 ### Keyboard: walking
 
@@ -347,8 +372,8 @@ The screens are drawn on canvases mapped onto the real screen meshes. CJ4:
   selected altitude, VSI, HSI with heading bug, FMS (magenta) or LOC1 (green) course and deviation,
   glideslope, radio altitude.
 - **MFD 1**: engine indications (N1, N2, ITT, fuel, throttle detent), flaps / gear / trim, and the map with the
-  route: ARC, ROSE or PLAN (FRMT on the display control panel), 5 to 300 NM (RANGE knob, or ZOOM on the pedestal; push RANGE
-  for automatic), airports and altitudes on or off (NAV DATA, DATA BASE). No weather or terrain. **MFD 2**: a systems / flight-plan summary page (trainer-specific).
+  route: ARC, ROSE or PLAN (FRMT on the display control panel), 5 to 300 NM (RANGE knob: scroll, or click / right-click; ZOOM on the pedestal; push the
+  centre of RANGE for automatic), airports and altitudes on or off (NAV DATA, DATA BASE). No weather or terrain. **MFD 2**: a systems / flight-plan summary page (trainer-specific).
 - Power: BATTERY powers the standby and the pilot's PFD / MFD; AVIONICS powers the right side and the CDUs
   (simplified).
 
@@ -370,8 +395,9 @@ four engines on the E/WD and the SD ENG / ELEC / BLEED pages. The captain's **MF
 of MFD tabs; the real MFD is a cursor screen driven by the KCCU trackball, so here its six field rows on each side are
 click areas over the screen. Typing goes through the **KCCU** keys on the pedestal (or the pop-out and the keyboard).
 
-[`src/sim/sim.ts`](src/sim/sim.ts), with [`cj4.ts`](src/sim/cj4.ts) and [`a320.ts`](src/sim/a320.ts),
-is a small state model. CJ4: electrics, lights, engines (start sequence,
+[`src/sim/sim.ts`](src/sim/sim.ts), with each aircraft's model ([`cj4/sim.ts`](src/aircraft/cj4/sim.ts), and
+[`airbus/sim.ts`](src/aircraft/airbus/sim.ts) with the [A320](src/aircraft/a320/sim.ts) and [A380](src/aircraft/a380/sim.ts)
+settings), is a small state model. CJ4: electrics, lights, engines (start sequence,
 spool, ITT), throttle detents (IDLE / CRU / CLB / TO), flaps, gear, brakes, autopilot modes (ROL, HDG, NAV,
 LOC, TO / PIT, FLC, VS, ALT, ALTS, VPATH, GS; AP, YD, FD, VNAV, APPR, ½ bank, NAV source) and a very simple
 flight model that always follows the flight director. Levers in the cockpit model follow it (flaps at 15 =
@@ -434,11 +460,22 @@ It reads from the game folder **read-only** and writes only to `assets-local/<ai
    - triangles are wound clockwise (D3D), so the script flips them for three.js;
    - normals and tangents are int8 and UVs are half-floats, so the script de-quantizes them to float32;
      `COLOR_0` (source masks) is dropped.
-   The rewritten data goes in a second buffer, `cockpit-attr.bin` / `exterior-attr.bin`.
+   The data still used is repacked into `cockpit.bin` / `exterior.bin` (split into `.1.bin`… past 64 MB),
+   **compressed with meshoptimizer** (`EXT_meshopt_compression`): positions and UVs through the exponential
+   filter (floats again once decoded, 20 / 16 bits of mantissa, so no node transform changes), normals and
+   tangents as 8-bit octahedral directions (`KHR_mesh_quantization`), indices with the triangle codec,
+   animation data losslessly. The models shrink to about a third (A320 146 → 41 MB).
 3. **Textures**: decodes every DDS (BC1 / BC3 / BC7 via `texture2ddecoder.js`, signed BC5 normal maps
-   with a built-in decoder, green flipped DirectX→OpenGL) and saves WebP. Missing textures are looked up in the
-   `texture.cfg` fallback folders (`fs-base/texture/*`). Any texture that can't be decoded is dropped,
-   and that material falls back to flat colour.
+   with a built-in decoder, green flipped DirectX→OpenGL) and encodes it as **KTX2 / Basis Universal**
+   (`KHR_texture_basisu`, [`scripts/assets/textures.mjs`](scripts/assets/textures.mjs)) in up to three
+   **texture sets**: `tex-1k/`, `tex-2k/`, `tex-4k/` (at most 1024 / 2048 / 4096 px a side, never more than the
+   source). ETC1S everywhere: colour maps (base colour, emissive) sRGB at quality 192, normal and
+   occlusion / roughness / metal maps linear at quality 255. The browser transcodes them in a worker to the GPU's
+   own format (BC7 on desktops, ASTC / ETC2 on phones): 1 byte a pixel in graphics memory instead of 4, mipmaps
+   included, no decoding or shrinking on the main thread. The glTF names the 1k files; the app loads the set the
+   graphics settings ask for. Missing textures are looked up in the `texture.cfg` fallback folders
+   (`fs-base/texture/*`). Any texture that can't be decoded is dropped, and that material falls back to flat
+   colour. Textures only an `ASOBO_*` material extension uses are left out.
 4. Strips `MSFT_texture_dds` / `ASOBO_*` extensions and keeps the useful hints (`glass`, `invisible`, `decal`)
    in material `extras`. (The real PFD/MFD/FMS are HTML/JS gauges; the trainer draws its own, see above.)
 5. Writes `meta.json` (pilot eye from `cameras.cfg`, texture reports, whether the exterior was converted)
@@ -448,14 +485,51 @@ The app checks for `assets-local/<aircraft>/meta.json` to know which aircraft ar
 
 Vite serves `assets-local/` at `/assets-local/` in dev and preview.
 
+**What is committed.** The models and the 1k and 2k texture sets are in the repository (about 7 + 36 + 44 MB of 1k
+and 21 + 86 + 143 MB of 2k textures for the CJ4, A320 and A380); `tex-4k/` is in `.gitignore` and built locally with
+`npm run setup-assets` (it would add several hundred MB to every clone). The hosted build publishes only the
+committed sets (`HOSTED_TEXTURE_SETS` in `vite.config.ts`).
+
+## Graphics settings
+
+**Flight setup → Graphics** ([`src/graphics.ts`](src/graphics.ts)): one store with four presets and individual
+overrides, applied at once (a texture set change reloads the 3D view). With **Auto** the tier comes from the
+graphics card: High for desktop GPUs, Medium for phones and integrated graphics, Low for software renderers, GPUs
+without a compressed texture format and phones with little memory (Ultra is never picked automatically).
+`?graphics=low|medium|high|ultra` in the address forces a tier for one visit.
+
+| Setting | Low | Medium | High | Ultra |
+|---|---|---|---|---|
+| Resolution (of the device pixel ratio) / highest pixel ratio | 75 % / 1 | 100 % / 1.75 | 100 % / 2 | 100 % / 3 |
+| Anti-aliasing (MSAA) | off | 2× | 4× | 8× |
+| Textures | 1k | 1k | 2k | 4k |
+| Display screens (canvas resolution) | 75 % | 100 % | 100 % | 150 % |
+| Reflections (environment map) | 64 px | 128 px | 128 px | 256 px |
+| Clouds (layers) / airports drawn up to | 5 / 30 km | 10 / 70 km | 10 / 70 km | 14 / 120 km |
+
+If a texture set is not installed (4k on the hosted site), the nearest smaller one is used. While the frame rate
+stays low, the resolution is lowered within the tier, a step at a time, and a step that does not raise the frame
+rate is undone; it climbs back while the frame rate is high. Sun shadows, bloom and ambient occlusion are in the
+settings but not implemented yet (plan phase 7).
+
 ## Rendering performance
 
 - Everything that never moves is drawn as merged meshes, one per material and area
   ([`src/scene/staticBatch.ts`](src/scene/staticBatch.ts)). The original meshes stay in the scene on a layer the
   camera doesn't draw, for clicks, outlines and framing. A node that is hidden or changed at run time must be
-  animated or listed in `dynamicNodes` in [`cockpitConfig.ts`](src/scene/cockpitConfig.ts).
+  animated or listed in `dynamicNodes` in the aircraft's `src/aircraft/<id>/cockpit.ts`. Branches holding only
+  those click-only meshes are hidden from the renderer (`userData.pickOnly`); something drawn that is added
+  inside the model later needs `drawnAgain()`.
+- When a lever or knob moves, only the nodes its clip moves get new matrices. While the sim state is unchanged
+  and nothing is gliding, the cockpit does no per-frame work.
+- Shaders are compiled and textures uploaded in the background once a model has loaded
+  ([`src/scene/warmUp.ts`](src/scene/warmUp.ts)), so the first look at a panel doesn't hitch.
 - Mouse picking uses bounding volume trees ([`src/scene/fastPick.ts`](src/scene/fastPick.ts)), built while idle.
-- The displays redraw in turns at 12 Hz, and the render resolution steps down if the frame rate stays low.
+- Displays redraw at their own rates (PFD 12 Hz … battery 2 Hz), only while seen and only when the sim changed,
+  at most two a frame; a canvas whose drawing calls are unchanged is not uploaded again
+  ([`src/displays/displays.ts`](src/displays/displays.ts)).
+- The render resolution steps down if the frame rate stays low, and back up if that didn't help.
+- `npm run perf` measures all of it (see "Other scripts" under [Rebuilding the aircraft files](#rebuilding-the-aircraft-files-optional)).
 
 ## Adding a control mapping
 
@@ -468,14 +542,22 @@ Control ids map to glTF node names in `src/data/<aircraft>/controls.json`
   "panel": "Autopilot panel (glareshield)",
   "location": "on the glareshield autopilot panel, right of HDG",   // used in wrong-click feedback
   "nodes": ["AUTOPILOT_Push_Approach"],                             // a click on any of these (or their children) counts
-  "instructions": "Click to push."                                           // shown in the callout
+  "instructions": "Click to push.",                                          // shown in the callout
+  "kind": "map"                                                     // optional: a map knob (range / format), usable in any step
 }
 ```
+
+The Airbus types split each control in two (see [`src/data/overlay.ts`](src/data/overlay.ts)): what it
+means (`label`, `panel`, `instructions`, `kind`) is in the family's
+[`src/data/families/airbus/controls.json`](src/data/families/airbus/controls.json); the aircraft's file has
+`"extends": "airbus"` and lists every control the plane has with its model mapping (`nodes`, `location`),
+plus any field its cockpit words differently (`null` removes a family field).
 
 Find node names with the **Control inspector**, in `assets-local/<aircraft>/node-names.txt`, or in the
 game's model XML (e.g. `model/CJ4_Cockpit.xml`: `NODE_ID` / `ANIM_NAME` parameters and
 `<Component Node="…">`). Lamps, screens, hidden nodes and lever animations are set per
-aircraft in [`src/scene/cockpitConfig.ts`](src/scene/cockpitConfig.ts). Then run `npm run check-controls`.
+aircraft in `src/aircraft/<id>/cockpit.ts` (e.g. [A320](src/aircraft/a320/cockpit.ts)). Then run
+`npm run check-controls`.
 
 ## Adding a procedure step
 
@@ -485,6 +567,26 @@ automatically, sorted by `order`, and validated with zod ([`src/data/schema.ts`]
 Errors show in the app. Strings may use route variables such as `{origin}`, `{dest}`, `{depRwy}`, `{sid}`,
 `{airway}`, `{iaf}`, `{crzAlt}`, `{vr}` (see [`src/data/vars.ts`](src/data/vars.ts)); a string that is only
 `"{name}"` with a numeric value becomes a number. Run `npm test` after editing.
+
+The Airbus procedures are overlays: the lessons are in
+[`src/data/families/airbus/procedures/`](src/data/families/airbus/procedures), and each A320 / A380 file
+names its base and lists only what differs (see [`src/data/overlay.ts`](src/data/overlay.ts)):
+
+```jsonc
+{
+  "extends": "airbus/03-engine-start",
+  "summary": "…",                           // any top-level field replaces the base's
+  "steps": {                                // changes to the base steps, by id, applied in this order
+    "remove": ["norm"],
+    "replace": { "beacon": { "title": "…", … } },
+    "change": { "mode": { "title": "ENG START IGN/START", "detail": null } },   // single fields; null removes one
+    "insert": [{ "after": "mode", "steps": [ … ] }]                            // or "before"
+  }
+}
+```
+
+`npm run check-controls` resolves the overlays first (and reports a change equal to the base);
+`node scripts/compare-lesson-data.mjs --ref <commit>` compares the resolved data with an earlier commit.
 
 ```jsonc
 {
@@ -515,30 +617,56 @@ Three kinds of step:
 ```
 
 - `expect` maps a dotted state path to a value, `{ "min": …, "max": … }` (numbers or references such as
-  `"vr"`, `"v2+15"`), `{ "in": [ … ] }` or `{ "includes": … }`. Paths: `elec`, `lights`, `eng.0`, `throttle.0`
-  (CJ4: 0 IDLE … 3 TO; A320: the lever position 0 REV … 1 TOGA), `flaps`, `gear`, `fgc` (autopilot),
-  `flight`, `fms`, `ab` (A320 systems: APU, ADIRS, ENG MODE…), plus `fmsWork` (the plan being edited, MOD
-  or active), `fmsMod`, `vr`, `v2`, `vapp`.
+  `"vr"`, `"v2+15"`), `{ "in": [ … ] }` or `{ "includes": … }`. Paths: `lights`, `eng.0`, `levers.0`
+  (thrust lever detent; CJ4: 0 IDLE … 3 TO; Airbus: 0 REV, 1 IDLE … 4 TOGA; the A380's levers move in
+  pairs, so it has two), `flaps`, `gear`, `fgc` (autopilot), `flight`, `fms` (the shared FMS core: `fms.page`,
+  `fms.act`, `fms.crzAlt`, `fms.nav1`…, plus the front end's section: `fms.wt.*` for the CJ4 CDU's POS INIT /
+  PERF entries, `fms.mcdu.*` for the Airbus MCDU's INIT / PERF entries and phase), `sys.<module>` (the aircraft's
+  system modules, see `src/systems/types.ts`: `sys.power.battery` on the CJ4; `sys.apu.avail`,
+  `sys.adirs.modes.0`, `sys.engStart.mode`, `sys.extLights.nose`… on the Airbus types), plus `fmsWork` (the
+  plan being edited, MOD or active), `fmsMod`, `vr`, `v2`, `vapp`.
 - `match: "all"` needs every target (e.g. both throttles). `set` writes extra state when the step is skipped
   or fast-forwarded (scalar `expect` values are applied automatically).
 - `npm run check-controls` validates targets, key tokens and state paths.
 
 ## Project layout
 
+How the pieces fit together, the rules shared code follows, the test / performance workflow and a
+step-by-step guide to adding an aircraft are in [docs/architecture.md](docs/architecture.md).
+
 ```
-scripts/setup-assets.mjs     source → assets-local/<aircraft>/ converter 
-scripts/check-controls.mjs   mapping sanity check
+scripts/setup-assets.mjs     source → assets-local/<aircraft>/ converter (scripts/assets/: DDS decoding,
+                             KTX2 texture sets, the ktx tool download)
+scripts/check-controls.mjs   mapping sanity check (overlays resolved by lesson-files.mjs)
+scripts/compare-lesson-data.mjs  resolved lesson data vs. an earlier commit
 scripts/test-procedures.mjs  runs every procedure against the simulation on several routes
 scripts/test-flying.mjs      taxi, takeoff, climb and turns by hand
+scripts/sim-snapshot.mjs     simulator state after every procedure vs. a reference; sim benchmark
+scripts/perf.mjs             frame-rate runner (perf-browser.mjs runs in Chrome)
 scripts/deploy.mjs           tests, builds and publishes to GitHub Pages (npm run deploy)
-src/config.ts, aircraft.ts   chosen aircraft / route / sound settings; per-aircraft profiles (detents, eye, range)
-src/data/<aircraft>/         controls.json, procedures/*.json (12 phases); schema.ts, vars.ts (route templating)
-src/sim/                     simulation (sim.ts + cj4.ts / a320.ts), FMS (fms.ts), CJ4 CDU (cdu.ts),
-                             A320 MCDU (mcdu.ts), hand flying and ground handling (flying.ts), taxi layout and route (taxi.ts), nav DB + route generator (navdb.ts, routeplan.ts)
-src/displays/                canvas screens drawn onto the screen meshes (draw.ts CJ4, drawA320.ts A320)
+src/config.ts                chosen aircraft / route / sound settings
+src/aircraft/                ids.ts (the aircraft list), <id>/profile.ts (facts and traits that shared code
+                             reads, in the main bundle); <id>/index.ts (the definition: one lazily loaded
+                             chunk per aircraft, reached through definitionOf()) with sim.ts (its system
+                             modules with their settings, controls, speeds), displays.ts and draw.ts
+                             (screens, power, drawing), cockpit.ts and exterior.ts (model wiring: lamps,
+                             screens, clips); airbus/ is shared by A320 / A380 (family modules in
+                             systems.ts, the MCDU front end mcdu.ts, displays, spec.ts for what differs);
+                             cj4/cdu.ts is the CJ4's CDU front end, a380/mfd.ts the MFD view of the MCDU
+src/systems/                 shared system modules (power, electrical, APU, ADIRS, packs, spoilers,
+                             autobrake, light selectors, moving map): each owns its state section
+                             `s.sys.<key>`, its controls and its tick; buildSystems() puts a list together
+src/data/<aircraft>/         controls.json, procedures/*.json (12 phases), one lazily loaded chunk per
+                             aircraft; families/airbus/ the Airbus control meanings and base procedures the
+                             A320 / A380 files extend (overlay.ts); schema.ts, vars.ts (route templating)
+src/fms/                     FMS core shared by every front end: flight plan, legs, SID / approach,
+                             direct-to, activation (plan.ts), speed and fuel formulas over each aircraft's
+                             tables (perf.ts), scratchpad / screen helpers and front-end dispatch (unit.ts)
+src/sim/                     simulation (sim.ts, state.ts), hand flying and ground handling (flying.ts), taxi layout and route (taxi.ts), nav DB + route generator (navdb.ts, routeplan.ts)
+src/displays/                display scheduler (displays.ts), instrument library (lib.ts), CDU text grid (cdu.ts)
 src/audio/                   Web Audio engine and the driver that turns sim events into sounds
 src/store.ts                 zustand trainer state (steps, modes, click checking, fast-forward)
-src/scene/                   R3F scene: cockpit + exterior models and animations (cockpitConfig.ts), sky,
+src/scene/                   R3F scene: cockpit + exterior models and animations, sky,
                              camera rig (walking), highlight, step callout, dev hook
 src/mobile.ts                touch detection, touch UI state, mouse → touch wording
 src/ui/                      setup menu, phone layout (MobileHud.tsx, controlPad.ts), side panel, pop-out CDU / MCDU, toast / instruction bar, inspector

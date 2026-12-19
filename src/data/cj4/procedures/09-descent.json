@@ -61,8 +61,8 @@
       ],
       "match": "all",
       "expect": {
-        "throttle.0": 0,
-        "throttle.1": 0
+        "levers.0": 0,
+        "levers.1": 0
       },
       "why": "No autothrottle: in the descent you manage the speed with the throttles (and the speedbrake if needed)."
     },

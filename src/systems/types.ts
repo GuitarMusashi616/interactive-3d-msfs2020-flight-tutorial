@@ -1,0 +1,160 @@
+/**
+ * Aircraft systems are built from modules. A module declares its own section of the state
+ * (`s.sys.<key>`), the initial values, a tick, the cockpit controls it handles and a few optional hooks.
+ * An aircraft lists the modules it has, each with its settings (`autobrake({ … })`), in tick order:
+ * see buildSystems() and the aircraft's sim.ts.
+ */
+import type { RouteInfo } from '../sim/navdb';
+import type { ControlAction, S } from '../sim/state';
+import type { PresetId } from '../sim/model';
+
+/** CJ4 style: one BATTERY switch (OFF / ON / EMER) and the AVIONICS master. */
+export interface PowerState {
+  battery: 'OFF' | 'ON' | 'EMER';
+  avionics: boolean;
+}
+
+/** Airliner style: batteries and external power (the generators follow the engines and the APU). */
+export interface ElecState {
+  /** One per battery pushbutton (A320: BAT 1, BAT 2; A380: also BAT ESS and APU BAT). */
+  bat: boolean[];
+  /** Ground power is connected at the gate (EXT PWR AVAIL). */
+  extAvail: boolean;
+  extOn: boolean;
+}
+
+export interface ApuState {
+  master: boolean;
+  starting: boolean;
+  /** Speed, %. */
+  n: number;
+  avail: boolean;
+  bleed: boolean;
+}
+
+export interface AdirsState {
+  /** Mode selectors: 0 OFF, 1 NAV, 2 ATT. */
+  modes: number[];
+  /** IR alignment progress 0..1 (1 = aligned). */
+  align: number;
+}
+
+export interface EngStartState {
+  /** ENG MODE selector: 0 CRANK, 1 NORM, 2 IGN/START. */
+  mode: number;
+}
+
+export interface AirState {
+  packs: boolean[];
+}
+
+export interface SpoilerState {
+  /** Ground spoilers armed (speed brake lever pulled up). */
+  arm: boolean;
+  /** Ground spoilers deployed (after touchdown with them armed). */
+  up: boolean;
+}
+
+export interface AutobrakeState {
+  /** Index into the module's `names` (0 = off / disarmed). */
+  setting: number;
+  /** RTO (rejected takeoff) armed, where the aircraft has the button. */
+  rto: boolean;
+}
+
+/** Exterior lights on multi-position selectors; the module turns them into `s.lights`. */
+export interface ExtLightsState {
+  /** STROBE 0 OFF, 1 AUTO, 2 ON. */
+  strobe: number;
+  /** NOSE light 0 OFF, 1 TAXI, 2 T.O. */
+  nose: number;
+  /** LAND lights 0 RETRACT, 1 OFF, 2 ON. */
+  land: number;
+}
+
+export type SdPage = 'ENG' | 'APU' | 'WHEEL' | 'DOOR' | 'ELEC' | 'FUEL' | 'BLEED' | 'STS' | 'CRZ' | 'FCTL' | 'HYD';
+
+/** Airbus ECAM: lower display page and the warnings. */
+export interface EcamState {
+  /** Lower ECAM (system display) page. */
+  page: SdPage;
+  /** Page forced by a pilot press (else automatic). */
+  manual: boolean;
+  masterCaution: boolean;
+  /** "RETARD" callout was given on this landing. */
+  retarded: boolean;
+}
+
+/** The moving map (CJ4 MFD, Airbus ND). */
+export interface MapState {
+  /** Range in NM; 0 = automatic (where the module allows it). */
+  range: number;
+  /** Index into the module's `formats`. */
+  format: number;
+  /** Overlays (CJ4 MFD only). */
+  airports?: boolean;
+  data?: boolean;
+}
+
+/** One section per system module; an aircraft has only the sections of its modules. */
+export interface SysState {
+  power?: PowerState;
+  elec?: ElecState;
+  apu?: ApuState;
+  adirs?: AdirsState;
+  engStart?: EngStartState;
+  air?: AirState;
+  spoilers?: SpoilerState;
+  autobrake?: AutobrakeState;
+  extLights?: ExtLightsState;
+  ecam?: EcamState;
+  map?: MapState;
+}
+export type SysKey = keyof SysState;
+
+/** A module's settings that other code reads (displays, UI), by module key. */
+export interface SysSettings {
+  autobrake: import('./autobrake').AutobrakeSettings;
+  map: import('./map').MapSettings;
+}
+
+export interface SystemModule<K extends SysKey = SysKey> {
+  /** Name, for messages and the plan; the state section when `key` is set. */
+  name: string;
+  /** Its section of `s.sys` (modules that only work on shared state have none). */
+  key?: K;
+  init?(): NonNullable<SysState[K]>;
+  settings?: K extends keyof SysSettings ? SysSettings[K] : unknown;
+  /** Every simulation step, in the aircraft's module order. */
+  tick?(s: S, dt: number): void;
+  /** Cockpit controls handled by this module, by control id. */
+  actions?: Record<string, ControlAction>;
+  /** After a lesson step wrote state paths (`written`): keep the section consistent. */
+  patched?(s: S, written: Set<string>): void;
+  /** Once on touchdown. */
+  touchdown?(s: S): void;
+  /** A scenario preset (before the aircraft's own preset code). */
+  preset?(s: S, id: PresetId, r: RouteInfo): void;
+}
+
+/** The modules of one aircraft, put together. */
+export interface Systems {
+  modules: SystemModule[];
+  init(): SysState;
+  tick(s: S, dt: number): void;
+  actions: Record<string, ControlAction>;
+  patched(s: S, written: Set<string>): void;
+  touchdown(s: S): void;
+  preset(s: S, id: PresetId, r: RouteInfo): void;
+  /** Settings of the module with this key (undefined if the aircraft has none). */
+  settings<K extends keyof SysSettings>(key: K): SysSettings[K] | undefined;
+}
+
+/**
+ * The few real differences that settings don't cover: actions added, replaced or (null) removed,
+ * and a tick wrapped around the modules' ticks.
+ */
+export interface SystemsOverride {
+  actions?: Record<string, ControlAction | null>;
+  tick?(s: S, dt: number, modules: (s: S, dt: number) => void): void;
+}

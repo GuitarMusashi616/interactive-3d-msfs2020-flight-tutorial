@@ -1,63 +1,17 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { useTrainer } from '../store';
-import { keyFromKeyboard, type CduKey } from '../sim/fms';
+import type { CduKey } from '../fms/types';
+import { frontEndOf } from '../fms/unit';
 import { getSimState, power, useSim } from '../sim/sim';
 import { PROFILES } from '../aircraft';
-import { drawCdu } from '../displays/draw';
+import { drawCdu } from '../displays/cdu';
 import { currentStep } from '../store';
 import { entryHint } from '../sim/flow';
-import { isAirbus, useConfig } from '../config';
+import { useConfig } from '../config';
 import { useNextCduKey } from './useNextCduKey';
 import { touchText, useMobile } from '../mobile';
 
-const CJ4_FN_ROWS: [CduKey, string][][] = [
-  [
-    ['IDX', 'IDX'],
-    ['FPLN', 'FPLN'],
-    ['LEGS', 'LEGS'],
-    ['DEPARR', 'DEP ARR'],
-    ['PERF', 'PERF'],
-  ],
-  [
-    ['DIR', 'DIR'],
-    ['TUN', 'TUN'],
-    ['PREV', 'PREV'],
-    ['NEXT', 'NEXT'],
-    ['EXEC', 'EXEC'],
-  ],
-];
-/** A320 MCDU function keys (the real layout, top to bottom). */
-const MCDU_FN_ROWS: [CduKey, string][][] = [
-  [
-    ['DIR', 'DIR'],
-    ['PROG', 'PROG'],
-    ['PERF', 'PERF'],
-    ['INIT', 'INIT'],
-    ['DATA', 'DATA'],
-  ],
-  [
-    ['FPLN', 'F-PLN'],
-    ['RADNAV', 'RAD NAV'],
-    ['FUELPRED', 'FUEL PRED'],
-    ['SECFPLN', 'SEC F-PLN'],
-    ['ATCCOMM', 'ATC COMM'],
-    ['MENU', 'MCDU MENU'],
-  ],
-  [
-    ['AIRPORT', 'AIR PORT'],
-    ['PREV', '←'],
-    ['UP', '↑'],
-    ['NEXT', '→'],
-    ['DOWN', '↓'],
-  ],
-];
 const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('') as CduKey[];
-const NUM: [CduKey, string][] = [
-  ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5'], ['6', '6'], ['7', '7'], ['8', '8'], ['9', '9'],
-  ['DOT', '.'], ['0', '0'], ['PLUSMINUS', '+/-'], ['DIV', '/'], ['SP', 'SP'], ['CLR', 'CLR'],
-];
-const MCDU_NUM: [CduKey, string][] = [...NUM.slice(0, 12), ['DIV', '/'], ['SP', 'SP'], ['OVFY', 'OVFY'], ['CLR', 'CLR']];
-
 /** LSKs line up with the CDU's data lines (rows 2, 4 … 12 of 14). */
 const lskPos = (i: number): CSSProperties => ({ top: `${((2 * (i + 1) + 0.5) / 14) * 100}%` });
 
@@ -83,7 +37,7 @@ export function useCduKeyboard() {
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.repeat && e.key !== 'Backspace') return;
-      const k = keyFromKeyboard(e, getSimState().aircraft);
+      const k = frontEndOf(getSimState().aircraft).keyboard(e);
       if (!k) return;
       e.preventDefault();
       t.cduKey(k);
@@ -129,17 +83,17 @@ export function CduPopout() {
         g.fillStyle = '#556';
         g.font = '20px sans-serif';
         g.textAlign = 'center';
-        g.fillText(isAirbus(s.aircraft) ? `${profile.cduName} unpowered (no AC power)` : 'CDU unpowered (AVIONICS off)', c.width / 2, c.height / 2);
+        g.fillText(`${profile.cduName} unpowered (${profile.fms.unpowered})`, c.width / 2, c.height / 2);
       } else drawCdu(g, c.width, c.height, s);
     };
     draw();
     return useSim.subscribe((s, prev) => {
-      if (s.fms !== prev.fms || s.elec !== prev.elec || s.ab !== prev.ab || s.eng !== prev.eng) draw();
+      if (s.fms !== prev.fms || s.sys !== prev.sys || s.eng !== prev.eng) draw();
     });
   }, [open, aircraft]);
 
   if (!open) return null;
-  const mcdu = isAirbus(aircraft);
+  const pad = frontEndOf(aircraft).pad;
   const k = (key: CduKey, label: string, cls = '', style?: CSSProperties) => (
     <button key={key} className={`cdu-key ${cls} ${key === nextKey ? 'next' : ''}`} style={style} title={key} onMouseDown={(e) => e.preventDefault()} onClick={() => cduKey(key)}>
       {label}
@@ -173,18 +127,16 @@ export function CduPopout() {
         <div className="lsk-col">{(['R1', 'R2', 'R3', 'R4', 'R5', 'R6'] as CduKey[]).map((x, i) => k(x, '—', 'lsk', lskPos(i)))}</div>
       </div>
       <div className="cdu-keys">
-        {(mcdu ? MCDU_FN_ROWS : CJ4_FN_ROWS).map((row, i) => (
+        {pad.fn.map((row, i) => (
           <div className="cdu-row" key={i} style={mobile ? { gridTemplateColumns: `repeat(${row.length}, 1fr)` } : undefined}>
             {row.map(([key, label]) => k(key, label, key === 'EXEC' ? 'exec' : 'fn'))}
           </div>
         ))}
         <div className="cdu-grid">{ALPHA.map((a) => k(a, a))}</div>
-        <div className="cdu-grid">{(mcdu ? MCDU_NUM : NUM).map(([key, label]) => k(key, label, key === 'CLR' || key === 'OVFY' ? 'fn' : ''))}</div>
+        <div className="cdu-grid">{pad.num.map(([key, label]) => k(key, label, key === 'CLR' || key === 'OVFY' ? 'fn' : ''))}</div>
       </div>
       <div className="small muted cdu-help">
-        {mcdu
-          ? 'Keys: letters/digits · / . - · Space · Backspace = CLR · F1–F6 = 1L–6L · Shift+F1–F6 = 1R–6R · PgUp/PgDn = ← / → · Shift+PgUp/PgDn = ↑ / ↓'
-          : 'Keys: letters/digits · / . - · Space · Backspace = CLR · Enter = EXEC · F1–F6 = 1L–6L · Shift+F1–F6 = 1R–6R · PgUp/PgDn = PREV/NEXT'}
+        {pad.help}
       </div>
     </div>
   );

@@ -242,8 +242,9 @@ export function buildSky(noise: THREE.Texture): THREE.Mesh {
 }
 
 /** Fair-weather clouds: a stack of thin slices, wide at the bottom and narrower higher up. */
-export function buildClouds(land: Landscape) {
-  const SLICES = 10;
+/** The cloud layer, drawn as `slices` stacked planes (0: no clouds; graphics setting). */
+export function buildClouds(land: Landscape, slices = 10) {
+  const SLICES = slices < 2 ? 0 : Math.round(slices);
   const HEIGHT = 620; // metres
   const uUp = { value: 0 };
   const group = new THREE.Group();
@@ -274,7 +275,7 @@ export function buildClouds(land: Landscape) {
             float d = texture2D(uNoise, w / 16384.0).r * 0.7 + texture2D(uNoise, w / 4096.0).g * 0.3;
             d += (texture2D(uNoise, w / 1024.0).r - 0.5) * 0.10 + (texture2D(uNoise, w / 512.0).a - 0.5) * 0.05;
             float edge = 0.555 + pow(t, 1.1) * 0.16 + (1.0 - t) * (1.0 - t) * 0.015;
-            float a = smoothstep(edge, edge + 0.06, d) * 0.5;
+            float a = smoothstep(edge, edge + 0.06, d) * 0.5 * (10.0 / SLICES); // the same density with any slice count
             if (a < 0.01) discard;
             vec3 c = mix(vec3(0.60, 0.66, 0.75), vec3(1.0, 0.99, 0.97), clamp(t * 1.1 + (edge + 0.10 - d) * 2.0, 0.0, 1.0));
             // Thin out the slice right in front of the windshield, and the far edge of the layer.

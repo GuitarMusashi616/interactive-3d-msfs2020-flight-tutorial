@@ -28,7 +28,7 @@
         "elec.battery"
       ],
       "expect": {
-        "elec.battery": "ON"
+        "sys.power.battery": "ON"
       },
       "detail": "Up = BATT. Down is EMER (emergency bus only); leave it in BATT.",
       "why": "The battery powers the essential bus: the standby instrument and the pilot's displays wake up."
@@ -53,7 +53,7 @@
         "elec.avionics"
       ],
       "expect": {
-        "elec.avionics": true
+        "sys.power.avionics": true
       },
       "why": "Powers the rest of the avionics: right-side displays and both CDUs (needed for FMS setup)."
     },

@@ -1,0 +1,184 @@
+/** The A380 cockpit model: screens, button lamps, levers and how each clip follows the simulator. */
+import * as THREE from 'three';
+import { screenMaterial, type ScreenId } from '../../displays/displays';
+import { knob, remapUvs, uvFrame, type CockpitConfig } from '../../scene/cockpitConfig';
+import type { SimState } from '../../sim/sim';
+import { leverOf } from '../../sim/state';
+import { MFD_LAYOUT, mfdRowH, mfdRowV } from './mfd';
+import { blankMaterial, ndMode, ndRange, recently, thr } from '../airbus/cockpit';
+import { A380_SCREENS } from './displays';
+import { abSys } from '../airbus/sys';
+
+/** Long side (px) of each A380 screen's canvas; the aspect comes from the mesh's shape. */
+const A380_RES: Partial<Record<ScreenId, number>> = {
+  pfd1: 900,
+  pfd2: 900,
+  nd1: 900,
+  nd2: 900,
+  ewd: 900,
+  sd: 900,
+  cdu1: 900,
+  cdu2: 900,
+  stby: 512,
+  bat1: 192,
+};
+
+/** Debug / backlight layers lying exactly on the screens: hidden, or they flicker against them. */
+const A380_HIDDEN_MATS = new Set(['SCREEN_DISPLAY_BACKLIGHT', 'DISPLAY_RAINBOW_01_CHECKED']);
+
+/** The six field rows at each side of the captain's MFD: names of the generated click boxes. */
+export const A380_MFD_LSK = ['L', 'R'].flatMap((side) => [1, 2, 3, 4, 5, 6].map((n) => `MFD_CPT_LSK${n}_${side}`));
+
+const lskMaterial = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false });
+lskMaterial.name = 'MFD_LSK_HITBOX';
+
+/**
+ * Invisible boxes over the field rows of the captain's MFD, so the MCDU-style line select keys of
+ * the procedures can be clicked on the screen itself (the real MFD uses the KCCU trackball cursor).
+ */
+function addMfdKeys(root: THREE.Object3D): string[] {
+  const screen = root.getObjectByName('SCREEN_DU_MFDL') as THREE.Mesh | undefined;
+  if (!screen?.isMesh) return [];
+  if (root.getObjectByName(A380_MFD_LSK[0])) return A380_MFD_LSK;
+  remapUvs(screen, true);
+  const f = uvFrame(screen.geometry);
+  if (!f) return [];
+  // Lift the boxes a few mm off the glass, towards the pilot (aft, −Z in the model).
+  root.updateMatrixWorld(true);
+  let normal = new THREE.Vector3().crossVectors(f.eu, f.ev).normalize();
+  const worldN = normal.clone().transformDirection(screen.matrixWorld);
+  if (worldN.z > 0) normal = normal.negate();
+  const lift = normal.multiplyScalar(0.003);
+  const at = (u: number, v: number) => f.o.clone().addScaledVector(f.eu, u).addScaledVector(f.ev, v).add(lift);
+  for (const name of A380_MFD_LSK) {
+    const [, n, side] = /LSK(\d)_([LR])/.exec(name)!;
+    const v = mfdRowV(Number(n));
+    const h = mfdRowH() * 0.92;
+    const [ua, ub] = side === 'L' ? [0, MFD_LAYOUT.edge] : [1 - MFD_LAYOUT.edge, 1];
+    const corners = [at(ua, v - h / 2), at(ub, v - h / 2), at(ub, v + h / 2), at(ua, v + h / 2)];
+    const geo = new THREE.BufferGeometry().setFromPoints(corners);
+    geo.setIndex([0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]);
+    geo.computeVertexNormals();
+    const box = new THREE.Mesh(geo, lskMaterial);
+    box.name = name;
+    box.renderOrder = 2;
+    screen.add(box);
+  }
+  return A380_MFD_LSK;
+}
+
+/**
+ * A380 overhead toggles: the clip ends at the forward (ON) position, as FBW's anim value 0 = OFF.
+ * (The 3-position LAND and NOSE switches run the other way: their clips start at the aft position.)
+ */
+const onFwd = (on: boolean) => (on ? 1 : 0);
+
+export const A380_COCKPIT: CockpitConfig = {
+  hidden: () => false,
+  hitboxNodes: new Set(),
+  screen: (mesh, mat) => {
+    if (A380_HIDDEN_MATS.has(mat.name)) return null;
+    const key = mesh.name in A380_SCREENS ? mesh.name : mat.name;
+    const id = A380_SCREENS[key];
+    if (id === null) return null;
+    if (id === undefined) return undefined;
+    if (id === 'blank') return blankMaterial;
+    // The FCU windows are regions of one atlas: its UVs stay as they are (see drawFcuA380).
+    if (id === 'fcu') return screenMaterial(id, 'a380', [2048, 1024]);
+    const [aspect] = remapUvs(mesh, true);
+    const long = A380_RES[id] ?? 512;
+    const size: [number, number] = aspect >= 1 ? [long, Math.max(32, Math.round(long / aspect))] : [Math.max(32, Math.round(long * aspect)), long];
+    return screenMaterial(id, 'a380', size);
+  },
+  unlitLegend: (name, mat) => /_SEQ\d$/.test(name) && mat.name === 'A380_PUSHBUTTON_DECAL',
+  /** Korry pushbuttons: SEQ1 = upper legend (FAULT / AVAIL), SEQ2 = lower legend (ON / OFF). */
+  lamps: {
+    PUSH_OVHD_ELEC_BAT1_SEQ2: (s) => !abSys(s).elec.bat[0],
+    PUSH_OVHD_ELEC_BAT2_SEQ2: (s) => !abSys(s).elec.bat[1],
+    PUSH_OVHD_ELEC_BATESS_SEQ2: (s) => !abSys(s).elec.bat[2],
+    PUSH_OVHD_ELEC_BATAPU_SEQ2: (s) => !abSys(s).elec.bat[3],
+    PUSH_OVHD_ELEC_EXTPWR_SEQ1: (s) => abSys(s).elec.extAvail && !abSys(s).elec.extOn,
+    PUSH_OVHD_ELEC_EXTPWR_SEQ2: (s) => abSys(s).elec.extOn,
+    PUSH_OVHD_ELEC_GEN1_SEQ1: (s) => !s.eng[0].running,
+    PUSH_OVHD_ELEC_GEN2_SEQ1: (s) => !s.eng[1]?.running,
+    PUSH_OVHD_ELEC_GEN3_SEQ1: (s) => !s.eng[2]?.running,
+    PUSH_OVHD_ELEC_GEN4_SEQ1: (s) => !s.eng[3]?.running,
+    PUSH_OVHD_APU_MASTERSW_SEQ2: (s) => abSys(s).apu.master,
+    PUSH_OVHD_APU_START_SEQ1: (s) => abSys(s).apu.avail,
+    PUSH_OVHD_APU_START_SEQ2: (s) => abSys(s).apu.starting,
+    PUSH_OVHD_PROBESWINDOW_SEQ2: (s) => s.pitot[0],
+    PUSH_OVHD_AIRCOND_APUBLEED_SEQ2: (s) => abSys(s).apu.bleed,
+    PUSH_OVHD_AIRCOND_PACK1_SEQ2: (s) => !abSys(s).air.packs[0],
+    PUSH_OVHD_AIRCOND_PACK2_SEQ2: (s) => !abSys(s).air.packs[1],
+    PUSH_RTO_ARM_SEQ2: (s) => abSys(s).autobrake.rto,
+    PUSH_EFIS_CS_LS_SEQ2: (s) => s.fgc.ls,
+    PUSH_FCU_FD_SEQ2: (s) => s.fgc.fd,
+    PUSH_FCU_AP1_SEQ2: (s) => s.fgc.ap,
+    PUSH_FCU_ATHR_SEQ2: (s) => s.fgc.athr !== 'OFF',
+    PUSH_FCU_LOC_SEQ2: (s) => !s.fgc.appr && (s.fgc.lat === 'LOC' || s.fgc.latArmed === 'LOC'),
+    PUSH_FCU_APPR_SEQ2: (s) => s.fgc.appr,
+    PUSH_GLARESHIELD_CS_MASTERCAUT_SEQ1: (s) => abSys(s).ecam.masterCaution,
+    PUSH_GLARESHIELD_CS_MASTERWARN_SEQ1: (s) => recently(s, s.fgc.apDiscAt, 3) && s.t % 0.8 < 0.5,
+    PUSH_AUTOBKR_LDGGEAR_1_SEQ2: (s) => s.gear === 'DOWN',
+    PUSH_AUTOBKR_LDGGEAR_2_SEQ2: (s) => s.gear === 'DOWN',
+    PUSH_AUTOBKR_LDGGEAR_3_SEQ2: (s) => s.gear === 'DOWN',
+    ...Object.fromEntries(
+      (
+        [
+          ['ENG', 'ENG'],
+          ['APU', 'APU'],
+          ['WHEEL', 'WHEEL'],
+          ['DOOR', 'DOOR'],
+          ['ELAC', 'ELEC'],
+          ['FUEL', 'FUEL'],
+          ['BLEED', 'BLEED'],
+          ['STS', 'STS'],
+          ['FCTL', 'FCTL'],
+          ['HYD', 'HYD'],
+        ] as const
+      ).map(([btn, page]) => [`PUSH_ECAM_${btn}_SEQ1`, (s: SimState) => abSys(s).ecam.manual && abSys(s).ecam.page === page]),
+    ),
+  },
+  anims: (s) => ({
+    yoke_lever_stick_fore1_aft: 0.5 + s.input.pitch / 70,
+    yoke_lever_stick1_l_r: 0.5 + s.input.roll / 70,
+    pedals_lever_l_r: 0.5 + (s.flight.onGround ? s.input.yaw / 130 : 0),
+    throttle_lever_1: thr(leverOf(s, 0)),
+    throttle_lever_2: thr(leverOf(s, 1)),
+    throttle_lever_3: thr(leverOf(s, 2)),
+    throttle_lever_4: thr(leverOf(s, 3)),
+    flaps_lever: s.flaps / 4,
+    lever_landing_gear: s.gear === 'DOWN' ? 1 : 0,
+    lever_parking_brake: s.parkBrake ? 1 : 0,
+    // Frame 1 = pulled up (ARMED), frame 6 = RET, frame 20 = FULL (the ground spoilers deploy it).
+    lever_speed_brake: abSys(s).spoilers.up ? 1 : s.speedbrake ? 0.62 : abSys(s).spoilers.arm ? 0 : 0.27,
+    KNOB_ENGINES_MODE: abSys(s).engStart.mode / 2,
+    SWITCH_ENGINES_ENG1: s.eng[0].runStop ? 1 : 0,
+    SWITCH_ENGINES_ENG2: s.eng[1]?.runStop ? 1 : 0,
+    SWITCH_ENGINES_ENG3: s.eng[2]?.runStop ? 1 : 0,
+    SWITCH_ENGINES_ENG4: s.eng[3]?.runStop ? 1 : 0,
+    KNOB_OVHD_ADIRS_1: abSys(s).adirs.modes[0] / 2,
+    KNOB_OVHD_ADIRS_2: abSys(s).adirs.modes[1] / 2,
+    KNOB_OVHD_ADIRS_3: abSys(s).adirs.modes[2] / 2,
+    KNOB_SWITCHING_BRK: abSys(s).autobrake.setting / 5,
+    SWITCH_OVHD_EXTLT_STROBE: abSys(s).extLights.strobe / 2,
+    SWITCH_OVHD_EXTLT_BEACON: onFwd(s.lights.beacon),
+    SWITCH_OVHD_EXTLT_WING: onFwd(s.lights.wing),
+    SWITCH_OVHD_EXTLT_NAVLOGO: onFwd(s.lights.nav),
+    SWITCH_OVHD_EXTLT_LOGO: onFwd(s.lights.nav),
+    SWITCH_OVHD_EXTLT_RWY: onFwd(s.lights.taxi),
+    SWITCH_OVHD_EXTLT_LANDL: abSys(s).extLights.land / 2,
+    SWITCH_OVHD_EXTLT_NOSE: abSys(s).extLights.nose / 2,
+    // OFF / AUTO / ON: the trainer has OFF and ON.
+    SWITCH_OVHD_INTLT_SEATBELT: onFwd(s.lights.seatbelt),
+    KNOB_FCU_SPEED: knob(s.fgc.spd, 1),
+    KNOB_FCU_HDG: knob(s.fgc.hdgBug, 1),
+    KNOB_FCU_ALT: knob(s.fgc.altSel, 100),
+    KNOB_FCU_UPDN: knob(s.fgc.vsTarget, 100),
+    KNOB_EFIS_CS_BARO1: knob(Math.round(s.fgc.baro * 100), 1),
+    KNOB_EFIS_CS_ROSE: ndMode(s),
+    KNOB_EFIS_CS_RANGE: ndRange(s),
+  }),
+  instant: new Set(['KNOB_FCU_SPEED', 'KNOB_FCU_HDG', 'KNOB_FCU_ALT', 'KNOB_FCU_UPDN', 'KNOB_EFIS_CS_BARO1']),
+  addParts: addMfdKeys,
+};

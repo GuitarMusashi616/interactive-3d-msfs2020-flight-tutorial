@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { isAirbus, useConfig } from '../config';
+import { useConfig } from '../config';
+import { profileOf } from '../aircraft';
 import { onControl, useTrainer } from '../store';
 import { getSimState, power, type SimState } from '../sim/sim';
 import { registry } from '../scene/registry';
@@ -29,12 +30,11 @@ function panOf(id: string): number {
   if (m) return Number(m[1]) <= getSimState().eng.length / 2 ? -0.15 : 0.15;
   if (/^(throttle_l|eng\.run_l|eng\.start_l|eng\.ign_l|ice\.pitot_l)$/.test(id)) return -0.15;
   if (/^(throttle_r|eng\.run_r|eng\.start_r|eng\.ign_r|ice\.pitot_r)$/.test(id)) return 0.15;
-  if (id.startsWith('efis.') || id === 'parking_brake' && getSimState().aircraft === 'cj4') return -0.3;
+  if (id.startsWith('efis.')) return -0.3;
+  if (id === 'parking_brake') return profileOf(getSimState()).audio.parkingBrakePan;
   return 0;
 }
 
-const RA_CALLS_A320 = [2500, 1000, 500, 400, 300, 200, 100, 50, 40, 30, 20, 10];
-const RA_CALLS_CJ4 = [1000, 500, 100, 50, 40, 30, 20, 10];
 const WORDS: Record<number, string> = {
   2500: 'twenty five hundred',
   1000: 'one thousand',
@@ -52,7 +52,8 @@ const WORDS: Record<number, string> = {
 
 /** Detects events between two simulator states and plays the matching one-shots. */
 function events(prev: SimState, s: SimState) {
-  const ab = isAirbus(s.aircraft);
+  const sounds = profileOf(s).audio;
+  const ab = sounds.airbusAlerts;
   // A lesson load / preset / skip teleports the aircraft: no sounds for that jump.
   const jumped =
     prev.aircraft !== s.aircraft ||
@@ -64,7 +65,7 @@ function events(prev: SimState, s: SimState) {
   if (prev.gear !== s.gear && power.lamps(s)) audio.gear(s.gear === 'DOWN');
   if (prev.flaps !== s.flaps && power.lamps(s)) audio.flaps();
   if (prev.fgc.ap && !s.fgc.ap) audio.chime(ab ? 'cavalry' : 'apdisc');
-  if (!prev.ab.masterCaution && s.ab.masterCaution) audio.chime(ab ? 'single' : 'caution');
+  if (!prev.sys.ecam?.masterCaution && s.sys.ecam?.masterCaution) audio.chime(ab ? 'single' : 'caution');
   if (prev.lights.seatbelt !== s.lights.seatbelt && power.lamps(s)) audio.chime('seatbelt');
   if (!prev.flight.onGround && s.flight.onGround) audio.touchdown(prev.flight.vs);
 
@@ -79,14 +80,14 @@ function events(prev: SimState, s: SimState) {
   if (!s.flight.onGround && s.flight.vs < -100 && power.avionics(s)) {
     const a = prev.flight.agl;
     const b = s.flight.agl;
-    const dh = ab ? (s.fms.ab.dh ?? 200) : 200;
+    const dh = s.fms.mcdu?.dh ?? 200;
     let say: string | null = null;
     if (a > dh + 100 && b <= dh + 100) say = 'hundred above';
     if (a > dh && b <= dh) say = 'minimums';
-    for (const h of ab ? RA_CALLS_A320 : RA_CALLS_CJ4) if (a > h && b <= h && !(say && Math.abs(h - dh) < 60)) say = WORDS[h];
+    for (const h of sounds.raCalls) if (a > h && b <= h && !(say && Math.abs(h - dh) < 60)) say = WORDS[h];
     // A320: "RETARD" at 20 ft (thrust levers still above idle).
-    if (ab && a > 20 && b <= 20 && s.throttle.some((t) => t > 1)) say = 'retard';
-    if (ab && a > 10 && b <= 10 && s.throttle.some((t) => t > 1)) say = 'retard';
+    if (ab && a > 20 && b <= 20 && s.levers.some((t) => t > profileOf(s).idleDetent)) say = 'retard';
+    if (ab && a > 10 && b <= 10 && s.levers.some((t) => t > profileOf(s).idleDetent)) say = 'retard';
     if (say) audio.speak(say, { interrupt: true });
   }
 }
@@ -134,7 +135,7 @@ export function AudioDriver() {
         // Two voices: left and right engines (the A380's two engines per side are averaged).
         n1: side(s, 'n1'),
         n2: side(s, 'n2'),
-        apuN: isAirbus(s.aircraft) ? s.ab.apuN : 0,
+        apuN: s.sys.apu?.n ?? 0,
         ias: s.flight.ias,
         gs: s.flight.gs,
         onGround: s.flight.onGround,

@@ -5,9 +5,9 @@ import { FreeFlightCard } from './FreeFlight';
 import { toggleFlightPad, useFlightPad } from './FlightPad';
 import { entryHint } from '../sim/flow';
 import { useSim } from '../sim/sim';
-import { MapControls, SpeedControl } from './SimControls';
+import { SpeedControl } from './SimControls';
 import { AlreadySet, AlreadySetButtons } from './AlreadySet';
-import { progressLines } from './progress';
+import { progressText } from './progress';
 import { PROFILES } from '../aircraft';
 import { useConfig } from '../config';
 import { currentRoute } from '../sim/navdb';
@@ -24,7 +24,7 @@ export function SidePanel() {
   const [explained, setExplained] = useState<string | null>(null);
   const pad = useFlightPad();
   const free = s.mode === 'free';
-  const progress = useSim((sim) => progressLines(step, sim).join(' · '));
+  const progress = useSim((sim) => progressText(step, sim));
   const yokesHidden = useSim((sim) => sim.yokeHidden[0] && sim.yokeHidden[1]);
   const aircraft = useSim((sim) => sim.aircraft);
   useConfig((c) => c.rev); // re-render with the new route after a setup change
@@ -273,7 +273,6 @@ export function SidePanel() {
           Fly
         </button>
         <SpeedControl />
-        <MapControls />
         <label className="toggle" title="Developer tool: show node names under the mouse">
           <input type="checkbox" checked={s.inspector} onChange={s.toggleInspector} /> Inspector
         </label>

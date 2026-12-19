@@ -2,10 +2,23 @@ import { z } from 'zod';
 import type { AircraftId } from '../config';
 import { applyVars, routeVars } from './vars';
 import { currentRoute } from '../sim/navdb';
+import { definitionLoaded } from '../aircraft/definitions';
+import type { ResolvedLessonData } from './overlay';
 
-// Per aircraft: ./<aircraft>/controls.json and every JSON in ./<aircraft>/procedures.
-const controlModules = import.meta.glob('./*/controls.json', { eager: true, import: 'default' });
-const procedureModules = import.meta.glob('./*/procedures/*.json', { eager: true, import: 'default' });
+// Per aircraft: ./<aircraft>/controls.json and every JSON in ./<aircraft>/procedures, one chunk per
+// aircraft (./<aircraft>/index.ts), loaded by preloadData(). Files that extend their family's
+// (./families/<family>/, a chunk shared by the family's aircraft) are resolved in that chunk, once.
+const bundles = import.meta.glob<{ lessons: ResolvedLessonData }>('./*/index.ts');
+const raw = new Map<AircraftId, ResolvedLessonData>();
+
+/** Loads an aircraft's lesson data; loadData() for that aircraft works once it has resolved. */
+export async function preloadData(aircraft: AircraftId): Promise<void> {
+  if (raw.has(aircraft)) return;
+  const load = bundles[`./${aircraft}/index.ts`];
+  if (!load) throw new Error(`No lesson data for ${aircraft}`);
+  const m = await load();
+  raw.set(aircraft, m.lessons);
+}
 
 export const ControlSchema = z.object({
   label: z.string().min(1),
@@ -16,12 +29,12 @@ export const ControlSchema = z.object({
   nodes: z.array(z.string().min(1)).min(1),
   /** How to operate it with the mouse / keyboard. */
   instructions: z.string().min(1),
+  /** 'map': a map display knob (range / format); it works in any step and gets its own buttons. */
+  kind: z.enum(['map']).optional(),
 });
 
-export const ControlsFileSchema = z.object({
-  $comment: z.string().optional(),
-  controls: z.record(z.string().regex(/^[a-z0-9_.]+$/, 'control ids are lower_snake / dotted'), ControlSchema),
-});
+/** The controls after overlays are resolved (src/data/overlay.ts): control id → control. */
+export const ControlsSchema = z.record(z.string().regex(/^[a-z0-9_.]+$/, 'control ids are lower_snake / dotted'), ControlSchema);
 
 const ExpectValue = z.union([
   z.string(),
@@ -109,17 +122,19 @@ export interface TrainerData {
 }
 
 function load(aircraft: AircraftId): Omit<TrainerData, 'aircraft'> {
-  const errors: string[] = [];
-  const controlsParsed = ControlsFileSchema.safeParse(controlModules[`./${aircraft}/controls.json`]);
-  const controls: Record<string, Control> = controlsParsed.success ? controlsParsed.data.controls : {};
+  const data = raw.get(aircraft);
+  if (!data || !definitionLoaded(aircraft)) return { controls: {}, procedures: [], errors: [`${aircraft}: not loaded (loadAircraft)`] };
+  const errors = data.errors.map((e) => `${aircraft}/${e}`);
+  const controlsParsed = ControlsSchema.safeParse(data.controls);
+  const controls: Record<string, Control> = controlsParsed.success ? controlsParsed.data : {};
   if (!controlsParsed.success) errors.push(`${aircraft}/controls.json: ${controlsParsed.error.message}`);
 
   const vars = routeVars(currentRoute(), aircraft);
   const procedures: Procedure[] = [];
-  for (const [file, raw] of Object.entries(procedureModules)) {
-    if (!file.startsWith(`./${aircraft}/`)) continue;
+  for (const [name, json] of Object.entries(data.procedures)) {
+    const file = `${aircraft}/${name.slice(2)}`;
     const missing = new Set<string>();
-    const parsed = ProcedureSchema.safeParse(applyVars(raw, vars, missing));
+    const parsed = ProcedureSchema.safeParse(applyVars(json, vars, missing));
     if (missing.size) errors.push(`${file}: unknown template variable(s) ${[...missing].map((m) => `{${m}}`).join(', ')}`);
     if (!parsed.success) {
       errors.push(`${file}: ${parsed.error.message}`);
@@ -153,12 +168,10 @@ export function loadData(aircraft: AircraftId): TrainerData {
   const r = currentRoute();
   const key = `${aircraft}|${r.origin.ident}|${r.dest.ident}|${r.depRwy.id}|${r.arrRwy.id}|${r.cruiseAlt}`;
   if (key === loadedKey) return DATA;
-  loadedKey = key;
+  // Not loaded yet (loadAircraft): an error now, loaded properly on the next call.
+  loadedKey = raw.has(aircraft) && definitionLoaded(aircraft) ? key : '';
   Object.assign(DATA, { aircraft, ...load(aircraft) });
   NODE_TO_CONTROL.clear();
   for (const [id, c] of Object.entries(DATA.controls)) for (const n of c.nodes) NODE_TO_CONTROL.set(n, id);
   return DATA;
 }
-
-/** Raw (untemplated) data of every aircraft, for tests. */
-export const AIRCRAFT_DATA_FILES = { controls: controlModules, procedures: procedureModules };

@@ -9,8 +9,8 @@ const LABELS: Record<string, string> = {
   'fgc.vsTarget': 'VS target',
   'fgc.crs1': 'CRS1',
   'fgc.baro': 'Baro',
-  'throttle.0': 'L throttle',
-  'throttle.1': 'R throttle',
+  'levers.0': 'L throttle',
+  'levers.1': 'R throttle',
   flaps: 'Flaps',
   'flight.ias': 'Speed',
   'flight.gs': 'Ground speed',
@@ -18,17 +18,17 @@ const LABELS: Record<string, string> = {
   'flight.alt': 'Altitude',
   'eng.0.n2': 'L N2',
   'eng.1.n2': 'R N2',
-  'ab.apuN': 'APU N',
-  'ab.irsAlign': 'IRS align',
-  'ab.engMode': 'ENG MODE',
-  'ab.ndRange': 'ND range',
+  'sys.apu.n': 'APU N',
+  'sys.adirs.align': 'IRS align',
+  'sys.engStart.mode': 'ENG MODE',
+  'sys.map.range': 'ND range',
 };
 
 function fmt(path: string, v: unknown, s: SimState): string {
   const p = PROFILES[s.aircraft];
-  if (path.startsWith('throttle.') && typeof v === 'number') return leverLabel(s, v);
+  if (path.startsWith('levers.') && typeof v === 'number') return leverLabel(s, v);
   if (path === 'flaps' && typeof v === 'number') return p.flapLabel(v);
-  if (path === 'ab.irsAlign' && typeof v === 'number') return `${Math.round(v * 100)} %`;
+  if (path === 'sys.adirs.align' && typeof v === 'number') return `${Math.round(v * 100)} %`;
   if (typeof v === 'number') return Number.isInteger(v) ? String(v) : v.toFixed(1);
   return String(v);
 }
@@ -47,8 +47,19 @@ export function progressLines(step: Step | undefined, s: SimState): string[] {
     if (typeof exp === 'number') out.push(`${label}: ${fmt(path, v, s)} → ${fmt(path, exp, s)}`);
     else if (exp && typeof exp === 'object' && ('min' in exp || 'max' in exp)) {
       const lim = [exp.min != null ? `≥ ${exp.min}` : '', exp.max != null ? `≤ ${exp.max}` : ''].filter(Boolean).join(' ');
-      out.push(`${label}: ${fmt(path, typeof v === 'number' && path !== 'ab.irsAlign' ? Math.round(v) : v, s)} (${lim})`);
+      out.push(`${label}: ${fmt(path, typeof v === 'number' && path !== 'sys.adirs.align' ? Math.round(v) : v, s)} (${lim})`);
     }
   }
   return out;
+}
+
+let cache: { step: Step | undefined; s: SimState | null; text: string } = { step: undefined, s: null, text: '' };
+
+/**
+ * `progressLines` as one string, for store selectors: several components show it, and each runs its
+ * selector on every sim tick, so the last result is kept for the same step and state.
+ */
+export function progressText(step: Step | undefined, s: SimState): string {
+  if (cache.step !== step || cache.s !== s) cache = { step, s, text: progressLines(step, s).join(' · ') };
+  return cache.text;
 }

@@ -60,8 +60,8 @@
       ],
       "match": "all",
       "expect": {
-        "throttle.0": 0,
-        "throttle.1": 0
+        "levers.0": 0,
+        "levers.1": 0
       },
       "why": "With thrust left on, the aircraft would float along the runway instead of touching down."
     },

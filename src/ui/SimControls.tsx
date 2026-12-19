@@ -1,8 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { MAX_TIME_SCALE, useSim } from '../sim/sim';
-import { MAP_FORMATS, mapRange } from '../sim/cj4';
-import { push, turn } from './controlPad';
-import { isAirbus } from '../config';
 
 export const SPEEDS = [1, 2, 4, 8, 16];
 
@@ -76,38 +73,5 @@ export function SpeedControl() {
         </>
       )}
     </span>
-  );
-}
-
-/** The map display's knobs, as buttons: range and format. */
-export function MapControls() {
-  const a320 = useSim((s) => isAirbus(s.aircraft));
-  const range = useSim((s) => (a320 ? s.ab.ndRange : mapRange(s)));
-  const auto = useSim((s) => !a320 && !s.map.range);
-  const format = useSim((s) => (a320 ? (['LS', 'VOR', 'NAV', 'ARC', 'PLAN'][s.ab.ndMode] ?? '') : MAP_FORMATS[s.map.format]));
-  const mode = useSim((s) => s.ab.ndMode);
-  const knob = a320 ? 'efis.nd_range' : 'dcp.range';
-  return (
-    <div className="map-controls" role="group" aria-label={a320 ? 'Navigation display' : 'MFD map'}>
-      <span>{a320 ? 'ND' : 'Map'}</span>
-      <button onClick={() => turn([knob], -1)} title="Closer: shorter range" aria-label="Shorter map range">−</button>
-      <b>{range} NM{auto ? ' auto' : ''}</b>
-      <button onClick={() => turn([knob], 1)} title="Further: longer range" aria-label="Longer map range">+</button>
-      <button
-        onClick={() => {
-          if (!a320) push('dcp.frmt');
-          else if (mode < 4) turn(['efis.nd_mode'], 1);
-          else for (let i = 0; i < 4; i++) turn(['efis.nd_mode'], -1);
-        }}
-        title="Change the map format"
-      >
-        {format}
-      </button>
-      {!a320 && !auto && (
-        <button onClick={() => push('dcp.range')} title="Automatic range: the next waypoint stays on the map">
-          Auto
-        </button>
-      )}
-    </div>
   );
 }

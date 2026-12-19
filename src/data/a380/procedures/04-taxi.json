@@ -1,154 +1,26 @@
 {
-  "id": "taxi",
-  "title": "Before taxi & taxi",
-  "phase": "Ground",
-  "order": 4,
+  "extends": "airbus/04-taxi",
   "summary": "Flaps, spoilers and RTO autobrake for takeoff, flight directors and the taxi light, then taxi to runway {depRwy}.",
   "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A380 practice (FlyByWire A380X in flight simulator); for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the FlyByWire A380X documentation and the aircraft checklist as the reference.",
-  "steps": [
-    {
-      "id": "fd",
-      "title": "Flight directors on",
-      "instruction": "Check FD is on (pushbutton lit) on the FCU, above AP 1 / AP 2; press it if not.",
-      "targets": [
-        "efis.fd"
-      ],
-      "expect": {
-        "fgc.fd": true
+  "steps": {
+    "change": {
+      "fd": {
+        "instruction": "Check FD is on (pushbutton lit) on the FCU, above AP 1 / AP 2; press it if not."
       },
-      "set": {
-        "fgc.lat": "TO",
-        "fgc.vert": "TO"
+      "autobrake": {
+        "title": "RTO armed",
+        "instruction": "Press the RTO pushbutton, right of the gear lever: ARM lights blue.",
+        "targets": [
+          "autobrake.rto"
+        ],
+        "expect": {
+          "sys.autobrake.rto": true
+        },
+        "why": "If the takeoff is rejected, the brakes apply at full power by themselves as soon as the thrust levers come back to idle."
       },
-      "why": "The FMA on the PFD shows the takeoff modes once thrust is set."
-    },
-    {
-      "id": "flaps",
-      "title": "Flaps 1",
-      "instruction": "Set the FLAPS lever to 1 (left-click).",
-      "targets": [
-        "flaps_lever"
-      ],
-      "expect": {
-        "flaps": 1
-      },
-      "why": "Flaps give lift at lower speed for a shorter takeoff. The setting must match what you entered on the PERF page (CONF 1+F)."
-    },
-    {
-      "id": "spoilers",
-      "title": "Ground spoilers ARM",
-      "instruction": "Arm the ground spoilers: left-click the SPEED BRAKE lever (it pulls up).",
-      "targets": [
-        "speedbrake"
-      ],
-      "expect": {
-        "ab.spoilerArm": true
-      },
-      "why": "In a rejected takeoff they extend automatically and kill the lift."
-    },
-    {
-      "id": "autobrake",
-      "title": "RTO armed",
-      "instruction": "Press the RTO pushbutton, right of the gear lever: ARM lights blue.",
-      "targets": [
-        "autobrake.rto"
-      ],
-      "expect": {
-        "ab.rtoArm": true
-      },
-      "why": "If the takeoff is rejected, the brakes apply at full power by themselves as soon as the thrust levers come back to idle."
-    },
-    {
-      "id": "probe",
-      "title": "Probe heat",
-      "instruction": "Press PROBE/WINDOW HEAT to ON.",
-      "targets": [
-        "ice.probe"
-      ],
-      "expect": {
-        "pitot.0": true
-      },
-      "why": "Heats the pitot and static probes (automatic with engines running; forced on here)."
-    },
-    {
-      "id": "toconf",
-      "title": "T.O CONFIG test",
-      "instruction": "Press T.O CONFIG on the ECAM control panel.",
-      "targets": [
-        "ecam.to_config"
-      ],
-      "why": "Checks flaps, spoilers, brakes and trim: “T.O CONFIG NORMAL” means ready."
-    },
-    {
-      "id": "nose",
-      "title": "Nose light TAXI",
-      "instruction": "Set the NOSE light switch to TAXI (left-click).",
-      "targets": [
-        "lights.nose"
-      ],
-      "expect": {
-        "ab.nose": 1
-      },
-      "why": "It lights the taxiway in front and shows others that you are moving."
-    },
-    {
-      "id": "brake_off",
-      "title": "Parking brake off",
-      "instruction": "Release the parking brake.",
-      "targets": [
-        "parking_brake"
-      ],
-      "expect": {
-        "parkBrake": false
-      },
-      "why": "The aircraft is set for takeoff: you can start to roll."
-    },
-    {
-      "id": "roll",
-      "title": "Start rolling",
-      "kind": "check",
-      "fly": true,
-      "view": "outside",
-      "frame": [
-        "display.pfd1"
-      ],
-      "instruction": "Add thrust in small steps until the aircraft moves, then bring the thrust back to IDLE (keyboard: R more, F less thrust).",
-      "detail": "The flight controls at the bottom left work all four thrust levers. Or hold Shift and scroll over a throttle lever. “Hold: brakes” slows you down.",
-      "expect": {
-        "flight.gs": {
-          "min": 5
-        }
-      },
-      "set": {
-        "parkBrake": false,
-        "flight.ias": 8,
-        "flight.gs": 8
-      },
-      "why": "It takes more thrust to start rolling than to keep rolling. Too much would blow loose things around behind you, and the jet speeds up quickly."
-    },
-    {
-      "id": "taxi",
-      "title": "Taxi to {depRwy}",
-      "kind": "check",
-      "instruction": "Steer along the green line to runway {depRwy} and line up on its centreline (keyboard: Q left, E right, B brakes). About 20 kt straight on, 10 kt in turns.",
-      "frame": [
-        "display.pfd1"
-      ],
-      "why": "The tiller turns the nose wheel. Go slowly in turns: you sit ahead of the nose wheel, and the main wheels far behind cut the corner.",
-      "fly": true,
-      "view": "outside",
-      "detail": "Each press turns the nose wheel 10° and it stays there: centre it again after the turn. The map on the flight controls shows the route. Too fast? Thrust to IDLE and hold the brakes. “Skip” takes you to the runway.",
-      "expect": {
-        "taxi.linedUp": true
-      },
-      "set": {
-        "parkBrake": false,
-        "flight.lat": "{lineLat}",
-        "flight.lon": "{lineLon}",
-        "flight.hdg": "{lineHdg}",
-        "flight.ias": 0,
-        "flight.gs": 0
+      "roll": {
+        "detail": "The flight controls at the bottom left work all four thrust levers. Or hold Shift and scroll over a throttle lever. “Hold: brakes” slows you down."
       }
     }
-  ]
+  }
 }

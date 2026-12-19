@@ -2,7 +2,8 @@
  * Geometry of the trainer's standard flight for the chosen route: the flight plan the lessons build,
  * the gate, the top of descent. Used by the scenario presets and by procedure templating.
  */
-import { emptyPlan, planLegs, type Leg, type Plan } from './fms';
+import { emptyPlan, planLegs } from '../fms/plan';
+import type { Leg, Plan } from '../fms/types';
 import { standPosition } from './taxi';
 import { bearingDeg, distanceNm, findFix, interpolate, type RouteInfo } from './navdb';
 

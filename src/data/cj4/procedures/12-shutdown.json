@@ -173,7 +173,7 @@
         "elec.avionics"
       ],
       "expect": {
-        "elec.avionics": false
+        "sys.power.avionics": false
       },
       "why": "Screens and computers should be shut down before the power goes: voltage swings can damage them."
     },
@@ -185,7 +185,7 @@
         "elec.battery"
       ],
       "expect": {
-        "elec.battery": "OFF"
+        "sys.power.battery": "OFF"
       },
       "why": "A battery left on would be empty the next day. The aircraft is cold and dark again: flight complete."
     }

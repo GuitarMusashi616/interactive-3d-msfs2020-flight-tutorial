@@ -100,7 +100,7 @@ export function InspectorPanel() {
       )}
       {inspected && !inspected.controlId && (
         <>
-          <div className="small muted">Add to src/data/controls.json:</div>
+          <div className="small muted">Add to src/data/{DATA.aircraft}/controls.json:</div>
           <pre>{snippet}</pre>
           <button onClick={() => navigator.clipboard?.writeText(snippet)}>Copy snippet</button>
         </>

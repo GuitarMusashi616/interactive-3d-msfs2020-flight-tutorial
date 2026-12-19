@@ -40,7 +40,7 @@
         "display.pfd1"
       ],
       "expect": {
-        "fms.perf.toSent": true
+        "fms.wt.toSent": true
       },
       "why": "V1, VR and V2 appear on the speed tape. Without them you would not know when to raise the nose, or until when you can still stop."
     },

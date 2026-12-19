@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { initTrainer, useTrainer } from './store';
 import { CduPopout, useCduKeyboard } from './ui/CduPopout';
 import { DATA } from './data/schema';
+import { loadAircraft } from './aircraft/load';
 import { PROFILES } from './aircraft';
 import { registry } from './scene/registry';
 import { Scene } from './scene/Scene';
@@ -10,7 +11,9 @@ import { FeedbackToast, InspectorPanel, InstructionBar } from './ui/Overlays';
 import { SetupMenu } from './ui/SetupMenu';
 import { AudioDriver } from './audio/AudioDriver';
 import { useConfig, type AircraftId } from './config';
-import { fetchModelMeta } from './localModels';
+import { fetchModelMeta, textureSetFor, useModels } from './localModels';
+import { useGraphics } from './graphics';
+import { forgetModels } from './scene/models';
 import { MobileHud } from './ui/MobileHud';
 import { useMobile } from './mobile';
 import { FlightPad, useFlightKeys, useFlightPad } from './ui/FlightPad';
@@ -35,6 +38,12 @@ export function App() {
   const mobile = useMobile();
   useEffect(() => void document.documentElement.classList.toggle('mobile', mobile), [mobile]);
   const [loaded, setLoaded] = useState<AircraftId | null>(null);
+  // The texture set in use (the setting, as far as this aircraft has it): another one reloads the 3D
+  // view, and the models with the old textures are dropped from memory.
+  const wantedSet = useGraphics((s) => s.settings.textureSet);
+  useModels((m) => m[aircraft].status);
+  const textureSet = textureSetFor(aircraft, wantedSet);
+  useEffect(() => forgetModels((url) => url.endsWith(`&tex=${textureSet}`)), [textureSet]);
 
   // The browser tab shows the aircraft being flown.
   useEffect(() => {
@@ -43,8 +52,20 @@ export function App() {
     document.querySelector('link[rel="icon"]')?.setAttribute('href', `${import.meta.env.BASE_URL}${p ? `${aircraft}-icon` : 'icon'}.svg`);
   }, [aircraft, firstRun]);
 
-  // A new flight setup (menu "Start"): reload the procedures, route and simulator.
-  useEffect(() => initTrainer(), [rev]);
+  // A new flight setup (menu "Start"): load that aircraft's code and lessons, then reload the procedures, route
+  // and simulator. The 3D view waits for it.
+  const [dataRev, setDataRev] = useState(-1);
+  useEffect(() => {
+    let cancelled = false;
+    loadAircraft(aircraft).then(() => {
+      if (cancelled) return;
+      initTrainer();
+      setDataRev(rev);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [rev, aircraft]);
 
   useEffect(() => {
     if (firstRun) return;
@@ -85,7 +106,7 @@ export function App() {
       {mobile && !collapsed && <button className="m-scrim" onClick={() => useTrainer.getState().togglePanel()} aria-label="Close the lesson panel" />}
       <SidePanel />
       <main className={`stage ${pad && !mobile ? 'with-pad' : ''}`}>
-        {assets === 'ok' && loaded === aircraft && <Scene key={aircraft} aircraft={aircraft} rev={rev} />}
+        {assets === 'ok' && loaded === aircraft && dataRev === rev && <Scene key={`${aircraft}:${textureSet}`} aircraft={aircraft} rev={rev} />}
         {mobile ? <MobileHud /> : <InstructionBar />}
         {!mobile && pad && <FlightPad />}
         <FeedbackToast />

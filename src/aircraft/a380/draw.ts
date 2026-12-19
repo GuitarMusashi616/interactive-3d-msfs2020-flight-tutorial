@@ -1,0 +1,58 @@
+/** A380 FCU / EFIS displays (the MFD's FMS view is in mfd.ts). */
+import type { SimState } from '../../sim/sim';
+
+type G = CanvasRenderingContext2D;
+const FONT = '"Roboto Mono", "DejaVu Sans Mono", Consolas, "Courier New", monospace';
+
+const pad3 = (v: number) => String(Math.round(v) % 360 || 360).padStart(3, '0');
+
+/**
+ * The A380 FCU "screen" is one mesh with six windows cut out of one texture atlas (UV regions below,
+ * measured from the model): SPD + HDG and ALT + V/S on the FCU, and a small display on each EFIS panel.
+ * The canvas covers the whole atlas; each window is drawn into its own region.
+ */
+const FCU_WINDOWS = {
+  spdHdg: { u: [-0.035, 0.442], v: [0.021, 0.211] },
+  altVs: { u: [0.57, 1.035], v: [0.021, 0.211] },
+  efisL: { u: [0.004, 0.474], v: [0.332, 0.502] },
+  efisR: { u: [0.004, 0.474], v: [0.554, 0.724] },
+} as const;
+
+export function drawFcuA380(g: G, W: number, H: number, s: SimState, baro: string) {
+  g.fillStyle = '#050403';
+  g.fillRect(0, 0, W, H);
+  const fg = s.fgc;
+  const col = '#ffb15a';
+  /** Text at (x, y) as fractions of a window. */
+  const put = (win: keyof typeof FCU_WINDOWS, str: string, xf: number, yf: number, sizeF: number) => {
+    const w = FCU_WINDOWS[win];
+    const x0 = Math.max(0, w.u[0]) * W, x1 = Math.min(1, w.u[1]) * W;
+    const y0 = w.v[0] * H, y1 = w.v[1] * H;
+    g.font = `700 ${Math.round((y1 - y0) * sizeF)}px ${FONT}`;
+    g.fillStyle = col;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(str, x0 + (x1 - x0) * xf, y0 + (y1 - y0) * yf);
+  };
+  const dot = (win: keyof typeof FCU_WINDOWS, xf: number) => put(win, '●', xf, 0.62, 0.3);
+  // SPD (left half) and HDG (right half).
+  put('spdHdg', 'SPD', 0.2, 0.2, 0.22);
+  put('spdHdg', fg.spdManaged ? '---' : String(fg.spd).padStart(3, '0'), 0.2, 0.62, 0.5);
+  if (fg.spdManaged) dot('spdHdg', 0.4);
+  put('spdHdg', 'HDG', 0.66, 0.2, 0.22);
+  put('spdHdg', 'LAT', 0.88, 0.2, 0.22);
+  put('spdHdg', fg.lat === 'HDG' || fg.hdgBug ? pad3(fg.hdgBug) : '---', 0.7, 0.62, 0.5);
+  if (fg.lat === 'NAV' || fg.latArmed === 'NAV') dot('spdHdg', 0.9);
+  // ALT (left half) and V/S (right half).
+  put('altVs', 'ALT', 0.22, 0.2, 0.22);
+  put('altVs', 'LVL/CH', 0.47, 0.2, 0.22);
+  put('altVs', String(fg.altSel).padStart(5, '0'), 0.25, 0.62, 0.5);
+  if (fg.vnav) dot('altVs', 0.47);
+  put('altVs', 'V/S', 0.75, 0.2, 0.22);
+  put('altVs', fg.vert === 'VS' ? `${fg.vsTarget >= 0 ? '+' : '-'}${String(Math.abs(fg.vsTarget / 100)).padStart(2, '0')}oo` : '-----', 0.76, 0.62, 0.5);
+  // EFIS panel windows: the baro setting.
+  for (const w of ['efisL', 'efisR'] as const) {
+    put(w, s.fgc.baroStd ? '' : 'QNH', 0.5, 0.22, 0.24);
+    put(w, baro, 0.5, 0.64, 0.5);
+  }
+}

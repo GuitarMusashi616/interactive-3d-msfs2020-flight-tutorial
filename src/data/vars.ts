@@ -5,7 +5,7 @@
  */
 import type { AircraftId } from '../config';
 import { movePoint, type RouteInfo } from '../sim/navdb';
-import { AB_SPECS, abApproachSpeeds, abTakeoffSpeeds, abTypeOf } from '../sim/mcdu';
+import { definitionOf } from '../aircraft/definitions';
 import { todPoint } from '../sim/routeplan';
 import { fromRunway, standPosition } from '../sim/taxi';
 
@@ -27,16 +27,6 @@ export function routeVars(r: RouteInfo, aircraft: AircraftId): Vars {
   const initAlt = r.sid.legs[0]?.alt?.ft ?? r100(r.origin.elevFt + 5000);
   const climbAlt = r.sid.legs[r.sid.legs.length - 1]?.alt?.ft ?? 10000;
   const lsk = `R${r.depRwyIndex + 1}`;
-  // Airbus example weights / speeds (tonnes, kt): the A320 figures, or the A380's.
-  const type = abTypeOf(aircraft);
-  const a380 = type === 'a380';
-  const [b0, bPerNm, bMin, bMax] = a380 ? [8, 0.028, 20, 250] : [4.0, 0.0058, 5, 18.5];
-  const blockT = Math.round(Math.min(bMax, Math.max(bMin, b0 + r.distanceNm * bPerNm)) * 10) / 10;
-  const zfw = a380 ? 361.0 : 60.5;
-  const spec = AB_SPECS[type];
-  const tow = zfw + blockT - spec.taxi;
-  const tos = abTakeoffSpeeds(tow, type);
-  const app = abApproachSpeeds(tow - (spec.trip[0] + r.distanceNm * spec.trip[1]), 4, type);
   const crzFl = String(Math.round(r.cruiseAlt / 100)).padStart(3, '0');
   const lineUp = fromRunway(r.depRwy, { x: 0, z: 70 });
   const stand = standPosition(r.arrRwy);
@@ -104,17 +94,7 @@ export function routeVars(r: RouteInfo, aircraft: AircraftId): Vars {
     standLon: r6(stand.lon),
     standHdg: stand.hdg,
     distNm: Math.round(r.distanceNm),
-    // Airbus performance examples
-    zfw,
-    zfwEntry: `${zfw.toFixed(1)}/${a380 ? 37 : 25}`,
-    block: blockT,
-    v1: tos.v1,
-    vr: tos.vr,
-    v2: tos.v2,
-    flex: 50,
-    vapp: app.vapp,
-    qnh: '1013',
-    dh: 200,
+    ...definitionOf(aircraft).lessonVars?.(r),
   };
 }
 

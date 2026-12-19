@@ -1,6 +1,6 @@
 /** Glue between procedure steps and the simulation: CDU key tokens, fast-forwarding, hints. */
 import { DATA, type Procedure, type Step } from '../data/schema';
-import { CDU_KEYS, type CduKey } from './fms';
+import { CDU_KEYS, type CduKey } from '../fms/types';
 import { applyPatch, applyPreset, initialSim, replayCdu, type SimState } from './sim';
 
 const KEYSET = new Set<string>(CDU_KEYS);

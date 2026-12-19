@@ -499,17 +499,6 @@ kbd {
   min-height: 42px;
   font-size: 16px;
 }
-.map-controls {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 13px;
-}
-.map-controls b {
-  min-width: 48px;
-  text-align: center;
-  font-weight: 600;
-}
 .speed select {
   background: var(--panel-2);
   border: 1px solid var(--line);
@@ -982,6 +971,40 @@ button.link {
   text-align: right;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+}
+.help-grid {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 6px 0 10px;
+  font-size: 13px;
+}
+.help-grid th,
+.help-grid td {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.help-grid thead th {
+  font-weight: 600;
+  color: var(--muted);
+  width: 72px;
+  text-align: center;
+}
+.help-grid tbody th {
+  text-align: left;
+  font-weight: 500;
+}
+.help-grid tbody th span {
+  display: block;
+  font-weight: 400;
+}
+.help-grid td {
+  text-align: center;
+}
+.help-grid input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
 }
 .menu-foot {
   display: flex;

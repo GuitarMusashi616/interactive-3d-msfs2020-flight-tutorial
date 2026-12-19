@@ -9,7 +9,7 @@ import { buzz, insets, touchText, useTouch, walkStick } from '../mobile';
 import { SpeedControl } from './SimControls';
 import { groupOf, isAdjustable, padSpec, pull, push, touchHow, turn } from './controlPad';
 import { AlreadySet, AlreadySetButtons } from './AlreadySet';
-import { progressLines } from './progress';
+import { progressText } from './progress';
 import { Icon } from './Icon';
 import { quickZoomButton } from '../scene/quickZoom';
 
@@ -83,7 +83,7 @@ function ControlPad() {
   const selected = useTouch((s) => s.selected);
   const select = useTouch((s) => s.select);
   const step = useTrainer(currentStep);
-  const progress = useSim((s) => progressLines(step, s).join(' · '));
+  const progress = useSim((s) => progressText(step, s));
   const ids = selected ? groupOf(selected) : [];
   // One string, so the pad only re-renders when a shown value changes.
   const values = useSim((s) => ids.map((id) => padSpec(id).value(s, id)).join('|')).split('|');
@@ -164,7 +164,7 @@ function StepCard() {
   useEffect(() => setPeek(false), [padOpen, step]);
   const squeeze = padOpen && window.innerHeight > window.innerWidth;
   const compact = squeeze ? !peek : folded;
-  const progress = useSim((sim) => progressLines(step, sim).join(' · '));
+  const progress = useSim((sim) => progressText(step, sim));
   const aircraft = useSim((sim) => sim.aircraft);
   const more = s.whyOpen;
   if (!proc || s.mode === 'free') return null;

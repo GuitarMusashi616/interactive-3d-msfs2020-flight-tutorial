@@ -1,7 +1,7 @@
 import { currentStep, highlightActive, useTrainer } from '../store';
 import { nextCduKey } from '../sim/flow';
 import { checkExpect, useSim } from '../sim/sim';
-import type { CduKey } from '../sim/fms';
+import type { CduKey } from '../fms/types';
 
 /** The key to press next in the current CDU step (null: no such step, or not revealed in practice mode). */
 export function useNextCduKey(): CduKey | null {

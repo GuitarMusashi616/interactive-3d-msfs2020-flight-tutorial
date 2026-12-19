@@ -1,19 +1,20 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { useGLTF } from '@react-three/drei';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useTrainer, yokeNeeded } from '../store';
-import { getSimState, power } from '../sim/sim';
+import { getSimState, power, useSim } from '../sim/sim';
 import { PROFILES } from '../aircraft';
-import { COCKPITS, type CockpitConfig } from './cockpitConfig';
+import type { CockpitConfig } from './cockpitConfig';
+import { definitionOf } from '../aircraft/definitions';
 import { indexModel, registry } from './registry';
-import { compactTextures } from './compactTextures';
+import { useModel } from './models';
 import { animatedNodes, batchStatic, PICK_LAYER, normalizeClip, setClipFraction, touch } from './staticBatch';
 import { buildPickTrees } from './fastPick';
+import { warmUp } from './warmUp';
 import { pickControl } from './pick';
 import { isAdjustable } from '../ui/controlPad';
 import { buzz, isMobile, useTouch } from '../mobile';
-import { currentStep } from '../store';
+import { currentStep, isMapControl } from '../store';
 import type { AircraftId } from '../config';
 
 interface MaterialHints {
@@ -113,9 +114,9 @@ function pick(e: ThreeEvent<PointerEvent | MouseEvent | WheelEvent>, touch = fal
 }
 
 export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
-  const cfg = COCKPITS[aircraft];
+  const cfg = definitionOf(aircraft).cockpit;
   const mobile = isMobile();
-  const gltf = useGLTF(`${import.meta.env.BASE_URL}assets-local/${PROFILES[aircraft].assets}/cockpit.gltf?v=${encodeURIComponent(registry.version)}`, undefined, undefined, mobile ? compactTextures(aircraft) : undefined);
+  const gltf = useModel(aircraft, 'cockpit');
   const setModelStatus = useTrainer((s) => s.setModelStatus);
   const click = useTrainer((s) => s.click);
   const wheel = useTrainer((s) => s.wheel);
@@ -146,6 +147,12 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
     return out;
   }, [gltf.animations, mixer, cfg]);
   const shown = useRef(new Map<string, number>());
+  // The nodes each clip moves: only their matrices are recomputed when it changes.
+  const clipNodes = useMemo(
+    () => new Map([...actions].map(([name, a]) => [name, [...animatedNodes(scene, [a.getClip()])]])),
+    [scene, actions],
+  );
+  const movedNodes = useRef<THREE.Object3D[]>([]).current;
 
   // Draw everything that cannot move as a few merged meshes; clicks still hit the original parts.
   useMemo(() => {
@@ -157,6 +164,18 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
     batchStatic(scene, moving);
   }, [scene, actions, cfg]);
   const raycaster = useThree((s) => s.raycaster);
+  const gl = useThree((s) => s.gl);
+  const root = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+  // Once the first frames are out (the environment map exists: it is part of each shader's set-up).
+  useEffect(() => {
+    let stop = () => {};
+    const t = setTimeout(() => (stop = warmUp(gl, root, camera)), 1500);
+    return () => {
+      clearTimeout(t);
+      stop();
+    };
+  }, [gl, root, camera, scene]);
   useEffect(() => {
     raycaster.layers.enable(PICK_LAYER);
     // Parts cut off by the camera's near plane (leaning past the yoke) are not seen: don't click them.
@@ -173,31 +192,42 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
     setModelStatus('ready', missing);
   }, [scene, gltf.parser, setModelStatus]);
 
+  // The clips and lamps follow the sim state alone: while it is the same object and nothing is still
+  // gliding or fading, there is nothing to do.
+  const idle = useMemo(() => ({ stamp: null as object | null, settled: false }), [actions, lamps]);
   useFrame((_, dt) => {
     const s = getSimState();
-    const goal = cfg.anims(s);
-    let changed = false;
-    for (const [name, a] of actions) {
-      const cur = shown.current.get(name);
-      const g = goal[name];
-      // Levers glide to their new position instead of jumping.
-      const next =
-        cur === undefined || cfg.instant?.has(name) || Math.abs(g - cur) < 0.002 ? g : cur + (g - cur) * Math.min(1, dt * 10);
-      if (next !== cur) {
-        shown.current.set(name, next);
-        setClipFraction(a, next);
-        changed = true;
+    const stamp = useSim.getState();
+    if (stamp !== idle.stamp || !idle.settled) {
+      idle.stamp = stamp;
+      const goal = cfg.anims(s);
+      movedNodes.length = 0;
+      for (const [name, a] of actions) {
+        const cur = shown.current.get(name);
+        const g = goal[name];
+        // Levers glide to their new position instead of jumping.
+        const next =
+          cur === undefined || cfg.instant?.has(name) || Math.abs(g - cur) < 0.002 ? g : cur + (g - cur) * Math.min(1, dt * 10);
+        if (next !== cur) {
+          shown.current.set(name, next);
+          setClipFraction(a, next);
+          movedNodes.push(...clipNodes.get(name)!);
+        }
       }
-    }
-    if (changed) {
-      mixer.update(0);
-      touch(scene);
-    }
-    const powered = power.lamps(s);
-    for (const l of lamps) {
-      const goal = powered && cfg.lamps[l.node](s) ? LAMP_ON : 0;
-      const cur = l.mat.emissiveIntensity;
-      if (cur !== goal) l.mat.emissiveIntensity = Math.abs(goal - cur) < 0.02 ? goal : cur + (goal - cur) * Math.min(1, dt * 18);
+      if (movedNodes.length) {
+        mixer.update(0);
+        touch(scene, movedNodes);
+      }
+      let fading = false;
+      const powered = power.lamps(s);
+      for (const l of lamps) {
+        const goal = powered && cfg.lamps[l.node](s) ? LAMP_ON : 0;
+        const cur = l.mat.emissiveIntensity;
+        if (cur === goal) continue;
+        l.mat.emissiveIntensity = Math.abs(goal - cur) < 0.02 ? goal : cur + (goal - cur) * Math.min(1, dt * 18);
+        fading ||= l.mat.emissiveIntensity !== goal;
+      }
+      idle.settled = !movedNodes.length && !fading;
     }
     if (!PROFILES[aircraft].hideableYokes) return;
     const y1 = registry.byName.get('HANDLING_Yoke_Hider_1');
@@ -230,7 +260,8 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
     }
     const step = currentStep(useTrainer.getState());
     const touch = useTouch.getState();
-    if (isAdjustable(info.controlId) && (!step || step.targets.includes(info.controlId))) {
+    // The map knobs (and every control, with all controls live) can be turned at any time.
+    if (isAdjustable(info.controlId) && (!step || step.targets.includes(info.controlId) || isMapControl(info.controlId) || useTrainer.getState().openControls)) {
       touch.select(info.controlId);
       return;
     }

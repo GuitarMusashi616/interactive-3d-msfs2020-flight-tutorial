@@ -3,6 +3,7 @@ import type { AircraftId } from '../config';
 import type { RouteInfo } from './navdb';
 import type { ControlAction, S, SimState } from './state';
 import type { Performance } from './flying';
+import type { Systems } from '../systems/types';
 
 export interface Vspeeds {
   v1: number;
@@ -18,6 +19,9 @@ export type PresetId = 'gate' | 'runway' | 'climb' | 'cruise' | 'descent' | 'tod
 
 export interface AircraftModel {
   id: AircraftId;
+  /** The aircraft's system modules: state sections, ticks, their controls (see src/systems). */
+  sys: Systems;
+  /** Every cockpit control: the modules' and the aircraft's own. */
   actions: Record<string, ControlAction>;
   /** Captain-side displays powered. */
   powerLeft(s: SimState): boolean;
@@ -26,8 +30,6 @@ export interface AircraftModel {
   /** Annunciator lamps (DC power). */
   powerLamps(s: SimState): boolean;
   vspeeds(s: SimState): Vspeeds;
-  /** Engines and aircraft systems, every tick. */
-  systems(s: S, dt: number): void;
   performance: Performance;
   /** Nose wheel to main gear (m): how tightly it turns. */
   wheelbase: number;
@@ -37,9 +39,11 @@ export interface AircraftModel {
   groundForces(s: S, n1: number): { drive: number; brake: number };
   /** Lessons only: the trainer keeps the speed within these limits (kt). The thrust sets it in between. */
   speedLimits(s: S): [min: number, max: number];
-  /** Called once on touchdown, after the generic code reset the autopilot. */
+  /** Flight pad: what the active autothrust does (aircraft with `autothrust`). */
+  athrNote?(s: SimState): string;
+  /** Called once on touchdown, after the generic code reset the autopilot and the modules' hooks ran. */
   touchdown(s: S): void;
-  /** Aircraft-specific state for a scenario preset (after the generic code placed the aircraft). */
+  /** Aircraft-specific state for a scenario preset (after the generic code placed the aircraft and the modules' presets). */
   preset(s: S, id: PresetId, r: RouteInfo): void;
   /** Fuel loaded for a trip (lb). */
   tripFuelLb(r: RouteInfo): number;

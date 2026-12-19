@@ -6,12 +6,13 @@
  */
 import { create } from 'zustand';
 import { produce } from 'immer';
-import { currentAircraft, getFlight, isAirbus, type AircraftId } from '../config';
+import { currentAircraft, getFlight, type AircraftId } from '../config';
+import { profileOf } from '../aircraft';
 import { distanceNm, findFix, movePoint, setRoute, type RouteInfo } from './navdb';
-import { CDU_KEYS, planLegs, workingPlan, type CduKey, type FmsContext, type FmsState } from './fms';
-import { pressAny } from './cdu';
-import { CJ4 } from './cj4';
-import { A320, A380 } from './a320';
+import { planLegs, workingPlan } from '../fms/plan';
+import { CDU_KEYS, type CduKey, type FmsContext, type FmsState } from '../fms/types';
+import { initialFms, pressFms } from '../fms/unit';
+import { definitionLoaded, definitionOf } from '../aircraft/definitions';
 import { ilsGeometry, nearestAirport } from './geo';
 import { acceleration, byHand, FLY_ACTIONS, handFly, roll, speedOnPitch, trackArrival } from './flying';
 import { activeLegs, navHeading, sequence } from './lnav';
@@ -38,8 +39,8 @@ export { ilsGeometry, nearestAirport } from './geo';
 export const DETENTS = ['IDLE', 'CRU', 'CLB', 'TO'] as const;
 export const DETENT_ANIM = [0, 0.67, 0.86, 1];
 
-export const MODELS: Record<AircraftId, AircraftModel> = { cj4: CJ4, a320: A320, a380: A380 };
-export const modelOf = (s: { aircraft: AircraftId }) => MODELS[s.aircraft] ?? CJ4;
+/** The simulation model of the aircraft a state belongs to (its code must be loaded: loadAircraft). */
+export const modelOf = (s: { aircraft: AircraftId }): AircraftModel => definitionOf(s.aircraft).model;
 
 /** Rebuilds the route database from the menu settings (idempotent). */
 export function syncRoute(): RouteInfo {
@@ -50,11 +51,14 @@ export function syncRoute(): RouteInfo {
 /** Cold & dark at the gate of the chosen origin. */
 export function initialSim(aircraft: AircraftId = currentAircraft()): SimState {
   const r = syncRoute();
-  const model = MODELS[aircraft];
-  const s = baseState(aircraft);
+  const model = definitionOf(aircraft).model;
+  const s = baseState(aircraft, initialFms(aircraft), model.sys.init());
   const g = gatePosition(r);
   s.flight = { ...s.flight, lat: g.lat, lon: g.lon, hdg: g.hdg, alt: r.origin.elevFt, airport: r.origin.ident, fuelLb: model.tripFuelLb(r) };
-  return produce(s, (d) => model.preset(d, 'gate', r));
+  return produce(s, (d) => {
+    model.sys.preset(d, 'gate', r);
+    model.preset(d, 'gate', r);
+  });
 }
 
 // ───────────────────────────── power ─────────────────────────────
@@ -113,7 +117,8 @@ export const cduKeyOf = (controlId: string) => controlId.slice(4).toUpperCase() 
 const CAPTURE_MIN_S = 4;
 
 export const useSim = create<SimStore>((set, get) => ({
-  ...initialSim(),
+  // Until the aircraft's code has loaded (main.tsx waits for it before rendering): a bare placeholder.
+  ...(definitionLoaded(currentAircraft()) ? initialSim() : baseState(currentAircraft())),
   timeScale: 1,
   paused: false,
   apply: (controlId, kind, input) => {
@@ -134,13 +139,13 @@ export const useSim = create<SimStore>((set, get) => ({
   },
   cdu: (key) => {
     const s = stateOf(get());
-    const fms = pressAny(s.fms, key, fmsContext(s));
+    const fms = pressFms(s.fms, key, fmsContext(s));
     set({ fms, userRev: s.userRev + 1 });
     if (!fms.direct || fms.direct === s.fms.direct || s.flight.onGround) return;
     // DIRECT TO: the Airbus goes there by itself; in the CJ4 it is up to the NAV mode.
     const to = fms.direct.ident;
     if (s.fgc.lat === 'NAV') return `Direct to ${to}.`;
-    if (!isAirbus(s.aircraft)) return `Direct to ${to}: press NAV on the autopilot panel to fly there.`;
+    if (!profileOf(s).fms.directEngagesNav) return `Direct to ${to}: press NAV on the autopilot panel to fly there.`;
     set({ fgc: { ...s.fgc, fd: true, lat: 'NAV', latArmed: s.fgc.latArmed === 'NAV' ? null : s.fgc.latArmed } });
     return `Direct to ${to}: NAV is engaged.`;
   },
@@ -165,7 +170,7 @@ function step(s: S, dt: number) {
   const f = s.flight;
   const model = modelOf(s);
   s.t += dt;
-  model.systems(s, dt);
+  model.sys.tick(s, dt);
   const runningEngines = s.eng.filter((e) => e.running);
   const running = runningEngines.length;
   const n1 = meanN1(s);
@@ -315,13 +320,14 @@ function step(s: S, dt: number) {
       s.manual = false;
       Object.assign(s.input, { pitch: 0, roll: 0, yaw: 0 });
       f.vs = 0;
-      if (g.ap) s.ab.apDiscAt = s.t;
+      if (g.ap) g.apDiscAt = s.t;
       g.ap = false;
       g.lat = 'ROL';
       g.vert = 'PIT';
       g.latArmed = null;
       g.vertArmed = [];
       g.appr = false;
+      model.sys.touchdown(s);
       model.touchdown(s);
     }
   }
@@ -433,7 +439,7 @@ export function applyPatch(s: SimState, expect: Record<string, Expectation> | un
     }
     for (const [path, v] of Object.entries(setPatch ?? {})) setPath(root, path, value(v));
     // Keep engines consistent when a patch says "running" (or switches a running engine off).
-    const a320 = isAirbus(d.aircraft);
+    const idle = profileOf(d).engineIdle;
     const written = new Set([...Object.keys(expect ?? {}), ...Object.keys(setPatch ?? {})]);
     d.eng.forEach((e, i) => {
       if (e.running && !e.runStop && written.has(`eng.${i}.runStop`)) e.running = false;
@@ -441,16 +447,11 @@ export function applyPatch(s: SimState, expect: Record<string, Expectation> | un
         e.starting = false;
         e.runStop = true;
         e.ign = false;
-        if (a320 && e.n2 < 58) Object.assign(e, { n1: 19.5, n2: 59, itt: 420 });
-        else if (!a320 && e.n2 < 50) Object.assign(e, { n1: 24, n2: 50, itt: 480 });
+        if (e.n2 < idle.minN2) Object.assign(e, { n1: idle.n1, n2: idle.n2, itt: idle.itt });
       }
     });
     if (written.has('flight.alt')) d.flight.agl = Math.max(0, d.flight.alt - nearestAirport(d.flight.lat, d.flight.lon).elevFt);
-    if (a320) {
-      if (written.has('ab.apuMaster') && !d.ab.apuMaster) Object.assign(d.ab, { apuAvail: false, apuStarting: false, apuBleed: false, apuN: 0 });
-      else if (d.ab.apuAvail) Object.assign(d.ab, { apuMaster: true, apuStarting: false, apuN: 100 });
-      if (d.ab.adirs.every((m) => m > 0) && d.ab.irsAlign > 0) d.ab.irsAlign = 1;
-    }
+    modelOf(d).sys.patched(d, written);
   });
 }
 
@@ -462,7 +463,7 @@ function isWritable(path: string) {
 export function replayCdu(s: SimState, keys: CduKey[]): SimState {
   let fms = s.fms;
   const ctx = { ...fmsContext(s), powered: true };
-  for (const k of keys) fms = pressAny(fms, k, ctx);
+  for (const k of keys) fms = pressFms(fms, k, ctx);
   return { ...s, fms };
 }
 
@@ -480,7 +481,6 @@ export function applyPreset(s: SimState, id: PresetId): SimState {
       Object.assign(f, { alt, ias, hdg, onGround: false, vs: 0, pitch: 2.5, roll: 0 });
       d.gear = 'UP';
       d.parkBrake = false;
-      d.ab.spoilersUp = false;
     };
     const g = d.fgc;
     d.manual = false;
@@ -501,7 +501,7 @@ export function applyPreset(s: SimState, id: PresetId): SimState {
       }
       case 'climb': {
         Object.assign(f, movePoint(dep, dep.hdg, 4.5));
-        airborne(r.origin.elevFt + 1500, d.aircraft === 'a380' ? 175 : d.aircraft === 'a320' ? 165 : 170, dep.hdg);
+        airborne(r.origin.elevFt + 1500, profileOf(d).presetSpeeds.climb, dep.hdg);
         Object.assign(g, { vert: 'TO', lat: 'TO', fd: true, ap: false });
         break;
       }
@@ -519,7 +519,7 @@ export function applyPreset(s: SimState, id: PresetId): SimState {
         // Level at cruise, some way before the top of descent for the IAF constraint.
         const p = descentStart(r, id === 'tod' ? 8 : 22);
         Object.assign(f, { lat: p.lat, lon: p.lon });
-        airborne(r.cruiseAlt, d.aircraft === 'a380' ? 290 : isAirbus(d.aircraft) ? 280 : 250, p.hdg);
+        airborne(r.cruiseAlt, profileOf(d).presetSpeeds.cruise, p.hdg);
         Object.assign(g, { fd: true, ap: true, lat: 'NAV', vert: 'ALT', holdAlt: r.cruiseAlt, altSel: r.cruiseAlt, latArmed: null });
         d.fms.activeLeg = Math.max(1, legIndex(standardLegs(r)[p.legIndex]?.ident ?? r.iaf));
         break;
@@ -537,7 +537,7 @@ export function applyPreset(s: SimState, id: PresetId): SimState {
       case 'final': {
         const p = movePoint(arr, (arr.hdg + 180) % 360, 3.0);
         Object.assign(f, p);
-        airborne(arr.elevFt + 50 + 3.0 * 318, d.aircraft === 'a380' ? 140 : d.aircraft === 'a320' ? 135 : 120, arr.hdg);
+        airborne(arr.elevFt + 50 + 3.0 * 318, profileOf(d).presetSpeeds.final, arr.hdg);
         f.vs = -640;
         d.gear = 'DOWN';
         d.fms.nav1 = r.ils.freq;
@@ -553,6 +553,7 @@ export function applyPreset(s: SimState, id: PresetId): SimState {
         break;
       }
     }
+    model.sys.preset(d, id, r);
     model.preset(d, id, r);
     const near = nearestAirport(f.lat, f.lon);
     f.airport = near.ident;

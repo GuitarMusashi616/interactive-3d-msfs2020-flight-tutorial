@@ -21,9 +21,11 @@ const config = await load('/src/config.ts');
 const sim = await load('/src/sim/sim.ts');
 const flow = await load('/src/sim/flow.ts');
 const schema = await load('/src/data/schema.ts');
-const fms = await load('/src/sim/fms.ts');
+const { loadAircraft } = await load('/src/aircraft/load.ts');
+for (const id of (await load('/src/aircraft/ids.ts')).AIRCRAFT_IDS) await loadAircraft(id);
+const fms = await load('/src/fms/plan.ts');
 const navdb = await load('/src/sim/navdb.ts');
-const aircraftMod = await load('/src/aircraft.ts');
+const aircraftMod = await load('/src/aircraft/index.ts');
 
 let problems = 0;
 const bad = (m) => {

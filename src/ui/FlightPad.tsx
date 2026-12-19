@@ -1,11 +1,11 @@
 import { useEffect, useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
-import { leverLabel, PROFILES } from '../aircraft';
-import { isAirbus, useConfig } from '../config';
+import { leverLabel, PROFILES, profileOf } from '../aircraft';
+import { useConfig } from '../config';
 import { meanN1 } from '../sim/state';
 import { useMobile } from '../mobile';
 import { byHand, STEER_MAX, STICK_MAX } from '../sim/flying';
-import { useSim, type SimState } from '../sim/sim';
-import { a320SpeedTarget, CL } from '../sim/a320';
+import { useShallow } from 'zustand/react/shallow';
+import { modelOf, useSim, type SimState } from '../sim/sim';
 import { APRON, connectors, RWY_WIDTH, standPoint, taxiInfo, TWY_WIDTH, TWY_X } from '../sim/taxi';
 import { currentStep, useTrainer } from '../store';
 import { cduKeyboardOn } from './CduPopout';
@@ -154,40 +154,66 @@ const deg = (v: number, plus: string, minus: string) => (v ? `${Math.abs(v)}° $
 
 /** Who sets the speed now. */
 function thrustNote(s: SimState): string {
-  if (!isAirbus(s.aircraft) || s.flight.onGround || s.fgc.athr !== 'ACTIVE') return 'your thrust sets the speed';
-  const lever = Math.max(...s.throttle);
-  return lever < CL ? 'A/THR limited by the levers' : `A/THR holds ${a320SpeedTarget(s)} kt`;
+  if (!profileOf(s).autothrust || s.flight.onGround || s.fgc.athr !== 'ACTIVE') return 'your thrust sets the speed';
+  return modelOf(s).athrNote?.(s) ?? 'your thrust sets the speed';
+}
+
+/** What the pad shows, rounded as shown: the pad re-renders only when one of these changes. */
+function padView(s: SimState) {
+  const f = s.flight;
+  const lever = Math.max(...s.levers);
+  return {
+    aircraft: s.aircraft,
+    stickPitch: s.input.pitch,
+    stickRoll: s.input.roll,
+    yaw: s.input.yaw,
+    brake: s.input.brake,
+    ground: f.onGround,
+    gs: Math.round(f.gs),
+    ias: Math.round(f.ias),
+    alt: Math.round(f.alt),
+    vs: Math.round(f.vs / 50) * 50,
+    hdg: Math.round(f.hdg),
+    pitch: Math.round(f.pitch),
+    roll: Math.round(f.roll),
+    ap: s.fgc.ap,
+    manual: s.manual,
+    parkBrake: s.parkBrake,
+    lever,
+    n1: Math.round(meanN1(s)),
+    byHand: byHand(s),
+    leverText: leverLabel(s, lever),
+    thrustNote: thrustNote(s),
+  };
 }
 
 export function FlightPad() {
-  const s = useSim();
+  const v = useSim(useShallow(padView));
   const free = useTrainer((t) => t.mode === 'free');
   const step = useTrainer(currentStep);
   const mobile = useMobile();
-  const { input: i, flight: f } = s;
-  const p = PROFILES[s.aircraft];
-  const lever = Math.max(...s.throttle);
-  const ground = f.onGround;
+  const p = PROFILES[v.aircraft];
+  const { lever, ground } = v;
   // In a lesson the trainer follows the flight director until the stick is moved.
-  const flown = !ground && !s.fgc.ap && !free && !byHand(s);
+  const flown = !ground && !v.ap && !free && !v.byHand;
   const status = ground
-    ? s.parkBrake
+    ? v.parkBrake
       ? 'Parking brake is set'
-      : `On the ground · ${Math.round(f.gs)} kt`
-    : s.fgc.ap
+      : `On the ground · ${v.gs} kt`
+    : v.ap
       ? 'Autopilot is flying · move the stick to take over'
       : flown
         ? 'Following the flight director · move the stick to take over'
         : 'You have control';
   // Little room on a phone: steering while taxiing, the stick for the rest.
-  const taxiing = ground && f.gs < 40;
+  const taxiing = ground && v.gs < 40;
   const key = (k: string) => (mobile ? null : <kbd>{k}</kbd>);
   return (
     <section className={`flight-pad ${mobile ? 'm-card' : ''}`} aria-label="Flight controls">
       <header>
         <strong>Flight controls</strong>
         <span className="muted">{status}</span>
-        {!free && s.manual && !ground && (
+        {!free && v.manual && !ground && (
           <button onClick={() => fly('release')} title="The trainer follows the flight director again">
             Fly it for me
           </button>
@@ -205,12 +231,12 @@ export function FlightPad() {
         {ground && <TaxiMap />}
         {!ground && (
           <dl className="fp-data">
-            <div><dt>Speed</dt><dd>{Math.round(f.ias)} kt</dd></div>
-            <div><dt>Altitude</dt><dd>{Math.round(f.alt).toLocaleString('en-US')} ft</dd></div>
-            <div><dt>Climb</dt><dd>{Math.round(f.vs / 50) * 50} fpm</dd></div>
-            <div><dt>Heading</dt><dd>{String(Math.round(f.hdg) % 360 || 360).padStart(3, '0')}°</dd></div>
-            <div><dt>Pitch</dt><dd>{Math.round(f.pitch)}°</dd></div>
-            <div><dt>Bank</dt><dd>{Math.abs(Math.round(f.roll))}°{Math.round(f.roll) ? (f.roll > 0 ? ' R' : ' L') : ''}</dd></div>
+            <div><dt>Speed</dt><dd>{v.ias} kt</dd></div>
+            <div><dt>Altitude</dt><dd>{v.alt.toLocaleString('en-US')} ft</dd></div>
+            <div><dt>Climb</dt><dd>{v.vs} fpm</dd></div>
+            <div><dt>Heading</dt><dd>{String(v.hdg % 360 || 360).padStart(3, '0')}°</dd></div>
+            <div><dt>Pitch</dt><dd>{v.pitch}°</dd></div>
+            <div><dt>Bank</dt><dd>{Math.abs(v.roll)}°{v.roll ? (v.roll > 0 ? ' R' : ' L') : ''}</dd></div>
           </dl>
         )}
 
@@ -219,24 +245,24 @@ export function FlightPad() {
             <button className="n" onClick={() => fly('pitch', -1)} title="Push forward 10°: nose down">▲ <small>Push</small>{key('W')}</button>
             <button className="w" onClick={() => fly('roll', -1)} title="Bank left 10°">◀{key('A')}</button>
             <button className="c" onClick={() => fly('center_stick')} title="Centre the stick: straight and level">
-              <StickDot pitch={i.pitch} roll={i.roll} />
+              <StickDot pitch={v.stickPitch} roll={v.stickRoll} />
             </button>
             <button className="e" onClick={() => fly('roll', 1)} title="Bank right 10°">▶{key('D')}</button>
             <button className="s" onClick={() => fly('pitch', 1)} title="Pull back 10°: nose up">▼ <small>Pull</small>{key('S')}</button>
           </div>
-          <small>{i.pitch || !i.roll ? deg(i.pitch, 'back', 'forward') : ''}{i.pitch && i.roll ? ' · ' : ''}{i.roll ? deg(i.roll, 'right', 'left') : ''}</small>
+          <small>{v.stickPitch || !v.stickRoll ? deg(v.stickPitch, 'back', 'forward') : ''}{v.stickPitch && v.stickRoll ? ' · ' : ''}{v.stickRoll ? deg(v.stickRoll, 'right', 'left') : ''}</small>
         </div>}
 
         {(!mobile || ground) && <div className="fp-group fp-yaw">
-          <div className="fp-bar" aria-hidden="true"><i style={{ left: `${50 + (i.yaw / (ground ? STEER_MAX : STICK_MAX)) * 46}%` }} /></div>
+          <div className="fp-bar" aria-hidden="true"><i style={{ left: `${50 + (v.yaw / (ground ? STEER_MAX : STICK_MAX)) * 46}%` }} /></div>
           <div className="fp-row">
             <button onClick={() => fly('yaw', -1)} title={ground ? 'Steer left 10°' : 'Left rudder 10°'}>↶{key('Q')}</button>
             <button onClick={() => fly('center_yaw')} title="Centre the rudder and nose wheel">●</button>
             <button onClick={() => fly('yaw', 1)} title={ground ? 'Steer right 10°' : 'Right rudder 10°'}>↷{key('E')}</button>
           </div>
-          <small>{ground ? 'Nose wheel' : 'Rudder'}: {deg(i.yaw, 'right', 'left')}</small>
+          <small>{ground ? 'Nose wheel' : 'Rudder'}: {deg(v.yaw, 'right', 'left')}</small>
           <button
-            className={`fp-brake ${i.brake ? 'on' : ''}`}
+            className={`fp-brake ${v.brake ? 'on' : ''}`}
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId);
               fly('brake', undefined, 1);
@@ -264,10 +290,10 @@ export function FlightPad() {
           </div>
           <div className="fp-fine">
             <Repeat label="A little more thrust" onFire={() => fly('thrust', 1, 0.1)}>＋{key('R')}</Repeat>
-            <b>{Math.round(meanN1(s))}%<small>N1</small></b>
+            <b>{v.n1}%<small>N1</small></b>
             <Repeat label="A little less thrust" onFire={() => fly('thrust', -1, 0.1)}>−{key('F')}</Repeat>
           </div>
-          <small>{leverLabel(s, lever)} · {thrustNote(s)}</small>
+          <small>{v.leverText} · {v.thrustNote}</small>
         </div>
       </div>
     </section>

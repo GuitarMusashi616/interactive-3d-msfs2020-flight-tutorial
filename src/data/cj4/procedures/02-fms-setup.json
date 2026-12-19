@@ -50,7 +50,7 @@
         "cdu.r4"
       ],
       "expect": {
-        "fms.posLoaded": true
+        "fms.wt.posLoaded": true
       },
       "why": "Initialises the FMS position from GPS. In the sim this is often automatic, but it is good practice to check."
     },
@@ -331,7 +331,7 @@
         "cdu.r1"
       ],
       "expect": {
-        "fms.perf.crzAlt": "{crzAlt}"
+        "fms.crzAlt": "{crzAlt}"
       },
       "why": "The cruise altitude lets the FMS plan the climb and the top of descent."
     },
@@ -348,7 +348,7 @@
         "cdu.l2"
       ],
       "expect": {
-        "fms.perf.pax": 2
+        "fms.wt.pax": 2
       },
       "why": "Passenger weight goes into the gross weight, which drives V-speeds."
     },
@@ -365,7 +365,7 @@
         "cdu.l3"
       ],
       "expect": {
-        "fms.perf.cargo": 100
+        "fms.wt.cargo": 100
       },
       "why": "Cargo completes the zero-fuel weight; sensed fuel is added automatically."
     },
@@ -398,7 +398,7 @@
         "cdu.r1"
       ],
       "expect": {
-        "fms.perf.toOat": 15
+        "fms.wt.toOat": 15
       },
       "why": "Temperature changes engine thrust and takeoff distance."
     },
@@ -415,7 +415,7 @@
         "cdu.l2"
       ],
       "expect": {
-        "fms.perf.toWind": "040/05"
+        "fms.wt.toWind": "040/05"
       },
       "why": "Headwind shortens the takeoff roll. Use the ATIS wind; 040/05 is an example."
     },
@@ -432,7 +432,7 @@
         "cdu.r2"
       ],
       "expect": {
-        "fms.perf.toQnh": "29.92"
+        "fms.wt.toQnh": "29.92"
       },
       "why": "Pressure gives the pressure altitude used by the performance calculation."
     },
@@ -448,7 +448,7 @@
         "cdu.r6"
       ],
       "expect": {
-        "fms.perf.toSent": true
+        "fms.wt.toSent": true
       },
       "detail": "The trainer's V-speeds come from a made-up formula: use the real FMS numbers in the sim.",
       "why": "SEND places the V1, VR and V2 bugs on the PFD speed tape so you know when to rotate."

@@ -1,82 +1,14 @@
 {
-  "id": "before-takeoff",
-  "title": "Before takeoff",
-  "phase": "Departure",
-  "order": 5,
-  "start": "runway",
-  "summary": "Lined up on runway {depRwy}: FCU, exterior lights and the final check.",
+  "extends": "airbus/05-before-takeoff",
   "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A380 practice (FlyByWire A380X in flight simulator); for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the FlyByWire A380X documentation and the aircraft checklist as the reference.",
-  "steps": [
-    {
-      "id": "alt",
-      "title": "FCU ALT {initAlt}",
-      "instruction": "Set the FCU altitude to {initAlt} ft (scroll the ALT knob).",
-      "targets": [
-        "fcu.alt"
-      ],
-      "expect": {
-        "fgc.altSel": "{initAlt}"
+  "steps": {
+    "change": {
+      "land": {
+        "instruction": "Set the LAND switch to ON (left-click twice)."
       },
-      "detail": "Shift + scroll = 1,000 ft steps.",
-      "why": "The initial altitude: the aircraft will level off there unless cleared higher."
-    },
-    {
-      "id": "hdg",
-      "title": "HDG knob: NAV armed",
-      "instruction": "Push the HDG knob (left-click): NAV is armed (blue) for after takeoff.",
-      "targets": [
-        "fcu.hdg"
-      ],
-      "expect": {
-        "fgc.latArmed": "NAV"
-      },
-      "why": "With NAV armed, the aircraft follows the departure route by itself shortly after takeoff."
-    },
-    {
-      "id": "strobe",
-      "title": "Strobe ON",
-      "instruction": "Set STROBE to ON (left-click until ON).",
-      "targets": [
-        "lights.strobe"
-      ],
-      "expect": {
-        "ab.strobe": 2
-      },
-      "why": "The bright white flashes show everybody that you are on the runway. They stay on for the whole flight."
-    },
-    {
-      "id": "land",
-      "title": "Landing lights ON",
-      "instruction": "Set the LAND switch to ON (left-click twice).",
-      "targets": [
-        "lights.land"
-      ],
-      "expect": {
-        "ab.land": 2
-      },
-      "why": "They light the runway and make you easy to see for other aircraft and birds during the climb."
-    },
-    {
-      "id": "nose",
-      "title": "Nose light T.O",
-      "instruction": "Set the NOSE switch to T.O.",
-      "targets": [
-        "lights.nose"
-      ],
-      "expect": {
-        "ab.nose": 2
-      },
-      "why": "The T.O position adds the brighter takeoff light to the taxi light, for the runway ahead."
-    },
-    {
-      "id": "final",
-      "title": "Final check",
-      "kind": "check",
-      "instruction": "Check: runway heading {depHdg3} on the PFD, V-speeds on the speed tape, flaps 1, spoilers armed, RTO armed.",
-      "frame": [
-        "display.pfd1"
-      ],
-      "why": "The last look before you set thrust: from now on everything happens quickly."
+      "final": {
+        "instruction": "Check: runway heading {depHdg3} on the PFD, V-speeds on the speed tape, flaps 1, spoilers armed, RTO armed."
+      }
     }
-  ]
+  }
 }

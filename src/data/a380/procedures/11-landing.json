@@ -1,130 +1,18 @@
 {
-  "id": "landing",
-  "title": "Landing",
-  "phase": "Arrival",
-  "order": 11,
-  "start": "final",
-  "summary": "Minimums, autopilot off, “RETARD”, touchdown, reversers and braking.",
+  "extends": "airbus/11-landing",
   "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general A380 practice (FlyByWire A380X in flight simulator); for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, weights, V-speeds and all numbers are illustrative examples. Use the FlyByWire A380X documentation and the aircraft checklist as the reference.",
-  "steps": [
-    {
-      "id": "mins",
-      "title": "Minimums",
-      "kind": "check",
-      "instruction": "Approaching the decision height: runway in sight? “Continue”.",
-      "frame": [
-        "display.pfd1"
-      ],
-      "expect": {
-        "flight.agl": {
-          "max": 250
-        }
+  "steps": {
+    "change": {
+      "disc": {
+        "why": "Most landings are flown by hand from here. (The A380 can also land itself on suitable runways.)"
       },
-      "set": {
-        "flight.lat": "{minsLat}",
-        "flight.lon": "{minsLon}",
-        "flight.alt": "{minsAlt}"
+      "idle": {
+        "instruction": "At about 20 ft (“RETARD” callout), pull all four thrust levers to IDLE.",
+        "why": "The levers do not move by themselves on an A380. Left in CL, the autothrust would add thrust again on the runway."
       },
-      "why": "The decision point of the ILS: see the runway and land, or go around. There is no third choice."
-    },
-    {
-      "id": "disc",
-      "title": "Autopilot off",
-      "instruction": "Press the red AP disconnect button on the sidestick (cavalry charge).",
-      "targets": [
-        "ap.disc"
-      ],
-      "expect": {
-        "fgc.ap": false
-      },
-      "why": "Most landings are flown by hand from here. (The A380 can also land itself on suitable runways.)"
-    },
-    {
-      "id": "idle",
-      "title": "“RETARD” — thrust idle",
-      "instruction": "At about 20 ft (“RETARD” callout), pull all four thrust levers to IDLE.",
-      "targets": [
-        "throttle_l",
-        "throttle_r"
-      ],
-      "match": "all",
-      "expect": {
-        "throttle.0": 1,
-        "throttle.1": 1
-      },
-      "why": "The levers do not move by themselves on an A380. Left in CL, the autothrust would add thrust again on the runway."
-    },
-    {
-      "id": "touch",
-      "title": "Touchdown",
-      "kind": "check",
-      "instruction": "Flare slightly and let the aircraft settle: the ground spoilers deploy, the autobrake starts.",
-      "frame": [
-        "display.pfd1"
-      ],
-      "expect": {
-        "flight.onGround": true
-      },
-      "set": {
-        "flight.alt": "{arrElev}",
-        "flight.vs": 0,
-        "flight.ias": "=vapp-5",
-        "flight.onGround": true,
-        "ab.spoilersUp": true
-      },
-      "why": "Raising the nose a little slows the sink rate. On the ground the spoilers take the lift away, so the brakes can work.",
-      "detail": "The trainer flares for you, unless you move the stick yourself: then pull back 10° at about 30 ft.",
-      "view": "outside"
-    },
-    {
-      "id": "rev",
-      "title": "Reverse thrust",
-      "instruction": "Pull the thrust levers to REV (right-click once from IDLE). Only the inner engines (2 and 3) have reversers; the outer ones stay at idle.",
-      "targets": [
-        "throttle_l",
-        "throttle_r"
-      ],
-      "match": "all",
-      "expect": {
-        "throttle.0": 0,
-        "throttle.1": 0
-      },
-      "why": "The reversers send the fan air forward: they slow you down at high speed, when the wheel brakes are weakest, and keep the brakes cool."
-    },
-    {
-      "id": "70kt",
-      "title": "70 knots",
-      "instruction": "At 70 kt bring the levers back to IDLE (left-click once).",
-      "targets": [
-        "throttle_l",
-        "throttle_r"
-      ],
-      "match": "all",
-      "expect": {
-        "throttle.0": 1,
-        "throttle.1": 1
-      },
-      "why": "At low speed the reversed air can blow dirt and stones into the engines, so stop using it."
-    },
-    {
-      "id": "stop",
-      "title": "Slow to taxi speed",
-      "kind": "check",
-      "instruction": "Hold the brakes until you are at taxi speed (keyboard: B).",
-      "frame": [
-        "display.pfd1"
-      ],
-      "expect": {
-        "flight.ias": {
-          "max": 40
-        }
-      },
-      "set": {
-        "flight.ias": 30
-      },
-      "why": "You have to be slow before you can turn off: at high speed the nose wheel only skids.",
-      "fly": true,
-      "view": "outside"
+      "rev": {
+        "instruction": "Pull the thrust levers to REV (right-click once from IDLE). Only the inner engines (2 and 3) have reversers; the outer ones stay at idle."
+      }
     }
-  ]
+  }
 }

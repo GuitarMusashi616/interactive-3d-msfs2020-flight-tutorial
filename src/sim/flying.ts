@@ -231,12 +231,20 @@ export function roll(model: AircraftModel, s: S, dt: number, drive: number, extr
   f.ias = clamp(next, 0, 220);
   if (f.ias < 0.1 && push <= drag + brake) f.ias = 0;
 
-  // Nose-wheel steering, less and less of it with speed (the tyres would only skid).
+  // Nose-wheel steering, less and less of it with speed (the tyres would only skid). The wheel is turned by
+  // hydraulics at a limited rate (slower on the big aircraft), and the aircraft's mass makes the rate of turn
+  // build up and die away over about a second rather than at once: a turn has to be started a little early
+  // and the tiller eased off before the new heading.
   const v = f.ias * 0.5144; // m/s
   const grip = clamp(1 - (f.ias - 15) / 45, 0.12, 1);
-  const angle = (clamp(i.yaw, -STEER_MAX, STEER_MAX) * grip * Math.PI) / 180;
+  const slew = Math.max(15, 40 - model.wheelbase * 0.6); // deg/s
+  f.steer = approach(f.steer ?? 0, clamp(i.yaw, -STEER_MAX, STEER_MAX) * grip, slew * dt);
+  const angle = (f.steer * Math.PI) / 180;
   const limit = v > 0.1 ? ((1.6 / v) * 180) / Math.PI : 0;
-  f.hdg = (f.hdg + clamp((v * Math.tan(angle) / model.wheelbase) * (180 / Math.PI), -limit, limit) * dt + 360) % 360;
+  const rate = clamp((v * Math.tan(angle) / model.wheelbase) * (180 / Math.PI), -limit, limit);
+  const lag = 0.35 + model.wheelbase / 40; // s
+  f.yawRate = (f.yawRate ?? 0) + (rate - (f.yawRate ?? 0)) * Math.min(1, dt / lag);
+  f.hdg = (f.hdg + f.yawRate * dt + 360) % 360;
   f.roll = approach(f.roll, 0, 20 * dt);
   f.vs = 0;
   f.gs = f.ias;
@@ -249,6 +257,8 @@ export function roll(model: AircraftModel, s: S, dt: number, drive: number, extr
   if (nose && f.ias >= vr - 4 && f.pitch >= 6) {
     f.onGround = false;
     f.vs = 500;
+    f.steer = 0;
+    f.yawRate = 0;
     s.taxi.arrived = false;
     // In a lesson the flight director is followed from here, until the pilot moves the stick again.
     // The stick stays back as the pilot pulled it (the sim then shows the notch that holds the climb).

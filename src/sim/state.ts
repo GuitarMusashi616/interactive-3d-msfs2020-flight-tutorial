@@ -82,6 +82,10 @@ export interface Flight {
   airport: string;
   /** VR at the last ground tick, for messages (0 before the first). */
   vrNow: number;
+  /** On the ground: the nose wheel's angle (deg, + = right), which follows the tiller / pedals at its own rate. */
+  steer?: number;
+  /** On the ground: the rate of turn (deg/s), which follows the nose wheel with the aircraft's inertia. */
+  yawRate?: number;
 }
 
 export interface SimState {

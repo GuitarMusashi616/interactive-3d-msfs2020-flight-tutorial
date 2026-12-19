@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { Bloom, EffectComposer, N8AO, Outline } from '@react-three/postprocessing';
 import { BlendFunction, KernelSize } from 'postprocessing';
 import * as THREE from 'three';
@@ -21,7 +21,9 @@ export function TargetHighlight() {
   const clicked = useTrainer((s) => s.clickedTargets);
   const ready = useTrainer((s) => s.modelStatus === 'ready');
   const nextKey = useNextCduKey();
-  const msaa = useGraphics((s) => s.settings.msaa);
+  // At most what the GPU supports (a larger sample count leaves the picture blank on some drivers).
+  const maxSamples = useThree((s) => s.gl.capabilities.maxSamples);
+  const msaa = Math.min(useGraphics((s) => s.settings.msaa), maxSamples);
   // Plan phase 7: bloom on lamps and screens, ambient occlusion (both off below Ultra by default).
   const bloom = useGraphics((s) => s.settings.bloom);
   const ao = useGraphics((s) => s.settings.ao);

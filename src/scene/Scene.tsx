@@ -146,8 +146,29 @@ function SunShadows({ light }: { light: React.RefObject<THREE.DirectionalLight |
   return null;
 }
 
+/**
+ * A lost WebGL context (the GPU ran out of memory, or the driver reset) leaves the canvas a flat grey.
+ * Tell the app, which builds the 3D view again with lighter graphics settings. The listener goes before
+ * the canvas is unmounted, so the context loss three.js forces on unmount is not mistaken for one.
+ */
+function ContextGuard({ onLost }: { onLost?: () => void }) {
+  const gl = useThree((s) => s.gl);
+  useEffect(() => {
+    if (!onLost) return;
+    const el = gl.domElement;
+    const lost = (e: Event) => {
+      e.preventDefault();
+      console.warn('WebGL context lost: rebuilding the 3D view');
+      onLost();
+    };
+    el.addEventListener('webglcontextlost', lost);
+    return () => el.removeEventListener('webglcontextlost', lost);
+  }, [gl, onLost]);
+  return null;
+}
+
 /** The 3D view of one aircraft; `rev` changes when a new flight is set up (new route scenery). */
-export function Scene({ aircraft, rev }: { aircraft: AircraftId; rev: number }) {
+export function Scene({ aircraft, rev, onContextLost }: { aircraft: AircraftId; rev: number; onContextLost?: () => void }) {
   const status = useTrainer((s) => s.modelStatus);
   const inspector = useTrainer((s) => s.inspector);
   const mobile = useMobile();
@@ -186,6 +207,7 @@ export function Scene({ aircraft, rev }: { aircraft: AircraftId; rev: number }) 
           intensity={1.6}
         />
         <SunShadows light={sun} />
+        <ContextGuard onLost={onContextLost} />
         <directionalLight ref={allLayers} position={[-3, 3, -4]} intensity={0.4} />
         {/* Local studio-style environment for reflections: no network fetch for an HDRI. */}
         <Environment key={envMapSize} resolution={envMapSize} frames={1} background={false}>

@@ -88,6 +88,8 @@ interface TrainerState {
   /** CDU steps: where the current entry starts in the step's key sequence (see nextCduKey). */
   cduAt: number;
   hintRevealed: boolean;
+  /** The step's callout card was closed (it comes back on the next step, or when the step is picked again). */
+  calloutClosed: boolean;
   completed: boolean;
   /**
    * The current step's expected state was already true when the step started. It is shown as done and
@@ -135,6 +137,7 @@ interface TrainerState {
   toggleOpenControls: () => void;
   toggleFlightPad: () => void;
   toggleWhy: () => void;
+  closeCallout: () => void;
   /** Flight controls from the keyboard and the pad: they work at any time, whatever the step. */
   fly: (action: string, dir?: 1 | -1, value?: number) => void;
   startFree: (from: FreeStart) => void;
@@ -183,7 +186,7 @@ function emitControl(e: ControlEvent) {
   for (const fn of controlListeners) fn(e);
 }
 
-const freshStep = { clickedTargets: [] as string[], wrongClicks: 0, cduAt: 0, hintRevealed: false };
+const freshStep = { clickedTargets: [] as string[], wrongClicks: 0, cduAt: 0, hintRevealed: false, calloutClosed: false };
 let advanceTimer: ReturnType<typeof setTimeout> | undefined;
 /** Cancel a pending auto-advance (and forget the handle: `evaluate` treats a set handle as pending). */
 function cancelAdvance() {
@@ -348,6 +351,7 @@ export const useTrainer = create<TrainerState>((set, get) => {
       set({ flightPad: on });
     },
     toggleWhy: () => set((s) => ({ whyOpen: !s.whyOpen })),
+    closeCallout: () => set({ calloutClosed: true }),
     fly: (action, dir, value) => {
       const msg = useSim.getState().apply(`fly.${action}`, dir ? 'wheel' : 'click', { node: '', dir, value });
       if (action === 'detent') emitControl({ id: 'throttle_l', kind: 'click' });

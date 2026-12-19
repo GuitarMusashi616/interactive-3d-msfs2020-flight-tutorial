@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { initTrainer, useTrainer } from './store';
 import { CduPopout, useCduKeyboard } from './ui/CduPopout';
 import { DATA } from './data/schema';
@@ -12,11 +12,10 @@ import { SetupMenu } from './ui/SetupMenu';
 import { AudioDriver } from './audio/AudioDriver';
 import { useConfig, type AircraftId } from './config';
 import { fetchModelMeta, textureSetFor, useModels } from './localModels';
-import { useGraphics } from './graphics';
+import { lightenGraphics, useGraphics } from './graphics';
 import { forgetModels } from './scene/models';
 import { MobileHud } from './ui/MobileHud';
-import { useMobile, useTouch } from './mobile';
-import { WalkPad } from './ui/WalkPad';
+import { useMobile } from './mobile';
 import { FlightPad, useFlightKeys, useFlightPad } from './ui/FlightPad';
 
 interface Meta {
@@ -32,12 +31,18 @@ export function App() {
   useCduKeyboard();
   useFlightKeys();
   const pad = useFlightPad();
-  const walkPad = useTouch((t) => t.joystick);
   const aircraft = useConfig((s) => s.flight.aircraft);
   const rev = useConfig((s) => s.rev);
   const menuOpen = useConfig((s) => s.menuOpen);
   const firstRun = useConfig((s) => s.firstRun);
   const mobile = useMobile();
+  // The 3D view is built again after a lost WebGL context, with the heaviest settings turned down.
+  const [sceneGen, setSceneGen] = useState(0);
+  const contextLost = useCallback(() => {
+    lightenGraphics();
+    useTrainer.setState({ feedback: { kind: 'info', text: 'The graphics card ran out of memory: the 3D view was reloaded with lighter graphics settings (menu → Graphics).', at: Date.now() } });
+    setTimeout(() => setSceneGen((g) => g + 1), 300);
+  }, []);
   useEffect(() => void document.documentElement.classList.toggle('mobile', mobile), [mobile]);
   const [loaded, setLoaded] = useState<AircraftId | null>(null);
   // The texture set in use (the setting, as far as this aircraft has it): another one reloads the 3D
@@ -108,10 +113,9 @@ export function App() {
       {mobile && !collapsed && <button className="m-scrim" onClick={() => useTrainer.getState().togglePanel()} aria-label="Close the lesson panel" />}
       <SidePanel />
       <main className={`stage ${pad && !mobile ? 'with-pad' : ''}`}>
-        {assets === 'ok' && loaded === aircraft && dataRev === rev && <Scene key={`${aircraft}:${textureSet}`} aircraft={aircraft} rev={rev} />}
+        {assets === 'ok' && loaded === aircraft && dataRev === rev && <Scene key={`${aircraft}:${textureSet}:${sceneGen}`} aircraft={aircraft} rev={rev} onContextLost={contextLost} />}
         {mobile ? <MobileHud /> : <InstructionBar />}
         {!mobile && pad && <FlightPad />}
-        {!mobile && walkPad && <WalkPad desktop />}
         <FeedbackToast />
         {!mobile && <InspectorPanel />}
         <CduPopout />

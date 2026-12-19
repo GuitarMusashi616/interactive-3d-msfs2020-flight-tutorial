@@ -124,6 +124,7 @@ export function routeVars(r: RouteInfo, aircraft: AircraftId): Vars {
     liftAlt: r.origin.elevFt + 60,
     accelAlt: r.origin.elevFt + 1037,
     thrRedAlt: r.origin.elevFt + 1500,
+    originElev: r.origin.elevFt,
     arrElev: r.arrRwy.elevFt,
     todLat: Math.round(tod.lat * 1e5) / 1e5,
     todLon: Math.round(tod.lon * 1e5) / 1e5,

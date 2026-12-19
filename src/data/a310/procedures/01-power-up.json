@@ -16,10 +16,7 @@
       },
       "apu_master": {
         "title": "APU MASTER on",
-        "instruction": "Switch APU MASTER on.",
-        "frame": [
-          "apu.master"
-        ]
+        "instruction": "Switch APU MASTER on."
       },
       "apu_start": {
         "instruction": "Press APU START."

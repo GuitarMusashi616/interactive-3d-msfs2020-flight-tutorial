@@ -9,6 +9,7 @@ export const TBM930_PROFILE: AircraftProfile = {
   id: 'tbm930',
   title: 'Daher TBM 930',
   short: 'TBM 930',
+  flightId: 'N930TB',
   subtitle: 'Garmin G3000 · single-engine turboprop',
   assets: 'tbm930',
   family: 'turboprop',

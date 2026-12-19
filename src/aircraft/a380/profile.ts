@@ -6,6 +6,7 @@ export const A380_PROFILE: AircraftProfile = {
   id: 'a380',
   title: 'Airbus A380X',
   short: 'A380',
+  flightId: 'UAE201',
   subtitle: 'FlyByWire A380X · double-deck airliner',
   assets: 'a380',
   fieldEntry: true,

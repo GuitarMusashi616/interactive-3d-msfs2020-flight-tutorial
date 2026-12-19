@@ -17,23 +17,23 @@
         "why": "LAND arms both the localizer and the glideslope, and lets the autopilots fly the approach down to the runway."
       },
       "flaps1": {
-        "title": "Slats / flaps 15/0",
-        "instruction": "At the minimum clean speed, set the SLATS/FLAPS lever to 15/0 (left-click)."
+        "title": "Slats / flaps 15/0 now (before the localizer)",
+        "instruction": "Now, before the localizer is captured, at or below the minimum clean speed: left-click the SLATS/FLAPS lever once to 15/0. Only the slats run out (15°); the flaps stay at 0."
       },
       "loc": {
         "instruction": "Watch LAND* then LAND on the EADI as the localizer is captured."
       },
       "flaps2": {
-        "title": "Slats / flaps 15/15",
-        "instruction": "Set 15/15."
+        "title": "Slats / flaps 15/15 right after LAND capture",
+        "instruction": "As soon as the localizer is captured (LAND on the EADI) and the glideslope pointer starts to come down: left-click once more to 15/15. Now the flaps run out to 15; the slats stay at 15."
       },
       "flaps3": {
-        "title": "Slats / flaps 15/20",
-        "instruction": "Set 15/20."
+        "title": "Slats / flaps 15/20 once the gear is down",
+        "instruction": "Right after the gear is down (descending on the glideslope): left-click to 15/20, flaps 20."
       },
       "flapsfull": {
-        "title": "Slats / flaps 30/40",
-        "instruction": "Set 30/40, the landing setting."
+        "title": "Slats / flaps 30/40 by 2,000 ft",
+        "instruction": "Next, at the latest about 2,000 ft above the runway: left-click to 30/40, the landing setting (slats 30, flaps 40). The speed settles at VAPP, stable by 1,000 ft."
       },
       "stable": {
         "instruction": "Check: on the localizer and glideslope, slats / flaps 30/40, gear down, speed VAPP. “Landing checklist complete.”"

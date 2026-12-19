@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { AircraftId } from '../config';
+import { currentFlightId, type AircraftId } from '../config';
 import { applyVars, routeVars } from './vars';
 import { currentRoute } from '../sim/navdb';
 import { definitionLoaded } from '../aircraft/definitions';
@@ -171,7 +171,7 @@ let loadedKey = '';
 /** (Re)loads the data for an aircraft and the current route (cheap if nothing changed). */
 export function loadData(aircraft: AircraftId): TrainerData {
   const r = currentRoute();
-  const key = `${aircraft}|${r.origin.ident}|${r.dest.ident}|${r.depRwy.id}|${r.arrRwy.id}|${r.cruiseAlt}`;
+  const key = `${aircraft}|${r.origin.ident}|${r.dest.ident}|${r.depRwy.id}|${r.arrRwy.id}|${r.cruiseAlt}|${currentFlightId()}`;
   if (key === loadedKey) return DATA;
   // Not loaded yet (loadAircraft): an error now, loaded properly on the next call.
   loadedKey = raw.has(aircraft) && definitionLoaded(aircraft) ? key : '';

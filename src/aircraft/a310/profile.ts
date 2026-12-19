@@ -11,6 +11,7 @@ export const A310_PROFILE: AircraftProfile = {
   id: 'a310',
   title: 'Airbus A310-300',
   short: 'A310',
+  flightId: 'DLH2710',
   subtitle: 'iniBuilds A310-300 · classic widebody',
   assets: 'a310',
   cduName: 'MCDU',

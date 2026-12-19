@@ -935,7 +935,20 @@ button.link {
   flex-direction: column;
   gap: 4px;
 }
-.route-grid select {
+.flight-id {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.flight-id input {
+  flex: 1;
+  min-width: 0;
+  text-transform: uppercase;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.05em;
+}
+.route-grid select,
+.flight-id input {
   background: var(--panel-2);
   border: 1px solid var(--line);
   border-radius: 8px;

@@ -137,7 +137,7 @@
         "SWITCH_OVHD_EXTLT_NAVLOGO",
         "SWITCH_OVHD_EXTLT_LOGO"
       ],
-      "instructions": "Click to toggle ON / OFF (the LOGO switch beside it follows it)."
+      "instructions": "Left-click: ON. Right-click: OFF (the LOGO switch beside it follows it)."
     },
     "lights.wing": {
       "location": "on the EXT LT panel at the front (lower) edge of the overhead, left of the APU block: lower row, left-most switch",

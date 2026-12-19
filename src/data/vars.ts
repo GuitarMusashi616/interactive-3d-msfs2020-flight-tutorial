@@ -3,7 +3,7 @@
  * from the chosen route, so the same lessons work for any origin / destination. A string that is only
  * "{name}" and whose value is a number becomes that number.
  */
-import type { AircraftId } from '../config';
+import { currentFlightId, type AircraftId } from '../config';
 import { movePoint, type RouteInfo } from '../sim/navdb';
 import { definitionOf } from '../aircraft/definitions';
 import { cruiseStart, descentStart, standardLegs, standardPlan, todPoint } from '../sim/routeplan';
@@ -44,6 +44,8 @@ export function routeVars(r: RouteInfo, aircraft: AircraftId): Vars {
   const nm = (v: number | undefined) => Math.round(v ?? 0);
   const min = (v: number | undefined) => Math.max(1, Math.round(((v ?? 0) / crzGs) * 60));
   return {
+    /** The flight ID from the menu (or the aircraft's default), typed into the FMS. */
+    flightId: currentFlightId(),
     origin: r.origin.ident,
     dest: r.dest.ident,
     originName: r.origin.name ?? r.origin.ident,
@@ -66,6 +68,9 @@ export function routeVars(r: RouteInfo, aircraft: AircraftId): Vars {
     iafAlt: r.iafAlt,
     iafAltText: fmtFt(r.iafAlt),
     iafAltMax: r.iafAlt + 600,
+    /** The descent's speed check continues by itself below this (under 10,000 ft, above the IAF level-off). */
+    speedCheckAlt: Math.min(9500, r.iafAlt + 500),
+    speedCheckAltText: fmtFt(Math.min(9500, r.iafAlt + 500)),
     cf: r.cf,
     cfAlt: r.cfAlt,
     ff: r.ff,

@@ -9,7 +9,7 @@ import { SpeedControl } from './SimControls';
 import { AlreadySet, AlreadySetButtons } from './AlreadySet';
 import { progressText } from './progress';
 import { PROFILES } from '../aircraft';
-import { useConfig } from '../config';
+import { flightIdOf, useConfig } from '../config';
 import { currentRoute } from '../sim/navdb';
 import { useMobile, useTouch } from '../mobile';
 
@@ -30,6 +30,7 @@ export function SidePanel() {
   useConfig((c) => c.rev); // re-render with the new route after a setup change
   const profile = PROFILES[aircraft];
   const route = currentRoute();
+  const flightId = useConfig((c) => flightIdOf(c.flight));
   const mobile = useMobile();
   const walkPad = useTouch((t) => t.joystick);
   /** On phones the panel is a drawer: it gets out of the way once something is chosen. */
@@ -74,8 +75,8 @@ export function SidePanel() {
           <h1>{profile.short} cockpit trainer</h1>
           <p className="muted small">
                 {profile.title} ·{' '}
-            <button className="link" onClick={openMenu} title="Change the aircraft, route or sound">
-              {route.origin.ident} {route.depRwy.id} → {route.dest.ident} {route.arrRwy.id} · FL{Math.round(route.cruiseAlt / 100)}
+            <button className="link" onClick={openMenu} title="Change the aircraft, flight ID, route or sound">
+              {flightId} · {route.origin.ident} {route.depRwy.id} → {route.dest.ident} {route.arrRwy.id} · FL{Math.round(route.cruiseAlt / 100)}
             </button>
           </p>
         </div>

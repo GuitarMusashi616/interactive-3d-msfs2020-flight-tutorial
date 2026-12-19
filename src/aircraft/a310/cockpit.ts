@@ -8,6 +8,7 @@ import { blankMaterial, recently } from '../airbus/cockpit';
 import { abSys } from '../airbus/sys';
 import { IDLE, TOGA } from '../airbus/sim';
 import { A310_FCU_MESHES, A310_SCREENS } from './displays';
+import { A310_ND } from './sim';
 
 /** Display materials of the iniBuilds model: unmapped meshes using them stay dark. */
 const A310_DISPLAY_MATS = new Set(['$PFD_CPT', '$PFD_FO', '$ND_CPT', '$ND_FO', '$ECAM_1', '$ECAM_2', '$FMS1', '$FMS2', '$FCU', '$ENG_P', '$TRP', '$FUEL', '$IRS', '$RADIOS', '$TCAS', '$EFB1']);
@@ -54,16 +55,24 @@ const SLATS = [0, 15, 15, 15, 30];
 const FLAPS = [0, 0, 15, 20, 40];
 
 /**
- * The iniBuilds model turns its overhead toggles, the IRS and ignition selectors and the fuel levers from its
- * own code: it has no clips for them, so these are made here. Every toggle is modelled down (identity) or,
- * the NAV & LOGO switch, fully up; up is 68.5° about the cockpit's lateral axis (+X), the middle position half
- * that. Strobe and nose light levers are modelled at about 17° and 22° from down.
+ * The iniBuilds model turns its toggles, selectors and levers from its own code: it has no clips for them, so
+ * these are made here. Overhead toggles turn about the cockpit's lateral axis (+X). Their levers are modelled at
+ * different angles; measured from aft (−Z) towards up (+Y), the panel's three positions are about −71° (down),
+ * −37° (middle, out of the panel) and −2° (up). Each turn below starts from its node's modelled angle.
  */
 const X: [number, number, number] = [1, 0, 0];
 const UP = 68.5;
+/** A two-position toggle modelled down: down and up. */
 const toggle = (node: string): Turn => ({ node, axis: X, angles: [0, UP] });
+/** The overhead toggle positions (down, middle, up) for a lever modelled at `phi` degrees. */
+const DOWN = -70.8;
+const at = (phi: number, ...positions: number[]) => positions.map((p) => p - phi);
+const MID = DOWN + UP / 2;
+const TOP = DOWN + UP;
 /** Overhead front panel, facing the crew (out of the panel). */
 const OVHD_FRONT: [number, number, number] = [0, -0.65, -0.76];
+/** The glareshield panels, facing the crew: knobs turn about it (clockwise as seen by the crew = negative). */
+const GLARE: [number, number, number] = [0, 0.17, -0.98];
 const A310_TURNS: Turn[] = [
   toggle('APU_MasterSwitch'),
   toggle('APU_BleedSwitch'),
@@ -72,18 +81,39 @@ const A310_TURNS: Turn[] = [
   toggle('SeatBelt'),
   // Modelled at 2: OFF (down) and 1 (middle).
   { node: 'Navlight_Switch', axis: X, angles: [-UP, -UP / 2] },
-  // OFF / AUTO / ON and OFF / TAXI / T.O.: down, middle, up.
-  { node: 'StrobeSwitch', axis: X, angles: [-17, UP - 17] },
-  { node: 'NoseLightSwitch', axis: X, angles: [-22, UP - 22] },
+  // OFF / AUTO / ON, OFF / TAXI / T.O and RETRACT / OFF / ON: down, middle (straight out), up.
+  { node: 'StrobeSwitch', axis: X, angles: at(-73, DOWN, MID, TOP) },
+  { node: 'NoseLightSwitch', axis: X, angles: at(-68, DOWN, MID, TOP) },
+  { node: 'LandingLeftSwitch', axis: X, angles: at(-14, DOWN, MID, TOP) },
+  { node: 'LandingRightSwitch', axis: X, angles: at(-14, DOWN, MID, TOP) },
+  // RWY TURN OFF L / R: switched with the nose light (OFF, ON).
+  { node: 'RWY_TOFF_L', axis: X, angles: at(-68.1, DOWN, TOP) },
+  { node: 'RWY_TOFF_R', axis: X, angles: at(-68.1, DOWN, TOP) },
   // IRS OFF / NAV / ATT, 45° apart clockwise (seen from below: negative about the panel normal); modelled at OFF.
   { node: 'NAVATTLEFT', axis: [-0.09, -0.94, -0.32], angles: [0, -45, -90] },
   { node: 'NAVATTCTR', axis: [0, -0.95, -0.32], angles: [0, -45, -90] },
   { node: 'NAVATTRIGHT', axis: [0.09, -0.94, -0.32], angles: [0, -45, -90] },
-  // Start selector, modelled at START B: CRANK, IGNITION OFF, START A (the trainer's CRANK / NORM / START).
-  { node: 'IGNITION_KNOB', axis: OVHD_FRONT, angles: [-50, -78, -26] },
+  // ENG START selector, modelled at START B; clockwise START B, START A, CRANK, IGNITION OFF, CONT RELIGHT.
+  { node: 'IGNITION_KNOB', axis: OVHD_FRONT, angles: [0, -28, -57, -86, -115] },
   // Fuel levers, modelled at OFF (aft): ON is forward.
   { node: 'ENG1_CUTOFF', axis: X, angles: [0, 50] },
   { node: 'ENG2_CUTOFF', axis: X, angles: [0, 50] },
+  // Glareshield FD/FPV switches, modelled up (FPV): OFF (down) and ON (middle, straight out).
+  { node: 'CPT_FLT_DIR', axis: X, angles: [-56, -28] },
+  { node: 'FO_FLT_DIR', axis: X, angles: [-57, -29] },
+  // Autopilot CMD levers, modelled down (off): up is CMD.
+  { node: 'AP_Switch_1', axis: X, angles: [0, 60] },
+  { node: 'AP_Switch_2', axis: X, angles: [0, 60] },
+  // EHSI mode (TEST, ROSE, ARC, MAP, PLAN) and range (15 … 240 NM) selectors, modelled at their first position.
+  { node: 'EFIS_Mode_CPT', axis: GLARE, angles: [0, -50, -92, -134, -182] },
+  { node: 'EFIS_Range_CPT', axis: GLARE, angles: [0, -45, -90, -135, -180] },
+  // Gear lever, modelled UP: DOWN swings the handle down its slot.
+  { node: 'GEAR_LEVER', axis: X, angles: [0, -80] },
+  // Slats / flaps lever, modelled at 0 (forward): 15/0, 15/15, 15/20 and 30/40 are further aft.
+  { node: 'FLAP_LEVER', clip: 'FLAP_LEVER', axis: X, angles: [0, -14, -28, -42, -58] },
+  { node: 'FLAP_LEVER001_m', clip: 'FLAP_LEVER_ARM', axis: X, angles: [0, -14, -28, -42, -58] },
+  // Parking brake handle, modelled released: SET turns it a quarter turn.
+  { node: 'PARKINGBRAKE', axis: [0, 0.92, -0.38], angles: [0, -90] },
 ];
 
 export const A310_COCKPIT: CockpitConfig = {
@@ -129,6 +159,7 @@ export const A310_COCKPIT: CockpitConfig = {
     PACK_2_VALVE_SEQ2: (s) => !sd(s).air.packs[1],
     CAPT_HEAT_SEQ2: (s) => !s.pitot[0],
     FO_HEAT_SEQ2: (s) => !s.pitot[1],
+    STBY_HEAT_SEQ2: (s) => !s.pitot[2],
     CAPT_PITOT_SEQ1: (s) => !s.pitot[0] && s.eng.some((e) => e.running),
     AUTO_BRK_LO_SEQ2: (s) => sd(s).autobrake.setting === 1,
     AUTO_BRK_MID_SEQ2: (s) => sd(s).autobrake.setting === 2,
@@ -183,10 +214,27 @@ export const A310_COCKPIT: CockpitConfig = {
       Navlight_Switch: s.lights.nav ? 1 : 0,
       StrobeSwitch: (s.sys.extLights?.strobe ?? 0) / 2,
       NoseLightSwitch: (s.sys.extLights?.nose ?? 0) / 2,
+      LandingLeftSwitch: (s.sys.extLights?.land ?? 0) / 2,
+      LandingRightSwitch: (s.sys.extLights?.land ?? 0) / 2,
+      RWY_TOFF_L: (s.sys.extLights?.nose ?? 0) > 0 ? 1 : 0,
+      RWY_TOFF_R: (s.sys.extLights?.nose ?? 0) > 0 ? 1 : 0,
+      CPT_FLT_DIR: s.fgc.fd ? 1 : 0,
+      FO_FLT_DIR: s.fgc.fd ? 1 : 0,
+      AP_Switch_1: s.fgc.ap ? 1 : 0,
+      AP_Switch_2: s.fgc.ap ? 1 : 0,
+      EFIS_Mode_CPT: (sd(s).map.format + 1) / 4,
+      EFIS_Range_CPT: Math.max(0, A310_ND.ranges.indexOf(sd(s).map.range)) / 4,
+      GEAR_LEVER: s.gear === 'UP' ? 0 : 1,
+      FLAP_LEVER: f / 4,
+      FLAP_LEVER_ARM: f / 4,
+      PARKINGBRAKE: s.parkBrake ? 1 : 0,
+      CAPT_HEAT: Number(s.pitot[0]),
+      FO_HEAT: Number(s.pitot[1]),
+      STBY_HEAT: Number(!!s.pitot[2]),
       NAVATTLEFT: sd(s).adirs.modes[0] / 2,
       NAVATTRIGHT: sd(s).adirs.modes[1] / 2,
       NAVATTCTR: sd(s).adirs.modes[2] / 2,
-      IGNITION_KNOB: sd(s).engStart.mode / 2,
+      IGNITION_KNOB: (sd(s).engStart.knob ?? 3) / 4,
       ENG1_CUTOFF: s.eng[0].runStop ? 1 : 0,
       ENG2_CUTOFF: s.eng[1].runStop ? 1 : 0,
       CPT_CONTROL_COLUMN: 0.5 + s.input.pitch / 70,
@@ -197,7 +245,8 @@ export const A310_COCKPIT: CockpitConfig = {
       THROTTLE_ENG2: lever(s.levers[1]),
       ENG1_REVERSE: s.levers[0] < IDLE ? 1 : 0,
       ENG2_REVERSE: s.levers[1] < IDLE ? 1 : 0,
-      SPEEDBRAKE_LEVER: sd(s).spoilers.up ? 1 : s.speedbrake ? 0.6 : 0,
+      // Armed: the lever is pulled up out of its detent (a little travel).
+      SPEEDBRAKE_LEVER: sd(s).spoilers.up ? 1 : s.speedbrake ? 0.6 : sd(s).spoilers.arm ? 0.1 : 0,
       FLAP_INDICATOR: FLAPS[f] / 40,
       SLAT_INDICATOR: SLATS[f] / 30,
     };

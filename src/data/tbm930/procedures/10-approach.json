@@ -81,8 +81,8 @@
     },
     {
       "id": "flaps_to",
-      "title": "Flaps TO",
-      "instruction": "Set the flaps to TO (below 178 kt).",
+      "title": "Flaps TO after LOC capture",
+      "instruction": "Once LOC is green on the PFD and the speed is below 178 kt: set the flaps to TO.",
       "targets": [
         "flaps_lever"
       ],
@@ -118,8 +118,8 @@
     },
     {
       "id": "flaps_ldg",
-      "title": "Flaps LDG",
-      "instruction": "Set the flaps to LDG (below 122 kt).",
+      "title": "Flaps LDG once the gear is down",
+      "instruction": "Right after the gear is down, descending on the glideslope (at the latest about 1,500 ft above the runway, below 122 kt): set the flaps to LDG.",
       "targets": [
         "flaps_lever"
       ],

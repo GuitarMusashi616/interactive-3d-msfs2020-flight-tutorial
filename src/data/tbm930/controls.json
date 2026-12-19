@@ -74,7 +74,7 @@
       "nodes": [
         "APTRIMS_SWITCH"
       ],
-      "instructions": "Click to switch ON / OFF. Powers the autopilot and the electric trims."
+      "instructions": "Left-click: ON. Right-click: OFF. Powers the autopilot and the electric trims."
     },
     "lights.nav": {
       "label": "NAV light button",
@@ -156,7 +156,7 @@
         "LANDING_GEAR_LEVER",
         "hitbox_LANDING_GEAR_LEVER"
       ],
-      "instructions": "Click to move the gear UP / DOWN. It is locked down on the ground."
+      "instructions": "Left-click: gear UP. Right-click: gear DOWN (keyboard: G). It is locked down on the ground."
     },
     "throttle_l": {
       "label": "Power lever",

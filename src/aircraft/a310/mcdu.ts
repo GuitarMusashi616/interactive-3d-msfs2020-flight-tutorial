@@ -78,9 +78,10 @@ export const A310_MCDU: FmsFrontEnd<'mcdu'> = {
       field(2, 'right', 'ALTN', ab.alternate ?? '----');
       field(3, 'left', 'LAT', origin ? coordinate(origin.lat, true) : '----.-');
       field(3, 'right', 'LONG', origin ? coordinate(origin.lon, false) : '-----.-');
-      field(4, 'left', 'COST INDEX', String(ab.ci ?? 0));
+      // Entries not made yet show dashes, not a value the crew never typed.
+      field(4, 'left', 'COST INDEX', ab.ci == null ? '---' : String(ab.ci));
       if (origin && !ab.irsAccepted) field(4, 'right', '', 'ALIGN IRS>');
-      field(5, 'left', 'CRZ FL', 'FL' + ((f.crzAlt ?? 10000) / 100));
+      field(5, 'left', 'CRZ FL', f.crzAlt ? 'FL' + f.crzAlt / 100 : '-----');
       field(5, 'right', 'TEMP/TROPO', (ab.crzTemp ?? '---') + '/-----');
       field(6, 'left', 'FLT ID', ab.fltNbr ?? '□□□□□□□');
       field(6, 'right', 'CRZ WIND', '---/---');

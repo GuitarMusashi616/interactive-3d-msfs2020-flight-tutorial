@@ -12,7 +12,7 @@ import { planLegs } from '../../fms/plan';
 import { ilsGeometry } from '../../sim/geo';
 import { navMessage } from '../../sim/lnav';
 import { stickAction } from '../../sim/flying';
-import { clamp, fdOn, setVert, wrap360, type ControlAction, type S, type SimState } from '../../sim/state';
+import { clamp, fdOn, latch, onOff, setVert, wrap360, type ControlAction, type S, type SimState } from '../../sim/state';
 import { AIRBUS_ACTIONS, a320SpeedTarget, CL, IDLE, makeAirbus } from '../airbus/sim';
 import { AIRBUS_ADIRS, AIRBUS_APU, AIRBUS_ND, airbusGuidance, ecam, fadecEngines } from '../airbus/systems';
 import { buildSystems } from '../../systems';
@@ -24,7 +24,7 @@ import { groundSpoilers } from '../../systems/spoilers';
 import { autobrake } from '../../systems/autobrake';
 import { lightSelectors } from '../../systems/lights';
 import { cabin } from '../../systems/cabin';
-import { movingMap } from '../../systems/map';
+import { movingMap, type MapSettings } from '../../systems/map';
 import { thrustRatingPanel } from './systems';
 
 export const A310_SPEC: AirbusSpec = {
@@ -63,6 +63,17 @@ export const A310_PERF: PerfTables = {
   taxi: 0.4,
 };
 
+/**
+ * The EHSI: the captain's EFIS control panel has a mode selector (TEST, ROSE, ARC, MAP, PLAN; TEST is not
+ * simulated) and a range selector (15 to 240 NM).
+ */
+export const A310_ND: MapSettings = {
+  ...AIRBUS_ND,
+  ranges: [15, 30, 60, 120, 240],
+  formats: ['ROSE', 'ARC', 'MAP', 'PLAN'],
+  initial: { range: 15, format: 2 },
+};
+
 /** The A310's systems, in tick order. */
 const SYSTEMS = buildSystems([
   electrical({ batteries: ['elec.bat1', 'elec.bat2', 'elec.bat3'], generators: ['elec.gen1', 'elec.gen2'] }),
@@ -78,7 +89,11 @@ const SYSTEMS = buildSystems([
     ...AIRBUS_ADIRS,
     powered: s => AIRBUS_ADIRS.powered(s) && !!s.fms.mcdu?.irsAccepted && s.sys.adirs!.modes.every(m => m === 1),
   }),
-  fadecEngines(['eng.master1', 'eng.master2'], { startButtons: ['eng.start1', 'eng.start2'] }),
+  fadecEngines(['eng.master1', 'eng.master2'], {
+    startButtons: ['eng.start1', 'eng.start2'],
+    // The ENG START selector, clockwise: START B, START A, CRANK, IGNITION OFF (its normal position), CONT RELIGHT.
+    selector: { modes: [2, 2, 0, 1, 1], names: ['START B', 'START A', 'CRANK', 'IGNITION OFF', 'CONT RELIGHT'], rest: 3 },
+  }),
   airConditioning(['air.pack1', 'air.pack2']),
   groundSpoilers(),
   lightSelectors(),
@@ -92,7 +107,7 @@ const SYSTEMS = buildSystems([
     buttons: { 'autobrake.lo': 1, 'autobrake.med': 2, 'autobrake.max': 3 },
   }),
   thrustRatingPanel(),
-  movingMap(AIRBUS_ND),
+  movingMap(A310_ND),
 ]);
 
 // ───────────────────────────── FCU (glareshield) ─────────────────────────────
@@ -104,13 +119,15 @@ const turnKnob = (turn: (s: S, dir: number, fast: boolean) => void, click?: Cont
   rclick: (s) => turn(s, -1, false),
 });
 
+function apOff(s: S): string | void {
+  if (!s.fgc.ap) return 'The autopilot is already off: left-click to engage CMD.';
+  s.fgc.ap = false;
+  s.fgc.apDiscAt = s.t;
+}
+
 function apCmd(s: S): string | void {
+  if (s.fgc.ap) return 'The autopilot is already in CMD: right-click the lever to disengage it.';
   if (s.flight.onGround) return 'The autopilot cannot be engaged on the ground (CMD is available from 400 ft after takeoff).';
-  if (s.fgc.ap) {
-    s.fgc.ap = false;
-    s.fgc.apDiscAt = s.t;
-    return;
-  }
   fdOn(s);
   s.fgc.ap = true;
 }
@@ -159,9 +176,24 @@ export const A310_ACTIONS: Record<string, ControlAction> = {
   'radio.vhf2_khz': tune(2, 25),
   'radio.code_left': codePair(0),
   'radio.code_right': codePair(2),
-  'cabin.oxygen': { click: s => void (s.sys.cabin!.crewOxygen = !s.sys.cabin!.crewOxygen) },
+  // PROBE HEAT: CAPT, STBY and F/O pushbuttons, each latching on its own (OFF legend when off).
+  'ice.probe': latch((s) => s.pitot[0], (s, v) => (s.pitot[0] = v)),
+  'ice.probe_stby': latch((s) => !!s.pitot[2], (s, v) => (s.pitot[2] = v)),
+  'ice.probe_fo': latch((s) => s.pitot[1], (s, v) => (s.pitot[1] = v)),
+  'cabin.oxygen': latch((s) => !!s.sys.cabin!.crewOxygen, (s, v) => (s.sys.cabin!.crewOxygen = v)),
+  // The FD/FPV toggle on the glareshield: left-click ON, right-click OFF.
+  'efis.fd': onOff(
+    (s) => s.fgc.fd,
+    (s, v) => {
+      s.fgc.fd = v;
+      if (v && s.flight.onGround) {
+        s.fgc.lat = 'TO';
+        s.fgc.vert = 'TO';
+      }
+    },
+  ),
   yoke: stickAction,
-  'lights.nav': { click: (s) => void (s.lights.nav = !s.lights.nav) },
+  'lights.nav': onOff((s) => s.lights.nav, (s, v) => (s.lights.nav = v)),
   'lights.rwy_turnoff': { click: () => 'RWY TURN OFF lights: switched with the nose light in this trainer.' },
   'fcu.spd': turnKnob(
     (s, dir, fast) => {
@@ -257,8 +289,9 @@ export const A310_ACTIONS: Record<string, ControlAction> = {
       s.fgc.vsTarget = Math.round(s.flight.vs / 100) * 100;
     },
   },
-  'fcu.ap1': { click: apCmd },
-  'fcu.ap2': { click: apCmd },
+  // The CMD levers: left-click up (CMD), right-click down (off).
+  'fcu.ap1': { click: apCmd, rclick: apOff },
+  'fcu.ap2': { click: apCmd, rclick: apOff },
   'fcu.athr': {
     click: (s) => {
       if (s.fgc.athr !== 'OFF') {

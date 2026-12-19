@@ -7,6 +7,7 @@ import { leverLabel, PROFILES } from '../aircraft';
 import { DATA } from '../data/schema';
 import { getSimState, modelOf, RCLICK_CONTROLS, WHEEL_CONTROLS, type SimState } from '../sim/sim';
 import { mapRange } from '../systems/map';
+import { settingsOf } from '../systems';
 import { useTrainer } from '../store';
 import { profileOf } from '../aircraft';
 
@@ -74,7 +75,15 @@ const SPECS: Record<string, PadSpec> = {
   'lights.strobe': vertical(selector(['OFF', 'AUTO', 'ON'], (s) => s.sys.extLights?.strobe ?? 0)),
   'lights.land': vertical(selector(['RETRACT', 'OFF', 'ON'], (s) => s.sys.extLights?.land ?? 0)),
   'lights.nose': vertical(selector(['OFF', 'TAXI', 'T.O'], (s) => s.sys.extLights?.nose ?? 0)),
-  'eng.mode': selector(['CRANK', 'NORM', 'IGN/START'], (s) => s.sys.engStart?.mode ?? 1),
+  'eng.mode': {
+    ...selector(['CRANK', 'NORM', 'IGN/START'], (s) => s.sys.engStart?.mode ?? 1),
+    // A selector with more positions (the A310's) shows its own position names.
+    value: (s) => {
+      const sel = settingsOf(s, 'engStart')?.selector;
+      const st = s.sys.engStart;
+      return sel ? sel.names[st?.knob ?? sel.rest] : ['CRANK', 'NORM', 'IGN/START'][st?.mode ?? 1];
+    },
+  },
   speedbrake: {
     kind: 'buttons',
     dirs: ['', ''],

@@ -4,6 +4,7 @@ export const CJ4_PROFILE: AircraftProfile = {
   id: 'cj4',
   title: 'Cessna Citation CJ4',
   short: 'CJ4',
+  flightId: 'N525WT',
   subtitle: 'Working Title CJ4 · light jet',
   assets: 'cj4',
   family: 'citation',

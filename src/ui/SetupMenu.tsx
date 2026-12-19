@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AIRCRAFT_IDS, PROFILES } from '../aircraft';
-import { DEFAULT_FLIGHT, DEFAULT_HELP, DEFAULT_SOUND, useConfig, type FlightSettings, type HelpMode, type LessonHelp, type SoundSettings } from '../config';
+import { cleanFlightId, DEFAULT_FLIGHT, DEFAULT_HELP, DEFAULT_SOUND, FLIGHT_ID_MAX, flightIdOf, useConfig, type FlightSettings, type HelpMode, type LessonHelp, type SoundSettings } from '../config';
 import { AIRPORTS, AIRPORT_REGIONS, bearingDeg, bestRunway, distanceNm, findAirport, maxCruiseFor } from '../sim/navdb';
 import { audio } from '../audio/engine';
 import { download, sizeMB, useModels } from '../localModels';
@@ -332,6 +332,26 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
                 ))}
               </select>
             </label>
+            <label>
+              <span className="muted small">Flight ID</span>
+              <span className="flight-id">
+                <input
+                  type="text"
+                  value={f.flightId}
+                  placeholder={profile.flightId}
+                  maxLength={FLIGHT_ID_MAX}
+                  spellCheck={false}
+                  autoCapitalize="characters"
+                  title={`Flight number or call sign typed into the FMS in the lessons. Empty: ${profile.flightId}, the ${profile.short} default.`}
+                  onChange={(e) => set({ flightId: cleanFlightId(e.target.value) })}
+                />
+                {f.flightId && (
+                  <button type="button" className="link small" onClick={() => set({ flightId: '' })} title={`Back to the ${profile.short} default, ${profile.flightId}`}>
+                    Default
+                  </button>
+                )}
+              </span>
+            </label>
             <div className="route-info small">
               {dist > 0 && (
                 <>
@@ -407,7 +427,7 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
 
         <footer className="menu-foot">
           <span className={problem ? 'warn small' : 'muted small'}>
-            {problem ?? `${profile.short} · ${f.origin} → ${f.dest} · ${f.cruiseAlt >= 18000 ? `FL${f.cruiseAlt / 100}` : `${f.cruiseAlt} ft`}`}
+            {problem ?? `${profile.short} · ${flightIdOf(f)} · ${f.origin} → ${f.dest} · ${f.cruiseAlt >= 18000 ? `FL${f.cruiseAlt / 100}` : `${f.cruiseAlt} ft`}`}
           </span>
           <div className="btns">
             {!firstRun && <button onClick={() => cfg.setMenuOpen(false)}>Cancel</button>}

@@ -403,14 +403,15 @@ export function drawAbNd(g: G, W: number, H: number, s: SimState, fo = false) {
     text(g, `${pad3(bearingDeg(f, to))}°`, V - 16, 50, C.G, 20, 'right');
     text(g, `${distanceNm(f, to).toFixed(1)} NM`, V - 16, 76, C.G, 20, 'right');
   }
-  const modeName = ['LS', 'VOR', 'NAV', 'ARC', 'PLAN'][mode];
+  // The mode names come from the map settings (the A310's EHSI: ROSE, ARC, MAP, PLAN; MAP is drawn as ARC).
+  const modeName = (settingsOf(s, 'map')?.formats ?? ['LS', 'VOR', 'NAV', 'ARC', 'PLAN'])[mode] ?? '';
   if (!aligned) {
     text(g, 'MAP NOT AVAIL', 384, 384, C.R, 28, 'center');
     text(g, 'HDG', 384, 120, C.R, 30, 'center');
     return;
   }
-  const arc = mode === 3;
-  const plan = mode === 4;
+  const arc = modeName === 'ARC' || modeName === 'MAP';
+  const plan = modeName === 'PLAN';
   const ox = 384,
     oy = arc ? 640 : 400,
     rpx = arc ? 520 : 250;
@@ -515,7 +516,7 @@ export function drawAbNd(g: G, W: number, H: number, s: SimState, fo = false) {
   }
   // ILS course in LS mode / approach.
   const il = ilsGeometry(s);
-  if (il && (mode === 0 || s.fgc.appr || s.fgc.ls)) {
+  if (il && (modeName === 'LS' || s.fgc.appr || s.fgc.ls)) {
     const thr = toXY(il.rw);
     const back = toXY({ lat: il.rw.lat - Math.cos(rad(il.course)) * 0.25, lon: il.rw.lon - (Math.sin(rad(il.course)) * 0.25) / Math.cos(rad(il.rw.lat)) });
     g.setLineDash([12, 8]);
@@ -547,7 +548,7 @@ export function drawAbNd(g: G, W: number, H: number, s: SimState, fo = false) {
   }
   // Footer.
   text(g, modeName, 16, V - 30, C.W, 18);
-  if (s.fgc.ls || mode === 0) text(g, `ILS1 ${s.fms.nav1}`, V - 16, V - 30, C.M, 18, 'right');
+  if (s.fgc.ls || modeName === 'LS') text(g, `ILS1 ${s.fms.nav1}`, V - 16, V - 30, C.M, 18, 'right');
   text(g, 'EXAMPLE NAV DATA', 384, V - 30, C.Y, 14, 'center');
   void fo;
 }

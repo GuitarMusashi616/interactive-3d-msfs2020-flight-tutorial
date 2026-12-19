@@ -50,7 +50,7 @@
     },
     "apu.master": {
       "label": "APU MASTER switch",
-      "instructions": "Click to switch ON / OFF.",
+      "instructions": "Left-click: ON. Right-click: OFF.",
       "location": "at the front edge of the overhead, in the middle: the APU panel, the MASTER switch is the toggle above the START pushbutton",
       "nodes": [
         "APU_MasterSwitch"
@@ -65,7 +65,7 @@
     },
     "apu.bleed": {
       "label": "APU BLEED switch",
-      "instructions": "Click to switch ON / OFF. ON supplies APU bleed air for the packs and the engine starters.",
+      "instructions": "Left-click: ON. Right-click: OFF. ON supplies APU bleed air for the packs and the engine starters.",
       "location": "on the AIR panel at the right front of the overhead: the APU BLEED switch",
       "nodes": [
         "APU_BleedSwitch"
@@ -107,13 +107,29 @@
       ]
     },
     "ice.probe": {
-      "label": "PROBE HEAT pushbuttons",
-      "instructions": "Click to press the pushbutton (it latches; the legend shows the state). The trainer switches the captain, standby and first officer probes together.",
-      "location": "on the overhead, right of centre: the PROBE HEAT pushbuttons (CAPT, STBY, F/O)",
+      "label": "CAPT PROBE HEAT pushbutton",
+      "instructions": "Click to press the pushbutton (it latches; the OFF legend shows when it is off). CAPT heats the captain's probes; STBY and F/O have their own pushbuttons beside it.",
+      "location": "on the overhead, right of centre: the PROBE HEAT panel, the CAPT pushbutton (left of STBY and F/O)",
       "nodes": [
-        "CAPT_HEAT",
-        "FO_HEAT",
+        "CAPT_HEAT"
+      ]
+    },
+    "ice.probe_stby": {
+      "label": "STBY PROBE HEAT pushbutton",
+      "panel": "Overhead panel",
+      "instructions": "Click to press the pushbutton (it latches; the OFF legend shows when it is off). Heats the standby probes.",
+      "location": "on the overhead, right of centre: the PROBE HEAT panel, the STBY pushbutton between CAPT and F/O",
+      "nodes": [
         "STBY_HEAT"
+      ]
+    },
+    "ice.probe_fo": {
+      "label": "F/O PROBE HEAT pushbutton",
+      "panel": "Overhead panel",
+      "instructions": "Click to press the pushbutton (it latches; the OFF legend shows when it is off). Heats the first officer's probes.",
+      "location": "on the overhead, right of centre: the PROBE HEAT panel, the F/O pushbutton right of STBY",
+      "nodes": [
+        "FO_HEAT"
       ]
     },
     "lights.strobe": {
@@ -170,7 +186,7 @@
     "eng.mode": {
       "label": "ENG start selector",
       "panel": "Overhead panel",
-      "instructions": "Left-click: turn right (towards START). Right-click: turn left (towards CRANK). Or scroll. (CRANK / OFF / START.)",
+      "instructions": "Left-click: turn one position right (clockwise). Right-click: turn one position left. Or scroll. Positions from the left: START B, START A, CRANK, IGNITION OFF (normal), CONT RELIGHT.",
       "location": "at the front edge of the overhead, in the middle: the ENG START panel, the rotary start selector between the two START pushbuttons",
       "nodes": [
         "IGNITION_KNOB"
@@ -196,7 +212,7 @@
     },
     "eng.master1": {
       "label": "ENG 1 fuel lever",
-      "instructions": "Click to move ON / OFF (the lever is pulled up over its stop).",
+      "instructions": "Left-click: ON. Right-click: OFF (the lever is pulled up over its stop).",
       "location": "on the centre pedestal, behind the thrust levers: the left of the two engine fuel levers",
       "nodes": [
         "ENG1_CUTOFF"
@@ -204,7 +220,7 @@
     },
     "eng.master2": {
       "label": "ENG 2 fuel lever",
-      "instructions": "Click to move ON / OFF (the lever is pulled up over its stop).",
+      "instructions": "Left-click: ON. Right-click: OFF (the lever is pulled up over its stop).",
       "location": "on the centre pedestal, behind the thrust levers: the right of the two engine fuel levers",
       "nodes": [
         "ENG2_CUTOFF"
@@ -236,10 +252,12 @@
       ]
     },
     "speedbrake": {
-      "location": "on the left side of the centre pedestal: the SPEED BRAKE lever",
+      "location": "on the left side of the centre pedestal: the SPEED BRAKE lever (its handle, not the quadrant beside it)",
       "nodes": [
-        "SPEEDBRAKE_LEVER_m",
-        "SPEEDBRAKE_BOTTOM_1"
+        "SPEEDBRAKE_Bottom",
+        "Speedbrake_Top",
+        "SpeedbrakeLock_L",
+        "SpeedbrakeLock_R"
       ]
     },
     "parking_brake": {
@@ -393,7 +411,7 @@
     },
     "fcu.ap1": {
       "label": "AP 1 CMD switch",
-      "instructions": "Click to engage (CMD) or disengage the autopilot.",
+      "instructions": "Left-click: engage (CMD). Right-click: disengage.",
       "location": "on the right part of the FCU: the AP 1 CMD lever (left of the pair)",
       "nodes": [
         "AP_Switch_1"
@@ -401,7 +419,7 @@
     },
     "fcu.ap2": {
       "label": "AP 2 CMD switch",
-      "instructions": "Click to engage (CMD) or disengage the autopilot.",
+      "instructions": "Left-click: engage (CMD). Right-click: disengage.",
       "location": "on the right part of the FCU: the AP 2 CMD lever (right of the pair)",
       "nodes": [
         "AP_Switch_2"
@@ -446,17 +464,19 @@
     },
     "efis.nd_mode": {
       "label": "EHSI mode selector",
-      "location": "on the captain's EFIS control panel: the EHSI mode selector (right knob)",
+      "location": "on the captain's EFIS control panel: the EHSI mode selector (left knob: TEST, ROSE, ARC, MAP, PLAN)",
       "nodes": [
         "EFIS_Mode_CPT"
-      ]
+      ],
+      "instructions": "Left-click: one position clockwise. Right-click: one position back. Or scroll. ROSE, ARC, MAP or PLAN on the EHSI (TEST is not simulated)."
     },
     "efis.nd_range": {
       "label": "EHSI range selector",
-      "location": "on the captain's EFIS control panel: the EHSI range selector (left knob)",
+      "location": "on the captain's EFIS control panel: the EHSI range selector (right knob: 15 to 240 NM)",
       "nodes": [
         "EFIS_Range_CPT"
-      ]
+      ],
+      "instructions": "Left-click: the next range (further). Right-click: closer. Or scroll."
     },
     "efis.baro": {
       "label": "Altimeter BARO knob",

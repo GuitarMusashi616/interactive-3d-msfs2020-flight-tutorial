@@ -259,7 +259,7 @@
       "nodes": [
         "ENGINE_Switch_Ignition_1"
       ],
-      "instructions": "Click to toggle ARM / OFF."
+      "instructions": "Left-click: ARM. Right-click: OFF."
     },
     "eng.ign_r": {
       "label": "RIGHT AUTO IGNITION switch",
@@ -268,7 +268,7 @@
       "nodes": [
         "ENGINE_Switch_Ignition_2"
       ],
-      "instructions": "Click to toggle ARM / OFF."
+      "instructions": "Left-click: ARM. Right-click: OFF."
     },
     "eng.autofeather": {
       "label": "AUTOFEATHER switch",
@@ -286,7 +286,7 @@
       "nodes": [
         "ELECTRICAL_Switch_Battery_Master_1"
       ],
-      "instructions": "Click to toggle ON / OFF."
+      "instructions": "Left-click: ON. Right-click: OFF."
     },
     "elec.gen_l": {
       "label": "GEN 1 switch",
@@ -295,7 +295,7 @@
       "nodes": [
         "ELECTRICAL_Switch_Alternator_1"
       ],
-      "instructions": "Click to toggle ON / OFF (from OFF the real switch goes through RESET first)."
+      "instructions": "Left-click: ON. Right-click: OFF (from OFF the real switch goes through RESET first)."
     },
     "elec.gen_r": {
       "label": "GEN 2 switch",
@@ -304,7 +304,7 @@
       "nodes": [
         "ELECTRICAL_Switch_Alternator_2"
       ],
-      "instructions": "Click to toggle ON / OFF (from OFF the real switch goes through RESET first)."
+      "instructions": "Left-click: ON. Right-click: OFF (from OFF the real switch goes through RESET first)."
     },
     "elec.avionics": {
       "label": "AVIONICS MASTER switch",
@@ -313,7 +313,7 @@
       "nodes": [
         "ELECTRICAL_Switch_Avionics_Master"
       ],
-      "instructions": "Click to toggle ON / OFF."
+      "instructions": "Left-click: ON. Right-click: OFF."
     },
     "elec.ext_pwr": {
       "label": "EXT PWR switch",
@@ -359,7 +359,7 @@
       "nodes": [
         "LIGHTING_Switch_Light_Taxi_1"
       ],
-      "instructions": "Click to toggle."
+      "instructions": "Left-click: ON. Right-click: OFF."
     },
     "lights.wing": {
       "label": "ICE (wing) lights switch",
@@ -368,7 +368,7 @@
       "nodes": [
         "LIGHTING_Switch_Light_Wing_1"
       ],
-      "instructions": "Click to toggle the wing inspection lights."
+      "instructions": "Left-click: wing inspection lights ON. Right-click: OFF."
     },
     "lights.nav": {
       "label": "NAV lights switch",
@@ -377,7 +377,7 @@
       "nodes": [
         "LIGHTING_Switch_Light_NAV_1"
       ],
-      "instructions": "Click to toggle."
+      "instructions": "Left-click: ON. Right-click: OFF."
     },
     "lights.beacon": {
       "label": "BEACON switch",
@@ -386,7 +386,7 @@
       "nodes": [
         "LIGHTING_Switch_Light_Beacon_1"
       ],
-      "instructions": "Click to toggle."
+      "instructions": "Left-click: ON. Right-click: OFF."
     },
     "strobe_lights": {
       "label": "STROBE switch",
@@ -395,7 +395,7 @@
       "nodes": [
         "LIGHTING_Switch_Light_Strobe_1"
       ],
-      "instructions": "Click to toggle."
+      "instructions": "Left-click: ON. Right-click: OFF."
     },
     "lights.logo": {
       "label": "LOGO lights switch",
@@ -404,7 +404,7 @@
       "nodes": [
         "LIGHTING_Switch_Light_Logo"
       ],
-      "instructions": "Click to toggle."
+      "instructions": "Left-click: ON. Right-click: OFF."
     },
     "lights.seatbelt": {
       "label": "FASTEN SEAT BELT switch",
@@ -413,7 +413,7 @@
       "nodes": [
         "SAFETY_Switch_FastenSeatBelt"
       ],
-      "instructions": "Click to toggle the cabin sign."
+      "instructions": "Left-click: cabin sign ON. Right-click: OFF."
     },
     "ice.pitot_l": {
       "label": "PITOT HEAT LEFT switch",
@@ -422,7 +422,7 @@
       "nodes": [
         "DEICE_Switch_Pitot_1"
       ],
-      "instructions": "Click to toggle."
+      "instructions": "Left-click: ON. Right-click: OFF."
     },
     "ice.pitot_r": {
       "label": "PITOT HEAT RIGHT switch",
@@ -431,7 +431,7 @@
       "nodes": [
         "DEICE_Switch_Pitot_2"
       ],
-      "instructions": "Click to toggle."
+      "instructions": "Left-click: ON. Right-click: OFF."
     },
     "flaps_lever": {
       "label": "FLAP lever",
@@ -451,7 +451,7 @@
         "LANDING_GEAR_Lever_Gear",
         "LANDING_GEAR_Lever_Gear_Rod"
       ],
-      "instructions": "Click to move it UP / DOWN."
+      "instructions": "Left-click: gear UP. Right-click: gear DOWN (keyboard: G)."
     },
     "parking_brake": {
       "label": "PARKING BRAKE handle",

@@ -7,6 +7,7 @@ export const KINGAIR_PROFILE: AircraftProfile = {
   id: 'kingair',
   title: 'Beechcraft King Air 350i',
   short: 'King Air',
+  flightId: 'N350KA',
   subtitle: 'Asobo King Air 350i · twin turboprop',
   assets: 'kingair',
   family: 'turboprop',

@@ -22,7 +22,8 @@ import {
   setLat,
   setVert,
   setLevers,
-  toggle,
+  latch,
+  onOff,
   wrap360,
   type ControlAction,
   type S,
@@ -92,12 +93,12 @@ function cj4Engines(): SystemModule {
   return {
     name: 'CJ4 engines',
     actions: {
-      'eng.run_l': { click: toggle((s) => s.eng[0].runStop, (s, v) => (s.eng[0].runStop = v)) },
-      'eng.run_r': { click: toggle((s) => s.eng[1].runStop, (s, v) => (s.eng[1].runStop = v)) },
+      'eng.run_l': onOff((s) => s.eng[0].runStop, (s, v) => (s.eng[0].runStop = v)),
+      'eng.run_r': onOff((s) => s.eng[1].runStop, (s, v) => (s.eng[1].runStop = v)),
       'eng.start_l': { click: (s) => startEngine(s, 0) },
       'eng.start_r': { click: (s) => startEngine(s, 1) },
-      'eng.ign_l': { click: toggle((s) => s.eng[0].ign, (s, v) => (s.eng[0].ign = v)) },
-      'eng.ign_r': { click: toggle((s) => s.eng[1].ign, (s, v) => (s.eng[1].ign = v)) },
+      'eng.ign_l': onOff((s) => s.eng[0].ign, (s, v) => (s.eng[0].ign = v)),
+      'eng.ign_r': onOff((s) => s.eng[1].ign, (s, v) => (s.eng[1].ign = v)),
     },
     tick(s, dt) {
       s.eng.forEach((e, i) => {
@@ -142,15 +143,15 @@ const SYSTEMS = buildSystems([
 const flapIndex = (v: number) => Math.max(0, FLAP_STEPS.indexOf(v as 0 | 15 | 35));
 
 const ACTIONS: Record<string, ControlAction> = {
-  'lights.beacon': { click: toggle((s) => s.lights.beacon, (s, v) => (s.lights.beacon = v)) },
-  'lights.nav': { click: toggle((s) => s.lights.nav, (s, v) => (s.lights.nav = v)) },
-  'lights.taxi': { click: toggle((s) => s.lights.taxi, (s, v) => (s.lights.taxi = v)) },
-  'lights.logo': { click: toggle((s) => s.lights.logo, (s, v) => (s.lights.logo = v)) },
-  strobe_lights: { click: toggle((s) => s.lights.strobe, (s, v) => (s.lights.strobe = v)) },
-  landing_lights: { click: toggle((s) => s.lights.landing, (s, v) => (s.lights.landing = v)) },
-  'lights.seatbelt': { click: toggle((s) => s.lights.seatbelt, (s, v) => (s.lights.seatbelt = v)) },
-  'ice.pitot_l': { click: toggle((s) => s.pitot[0], (s, v) => (s.pitot[0] = v)) },
-  'ice.pitot_r': { click: toggle((s) => s.pitot[1], (s, v) => (s.pitot[1] = v)) },
+  'lights.beacon': onOff((s) => s.lights.beacon, (s, v) => (s.lights.beacon = v)),
+  'lights.nav': onOff((s) => s.lights.nav, (s, v) => (s.lights.nav = v)),
+  'lights.taxi': onOff((s) => s.lights.taxi, (s, v) => (s.lights.taxi = v)),
+  'lights.logo': onOff((s) => s.lights.logo, (s, v) => (s.lights.logo = v)),
+  strobe_lights: onOff((s) => s.lights.strobe, (s, v) => (s.lights.strobe = v)),
+  landing_lights: onOff((s) => s.lights.landing, (s, v) => (s.lights.landing = v)),
+  'lights.seatbelt': onOff((s) => s.lights.seatbelt, (s, v) => (s.lights.seatbelt = v)),
+  'ice.pitot_l': onOff((s) => s.pitot[0], (s, v) => (s.pitot[0] = v)),
+  'ice.pitot_r': onOff((s) => s.pitot[1], (s, v) => (s.pitot[1] = v)),
   throttle_l: throttle(0),
   throttle_r: throttle(1),
   flaps_lever: {
@@ -164,14 +165,20 @@ const ACTIONS: Record<string, ControlAction> = {
       s.flaps = FLAP_STEPS[clamp(flapIndex(s.flaps) - (a.dir ?? 1), 0, 2)];
     },
   },
+  // Left-click: lever UP; right-click: lever DOWN (the trainer's rule for levers).
   gear_lever: {
     click: (s) => {
-      if (s.gear === 'DOWN' && s.flight.onGround) return 'The gear lever is locked down on the ground (squat switch).';
-      s.gear = s.gear === 'UP' ? 'DOWN' : 'UP';
+      if (s.gear === 'UP') return 'The gear lever is already UP: right-click to put the gear down.';
+      if (s.flight.onGround) return 'The gear lever is locked down on the ground (squat switch).';
+      s.gear = 'UP';
+    },
+    rclick: (s) => {
+      if (s.gear === 'DOWN') return 'The gear lever is already DOWN: left-click to raise the gear.';
+      s.gear = 'DOWN';
     },
   },
-  parking_brake: { click: toggle((s) => s.parkBrake, (s, v) => (s.parkBrake = v)) },
-  speedbrake: { click: toggle((s) => s.speedbrake, (s, v) => (s.speedbrake = v)) },
+  parking_brake: onOff((s) => s.parkBrake, (s, v) => (s.parkBrake = v)),
+  speedbrake: onOff((s) => s.speedbrake, (s, v) => (s.speedbrake = v)),
   trim_switch: {
     click: (s) => {
       s.trim = 'TO';
@@ -287,7 +294,7 @@ const ACTIONS: Record<string, ControlAction> = {
       if (!s.fgc.vertArmed.includes('GS')) s.fgc.vertArmed.push('GS');
     },
   },
-  'ap.bank': { click: toggle((s) => s.fgc.bank, (s, v) => (s.fgc.bank = v)) },
+  'ap.bank': latch((s) => s.fgc.bank, (s, v) => (s.fgc.bank = v)),
   'ap.baro_knob': {
     click: (s) => {
       s.fgc.baroStd = !s.fgc.baroStd;

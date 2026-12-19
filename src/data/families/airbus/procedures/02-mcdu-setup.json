@@ -45,16 +45,16 @@
       "id": "fltnbr",
       "title": "Flight number",
       "kind": "cdu",
-      "instruction": "Type TRN123, then press LSK 3L (FLT NBR).",
+      "instruction": "Type your flight number {flightId}, then press LSK 3L (FLT NBR).",
       "keys": [
-        "TRN123",
+        "{flightId}",
         "L3"
       ],
       "targets": [
         "cdu.l3"
       ],
       "expect": {
-        "fms.mcdu.fltNbr": "TRN123"
+        "fms.mcdu.fltNbr": "{flightId}"
       },
       "why": "The flight number identifies the flight (ATC, company messages)."
     },

@@ -28,9 +28,9 @@
         "instruction": "Press INIT. Check the FROM/TO pair entered during flight deck preparation."
       },
       "fltnbr": {
-        "instruction": "Type TRN123, then press 6L (FLT ID).",
+        "instruction": "Type your flight ID {flightId}, then press 6L (FLT ID).",
         "keys": [
-          "TRN123",
+          "{flightId}",
           "L6"
         ],
         "targets": [

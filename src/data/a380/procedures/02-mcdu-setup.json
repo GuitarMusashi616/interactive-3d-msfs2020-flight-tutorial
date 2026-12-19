@@ -35,20 +35,20 @@
       "id": "fltnbr",
       "title": "Flight number",
       "kind": "cdu",
-      "instruction": "Select FLT NBR, type TRN123, then press Enter.",
+      "instruction": "Select FLT NBR, type your flight number {flightId}, then press Enter.",
       "keys": [
         "L3",
-        "TRN123",
+        "{flightId}",
         "ENT"
       ],
       "targets": [
         "cdu.l3"
       ],
       "expect": {
-        "fms.mcdu.fltNbr": "TRN123"
+        "fms.mcdu.fltNbr": "{flightId}"
       },
       "why": "The flight number appears at the top right of the MFD.",
-      "keyHint": "FLT NBR → TRN123 → ENTER"
+      "keyHint": "FLT NBR → {flightId} → ENTER"
     },
     {
       "id": "from",

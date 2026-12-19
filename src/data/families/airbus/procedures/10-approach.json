@@ -33,15 +33,15 @@
     },
     {
       "id": "flaps1",
-      "title": "Flaps 1",
-      "instruction": "At green dot speed, set FLAPS 1 (left-click).",
+      "title": "Flaps 1 now (before the localizer)",
+      "instruction": "Now, before the localizer is captured: check the speed is at or below green dot (the green circle on the PFD speed tape), then set FLAPS 1 (left-click the lever once).",
       "targets": [
         "flaps_lever"
       ],
       "expect": {
         "flaps": 1
       },
-      "why": "The flaps give lift at lower speed, so the aircraft can slow down. Managed speed drops to the next target by itself."
+      "why": "Flaps 1 lets you slow below green dot for the approach. Configuring early, step by step, keeps each change small and the aircraft stable."
     },
     {
       "id": "loc",
@@ -59,15 +59,15 @@
     },
     {
       "id": "flaps2",
-      "title": "Flaps 2",
-      "instruction": "Set FLAPS 2.",
+      "title": "Flaps 2 right after LOC capture",
+      "instruction": "As soon as LOC is green and the glideslope diamond starts to come down from the top of its scale: check the speed is below S (on the speed tape), then set FLAPS 2 (left-click).",
       "targets": [
         "flaps_lever"
       ],
       "expect": {
         "flaps": 2
       },
-      "why": "Slowing down and descending at once is hard for a jet. Configure in steps and early, to be stable by 1,000 ft."
+      "why": "Flaps 2 about one dot below the glideslope gives you time to slow down before the descent starts."
     },
     {
       "id": "gs",
@@ -85,8 +85,8 @@
     },
     {
       "id": "gear",
-      "title": "Gear down",
-      "instruction": "Lower the landing gear lever: three green on the gear indicator.",
+      "title": "Gear down at G/S capture",
+      "instruction": "Straight after G/S turns green: lower the landing gear lever. Three green on the gear indicator.",
       "targets": [
         "gear_lever"
       ],
@@ -97,8 +97,8 @@
     },
     {
       "id": "flaps3",
-      "title": "Flaps 3",
-      "instruction": "Set FLAPS 3.",
+      "title": "Flaps 3 once the gear is down",
+      "instruction": "Right after the gear is down (descending on the glideslope): check the speed is below F, then set FLAPS 3 (left-click).",
       "targets": [
         "flaps_lever"
       ],
@@ -109,8 +109,8 @@
     },
     {
       "id": "flapsfull",
-      "title": "Flaps FULL",
-      "instruction": "Set FLAPS FULL.",
+      "title": "Flaps FULL by 2,000 ft",
+      "instruction": "Next, at the latest about 2,000 ft above the runway: set FLAPS FULL (left-click). The speed then settles at VAPP, stable by 1,000 ft.",
       "targets": [
         "flaps_lever"
       ],

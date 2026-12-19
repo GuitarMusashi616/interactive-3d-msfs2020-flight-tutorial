@@ -1,5 +1,5 @@
 /** Air conditioning packs. */
-import { toggle } from '../sim/state';
+import { latch } from '../sim/state';
 import type { AirState, SystemModule } from './types';
 
 /** `packs`: pushbutton control ids, one per pack (on at power-up). */
@@ -8,6 +8,6 @@ export function airConditioning(packs: string[]): SystemModule<'air'> {
     name: 'air conditioning',
     key: 'air',
     init: (): AirState => ({ packs: packs.map(() => true) }),
-    actions: Object.fromEntries(packs.map((id, i) => [id, { click: toggle((s) => s.sys.air!.packs[i], (s, v) => (s.sys.air!.packs[i] = v)) }])),
+    actions: Object.fromEntries(packs.map((id, i) => [id, latch((s) => s.sys.air!.packs[i], (s, v) => (s.sys.air!.packs[i] = v))])),
   };
 }

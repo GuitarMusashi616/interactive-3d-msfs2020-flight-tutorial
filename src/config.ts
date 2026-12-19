@@ -5,6 +5,7 @@
 import { create } from 'zustand';
 
 import type { AircraftId } from './aircraft/ids';
+import { PROFILES } from './aircraft';
 
 export type { AircraftId } from './aircraft/ids';
 
@@ -17,6 +18,8 @@ export interface FlightSettings {
   arrRwy: string;
   /** Cruise altitude in feet (e.g. 24000 = FL240). */
   cruiseAlt: number;
+  /** Flight ID (flight number / call sign) for the FMS; empty = the aircraft's default (profile `flightId`). */
+  flightId: string;
 }
 
 export interface SoundSettings {
@@ -75,7 +78,13 @@ export const DEFAULT_FLIGHT: FlightSettings = {
   depRwy: '04L',
   arrRwy: '04R',
   cruiseAlt: 24000,
+  flightId: '',
 };
+
+/** Longest flight ID: the A310 MCDU's FLT ID field (the shortest of the units) has 7 places. */
+export const FLIGHT_ID_MAX = 7;
+/** A flight ID as typed in the menu: capitals and digits only, at most FLIGHT_ID_MAX of them. */
+export const cleanFlightId = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, FLIGHT_ID_MAX);
 
 export const DEFAULT_SOUND: SoundSettings = {
   enabled: true,
@@ -108,7 +117,7 @@ function load(): Saved {
     } | null;
     if (raw)
       return {
-        flight: { ...DEFAULT_FLIGHT, ...raw.flight },
+        flight: { ...DEFAULT_FLIGHT, ...raw.flight, flightId: cleanFlightId(raw.flight?.flightId ?? '') },
         sound: { ...DEFAULT_SOUND, ...raw.sound },
         help: {
           learn: { ...DEFAULT_HELP.learn, ...raw.help?.learn },
@@ -170,3 +179,6 @@ export const useConfig = create<Config>((set, get) => ({
 
 export const getFlight = () => useConfig.getState().flight;
 export const currentAircraft = (): AircraftId => useConfig.getState().flight.aircraft;
+/** The flight ID in use: the one chosen in the menu, or the aircraft's default. */
+export const flightIdOf = (f: Pick<FlightSettings, 'aircraft' | 'flightId'>) => cleanFlightId(f.flightId ?? '') || PROFILES[f.aircraft].flightId;
+export const currentFlightId = () => flightIdOf(getFlight());

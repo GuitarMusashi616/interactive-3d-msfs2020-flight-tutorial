@@ -156,6 +156,7 @@ export function Sky() {
   /** What the last picture was drawn with (a graphics setting change draws it again). */
   const drawn = useRef<{ env: object | null; target: object | null; dist: number }>({ env: null, target: null, dist: 0 });
   const size = useRef(new THREE.Vector2()).current;
+  const drawnAt = useRef(0);
 
   useFrame(({ camera, clock }) => {
     const s = getSimState();
@@ -203,7 +204,10 @@ export function Sky() {
     put(w, 1), put(h, 1), put(route?.length ?? -1, 1);
     for (const v of main.matrixWorld.elements) put(v, 1e5);
     for (const v of main.projectionMatrix.elements) put(v, 1e4);
-    if (!changed) return;
+    // Also drawn again every half second while nothing moves: a background picture that was lost (a GPU or
+    // canvas reset left half the view black until the camera moved) comes back by itself.
+    if (!changed && now - drawnAt.current < 0.5) return;
+    drawnAt.current = now;
     if (target.width !== w || target.height !== h) target.setSize(w, h);
 
     // Attitude: first the heading, then pitch and roll.

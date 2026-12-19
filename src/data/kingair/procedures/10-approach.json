@@ -65,8 +65,8 @@
     },
     {
       "id": "flaps14",
-      "title": "Flaps APPROACH",
-      "instruction": "Set the flaps to APPROACH.",
+      "title": "Flaps APPROACH after LOC capture",
+      "instruction": "Once LOC is green on the mode line and the speed is below 200 kt: set the flaps to APPROACH.",
       "targets": [
         "flaps_lever"
       ],
@@ -117,8 +117,8 @@
     },
     {
       "id": "flaps35",
-      "title": "Flaps DOWN",
-      "instruction": "Set the flaps to DOWN.",
+      "title": "Flaps DOWN once the gear is down",
+      "instruction": "Right after the gear and propellers, descending on the glideslope (at the latest about 1,500 ft above the runway, below 158 kt): set the flaps to DOWN.",
       "targets": [
         "flaps_lever"
       ],

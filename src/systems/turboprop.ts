@@ -5,7 +5,7 @@
  * propeller speed (% of the governor maximum), and `itt` the inter-turbine temperature. Approximate
  * EXAMPLE values, not engine data.
  */
-import { approach, clamp, leverOf, type ControlAction, type S, type SimState } from '../sim/state';
+import { approach, clamp, leverOf, onOff, type ControlAction, type S, type SimState } from '../sim/state';
 import { profileOf } from '../aircraft';
 import type { SystemModule, TurbopropState } from './types';
 
@@ -99,8 +99,8 @@ export function turboprop(settings: TurbopropSettings): SystemModule<'turboprop'
       },
     };
   });
-  settings.autoIgnition?.forEach((id, i) => (actions[id] = { click: (s) => void (tp(s).autoIgn[i] = !tp(s).autoIgn[i]) }));
-  settings.generators.forEach((id, i) => (actions[id] = { click: (s) => void (tp(s).gen[i] = !tp(s).gen[i]) }));
+  settings.autoIgnition?.forEach((id, i) => (actions[id] = onOff((s) => tp(s).autoIgn[i], (s, v) => void (tp(s).autoIgn[i] = v), ['OFF', 'ARM'])));
+  settings.generators.forEach((id, i) => (actions[id] = onOff((s) => tp(s).gen[i], (s, v) => void (tp(s).gen[i] = v))));
   if (settings.autofeather) {
     // Up = ARM, centre = OFF, down = TEST. Click: ARM / OFF; right-click: TEST / OFF.
     const order = ['ARM', 'OFF', 'TEST'] as const;

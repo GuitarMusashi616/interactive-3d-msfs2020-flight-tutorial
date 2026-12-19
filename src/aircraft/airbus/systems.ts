@@ -71,6 +71,12 @@ export interface EngineStartSettings {
    * (fuel lever) is moved ON from 15 % N2, and the valve closes by itself at 50 % N2.
    */
   startButtons?: string[];
+  /**
+   * A start selector with more positions than CRANK / NORM / IGN START (the A310's START B, START A, CRANK,
+   * IGNITION OFF, CONT RELIGHT): each position's mode (0 CRANK, 1 NORM, 2 START), its name and the position it
+   * rests in. Positions are in clockwise order: left-click turns one position clockwise, right-click back.
+   */
+  selector?: { modes: number[]; names: string[]; rest: number };
 }
 
 /** N2 (%) from which a manual start can be fuelled, and the starter's top speed (max motoring). */
@@ -85,11 +91,51 @@ const MOTOR_N2 = 24;
 export function fadecEngines(masters: string[], settings: EngineStartSettings = {}): SystemModule<'engStart'> {
   const m = (s: S) => s.sys.engStart!;
   const manual = settings.startButtons;
+  const sel = settings.selector;
+  /** Turns the multi-position selector to `knob` (its mode follows). */
+  const turn = (s: S, knob: number) => {
+    const st = m(s);
+    st.knob = clamp(knob, 0, sel!.modes.length - 1);
+    st.mode = sel!.modes[st.knob];
+  };
+  /** The selector position nearest its rest position that gives `mode` (after a lesson set the mode). */
+  const knobFor = (mode: number) =>
+    sel!.modes.map((md, i) => [md, i]).filter(([md]) => md === mode).sort((a, b) => Math.abs(a[1] - sel!.rest) - Math.abs(b[1] - sel!.rest))[0]?.[1] ?? sel!.rest;
+  const selectorActions: ControlAction = sel
+    ? {
+        click: (s) => {
+          const k = m(s).knob ?? sel.rest;
+          if (k >= sel.modes.length - 1) return `The selector is at ${sel.names[k]}, its last position clockwise: right-click to turn it back.`;
+          turn(s, k + 1);
+        },
+        rclick: (s) => {
+          const k = m(s).knob ?? sel.rest;
+          if (k <= 0) return `The selector is at ${sel.names[k]}, its last position: left-click to turn it back.`;
+          turn(s, k - 1);
+        },
+        wheel: (s, a) => turn(s, (m(s).knob ?? sel.rest) + (a.dir ?? 1)),
+      }
+    : {
+        click: (s) => {
+          if (m(s).mode === 2) return 'The selector is at IGN/START, its last position: right-click to turn it back to NORM.';
+          m(s).mode += 1;
+        },
+        rclick: (s) => {
+          if (m(s).mode === 0) return 'The selector is at CRANK, its first position: left-click to turn it to NORM.';
+          m(s).mode -= 1;
+        },
+        wheel: (s, a) => void (m(s).mode = clamp(m(s).mode + (a.dir ?? 1), 0, 2)),
+      };
+  // Left-click: ON; right-click: OFF (switches and levers).
   const master = (i: number): ControlAction => ({
+    rclick: (s) => {
+      if (!s.eng[i].runStop) return 'Already OFF: left-click to set it ON.';
+      s.eng[i].runStop = false;
+    },
     click: (s) => {
       const e = s.eng[i];
-      e.runStop = !e.runStop;
-      if (!e.runStop) return;
+      if (e.runStop) return 'Already ON: right-click to set it OFF (shuts the engine down).';
+      e.runStop = true;
       if (e.running) return;
       if (manual) {
         if (!m(s).valve![i]) return 'Fuel lever ON, but the engine is not turning: open its start valve first (START pushbutton) and wait for N2 above 15 %.';
@@ -118,19 +164,18 @@ export function fadecEngines(masters: string[], settings: EngineStartSettings = 
   return {
     name: 'FADEC engines',
     key: 'engStart',
-    init: (): EngStartState => (manual ? { mode: 1, valve: masters.map(() => false) } : { mode: 1 }),
+    settings,
+    init: (): EngStartState => ({
+      mode: sel ? sel.modes[sel.rest] : 1,
+      ...(sel ? { knob: sel.rest } : {}),
+      ...(manual ? { valve: masters.map(() => false) } : {}),
+    }),
+    patched(s) {
+      // A lesson step set the mode: turn the selector to a position with that mode.
+      if (sel && sel.modes[m(s).knob ?? sel.rest] !== m(s).mode) m(s).knob = knobFor(m(s).mode);
+    },
     actions: {
-      'eng.mode': {
-        click: (s) => {
-          if (m(s).mode === 2) return 'The selector is at IGN/START, its last position: right-click to turn it back to NORM.';
-          m(s).mode += 1;
-        },
-        rclick: (s) => {
-          if (m(s).mode === 0) return 'The selector is at CRANK, its first position: left-click to turn it to NORM.';
-          m(s).mode -= 1;
-        },
-        wheel: (s, a) => void (m(s).mode = clamp(m(s).mode + (a.dir ?? 1), 0, 2)),
-      },
+      'eng.mode': selectorActions,
       ...Object.fromEntries(masters.map((id, i) => [id, master(i)])),
       ...Object.fromEntries((manual ?? []).map((id, i) => [id, startButton(i)])),
     },
@@ -181,7 +226,10 @@ export function fadecEngines(masters: string[], settings: EngineStartSettings = 
       });
     },
     preset(s, id) {
-      if (id !== 'gate') m(s).mode = 1;
+      if (id !== 'gate') {
+        m(s).mode = 1;
+        if (sel) m(s).knob = knobFor(1);
+      }
       const v = m(s).valve;
       if (v) v.fill(false);
     },

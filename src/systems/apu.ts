@@ -1,5 +1,5 @@
 /** Auxiliary power unit: MASTER SW, START, BLEED. */
-import { approach, toggle, type S, type SimState } from '../sim/state';
+import { approach, latch, type S, type SimState } from '../sim/state';
 import type { ApuState, SystemModule } from './types';
 
 export interface ApuSettings {
@@ -27,6 +27,11 @@ export function apu(settings: ApuSettings): SystemModule<'apu'> {
             u.bleed = false;
           }
         },
+        rclick: (s) => {
+          const u = a(s);
+          if (!u.master) return 'Already OFF: left-click to switch it ON.';
+          Object.assign(u, { master: false, starting: false, avail: false, bleed: false });
+        },
       },
       'apu.start': {
         click: (s) => {
@@ -37,7 +42,7 @@ export function apu(settings: ApuSettings): SystemModule<'apu'> {
           u.starting = true;
         },
       },
-      'apu.bleed': { click: toggle((s) => a(s).bleed, (s, v) => (a(s).bleed = v)) },
+      'apu.bleed': latch((s) => a(s).bleed, (s, v) => (a(s).bleed = v)),
     },
     tick(s, dt) {
       // ~25 s start (shortened), AVAIL at 95 %.

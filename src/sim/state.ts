@@ -102,7 +102,8 @@ export interface SimState {
   gear: 'UP' | 'DOWN';
   parkBrake: boolean;
   speedbrake: boolean;
-  pitot: [boolean, boolean];
+  /** Probe heat: captain, first officer (and the standby probes, where they have their own button). */
+  pitot: [boolean, boolean, boolean?];
   trim: 'TO' | 'OUT';
   fgc: Fgc;
   flight: Flight;
@@ -255,6 +256,21 @@ export const toggle =
   (get: (s: S) => boolean, put: (s: S, v: boolean) => void): ControlAction['click'] =>
   (s) =>
     put(s, !get(s));
+
+/**
+ * A two-position switch or lever, the trainer's rule for all of them: left-click = ON (up / forward),
+ * right-click = OFF (down / back). `names` are its two positions for the messages.
+ */
+export const onOff = (get: (s: S) => boolean, put: (s: S, v: boolean) => void, names: [string, string] = ['OFF', 'ON']): ControlAction => ({
+  click: (s) => (get(s) ? `Already ${names[1]}: right-click to set it ${names[0]}.` : put(s, true)),
+  rclick: (s) => (get(s) ? put(s, false) : `Already ${names[0]}: left-click to set it ${names[1]}.`),
+});
+
+/** A latching pushbutton: left-click presses it (on, or off again); right-click always switches it off. */
+export const latch = (get: (s: S) => boolean, put: (s: S, v: boolean) => void): ControlAction => ({
+  click: (s) => put(s, !get(s)),
+  rclick: (s) => (get(s) ? put(s, false) : 'Already off: left-click to press it on.'),
+});
 
 /** A lever / selector that moves one notch per click (left = forward / up, right-click = back). */
 export const notch = (get: (s: S) => number, put: (s: S, v: number) => void, max: number, min = 0, wheelSign = 1): ControlAction => ({

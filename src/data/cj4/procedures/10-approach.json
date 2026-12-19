@@ -65,8 +65,8 @@
     },
     {
       "id": "flaps15",
-      "title": "Flaps 15",
-      "instruction": "Set flaps 15 (below 200 kt).",
+      "title": "Flaps 15 after LOC capture",
+      "instruction": "Once LOC is green (the aircraft turns onto the inbound course) and the speed is below 200 kt: set flaps 15.",
       "targets": [
         "flaps_lever"
       ],
@@ -102,8 +102,8 @@
     },
     {
       "id": "flaps35",
-      "title": "Flaps 35",
-      "instruction": "Set flaps 35 (LAND).",
+      "title": "Flaps 35 once the gear is down",
+      "instruction": "Right after the gear is down, descending on the glideslope (at the latest about 1,500 ft above the runway, below 161 kt): set flaps 35 (LAND).",
       "targets": [
         "flaps_lever"
       ],

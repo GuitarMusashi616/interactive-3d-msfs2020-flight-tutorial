@@ -15,7 +15,7 @@ import { ilsGeometry } from '../../sim/geo';
 import { navMessage } from '../../sim/lnav';
 import type { AircraftModel, PresetId } from '../../sim/model';
 import { nextDetent, stickAction } from '../../sim/flying';
-import { clamp, fdOn, setLevers, setVert, toggle, wrap360, type ControlAction, type S, type SimState } from '../../sim/state';
+import { clamp, fdOn, setLevers, setVert, latch, onOff, wrap360, type ControlAction, type S, type SimState } from '../../sim/state';
 import { settingsOf, withSystemActions, type Systems } from '../../systems';
 import { abSys } from './sys';
 import { acPower, dcPower } from '../../systems/power';
@@ -112,24 +112,24 @@ function apEngage(s: S): string | void {
 
 /** The A320's controls; other types start from these. */
 export const AIRBUS_ACTIONS: Record<string, ControlAction> = {
-  'ice.probe': {
-    click: (s) => {
-      const v = !s.pitot[0];
+  'ice.probe': latch(
+    (s) => s.pitot[0],
+    (s, v) => {
       s.pitot[0] = v;
       s.pitot[1] = v;
     },
-  },
-  'lights.beacon': { click: toggle((s) => s.lights.beacon, (s, v) => (s.lights.beacon = v)) },
-  'lights.wing': { click: toggle((s) => s.lights.wing, (s, v) => (s.lights.wing = v)) },
-  'lights.nav': {
-    click: (s) => {
-      const v = !s.lights.nav;
+  ),
+  'lights.beacon': onOff((s) => s.lights.beacon, (s, v) => (s.lights.beacon = v)),
+  'lights.wing': onOff((s) => s.lights.wing, (s, v) => (s.lights.wing = v)),
+  'lights.nav': onOff(
+    (s) => s.lights.nav,
+    (s, v) => {
       s.lights.nav = v;
       s.lights.logo = v;
     },
-  },
+  ),
   'lights.rwy_turnoff': { click: () => 'RWY TURN OFF lights: switched with the nose light in this trainer.' },
-  'lights.seatbelt': { click: toggle((s) => s.lights.seatbelt, (s, v) => (s.lights.seatbelt = v)) },
+  'lights.seatbelt': onOff((s) => s.lights.seatbelt, (s, v) => (s.lights.seatbelt = v)),
   throttle_l: lever(0),
   throttle_r: lever(1),
   // Pedestal
@@ -138,13 +138,19 @@ export const AIRBUS_ACTIONS: Record<string, ControlAction> = {
     rclick: (s) => void (s.flaps = Math.max(0, s.flaps - 1)),
     wheel: (s, a) => void (s.flaps = clamp(s.flaps - (a.dir ?? 1), 0, 4)),
   },
+  // Left-click: lever UP; right-click: lever DOWN (the trainer's rule for levers).
   gear_lever: {
     click: (s) => {
-      if (s.gear === 'DOWN' && s.flight.onGround) return 'The gear lever is locked down on the ground.';
-      s.gear = s.gear === 'UP' ? 'DOWN' : 'UP';
+      if (s.gear === 'UP') return 'The gear lever is already UP: right-click to put the gear down.';
+      if (s.flight.onGround) return 'The gear lever is locked down on the ground.';
+      s.gear = 'UP';
+    },
+    rclick: (s) => {
+      if (s.gear === 'DOWN') return 'The gear lever is already DOWN: left-click to raise the gear.';
+      s.gear = 'DOWN';
     },
   },
-  parking_brake: { click: toggle((s) => s.parkBrake, (s, v) => (s.parkBrake = v)) },
+  parking_brake: onOff((s) => s.parkBrake, (s, v) => (s.parkBrake = v)),
   sidestick: stickAction,
   'ap.disc': {
     click: (s) => {
@@ -295,7 +301,7 @@ export const AIRBUS_ACTIONS: Record<string, ControlAction> = {
       }
     },
   },
-  'efis.ls': { click: toggle((s) => s.fgc.ls, (s, v) => (s.fgc.ls = v)) },
+  'efis.ls': latch((s) => s.fgc.ls, (s, v) => (s.fgc.ls = v)),
   'efis.baro': {
     click: (s) => void (s.fgc.baroStd = false),
     rclick: (s) => void (s.fgc.baroStd = true),

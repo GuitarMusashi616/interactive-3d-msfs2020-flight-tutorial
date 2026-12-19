@@ -5,18 +5,29 @@
   "steps": {
     "change": {
       "fd": {
-        "instruction": "Check FD is on (the FD switch on the glareshield, beside the EFIS control panel); press it if not."
+        "instruction": "Check the FD switch is ON (the FD/FPV toggle on the glareshield, beside the EFIS control panel): left-click it if it is OFF."
       },
       "flaps": {
         "title": "Slats / flaps 15/15",
-        "instruction": "Set the SLATS/FLAPS lever to 15/15 (left-click twice).",
+        "instruction": "Set the SLATS/FLAPS lever to 15/15: left-click twice. The first click runs out the slats only (15/0), the second the flaps (15/15).",
         "expect": {
           "flaps": 2
         },
         "why": "15/15 is a common A310 takeoff setting: slats and flaps out for lift at a low speed, without much drag."
       },
       "probe": {
-        "instruction": "Press the PROBE HEAT pushbuttons (overhead, anti-ice panel) to ON."
+        "instruction": "Press the three PROBE HEAT pushbuttons (overhead, right of centre) so none shows OFF: CAPT, STBY and F/O.",
+        "targets": [
+          "ice.probe",
+          "ice.probe_stby",
+          "ice.probe_fo"
+        ],
+        "expect": {
+          "pitot.0": true,
+          "pitot.2": true,
+          "pitot.1": true
+        },
+        "why": "Heats the pitot and static probes of the captain's, the standby and the first officer's instruments."
       },
       "toconf": {
         "instruction": "Press T.O CONFIG on the ECAM control panel: no warning if slats, flaps, spoilers and brakes are set for takeoff."

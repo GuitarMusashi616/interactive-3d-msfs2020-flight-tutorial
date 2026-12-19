@@ -1,5 +1,5 @@
 /** Electrical power: the CJ4's battery switch, and the airliners' batteries with external power. */
-import { clamp, toggle, type ControlAction, type S, type SimState } from '../sim/state';
+import { clamp, latch, onOff, type ControlAction, type S, type SimState } from '../sim/state';
 import type { ElecState, PowerState, SystemModule } from './types';
 
 type St = SimState | S;
@@ -25,7 +25,7 @@ export function batterySwitch(ids = { battery: 'elec.battery', avionics: 'elec.a
           p(s).battery = order[clamp(order.indexOf(p(s).battery) - (a.dir ?? 1), 0, 2)];
         },
       },
-      [ids.avionics]: { click: toggle((s) => p(s).avionics, (s, v) => (p(s).avionics = v)) },
+      [ids.avionics]: onOff((s) => p(s).avionics, (s, v) => (p(s).avionics = v)),
     },
   };
 }
@@ -58,10 +58,11 @@ export function electrical(settings: ElectricalSettings): SystemModule<'elec'> {
         if (!e(s).extAvail && !e(s).extOn) return 'External power is not available here (no ground power unit connected).';
         e(s).extOn = !e(s).extOn;
       },
+      rclick: (s) => (e(s).extOn ? void (e(s).extOn = false) : 'Already off: left-click to press it on.'),
     },
     'elec.apu_gen': { click: () => 'The APU GEN is left ON (pushbutton in): the APU powers the aircraft as soon as it is AVAIL.' },
   };
-  settings.batteries.forEach((id, i) => (actions[id] = { click: toggle((s) => e(s).bat[i], (s, v) => (e(s).bat[i] = v)) }));
+  settings.batteries.forEach((id, i) => (actions[id] = latch((s) => e(s).bat[i], (s, v) => (e(s).bat[i] = v))));
   for (const id of settings.generators) actions[id] = { click: () => GEN_NOTE };
   return {
     name: 'electrical',

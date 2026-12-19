@@ -104,22 +104,22 @@
     "lights.beacon": {
       "label": "BEACON switch",
       "panel": "Overhead panel",
-      "instructions": "Click to toggle ON / OFF."
+      "instructions": "Left-click: ON. Right-click: OFF."
     },
     "lights.wing": {
       "label": "WING light switch",
       "panel": "Overhead panel",
-      "instructions": "Click to toggle ON / OFF."
+      "instructions": "Left-click: ON. Right-click: OFF."
     },
     "lights.nav": {
       "label": "NAV & LOGO switch",
       "panel": "Overhead panel",
-      "instructions": "Click to toggle (position 2 = on in this trainer)."
+      "instructions": "Left-click: ON (position 2). Right-click: OFF."
     },
     "lights.rwy_turnoff": {
       "label": "RWY TURN OFF switch",
       "panel": "Overhead panel",
-      "instructions": "Click to toggle."
+      "instructions": "Left-click: ON. Right-click: OFF."
     },
     "lights.land": {
       "label": "LAND lights switches",
@@ -134,7 +134,7 @@
     "lights.seatbelt": {
       "label": "SEAT BELTS switch",
       "panel": "Overhead panel",
-      "instructions": "Click to toggle ON / OFF."
+      "instructions": "Left-click: ON. Right-click: OFF."
     },
     "eng.mode": {
       "label": "ENG MODE selector",
@@ -144,22 +144,22 @@
     "eng.master1": {
       "label": "ENG 1 MASTER switch",
       "panel": "Centre pedestal",
-      "instructions": "Click to switch ON / OFF."
+      "instructions": "Left-click: ON. Right-click: OFF."
     },
     "eng.master2": {
       "label": "ENG 2 MASTER switch",
       "panel": "Centre pedestal",
-      "instructions": "Click to switch ON / OFF."
+      "instructions": "Left-click: ON. Right-click: OFF."
     },
     "eng.master3": {
       "label": "ENG 3 MASTER switch",
       "panel": "Centre pedestal",
-      "instructions": "Click to switch ON / OFF."
+      "instructions": "Left-click: ON. Right-click: OFF."
     },
     "eng.master4": {
       "label": "ENG 4 MASTER switch",
       "panel": "Centre pedestal",
-      "instructions": "Click to switch ON / OFF."
+      "instructions": "Left-click: ON. Right-click: OFF."
     },
     "throttle_l": {
       "label": "Thrust lever 1",
@@ -184,12 +184,12 @@
     "parking_brake": {
       "label": "PARK BRK handle",
       "panel": "Centre pedestal",
-      "instructions": "Click to set ON / OFF."
+      "instructions": "Left-click: ON. Right-click: OFF."
     },
     "gear_lever": {
       "label": "Landing gear lever",
       "panel": "Main instrument panel",
-      "instructions": "Click to move UP / DOWN."
+      "instructions": "Left-click: gear UP. Right-click: gear DOWN (keyboard: G)."
     },
     "autobrake.sel": {
       "label": "AUTO BRK selector",

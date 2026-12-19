@@ -68,11 +68,19 @@
       "id": "speed",
       "title": "Speed check",
       "kind": "check",
-      "instruction": "Watch the speed tape: not above the red line, 250 kt or less below 10,000 ft.",
+      "instruction": "Watch the speed tape: not above the red line, 250 kt or less below 10,000 ft. This step continues by itself below {speedCheckAltText} ft.",
       "frame": [
         "display.pfd1"
       ],
-      "why": "Add a little power if the speed falls too low; the King Air has no speedbrakes."
+      "why": "Add a little power if the speed falls too low; the King Air has no speedbrakes.",
+      "expect": {
+        "flight.alt": {
+          "max": "{speedCheckAlt}"
+        }
+      },
+      "set": {
+        "flight.alt": "{speedCheckAlt}"
+      }
     },
     {
       "id": "valt",

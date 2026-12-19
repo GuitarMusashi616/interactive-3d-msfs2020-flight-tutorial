@@ -55,11 +55,19 @@
       "id": "spd",
       "title": "Speed check",
       "kind": "check",
-      "instruction": "Below 10,000 ft the managed speed reduces to 250 kt. If you need to slow down more, use the speed brakes (right-click the lever).",
+      "instruction": "Below 10,000 ft the managed speed reduces to 250 kt. If you need to slow down more, use the speed brakes (right-click the lever). This step continues by itself below {speedCheckAltText} ft.",
       "frame": [
         "display.pfd1"
       ],
-      "why": "Below 10,000 ft the limit is usually 250 kt: there is more traffic and birds are a danger."
+      "why": "Below 10,000 ft the limit is usually 250 kt: there is more traffic and birds are a danger.",
+      "expect": {
+        "flight.alt": {
+          "max": "{speedCheckAlt}"
+        }
+      },
+      "set": {
+        "flight.alt": "{speedCheckAlt}"
+      }
     },
     {
       "id": "ls",

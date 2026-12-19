@@ -45,15 +45,15 @@
     },
     {
       "id": "mode",
-      "title": "Start selector START",
-      "instruction": "Turn the ENG start selector (overhead, below the fuel panel) to START (left-click). Press ENG on the ECAM control panel to watch the engine page.",
+      "title": "Start selector START A",
+      "instruction": "Turn the ENG START selector (overhead, below the fuel panel) from IGNITION OFF two positions to the left, past CRANK, to START A: right-click twice. Press ENG on the ECAM control panel to watch the engine page.",
       "targets": [
         "eng.mode"
       ],
       "expect": {
         "sys.engStart.mode": 2
       },
-      "why": "START arms the start valves and the ignition. On the A310 the crew runs the start: there is no automatic sequence as on the A320."
+      "why": "START A (or B: the other igniter) arms the start valves and the ignition. On the A310 the crew runs the start: there is no automatic sequence as on the A320."
     },
     {
       "id": "s2",
@@ -175,15 +175,15 @@
     },
     {
       "id": "norm",
-      "title": "Start selector NORM",
-      "instruction": "Turn the ENG start selector back to NORM (right-click).",
+      "title": "Start selector IGNITION OFF",
+      "instruction": "Turn the ENG START selector back to IGNITION OFF, two positions to the right: left-click twice.",
       "targets": [
         "eng.mode"
       ],
       "expect": {
         "sys.engStart.mode": 1
       },
-      "why": "NORM closes the ignition circuits for flight (they come on automatically when needed)."
+      "why": "IGNITION OFF is the normal position once the engines run. CONT RELIGHT (one more to the right) gives continuous ignition in heavy rain or turbulence."
     },
     {
       "id": "apu_bleed_off",

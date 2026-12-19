@@ -42,6 +42,8 @@ export interface AdirsState {
 export interface EngStartState {
   /** ENG MODE selector: 0 CRANK, 1 NORM, 2 IGN/START. */
   mode: number;
+  /** Position of a selector with more positions (settings `selector`, the A310's), whose mode is `mode`. */
+  knob?: number;
   /** Start valves, one per engine, where the engines have START pushbuttons (manual start). */
   valve?: boolean[];
 }
@@ -210,6 +212,7 @@ export interface SysSettings {
   map: import('./map').MapSettings;
   turboprop: import('./turboprop').TurbopropSettings;
   cabin: import('./cabin').CabinSettings;
+  engStart: import('../aircraft/airbus/systems').EngineStartSettings;
 }
 
 export interface SystemModule<K extends SysKey = SysKey> {

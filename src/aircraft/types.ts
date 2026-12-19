@@ -17,6 +17,11 @@ export interface AircraftProfile {
   title: string;
   short: string;
   subtitle: string;
+  /**
+   * The flight ID (flight number / call sign) used when the menu leaves it empty: an airline-style flight
+   * number for the airliners, a registration for the business and general-aviation types. Made-up examples.
+   */
+  flightId: string;
   /** Folder under /assets-local/. */
   assets: string;
   /** Systems family: which panels and display styles it uses (its system modules are in its sim.ts). */

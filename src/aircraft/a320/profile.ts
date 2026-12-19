@@ -6,6 +6,7 @@ export const A320_PROFILE: AircraftProfile = {
   id: 'a320',
   title: 'Airbus A320neo V2',
   short: 'A320neo',
+  flightId: 'AAL1623',
   subtitle: 'iniBuilds A320neo V2 · airliner',
   assets: 'a320',
   cduName: 'MCDU',

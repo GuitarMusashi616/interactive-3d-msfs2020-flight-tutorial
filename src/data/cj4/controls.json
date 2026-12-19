@@ -159,7 +159,7 @@
       "nodes": [
         "LANDING_GEAR_Lever_Gear"
       ],
-      "instructions": "Click the lever to move it (keyboard default: G)."
+      "instructions": "Left-click: gear UP. Right-click: gear DOWN (keyboard: G)."
     },
     "trim_switch": {
       "label": "Pitch trim switch",
@@ -224,7 +224,7 @@
       "nodes": [
         "ELECTRICAL_Switch_Avionics_Bus_1"
       ],
-      "instructions": "Click to toggle."
+      "instructions": "Left-click: ON. Right-click: OFF."
     },
     "lights.beacon": {
       "label": "BEACON light button",
@@ -498,7 +498,7 @@
       "nodes": [
         "AUTOPILOT_Push_Bank"
       ],
-      "instructions": "Click to toggle low-bank (half bank)."
+      "instructions": "Click to toggle low-bank (half bank); right-click: OFF."
     },
     "ap.ap_disc": {
       "label": "YD/AP DISC bar",

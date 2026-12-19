@@ -17,7 +17,7 @@ import { movingMap, type MapSettings } from '../../systems/map';
 import { sel3 } from '../../systems/lights';
 import { navMessage } from '../../sim/lnav';
 import { nextDetent, stickAction, thrustFor } from '../../sim/flying';
-import { approach, clamp, fdOn, leverOf, setLat, setLevers, setVert, toggle, wrap360, type ControlAction, type S, type SimState } from '../../sim/state';
+import { approach, clamp, fdOn, leverOf, setLat, setLevers, setVert, latch, onOff, wrap360, type ControlAction, type S, type SimState } from '../../sim/state';
 import { TBM930_PROFILE, TBM_DETENTS, TBM_FLT_IDLE } from './profile';
 
 type St = SimState | S;
@@ -120,9 +120,9 @@ function pt6Engine(): SystemModule<'pt6'> {
       },
       'eng.ignition': sel3((s) => tp(s).ignition, (s, v) => void (tp(s).ignition = v)),
       'fuel.aux_bp': sel3((s) => tp(s).auxBp, (s, v) => void (tp(s).auxBp = v)),
-      'fuel.selector': { click: toggle((s) => tp(s).fuelAuto, (s, v) => (tp(s).fuelAuto = v)) },
-      'ice.inert_sep': { click: toggle((s) => tp(s).inertSep, (s, v) => (tp(s).inertSep = v)) },
-      'ap.trims': { click: toggle((s) => tp(s).apTrims, (s, v) => (tp(s).apTrims = v)) },
+      'fuel.selector': onOff((s) => tp(s).fuelAuto, (s, v) => (tp(s).fuelAuto = v)),
+      'ice.inert_sep': onOff((s) => tp(s).inertSep, (s, v) => (tp(s).inertSep = v)),
+      'ap.trims': onOff((s) => tp(s).apTrims, (s, v) => (tp(s).apTrims = v)),
       'air.bleed': sel3((s) => tp(s).bleed, (s, v) => void (tp(s).bleed = v)),
     },
     tick(s, dt) {
@@ -237,23 +237,29 @@ const setLightPos = (s: S, v: number) => {
 
 const ACTIONS: Record<string, ControlAction> = {
   throttle_l: powerLever,
-  'lights.nav': { click: toggle((s) => s.lights.nav, (s, v) => (s.lights.nav = v)) },
-  strobe_lights: { click: toggle((s) => s.lights.strobe, (s, v) => (s.lights.strobe = v)) },
+  'lights.nav': onOff((s) => s.lights.nav, (s, v) => (s.lights.nav = v)),
+  strobe_lights: onOff((s) => s.lights.strobe, (s, v) => (s.lights.strobe = v)),
   'lights.taxi_ldg': sel3(lightPos, setLightPos),
-  'ice.pitot_l': { click: toggle((s) => s.pitot[0], (s, v) => (s.pitot[0] = v)) },
-  'ice.pitot_r': { click: toggle((s) => s.pitot[1], (s, v) => (s.pitot[1] = v)) },
+  'ice.pitot_l': onOff((s) => s.pitot[0], (s, v) => (s.pitot[0] = v)),
+  'ice.pitot_r': onOff((s) => s.pitot[1], (s, v) => (s.pitot[1] = v)),
   flaps_lever: {
     click: (s) => void (s.flaps = FLAP_STEPS[Math.min(flapIndex(s.flaps) + 1, 2)]),
     rclick: (s) => void (s.flaps = FLAP_STEPS[Math.max(flapIndex(s.flaps) - 1, 0)]),
     wheel: (s, a) => void (s.flaps = FLAP_STEPS[clamp(flapIndex(s.flaps) - (a.dir ?? 1), 0, 2)]),
   },
+  // Left-click: lever UP; right-click: lever DOWN (the trainer's rule for levers).
   gear_lever: {
     click: (s) => {
-      if (s.gear === 'DOWN' && s.flight.onGround) return 'The gear lever is locked down on the ground (squat switch).';
-      s.gear = s.gear === 'UP' ? 'DOWN' : 'UP';
+      if (s.gear === 'UP') return 'The gear lever is already UP: right-click to put the gear down.';
+      if (s.flight.onGround) return 'The gear lever is locked down on the ground (squat switch).';
+      s.gear = 'UP';
+    },
+    rclick: (s) => {
+      if (s.gear === 'DOWN') return 'The gear lever is already DOWN: left-click to raise the gear.';
+      s.gear = 'DOWN';
     },
   },
-  parking_brake: { click: toggle((s) => s.parkBrake, (s, v) => (s.parkBrake = v)) },
+  parking_brake: onOff((s) => s.parkBrake, (s, v) => (s.parkBrake = v)),
   trim_switch: { click: (s) => void (s.trim = 'TO') },
   yoke: stickAction,
   // Autopilot (GMC 710)
@@ -361,7 +367,7 @@ const ACTIONS: Record<string, ControlAction> = {
       if (!s.fgc.vertArmed.includes('GS')) s.fgc.vertArmed.push('GS');
     },
   },
-  'ap.bank': { click: toggle((s) => s.fgc.bank, (s, v) => (s.fgc.bank = v)) },
+  'ap.bank': latch((s) => s.fgc.bank, (s, v) => (s.fgc.bank = v)),
   'ap.baro_knob': {
     click: (s) => void (s.fgc.baroStd = !s.fgc.baroStd),
     wheel: (s, a) => {

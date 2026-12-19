@@ -2,7 +2,7 @@
 /**
  * Flies every aircraft by hand through the flight-control actions (the same ones the keyboard, the pad and
  * the cockpit use): taxi to the runway, takeoff, climb, turn, level off, taxi in. Also checks climb rates.
- *   node scripts/test-flying.mjs [--aircraft cj4|a320|a380] [--verbose]
+ *   node scripts/test-flying.mjs [--aircraft cj4|a320|a380|kingair] [--verbose]
  */
 import { createServer } from 'vite';
 
@@ -14,6 +14,7 @@ const { useSim, getSimState, syncRoute, derived, modelOf } = await load('/src/si
 const flow = await load('/src/sim/flow.ts');
 const schema = await load('/src/data/schema.ts');
 const { loadAircraft } = await load('/src/aircraft/load.ts');
+const { PROFILES } = await load('/src/aircraft/index.ts');
 for (const id of (await load('/src/aircraft/ids.ts')).AIRCRAFT_IDS) await loadAircraft(id);
 const taxi = await load('/src/sim/taxi.ts');
 const lnav = await load('/src/sim/lnav.ts');
@@ -51,7 +52,7 @@ function taxiAlong(goal) {
     const d = derived(s).taxi;
     if (!d.onPavement) off += 0.1;
     const goalKt = d.toGo < 40 ? (goal === 'atStand' && d.toGo < 12 ? 0 : 4) : Math.abs(err) > 12 ? 8 : 18;
-    const idle = airbus(s.aircraft) ? 1 : 0;
+    const idle = PROFILES[s.aircraft].idleDetent;
     fly('throttle', null, s.flight.gs < goalKt - 2 ? idle + 0.2 : idle);
     fly('brake', null, s.flight.gs > goalKt + 2 || goalKt === 0 ? 0.6 : 0);
     return d[goal];
@@ -61,9 +62,15 @@ function taxiAlong(goal) {
   return { t, off };
 }
 
-const airbus = (a) => a === 'a320' || a === 'a380';
+/** Airbus logic (autothrust, FCU): a profile trait, not the aircraft id. */
+const airbus = (a) => PROFILES[a].autothrust;
+/** Autopilot climb speed of the climb-rate check (kt; the jets climb at 250). */
+const CLIMB_KT = { kingair: 160 };
+/** The thrust lever's idle and top (takeoff) detents. */
+const idleOf = (a) => PROFILES[a].idleDetent;
+const topOf = (a) => PROFILES[a].detents.length - 1;
 const only = process.argv.includes('--aircraft') ? process.argv[process.argv.indexOf('--aircraft') + 1] : null;
-for (const aircraft of ['cj4', 'a320', 'a380'].filter((a) => !only || a === only)) {
+for (const aircraft of ['cj4', 'a320', 'a380', 'kingair'].filter((a) => !only || a === only)) {
   for (const [origin, dest] of [['KJFK', 'KBOS'], ['PAOM', 'PANC'], ['PAKT', 'PAOM']]) {
     config.useConfig.setState({ flight: { aircraft, origin, dest, depRwy: '', arrRwy: '', cruiseAlt: 10000 } });
     syncRoute();
@@ -85,7 +92,7 @@ for (const aircraft of ['cj4', 'a320', 'a380'].filter((a) => !only || a === only
   syncRoute();
   schema.loadData(aircraft);
   start('takeoff', { assist: false });
-  const top = airbus(aircraft) ? 4 : 3;
+  const top = topOf(aircraft);
   fly('throttle', null, top);
   const vr = modelOf(getSimState()).vspeeds(getSimState()).vr;
   run(90, (s) => s.flight.ias > vr);
@@ -107,7 +114,7 @@ for (const aircraft of ['cj4', 'a320', 'a380'].filter((a) => !only || a === only
   run(25);
   const l = getSimState().flight;
   check(Math.abs(l.vs) < 60 && Math.abs(l.roll) < 0.1, `stick centred: level (${Math.round(l.vs)} ft/min, ${l.roll.toFixed(1)}° of bank)`);
-  fly('throttle', null, airbus(aircraft) ? 1 : 0);
+  fly('throttle', null, idleOf(aircraft));
   run(200, (s) => s.flight.vs < -200);
   const m = getSimState().flight;
   check(m.vs < -200 && m.ias > 80, `no thrust: slows and then sinks (${Math.round(m.vs)} ft/min at ${Math.round(m.ias)} kt)`);
@@ -127,17 +134,23 @@ for (const aircraft of ['cj4', 'a320', 'a380'].filter((a) => !only || a === only
     sim().apply('fly.throttle', 'click', { node: '', value: 2 });
     sim().apply('flaps_lever', 'rclick', { node: '' });
     useSim.setState((s) => ({ gear: 'UP', fgc: { ...s.fgc, ap: true, altSel: 35000, vert: 'FLC', lat: 'ROL', vnav: true, vertManaged: true } }));
-  } else useSim.setState((s) => ({ gear: 'UP', fgc: { ...s.fgc, ap: true, altSel: 35000, vert: 'FLC', spd: 250, lat: 'ROL' } }));
+  } else useSim.setState((s) => ({ gear: 'UP', fgc: { ...s.fgc, ap: true, altSel: 35000, vert: 'FLC', spd: CLIMB_KT[aircraft] ?? 250, lat: 'ROL' } }));
   const marks = {};
+  const minutes = {};
   let t = 0;
   run(2600, (s) => {
     t += 0.1;
-    for (const a of [10000, 20000, 24000, 30000, 34500]) if (!marks[a] && s.flight.alt > a) marks[a] = `${(t / 60).toFixed(1)} min (${Math.round(s.flight.vs)} ft/min)`;
+    for (const a of [10000, 20000, 24000, 30000, 34500]) if (!marks[a] && s.flight.alt > a) {
+      marks[a] = `${(t / 60).toFixed(1)} min (${Math.round(s.flight.vs)} ft/min)`;
+      minutes[a] = t / 60;
+    }
     return s.flight.alt > 34600;
   });
   console.log(`  climb from ${Math.round(5431 + 1500)} ft: ${Object.entries(marks).map(([a, v]) => `FL${a / 100} ${v}`).join(', ')}`);
   if (aircraft === 'a320') check(t / 60 > 14 && t / 60 < 28, `A320 to FL345 in ${(t / 60).toFixed(1)} min`);
   if (aircraft === 'a380') check(t / 60 > 16 && t / 60 < 34, `A380 to FL345 in ${(t / 60).toFixed(1)} min`);
+  // King Air 350: FL300 in roughly 20–35 min at 160 kt (its ceiling is 35,000 ft).
+  if (aircraft === 'kingair') check(minutes[30000] > 18 && minutes[30000] < 36, `King Air to FL300 in ${minutes[30000]?.toFixed(1)} min`);
 
   // ── The thrust sets the speed ──
   config.useConfig.setState({ flight: { ...config.DEFAULT_FLIGHT, aircraft } });
@@ -155,7 +168,7 @@ for (const aircraft of ['cj4', 'a320', 'a380'].filter((a) => !only || a === only
     return getSimState().flight.ias;
   };
   if (!a320) {
-    const [lo, hi] = [level(0.5), level(1)];
+    const [lo, hi] = [level(idleOf(aircraft) + 0.5), level(idleOf(aircraft) + 1)];
     check(hi > lo + 25, `level flight: more thrust, more speed (${Math.round(lo)} → ${Math.round(hi)} kt), whatever the speed knob says`);
   } else {
     const held = level(2, { spdManaged: false, spd: 270 });
@@ -166,7 +179,7 @@ for (const aircraft of ['cj4', 'a320', 'a380'].filter((a) => !only || a === only
     check(getSimState().fgc.athr === 'OFF', 'levers at IDLE switch the A/THR off');
   }
   start('cruise', { assist: false });
-  fly('throttle', null, a320 ? 1 : 0);
+  fly('throttle', null, idleOf(aircraft));
   fgc({ altSel: 35000, vert: 'FLC' });
   run(60);
   check(getSimState().flight.vs < 50, `no climb with idle thrust (${Math.round(getSimState().flight.vs)} ft/min at ${Math.round(getSimState().flight.ias)} kt)`);
@@ -233,7 +246,7 @@ for (const aircraft of ['cj4', 'a320', 'a380'].filter((a) => !only || a === only
   let fast = 0;
   const wait = run(300, (s) => { fast = Math.max(fast, Math.abs(s.flight.ias - t0.flight.ias)); return s.fgc.vert === 'VPTH'; });
   check(wait != null && fast < 15, `the descent starts after ${wait?.toFixed(0)} s (speed within ${fast.toFixed(0)} kt)`);
-  if (!a320) fly('throttle', null, 0);
+  if (!a320) fly('throttle', null, idleOf(aircraft));
   const down = run(1500, (s) => s.fgc.vert === 'ALT' && s.flight.alt < iaf.alt.ft + 100);
   const e = getSimState().flight;
   check(down != null, `levels off at ${Math.round(e.alt)} ft for ${iaf.ident} (${Math.round(e.ias)} kt)`);

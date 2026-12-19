@@ -1,0 +1,758 @@
+{
+  "$comment": "Trainer control id -> glTF node names in KINGAIR_350I_interior_LOD0 (from the node list and KINGAIR_350I_interior.XML). TOUCH_* nodes are the touch boxes the app adds over the G3X screens (src/aircraft/kingair/cockpit.ts, layout.ts). The first node frames the camera and places the label.",
+  "controls": {
+    "ap.fd1": {
+      "label": "FD button (pilot)",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "at the left end of the glareshield autopilot panel, above the CRS 1 knob",
+      "nodes": [
+        "AUTOPILOT_Push_FlightDirector_1"
+      ],
+      "instructions": "Click to push: the magenta flight director cue appears on the PFD. On the ground it starts in the takeoff modes (TO / TO)."
+    },
+    "ap.vs": {
+      "label": "VS button",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "on the left part of the autopilot panel, next to the VS wheel (VNAV is just below it)",
+      "nodes": [
+        "AUTOPILOT_Push_VerticalSpeed"
+      ],
+      "instructions": "Click to push. Then roll the VS wheel to set the climb or descent rate."
+    },
+    "ap.vs_wheel": {
+      "label": "VS wheel",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "on the left part of the autopilot panel, between the VS button and the speed knob",
+      "nodes": [
+        "AUTOPILOT_Knob_VerticalSpeed",
+        "AUTOPILOT_Knob_VerticalSpeed_UP",
+        "AUTOPILOT_Knob_VerticalSpeed_DN"
+      ],
+      "instructions": "Scroll (or click the top / bottom half) to change the vertical speed target by 100 ft/min."
+    },
+    "ap.vnav": {
+      "label": "VNAV button",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "on the left part of the autopilot panel, just below the VS button",
+      "nodes": [
+        "AUTOPILOT_Push_VerticalNavigation"
+      ],
+      "instructions": "Click to push: VNAV descends on the flight plan's altitude constraints (the ALT selector still limits it)."
+    },
+    "ap.flc": {
+      "label": "FLC button",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "left of centre on the autopilot panel, above the IAS knob",
+      "nodes": [
+        "AUTOPILOT_Push_FlightLevelChange"
+      ],
+      "instructions": "Click to push. FLC climbs or descends to the ALT selector while holding the speed set on the IAS knob."
+    },
+    "ap.speed_knob": {
+      "label": "IAS knob",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "left of centre on the autopilot panel, below the FLC button",
+      "nodes": [
+        "AUTOPILOT_Knob_Airspeed"
+      ],
+      "instructions": "Scroll to set the speed target (Shift = 10 kt). Click (push) to sync it to the present speed."
+    },
+    "ap.nav": {
+      "label": "NAV button",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "in the centre of the autopilot panel, left of HDG (BANK is just below it)",
+      "nodes": [
+        "AUTOPILOT_Push_Navigation"
+      ],
+      "instructions": "Click to push. NAV follows the CDI source: GPS (the magenta flight plan) or LOC1."
+    },
+    "ap.bank": {
+      "label": "BANK button",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "in the centre of the autopilot panel, just below NAV",
+      "nodes": [
+        "AUTOPILOT_Push_Bank"
+      ],
+      "instructions": "Click to push: limits the autopilot's bank to about 15° (half bank)."
+    },
+    "ap.hdg": {
+      "label": "HDG button",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "in the centre of the autopilot panel, above the HDG knob",
+      "nodes": [
+        "AUTOPILOT_Push_Heading"
+      ],
+      "instructions": "Click to push: the autopilot follows the heading bug."
+    },
+    "hdg_knob": {
+      "label": "HDG knob",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "in the centre of the autopilot panel, below the HDG button",
+      "nodes": [
+        "AUTOPILOT_Knob_Heading"
+      ],
+      "instructions": "Scroll to move the heading bug (Shift = 10°). Click (push) to sync the bug to your heading."
+    },
+    "ap.appr": {
+      "label": "APR button",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "right of centre on the autopilot panel, between HDG and ALT",
+      "nodes": [
+        "AUTOPILOT_Push_Approach"
+      ],
+      "instructions": "Click to push: arms the localizer and glideslope (the CDI must be on LOC1)."
+    },
+    "ap.alt": {
+      "label": "ALT button",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "right of centre on the autopilot panel, above the ALT knob",
+      "nodes": [
+        "AUTOPILOT_Push_Altitude"
+      ],
+      "instructions": "Click to push: holds the present altitude."
+    },
+    "ap.alt_knob": {
+      "label": "ALT selector knob",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "right of centre on the autopilot panel, below the ALT button",
+      "nodes": [
+        "AUTOPILOT_Knob_Altitude"
+      ],
+      "instructions": "Scroll to set the altitude (100 ft a notch; Shift or a fast spin = 1,000 ft)."
+    },
+    "ap.yd": {
+      "label": "YD button",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "on the right part of the autopilot panel, between ALT and AP (CPL is below it)",
+      "nodes": [
+        "AUTOPILOT_Push_YawDamper"
+      ],
+      "instructions": "Click to push: the yaw damper keeps the ball centred. Use it from shortly after takeoff to shortly before landing."
+    },
+    "ap.cpl": {
+      "label": "CPL button",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "on the right part of the autopilot panel, just below YD",
+      "nodes": [
+        "AUTOPILOT_Push_CPL"
+      ],
+      "instructions": "Click to push: chooses which side's PFD the autopilot follows (left in this trainer)."
+    },
+    "ap.ap_engage": {
+      "label": "AP button",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "on the right part of the autopilot panel, above the DISC button",
+      "nodes": [
+        "AUTOPILOT_Push_Autopilot"
+      ],
+      "instructions": "Click to push: engages the autopilot (and the yaw damper). Push again to disconnect."
+    },
+    "ap.ap_disc": {
+      "label": "AP DISC button",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "on the right part of the autopilot panel, just below AP (the yoke's red button does the same)",
+      "nodes": [
+        "AUTOPILOT_Push_Disconnect"
+      ],
+      "instructions": "Click to disconnect the autopilot and the yaw damper."
+    },
+    "ap.crs1_knob": {
+      "label": "CRS 1 knob",
+      "panel": "Autopilot panel (glareshield)",
+      "location": "at the left end of the autopilot panel, below the pilot's FD button",
+      "nodes": [
+        "AUTOPILOT_Knob_Course_1"
+      ],
+      "instructions": "Scroll to set the course (Shift = 10°). Click (push) to point it at the active waypoint."
+    },
+    "ap.baro_knob": {
+      "label": "BARO knob",
+      "panel": "Standby attitude display (centre of the glareshield)",
+      "location": "on the bezel of the standby attitude display above the autopilot panel",
+      "nodes": [
+        "AUTOPILOT_Knob_Baro"
+      ],
+      "instructions": "Scroll to set the altimeter (0.01 inHg a notch). Click (push) for STD."
+    },
+    "throttle_l": {
+      "label": "LEFT power lever",
+      "panel": "Centre pedestal",
+      "location": "on the centre pedestal: the left one of the two power levers (the leftmost, wide-knobbed levers)",
+      "nodes": [
+        "ENGINE_Lever_Throttle_1",
+        "ENGINE_Lever_Throttle_1_Rod"
+      ],
+      "instructions": "Click to move forward one detent, right-click to move back (below IDLE is BETA / REVERSE, ground only). Scroll for detents, Shift+scroll for fine steps. Alt+click moves one lever only."
+    },
+    "throttle_r": {
+      "label": "RIGHT power lever",
+      "panel": "Centre pedestal",
+      "location": "on the centre pedestal: the right one of the two power levers",
+      "nodes": [
+        "ENGINE_Lever_Throttle_2",
+        "ENGINE_Lever_Throttle_2_Rod"
+      ],
+      "instructions": "Click to move forward one detent, right-click to move back (below IDLE is BETA / REVERSE, ground only). Scroll for detents, Shift+scroll for fine steps. Alt+click moves one lever only."
+    },
+    "eng.prop_l": {
+      "label": "LEFT propeller lever",
+      "panel": "Centre pedestal",
+      "location": "on the centre pedestal, in the middle pair of levers (blue-striped knobs): the left one",
+      "nodes": [
+        "ENGINE_Lever_Propeller_1",
+        "ENGINE_Lever_Propeller_1_Rod"
+      ],
+      "instructions": "Click to move forward (FEATHER → 1,500 → 1,600 → 1,700 RPM), right-click to move back. Scroll for 50 RPM steps."
+    },
+    "eng.prop_r": {
+      "label": "RIGHT propeller lever",
+      "panel": "Centre pedestal",
+      "location": "on the centre pedestal, in the middle pair of levers (blue-striped knobs): the right one",
+      "nodes": [
+        "ENGINE_Lever_Propeller_2",
+        "ENGINE_Lever_Propeller_2_Rod"
+      ],
+      "instructions": "Click to move forward (FEATHER → 1,500 → 1,600 → 1,700 RPM), right-click to move back. Scroll for 50 RPM steps."
+    },
+    "eng.cond_l": {
+      "label": "LEFT condition lever",
+      "panel": "Centre pedestal",
+      "location": "on the centre pedestal, in the right-hand pair of levers (red-striped knobs): the left one",
+      "nodes": [
+        "FUEL_Lever_Mixture_1",
+        "FUEL_Lever_Mixture_1_Rod"
+      ],
+      "instructions": "Click to move forward (CUT OFF → LOW IDLE → HIGH IDLE), right-click to move back."
+    },
+    "eng.cond_r": {
+      "label": "RIGHT condition lever",
+      "panel": "Centre pedestal",
+      "location": "on the centre pedestal, in the right-hand pair of levers (red-striped knobs): the right one",
+      "nodes": [
+        "FUEL_Lever_Mixture_2",
+        "FUEL_Lever_Mixture_2_Rod"
+      ],
+      "instructions": "Click to move forward (CUT OFF → LOW IDLE → HIGH IDLE), right-click to move back."
+    },
+    "eng.start_l": {
+      "label": "LEFT IGNITION & ENGINE START switch",
+      "panel": "Pilot's left subpanel",
+      "location": "on the pilot's left subpanel, lower row: the left one of the two IGNITION AND ENGINE START switches",
+      "nodes": [
+        "ENGINE_Switch_Starter_1"
+      ],
+      "instructions": "Click: ON (up: starter and igniters) / OFF. Right-click: STARTER ONLY (down). Scroll to move through the three positions."
+    },
+    "eng.start_r": {
+      "label": "RIGHT IGNITION & ENGINE START switch",
+      "panel": "Pilot's left subpanel",
+      "location": "on the pilot's left subpanel, lower row: the right one of the two IGNITION AND ENGINE START switches",
+      "nodes": [
+        "ENGINE_Switch_Starter_2"
+      ],
+      "instructions": "Click: ON (up: starter and igniters) / OFF. Right-click: STARTER ONLY (down). Scroll to move through the three positions."
+    },
+    "eng.ign_l": {
+      "label": "LEFT AUTO IGNITION switch",
+      "panel": "Pilot's left subpanel",
+      "location": "on the pilot's left subpanel, top row, right of the AVIONICS MASTER: the left one of the AUTO IGNITION pair",
+      "nodes": [
+        "ENGINE_Switch_Ignition_1"
+      ],
+      "instructions": "Click to toggle ARM / OFF."
+    },
+    "eng.ign_r": {
+      "label": "RIGHT AUTO IGNITION switch",
+      "panel": "Pilot's left subpanel",
+      "location": "on the pilot's left subpanel, top row: the right one of the AUTO IGNITION pair",
+      "nodes": [
+        "ENGINE_Switch_Ignition_2"
+      ],
+      "instructions": "Click to toggle ARM / OFF."
+    },
+    "eng.autofeather": {
+      "label": "AUTOFEATHER switch",
+      "panel": "Pilot's left subpanel",
+      "location": "on the pilot's left subpanel, lower row, right of the IGNITION AND ENGINE START switches",
+      "nodes": [
+        "ENGINE_Switch_AutoFeather"
+      ],
+      "instructions": "Click to toggle ARM / OFF."
+    },
+    "elec.battery": {
+      "label": "BATTERY switch",
+      "panel": "Pilot's left subpanel",
+      "location": "on the pilot's left subpanel, middle row: the master switch with the guard bar, left of the GEN switches",
+      "nodes": [
+        "ELECTRICAL_Switch_Battery_Master_1"
+      ],
+      "instructions": "Click to toggle ON / OFF."
+    },
+    "elec.gen_l": {
+      "label": "GEN 1 switch",
+      "panel": "Pilot's left subpanel",
+      "location": "on the pilot's left subpanel, middle row, right of the BATTERY switch: the left generator switch",
+      "nodes": [
+        "ELECTRICAL_Switch_Alternator_1"
+      ],
+      "instructions": "Click to toggle ON / OFF (from OFF the real switch goes through RESET first)."
+    },
+    "elec.gen_r": {
+      "label": "GEN 2 switch",
+      "panel": "Pilot's left subpanel",
+      "location": "on the pilot's left subpanel, middle row: the right generator switch",
+      "nodes": [
+        "ELECTRICAL_Switch_Alternator_2"
+      ],
+      "instructions": "Click to toggle ON / OFF (from OFF the real switch goes through RESET first)."
+    },
+    "elec.avionics": {
+      "label": "AVIONICS MASTER switch",
+      "panel": "Pilot's left subpanel",
+      "location": "on the pilot's left subpanel, top row, above the GEN switches",
+      "nodes": [
+        "ELECTRICAL_Switch_Avionics_Master"
+      ],
+      "instructions": "Click to toggle ON / OFF."
+    },
+    "elec.ext_pwr": {
+      "label": "EXT PWR switch",
+      "panel": "Pilot's left subpanel",
+      "location": "on the pilot's left subpanel, top row, at the far left",
+      "nodes": [
+        "ELECTRICAL_Switch_ExternalPower_1"
+      ],
+      "instructions": "Not used in the lessons: there is no ground power unit."
+    },
+    "fuel.stby_l": {
+      "label": "LEFT STANDBY PUMP switch",
+      "panel": "Fuel panel (left sidewall)",
+      "location": "on the fuel panel on the left cockpit wall, beside the pilot's knee",
+      "nodes": [
+        "FUEL_Switch_StandbyPump_1"
+      ],
+      "instructions": "Left OFF in the lessons (the engine-driven boost pumps feed the engines)."
+    },
+    "fuel.stby_r": {
+      "label": "RIGHT STANDBY PUMP switch",
+      "panel": "Fuel panel (left sidewall)",
+      "location": "on the fuel panel on the left cockpit wall, forward part",
+      "nodes": [
+        "FUEL_Switch_StandbyPump_2"
+      ],
+      "instructions": "Left OFF in the lessons (the engine-driven boost pumps feed the engines)."
+    },
+    "landing_lights": {
+      "label": "LANDING lights switches",
+      "panel": "Lights and ice panel (below the pilot's PFD)",
+      "location": "on the lights row below the pilot's PFD: the two switches at its right end",
+      "nodes": [
+        "LIGHTING_Switch_Light_Landing_1",
+        "LIGHTING_Switch_Light_Landing_2"
+      ],
+      "instructions": "Click either to toggle both landing lights."
+    },
+    "lights.taxi": {
+      "label": "TAXI light switch",
+      "panel": "Lights and ice panel (below the pilot's PFD)",
+      "location": "on the lights row below the pilot's PFD, left of the LANDING switches",
+      "nodes": [
+        "LIGHTING_Switch_Light_Taxi_1"
+      ],
+      "instructions": "Click to toggle."
+    },
+    "lights.wing": {
+      "label": "ICE (wing) lights switch",
+      "panel": "Lights and ice panel (below the pilot's PFD)",
+      "location": "on the lights row below the pilot's PFD, between TAXI and NAV",
+      "nodes": [
+        "LIGHTING_Switch_Light_Wing_1"
+      ],
+      "instructions": "Click to toggle the wing inspection lights."
+    },
+    "lights.nav": {
+      "label": "NAV lights switch",
+      "panel": "Lights and ice panel (below the pilot's PFD)",
+      "location": "on the lights row below the pilot's PFD, left of the ICE switch",
+      "nodes": [
+        "LIGHTING_Switch_Light_NAV_1"
+      ],
+      "instructions": "Click to toggle."
+    },
+    "lights.beacon": {
+      "label": "BEACON switch",
+      "panel": "Lights and ice panel (below the pilot's PFD)",
+      "location": "on the lights row below the pilot's PFD, near its left end (STROBE is the last one)",
+      "nodes": [
+        "LIGHTING_Switch_Light_Beacon_1"
+      ],
+      "instructions": "Click to toggle."
+    },
+    "strobe_lights": {
+      "label": "STROBE switch",
+      "panel": "Lights and ice panel (below the pilot's PFD)",
+      "location": "on the lights row below the pilot's PFD: the leftmost switch, next to the gear handle",
+      "nodes": [
+        "LIGHTING_Switch_Light_Strobe_1"
+      ],
+      "instructions": "Click to toggle."
+    },
+    "lights.logo": {
+      "label": "LOGO lights switch",
+      "panel": "Lights and ice panel (below the pilot's PFD)",
+      "location": "below the STROBE switch, next to the gear handle",
+      "nodes": [
+        "LIGHTING_Switch_Light_Logo"
+      ],
+      "instructions": "Click to toggle."
+    },
+    "lights.seatbelt": {
+      "label": "FASTEN SEAT BELT switch",
+      "panel": "Overhead panel",
+      "location": "in the middle of the overhead panel",
+      "nodes": [
+        "SAFETY_Switch_FastenSeatBelt"
+      ],
+      "instructions": "Click to toggle the cabin sign."
+    },
+    "ice.pitot_l": {
+      "label": "PITOT HEAT LEFT switch",
+      "panel": "Lights and ice panel (below the pilot's PFD)",
+      "location": "on the ice protection row below the lights row: the right one of the two PITOT switches",
+      "nodes": [
+        "DEICE_Switch_Pitot_1"
+      ],
+      "instructions": "Click to toggle."
+    },
+    "ice.pitot_r": {
+      "label": "PITOT HEAT RIGHT switch",
+      "panel": "Lights and ice panel (below the pilot's PFD)",
+      "location": "on the ice protection row below the lights row: the left one of the two PITOT switches",
+      "nodes": [
+        "DEICE_Switch_Pitot_2"
+      ],
+      "instructions": "Click to toggle."
+    },
+    "flaps_lever": {
+      "label": "FLAP lever",
+      "panel": "Centre pedestal",
+      "location": "on the centre pedestal, right of the condition levers",
+      "nodes": [
+        "HANDLING_Lever_Flaps",
+        "HANDLING_Lever_Flaps_Rod"
+      ],
+      "instructions": "Click to move down one step (UP → APPROACH → DOWN), right-click to move up."
+    },
+    "gear_lever": {
+      "label": "LANDING GEAR handle",
+      "panel": "Centre of the lower panel",
+      "location": "on the lower panel between the pilot's lights row and the centre (the wheel-shaped knob with the three green lights)",
+      "nodes": [
+        "LANDING_GEAR_Lever_Gear",
+        "LANDING_GEAR_Lever_Gear_Rod"
+      ],
+      "instructions": "Click to move it UP / DOWN."
+    },
+    "parking_brake": {
+      "label": "PARKING BRAKE handle",
+      "panel": "Pilot's lower left panel",
+      "location": "below the pilot's left subpanel, at the far left of the instrument panel",
+      "nodes": [
+        "LANDING_GEAR_Switch_ParkingBrake",
+        "LANDING_GEAR_Switch_ParkingBrake_Rod"
+      ],
+      "instructions": "Click to set (pull) / release (push)."
+    },
+    "trim_switch": {
+      "label": "ELEVATOR TRIM wheel",
+      "panel": "Centre pedestal",
+      "location": "on the left side of the centre pedestal, beside the power levers",
+      "nodes": [
+        "HANDLING_Wheel_ElevatorTrim"
+      ],
+      "instructions": "Click to set the elevator trim to the takeoff mark."
+    },
+    "yoke": {
+      "label": "Control wheel (pilot)",
+      "panel": "Pilot's control wheel",
+      "location": "in front of you",
+      "nodes": [
+        "HANDLING_Yoke_1"
+      ],
+      "instructions": "Click to pull back one notch (rotate / climb), right-click to push forward. Or use the flight pad / keyboard (W / S)."
+    },
+    "yoke_hider_l": {
+      "label": "Pilot's control wheel column",
+      "panel": "Pilot's control wheel",
+      "location": "the column of your control wheel, at the bottom of the panel",
+      "nodes": [
+        "HANDLING_Yoke_Hider_1"
+      ],
+      "instructions": "Click to hide or show your control wheel (it hides the lower panel)."
+    },
+    "yoke_hider_r": {
+      "label": "Copilot's control wheel column",
+      "panel": "Copilot's control wheel",
+      "location": "the column of the copilot's control wheel",
+      "nodes": [
+        "HANDLING_Yoke_Hider_2"
+      ],
+      "instructions": "Click to hide or show the copilot's control wheel."
+    },
+    "display.pfd1": {
+      "label": "PFD (pilot)",
+      "panel": "G3X PFD (pilot)",
+      "location": "the large display in front of you (left)",
+      "nodes": [
+        "AS1000_PFD_Screen"
+      ],
+      "instructions": "The primary flight display: attitude, speed and altitude tapes, the HSI and the autopilot modes (top)."
+    },
+    "display.pfd2": {
+      "label": "PFD (copilot)",
+      "panel": "G3X PFD (copilot)",
+      "location": "the large display in front of the copilot (right)",
+      "nodes": [
+        "AS1000_PFD_Screen_ID_2"
+      ],
+      "instructions": "The copilot's PFD: the same picture as yours."
+    },
+    "display.stby": {
+      "label": "Standby attitude display",
+      "panel": "Glareshield (centre)",
+      "location": "the small display at the top centre of the panel, above the autopilot panel",
+      "nodes": [
+        "AttitudeBackup"
+      ],
+      "instructions": "Speed, attitude and altitude on its own battery-backed display."
+    },
+    "display.eis": {
+      "label": "Engine strip (MFD)",
+      "panel": "G3X MFD (centre display)",
+      "location": "the left column of the centre display",
+      "nodes": [
+        "TOUCH_MFD_EIS"
+      ],
+      "instructions": "TRQ, ITT, propeller RPM, N1 (gas generator), fuel flow, oil pressure and fuel for both engines."
+    },
+    "pfd.cdi": {
+      "label": "CDI button (PFD)",
+      "panel": "G3X PFD (pilot)",
+      "location": "on the bottom bar of your PFD, at the left",
+      "nodes": [
+        "TOUCH_PFD1_CDI"
+      ],
+      "instructions": "Touch (click) to switch the navigation source: GPS (the flight plan) ↔ LOC1 (the ILS)."
+    },
+    "map.range": {
+      "label": "Map range + / − buttons",
+      "panel": "G3X MFD (centre display)",
+      "location": "on the right edge of the map pane of the centre display",
+      "nodes": [
+        "TOUCH_MFD_RANGE_IN",
+        "TOUCH_MFD_RANGE_OUT"
+      ],
+      "instructions": "Touch + to zoom in, − to zoom out (scroll also works). The range starts on AUTO.",
+      "kind": "map"
+    },
+    "map.orient": {
+      "label": "Map orientation button",
+      "panel": "G3X MFD (centre display)",
+      "location": "at the top left of the map pane of the centre display",
+      "nodes": [
+        "TOUCH_MFD_ORIENT"
+      ],
+      "instructions": "Touch to switch HDG UP ↔ NORTH UP.",
+      "kind": "map"
+    },
+    "cdu.screen": {
+      "label": "MFD (G3X Touch)",
+      "panel": "G3X MFD (centre display)",
+      "location": "the centre display: engine strip (left), map, and the flight plan pane (right)",
+      "nodes": [
+        "AS1000_MFD_Screen"
+      ],
+      "instructions": "Click the screen to type with your keyboard (the text goes into the ENTRY line), then touch a field."
+    },
+    "cdu.l1": {
+      "label": "MFD field 1L",
+      "panel": "G3X MFD (centre display)",
+      "location": "on the flight plan pane of the centre display (right part): row 1, left half",
+      "nodes": [
+        "TOUCH_MFD_L1"
+      ],
+      "instructions": "Touch (click) the field: it takes the text in the ENTRY line, or selects that item."
+    },
+    "cdu.l2": {
+      "label": "MFD field 2L",
+      "panel": "G3X MFD (centre display)",
+      "location": "on the flight plan pane of the centre display (right part): row 2, left half",
+      "nodes": [
+        "TOUCH_MFD_L2"
+      ],
+      "instructions": "Touch (click) the field: it takes the text in the ENTRY line, or selects that item."
+    },
+    "cdu.l3": {
+      "label": "MFD field 3L",
+      "panel": "G3X MFD (centre display)",
+      "location": "on the flight plan pane of the centre display (right part): row 3, left half",
+      "nodes": [
+        "TOUCH_MFD_L3"
+      ],
+      "instructions": "Touch (click) the field: it takes the text in the ENTRY line, or selects that item."
+    },
+    "cdu.l4": {
+      "label": "MFD field 4L",
+      "panel": "G3X MFD (centre display)",
+      "location": "on the flight plan pane of the centre display (right part): row 4, left half",
+      "nodes": [
+        "TOUCH_MFD_L4"
+      ],
+      "instructions": "Touch (click) the field: it takes the text in the ENTRY line, or selects that item."
+    },
+    "cdu.l5": {
+      "label": "MFD field 5L",
+      "panel": "G3X MFD (centre display)",
+      "location": "on the flight plan pane of the centre display (right part): row 5, left half",
+      "nodes": [
+        "TOUCH_MFD_L5"
+      ],
+      "instructions": "Touch (click) the field: it takes the text in the ENTRY line, or selects that item."
+    },
+    "cdu.l6": {
+      "label": "MFD field 6L",
+      "panel": "G3X MFD (centre display)",
+      "location": "on the flight plan pane of the centre display (right part): row 6, left half",
+      "nodes": [
+        "TOUCH_MFD_L6"
+      ],
+      "instructions": "Touch (click) the field: it takes the text in the ENTRY line, or selects that item."
+    },
+    "cdu.r1": {
+      "label": "MFD field 1R",
+      "panel": "G3X MFD (centre display)",
+      "location": "on the flight plan pane of the centre display (right part): row 1, right half",
+      "nodes": [
+        "TOUCH_MFD_R1"
+      ],
+      "instructions": "Touch (click) the field: it takes the text in the ENTRY line, or selects that item."
+    },
+    "cdu.r2": {
+      "label": "MFD field 2R",
+      "panel": "G3X MFD (centre display)",
+      "location": "on the flight plan pane of the centre display (right part): row 2, right half",
+      "nodes": [
+        "TOUCH_MFD_R2"
+      ],
+      "instructions": "Touch (click) the field: it takes the text in the ENTRY line, or selects that item."
+    },
+    "cdu.r3": {
+      "label": "MFD field 3R",
+      "panel": "G3X MFD (centre display)",
+      "location": "on the flight plan pane of the centre display (right part): row 3, right half",
+      "nodes": [
+        "TOUCH_MFD_R3"
+      ],
+      "instructions": "Touch (click) the field: it takes the text in the ENTRY line, or selects that item."
+    },
+    "cdu.r4": {
+      "label": "MFD field 4R",
+      "panel": "G3X MFD (centre display)",
+      "location": "on the flight plan pane of the centre display (right part): row 4, right half",
+      "nodes": [
+        "TOUCH_MFD_R4"
+      ],
+      "instructions": "Touch (click) the field: it takes the text in the ENTRY line, or selects that item."
+    },
+    "cdu.r5": {
+      "label": "MFD field 5R",
+      "panel": "G3X MFD (centre display)",
+      "location": "on the flight plan pane of the centre display (right part): row 5, right half",
+      "nodes": [
+        "TOUCH_MFD_R5"
+      ],
+      "instructions": "Touch (click) the field: it takes the text in the ENTRY line, or selects that item."
+    },
+    "cdu.r6": {
+      "label": "MFD field 6R",
+      "panel": "G3X MFD (centre display)",
+      "location": "on the flight plan pane of the centre display (right part): row 6, right half",
+      "nodes": [
+        "TOUCH_MFD_R6"
+      ],
+      "instructions": "Touch (click) the field: it takes the text in the ENTRY line, or selects that item."
+    },
+    "cdu.fpln": {
+      "label": "FPL button",
+      "panel": "G3X MFD (centre display)",
+      "location": "on the bottom bar of the centre display: the first button",
+      "nodes": [
+        "TOUCH_MFD_FPL"
+      ],
+      "instructions": "Touch to show the active flight plan."
+    },
+    "cdu.proc": {
+      "label": "PROC button",
+      "panel": "G3X MFD (centre display)",
+      "location": "on the bottom bar of the centre display: the second button",
+      "nodes": [
+        "TOUCH_MFD_PROC"
+      ],
+      "instructions": "Touch for the procedures: departure and approach."
+    },
+    "cdu.dir": {
+      "label": "Direct-To (D→) button",
+      "panel": "G3X MFD (centre display)",
+      "location": "on the bottom bar of the centre display: the third button",
+      "nodes": [
+        "TOUCH_MFD_DIR"
+      ],
+      "instructions": "Touch, pick a waypoint, then touch ACTIVATE."
+    },
+    "cdu.perf": {
+      "label": "V-SPD / W&B button",
+      "panel": "G3X MFD (centre display)",
+      "location": "on the bottom bar of the centre display: the fourth button",
+      "nodes": [
+        "TOUCH_MFD_VSPD"
+      ],
+      "instructions": "Touch for the weights and the V-speed bugs."
+    },
+    "cdu.tun": {
+      "label": "RADIOS button",
+      "panel": "G3X MFD (centre display)",
+      "location": "on the bottom bar of the centre display: the last button",
+      "nodes": [
+        "TOUCH_MFD_RADIO"
+      ],
+      "instructions": "Touch to tune COM1 and NAV1."
+    },
+    "cdu.prev": {
+      "label": "Previous page ◀",
+      "panel": "G3X MFD (centre display)",
+      "location": "at the top right of the flight plan pane",
+      "nodes": [
+        "TOUCH_MFD_PREV"
+      ],
+      "instructions": "Touch for the previous page of a list."
+    },
+    "cdu.next": {
+      "label": "Next page ▶",
+      "panel": "G3X MFD (centre display)",
+      "location": "at the top right of the flight plan pane",
+      "nodes": [
+        "TOUCH_MFD_NEXT"
+      ],
+      "instructions": "Touch for the next page of a list."
+    },
+    "cdu.clr": {
+      "label": "BKSP button",
+      "panel": "G3X MFD (centre display)",
+      "location": "at the right end of the ENTRY line of the flight plan pane",
+      "nodes": [
+        "TOUCH_MFD_BKSP"
+      ],
+      "instructions": "Touch to delete the last character typed."
+    }
+  }
+}

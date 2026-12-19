@@ -1,0 +1,171 @@
+{
+  "id": "cruise",
+  "title": "Cruise & arrival setup",
+  "phase": "Enroute",
+  "order": 8,
+  "start": "cruise",
+  "summary": "Level off at {crzText}, cruise power and RPM, then load the approach and the landing speed bugs.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general King Air 350 practice and the MSFS King Air 350i checklist; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, V-speeds, torque / RPM settings and all numbers are illustrative examples. Use the in-sim checklist and the aircraft's documentation as the reference.",
+  "steps": [
+    {
+      "id": "level",
+      "title": "Level at {crzText}",
+      "kind": "check",
+      "instruction": "Watch the mode line change to ALT at {crzText}.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fgc.vert": "ALT"
+      },
+      "set": {
+        "flight.alt": "{crzAlt}",
+        "fgc.holdAlt": "{crzAlt}",
+        "flight.vs": 0
+      },
+      "why": "The cruise altitude."
+    },
+    {
+      "id": "crz",
+      "title": "Cruise power",
+      "instruction": "Pull both power levers back to the cruise detent (CRZ).",
+      "targets": [
+        "throttle_l",
+        "throttle_r"
+      ],
+      "expect": {
+        "levers.0": 2,
+        "levers.1": 2
+      },
+      "match": "all",
+      "why": "Cruise torque, within the ITT limit."
+    },
+    {
+      "id": "rpm",
+      "title": "Propellers 1,500 RPM",
+      "instruction": "Pull both propeller levers back to 1,500 RPM.",
+      "targets": [
+        "eng.prop_l",
+        "eng.prop_r"
+      ],
+      "expect": {
+        "sys.turboprop.prop.0": 1500,
+        "sys.turboprop.prop.1": 1500
+      },
+      "match": "all",
+      "why": "Cruise RPM: quieter in the cabin and economical."
+    },
+    {
+      "id": "proc",
+      "title": "PROC page",
+      "kind": "cdu",
+      "instruction": "Touch PROC under the flight plan pane.",
+      "targets": [
+        "cdu.proc"
+      ],
+      "keys": [
+        "PROC"
+      ],
+      "expect": {
+        "fms.page": "PROC"
+      },
+      "why": "Departures, arrivals and approaches."
+    },
+    {
+      "id": "apr",
+      "title": "SELECT APPROACH",
+      "kind": "cdu",
+      "instruction": "Touch SELECT APPROACH.",
+      "targets": [
+        "cdu.l2"
+      ],
+      "keys": [
+        "L2"
+      ],
+      "expect": {
+        "fms.page": "APR"
+      },
+      "why": "Lists the approaches into {dest} (left) and their transitions (right)."
+    },
+    {
+      "id": "ils",
+      "title": "Approach {appr}",
+      "kind": "cdu",
+      "instruction": "Touch {appr}.",
+      "targets": [
+        "cdu.{g3xAprLskLower}"
+      ],
+      "keys": [
+        "{g3xAprLsk}"
+      ],
+      "expect": {
+        "fms.act.approach": "{appr}"
+      },
+      "why": "The ILS to runway {arrRwy}."
+    },
+    {
+      "id": "trans",
+      "title": "Transition {iaf}",
+      "kind": "cdu",
+      "instruction": "Touch the {iaf} transition.",
+      "targets": [
+        "cdu.{g3xTransLskLower}"
+      ],
+      "keys": [
+        "{g3xTransLsk}"
+      ],
+      "expect": {
+        "fms.act.appTrans": "{iaf}"
+      },
+      "why": "The approach starts where the airway ends."
+    },
+    {
+      "id": "fpl",
+      "title": "Back to FPL",
+      "kind": "cdu",
+      "instruction": "Touch FPL > and check the approach is in the flight plan.",
+      "targets": [
+        "cdu.r6"
+      ],
+      "keys": [
+        "R6"
+      ],
+      "expect": {
+        "fms.page": "FPL"
+      },
+      "why": "Read the waypoints from {iaf} down to the runway."
+    },
+    {
+      "id": "perf",
+      "title": "V-SPD / W&B page",
+      "kind": "cdu",
+      "instruction": "Touch V-SPD / W&B.",
+      "targets": [
+        "cdu.perf"
+      ],
+      "keys": [
+        "PERF"
+      ],
+      "expect": {
+        "fms.page": "VSPD"
+      },
+      "why": "The landing weight and its speeds."
+    },
+    {
+      "id": "bugs",
+      "title": "Landing bugs ON",
+      "kind": "cdu",
+      "instruction": "Touch LANDING BUGS to show VREF and VAPP on the speed tape.",
+      "targets": [
+        "cdu.r6"
+      ],
+      "keys": [
+        "R6"
+      ],
+      "expect": {
+        "fms.g3x.appSent": true
+      },
+      "why": "The approach speed to fly on final."
+    }
+  ]
+}

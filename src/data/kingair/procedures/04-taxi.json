@@ -1,0 +1,134 @@
+{
+  "id": "taxi",
+  "title": "Before taxi & taxi",
+  "phase": "Ground",
+  "order": 4,
+  "summary": "Configure for departure and taxi to the runway.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general King Air 350 practice and the MSFS King Air 350i checklist; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, V-speeds, torque / RPM settings and all numbers are illustrative examples. Use the in-sim checklist and the aircraft's documentation as the reference.",
+  "steps": [
+    {
+      "id": "pitot",
+      "title": "PITOT HEAT on",
+      "instruction": "Turn both PITOT HEAT switches on.",
+      "targets": [
+        "ice.pitot_l",
+        "ice.pitot_r"
+      ],
+      "expect": {
+        "pitot.0": true,
+        "pitot.1": true
+      },
+      "match": "all",
+      "why": "Ice in a pitot tube makes the airspeed wrong; the heat is on for every flight."
+    },
+    {
+      "id": "flaps",
+      "title": "Flaps APPROACH",
+      "instruction": "Set the flap lever to APPROACH.",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 14
+      },
+      "why": "The King Air normally takes off with the flaps at APPROACH: a shorter takeoff run."
+    },
+    {
+      "id": "trim",
+      "title": "Trim for takeoff",
+      "instruction": "Set the elevator trim to the takeoff range.",
+      "targets": [
+        "trim_switch"
+      ],
+      "expect": {
+        "trim": "TO"
+      },
+      "why": "With the wrong trim the aircraft pitches up or down strongly at rotation."
+    },
+    {
+      "id": "fd",
+      "title": "Flight director on",
+      "instruction": "Press FD on the autopilot panel.",
+      "targets": [
+        "ap.fd1"
+      ],
+      "expect": {
+        "fgc.fd": true
+      },
+      "set": {
+        "fgc.lat": "TO",
+        "fgc.vert": "TO"
+      },
+      "why": "On the ground the flight director shows the takeoff pitch (TO mode)."
+    },
+    {
+      "id": "taxi_light",
+      "title": "TAXI light on",
+      "instruction": "Turn the TAXI light on.",
+      "targets": [
+        "lights.taxi"
+      ],
+      "expect": {
+        "lights.taxi": true
+      },
+      "why": "Lights the taxiway and makes you visible on the ground."
+    },
+    {
+      "id": "brake_off",
+      "title": "Parking brake off",
+      "instruction": "Release the parking brake.",
+      "targets": [
+        "parking_brake"
+      ],
+      "expect": {
+        "parkBrake": false
+      },
+      "why": "Ready to move."
+    },
+    {
+      "id": "roll",
+      "title": "Start rolling",
+      "kind": "check",
+      "instruction": "Add a little power and let the aircraft roll; check the brakes. Steer with the rudder pedals (nose wheel).",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "flight.gs": {
+          "min": 5
+        }
+      },
+      "set": {
+        "parkBrake": false,
+        "flight.ias": 8,
+        "flight.gs": 8
+      },
+      "fly": true,
+      "view": "outside",
+      "why": "A turboprop pulls hard even at idle: taxi slowly, and use BETA (power levers below IDLE) rather than the brakes to slow down."
+    },
+    {
+      "id": "taxi",
+      "title": "Taxi to the runway",
+      "kind": "check",
+      "instruction": "Follow the green line to runway {depRwy} and line up.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "taxi.linedUp": true
+      },
+      "set": {
+        "parkBrake": false,
+        "flight.lat": "{lineLat}",
+        "flight.lon": "{lineLon}",
+        "flight.hdg": "{lineHdg}",
+        "flight.ias": 0,
+        "flight.gs": 0
+      },
+      "fly": true,
+      "view": "outside",
+      "why": "Skip puts you lined up on the runway."
+    }
+  ]
+}

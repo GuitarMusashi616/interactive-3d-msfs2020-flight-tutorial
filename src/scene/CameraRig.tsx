@@ -11,6 +11,8 @@ import { getSimState } from '../sim/sim';
 import { insets, walkStick } from '../mobile';
 import { isAdjustable } from '../ui/controlPad';
 import { QUICK_ZOOM, zoomReset } from './quickZoom';
+import { yokeNode } from './cockpitConfig';
+import { definitionOf } from '../aircraft/definitions';
 
 const ACTION = CameraControlsImpl.ACTION;
 
@@ -155,7 +157,7 @@ function yokesInWay(camera: THREE.PerspectiveCamera, pos: THREE.Vector3, target:
   const ray = new THREE.Raycaster();
   const N = 9;
   return ([1, 2] as const).map((n) => {
-    const yoke = registry.byName.get(`HANDLING_Yoke_Hider_${n}`);
+    const yoke = registry.byName.get(yokeNode(definitionOf(getSimState().aircraft).cockpit, n));
     if (!yoke || (n === 1 && yokeNeeded(useTrainer.getState()))) return false;
     let all = 0;
     let middle = 0;

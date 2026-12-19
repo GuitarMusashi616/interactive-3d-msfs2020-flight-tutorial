@@ -1,9 +1,10 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# Interactive 3D flight tutorial: CJ4, A320neo and A380 cockpit trainer
+# Interactive 3D flight tutorial: CJ4, A320neo, A380 and King Air cockpit trainer
 
-A 3D cockpit rehearsal trainer for three aircraft: the
-**Cessna Citation CJ4**, the **Airbus A320neo V2 (iniBuilds)** and the **Airbus A380X (FlyByWire)**. It renders the real virtual cockpit
+A 3D cockpit rehearsal trainer for four aircraft: the
+**Cessna Citation CJ4**, the **Airbus A320neo V2 (iniBuilds)**, the **Airbus A380X (FlyByWire)** and the
+**Beechcraft King Air 350i** (Asobo). It renders the real virtual cockpit
 from local aircraft models, then walks you through a whole flight step by step, between any two airports
 you pick. It highlights each control, explains how to operate it, checks that you click the right one,
 and plays synthesized cockpit sounds.
@@ -30,7 +31,7 @@ Ctrl+C.
 - To try a branch: `git switch <branch>` before `npm install`.
 - To use it from a phone on the same network: `npm run dev -- --host`, then open the "Network" address it prints.
 - Faster start-up, without the development tools: `npm run build`, then `npm run preview` (<http://localhost:4173>).
-- "No plane found"? Check that `assets-local/cj4/meta.json`, `assets-local/a320/meta.json` and `assets-local/a380/meta.json` exist; `git checkout -- assets-local`
+- "No plane found"? Check that `assets-local/cj4/meta.json`, `assets-local/a320/meta.json`, `assets-local/a380/meta.json` and `assets-local/kingair/meta.json` exist; `git checkout -- assets-local`
   brings them back.
 
 ## Live version (GitHub Pages)
@@ -70,9 +71,9 @@ Options for the asset step:
 
 ```bash
 npm run setup-assets -- --source "/path/to/flight-simulator"
-npm run setup-assets -- --aircraft a320                    # one aircraft only (cj4 | a320 | a380 | all)
+npm run setup-assets -- --aircraft a320                    # one aircraft only (cj4 | a320 | a380 | kingair | all)
 npm run setup-assets -- --lod 1                            # lighter cockpit model (LOD00 is the default)
-npm run setup-assets -- --ext-lod 1                        # exterior LOD (CJ4 and A380 default 00, A320 default 02)
+npm run setup-assets -- --ext-lod 1                        # exterior LOD (CJ4, A380 and King Air default 00, A320 default 02)
 npm run setup-assets -- --texture-sets 1k,2k               # texture sets to build (default 1k,2k,4k)
 npm run setup-assets -- --uastc-data                       # normal / occlusion-roughness-metal maps as UASTC (sharper, ~5× larger)
 npm run setup-assets -- --no-exterior                      # cockpit only (no ✈ Outside view)
@@ -82,7 +83,8 @@ An aircraft that is not installed is skipped. The A320 needs the base `microsoft
 the iniBuilds V2 update (`microsoft-aircraft-a320neo-enhanced`) is used on top of it when present. The A380 is the
 FlyByWire community package (`flybywire-aircraft-a380-842`, in `Community` or `Updates/Community`). Its cockpit and
 exterior are big: their `.bin` files are split into parts under 64 MB, and normals are stored compactly, so every file
-stays well below GitHub's 100 MB limit.
+stays well below GitHub's 100 MB limit. The King Air 350i is the default Asobo package
+(`asobo-aircraft-kingair350`, in `Official`); its models use one-digit LOD names (`KINGAIR_350I_interior_LOD0.gltf`).
 
 Other scripts:
 
@@ -110,14 +112,14 @@ Other scripts:
 The **☰** button (or the route link under the panel title) opens the setup menu. It also opens by itself
 on the first visit.
 
-- **Aircraft**: CJ4, A320neo or A380. A card is greyed out until `setup-assets` has converted that aircraft.
+- **Aircraft**: CJ4, A320neo, A380 or King Air 350i. A card is greyed out until `setup-assets` has converted that aircraft.
 - **From / To**: 22 built-in airports (KJFK, KBOS, KLAX, KSFO, KORD, KATL, KDEN, KSEA, KMIA, CYYZ, EGLL, LFPG,
   EHAM, EDDF, LEMD, and in Alaska PANC Anchorage, PAFA Fairbanks, PAJN Juneau, PAKT Ketchikan, PABE Bethel,
   PAOM Nome, PABR Utqiagvik), with a departure and an arrival runway each ("Auto" picks the one best aligned with
   the route). The route must be at least 100 NM and within the aircraft's range (CJ4 2,000 NM,
-  A320 3,400 NM, A380 8,000 NM).
+  A320 3,400 NM, A380 8,000 NM, King Air 1,800 NM).
 - **Cruise level**: from 6,000 ft up to what the route length allows (at most FL450 for the CJ4, FL390 for
-  the A320 and FL430 for the A380).
+  the A320, FL430 for the A380 and FL350 for the King Air).
 - **Sound**: see [Sound](#sound).
 
 **Start flight** reloads the cockpit and restarts the lessons for the new aircraft and route. Your choice is
@@ -176,6 +178,24 @@ The A380 follows the same Airbus flow, with its differences:
 | 10 | ILS approach | AUTO BRK selector to LO |
 | 11 | Landing | reversers on the inner engines only |
 | 12 | After landing & shutdown | four ENG MASTER switches, then APU and all four batteries off (cold & dark) |
+
+The King Air 350i has its own flow (two PT6A-60A turboprops, the Garmin G3X Touch flight plan pane on the MFD,
+no autothrottle and no speedbrakes):
+
+| # | Procedure | Highlights |
+|---|---|---|
+| 1 | Cold & dark → power up | BATTERY, standby and pilot's PFD, AVIONICS MASTER, NAV lights |
+| 2 | Flight plan setup (G3X Touch) | FPL: origin / destination, DEPARTURE (runway, SID), airway, cruise altitude; V-SPD / W&B: passengers, cargo, takeoff bugs. Entries go into the active plan at once (no EXEC) |
+| 3 | Engine start | AVIONICS off, BEACON, power levers IDLE, propeller levers full forward, condition levers CUT OFF; right engine first: IGNITION & ENGINE START ON, condition lever LOW IDLE at 12 % Ng, watch ITT, starter OFF, GEN ON; then the left engine; AVIONICS on |
+| 4 | Before taxi & taxi | pitot heat, flaps APPROACH, trim, FD, taxi light |
+| 5 | Before takeoff | ALT / HDG, AUTOFEATHER and AUTO IGNITION ARM, V-speed bugs, lights |
+| 6 | Takeoff | power levers TO, VR, gear, YD, flaps UP, CLB power, propellers 1,600 RPM |
+| 7 | Climb | HDG, FLC at 160 / 170 kt, AP, NAV |
+| 8 | Cruise & arrival setup | CRZ power, 1,500 RPM, PROC → approach and transition, landing bugs |
+| 9 | VNAV descent | ALT, VNAV, power levers back (you hold the speed) |
+| 10 | ILS approach | RADIOS (NAV1), CDI to LOC1 on the PFD, APR, flaps APPROACH, gear, propellers full forward, flaps DOWN |
+| 11 | Landing | AP DISC, IDLE, touchdown, BETA / reverse, IDLE below 40 kt |
+| 12 | After landing & shutdown | AUTOFEATHER / AUTO IGNITION off, propellers FEATHER, condition levers CUT OFF, generators, BATTERY off |
 
 Picking a procedure (or a step in the list) **fast-forwards** the aircraft: every earlier step is applied
 in order from cold & dark, then the procedure's start position is set. So the FMS route, V-speeds,
@@ -377,6 +397,19 @@ The screens are drawn on canvases mapped onto the real screen meshes. CJ4:
 - Power: BATTERY powers the standby and the pilot's PFD / MFD; AVIONICS powers the right side and the CDUs
   (simplified).
 
+King Air 350i (Garmin G3X Touch, 1280 × 800 screens; the trainer draws its own simplified pages):
+
+- **PFD** (both): mode line, attitude with FD cue, speed tape with VR / V2 / VREF / VAPP bugs, altitude tape and
+  VSI, HSI with GPS (magenta) or LOC1 (green) course, glideslope; the **CDI** button at the bottom is touchable.
+- **MFD**: engine strip (torque, propeller RPM, ITT, Ng, fuel flow and quantity), the moving map (range + / −
+  buttons and the orientation button are touch fields), and the flight plan pane worked by touch (FPL, PROC,
+  D→, V-SPD / W&B, RADIOS; each row is a touch field, left and right half). **Standby**: attitude, speed, altitude.
+- Power: BATTERY powers the standby and the pilot's PFD; AVIONICS MASTER the MFD and the copilot's PFD.
+- Engines ([`src/systems/turboprop.ts`](src/systems/turboprop.ts), shared by future turboprops): condition levers
+  (CUT OFF / LOW IDLE / HIGH IDLE), propeller levers (FEATHER, 1,500–1,700 RPM), IGNITION & ENGINE START switches,
+  auto-ignition, generators, autofeather; Ng, ITT, propeller RPM and torque; power levers REV (ground only) /
+  IDLE / CRZ / CLB / TO.
+
 A320neo (the screen meshes are cut-outs of shared texture atlases; the trainer remaps each one to its own canvas):
 
 - **PFD**: FMA (A/THR, vertical, lateral, AP / FD / A/THR status), attitude with FD bars, speed tape with the
@@ -486,7 +519,7 @@ The app checks for `assets-local/<aircraft>/meta.json` to know which aircraft ar
 Vite serves `assets-local/` at `/assets-local/` in dev and preview.
 
 **What is committed.** The models and the 1k and 2k texture sets are in the repository (about 7 + 36 + 44 MB of 1k
-and 21 + 86 + 143 MB of 2k textures for the CJ4, A320 and A380); `tex-4k/` is in `.gitignore` and built locally with
+and 21 + 86 + 143 MB of 2k textures for the CJ4, A320 and A380; 8 MB of 1k and 21 MB of 2k for the King Air); `tex-4k/` is in `.gitignore` and built locally with
 `npm run setup-assets` (it would add several hundred MB to every clone). The hosted build publishes only the
 committed sets (`HOSTED_TEXTURE_SETS` in `vite.config.ts`).
 
@@ -618,10 +651,12 @@ Three kinds of step:
 
 - `expect` maps a dotted state path to a value, `{ "min": …, "max": … }` (numbers or references such as
   `"vr"`, `"v2+15"`), `{ "in": [ … ] }` or `{ "includes": … }`. Paths: `lights`, `eng.0`, `levers.0`
-  (thrust lever detent; CJ4: 0 IDLE … 3 TO; Airbus: 0 REV, 1 IDLE … 4 TOGA; the A380's levers move in
+  (thrust lever detent; CJ4: 0 IDLE … 3 TO; Airbus: 0 REV, 1 IDLE … 4 TOGA; King Air: 0 REV, 1 IDLE, 2 CRZ,
+  3 CLB, 4 TO; the A380's levers move in
   pairs, so it has two), `flaps`, `gear`, `fgc` (autopilot), `flight`, `fms` (the shared FMS core: `fms.page`,
   `fms.act`, `fms.crzAlt`, `fms.nav1`…, plus the front end's section: `fms.wt.*` for the CJ4 CDU's POS INIT /
-  PERF entries, `fms.mcdu.*` for the Airbus MCDU's INIT / PERF entries and phase), `sys.<module>` (the aircraft's
+  PERF entries, `fms.mcdu.*` for the Airbus MCDU's INIT / PERF entries and phase, `fms.g3x.*` for the King Air's G3X
+  weights and V-speed bugs), `sys.<module>` (the aircraft's
   system modules, see `src/systems/types.ts`: `sys.power.battery` on the CJ4; `sys.apu.avail`,
   `sys.adirs.modes.0`, `sys.engStart.mode`, `sys.extLights.nose`… on the Airbus types), plus `fmsWork` (the
   plan being edited, MOD or active), `fmsMod`, `vr`, `v2`, `vapp`.

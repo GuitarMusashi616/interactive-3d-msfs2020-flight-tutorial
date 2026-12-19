@@ -1,0 +1,99 @@
+{
+  "id": "descent",
+  "title": "VNAV descent",
+  "phase": "Arrival",
+  "order": 9,
+  "start": "descent",
+  "summary": "Let VNAV fly the descent profile to the approach constraints.",
+  "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general King Air 350 practice and the MSFS King Air 350i checklist; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, V-speeds, torque / RPM settings and all numbers are illustrative examples. Use the in-sim checklist and the aircraft's documentation as the reference.",
+  "steps": [
+    {
+      "id": "alt",
+      "title": "Altitude {cfAlt} ft",
+      "instruction": "Set the ALT selector down to {cfAlt} ft.",
+      "targets": [
+        "ap.alt_knob"
+      ],
+      "expect": {
+        "fgc.altSel": "{cfAlt}"
+      },
+      "why": "VNAV never descends below the selected altitude."
+    },
+    {
+      "id": "vnav",
+      "title": "VNAV",
+      "instruction": "Press VNAV.",
+      "targets": [
+        "ap.vnav"
+      ],
+      "expect": {
+        "fgc.vnav": true
+      },
+      "why": "VNAV follows the planned descent path to the constraints."
+    },
+    {
+      "id": "vpath",
+      "title": "Top of descent",
+      "kind": "check",
+      "instruction": "Wait for the top of descent: the mode line shows VPTH and the aircraft starts down.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fgc.vert": "VPTH"
+      },
+      "set": {
+        "flight.lat": "{todLat}",
+        "flight.lon": "{todLon}",
+        "fms.activeLeg": "{todLeg}"
+      },
+      "why": "The descent starts by itself on the path."
+    },
+    {
+      "id": "idle",
+      "title": "Power back",
+      "instruction": "Pull both power levers back to IDLE.",
+      "targets": [
+        "throttle_l",
+        "throttle_r"
+      ],
+      "expect": {
+        "levers.0": 1,
+        "levers.1": 1
+      },
+      "match": "all",
+      "why": "No autothrottle: you set the power. Keep the speed below 250 kt below 10,000 ft."
+    },
+    {
+      "id": "speed",
+      "title": "Speed check",
+      "kind": "check",
+      "instruction": "Watch the speed tape: not above the red line, 250 kt or less below 10,000 ft.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "why": "Add a little power if the speed falls too low; the King Air has no speedbrakes."
+    },
+    {
+      "id": "valt",
+      "title": "Level at {iafAltText} ft",
+      "kind": "check",
+      "instruction": "Watch VNAV level off for the constraint at {iaf}.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fgc.vert": "ALT",
+        "flight.alt": {
+          "max": "{iafAltMax}"
+        }
+      },
+      "set": {
+        "flight.alt": "{iafAlt}",
+        "fgc.holdAlt": "{iafAlt}",
+        "flight.vs": 0
+      },
+      "why": "The start of the approach."
+    }
+  ]
+}

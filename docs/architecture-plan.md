@@ -7,6 +7,10 @@ The first findings came from reading the code (December 2026). The A380 was then
 (see [Measurements](#measurements-december-2026)): that found the worst problem, the display texture uploads, which
 is now fixed, and changed the order of the rest. Phase 0 turns that one-off profiling into a repeatable tool.
 
+**Progress (18 December 2026):** Phases 0, 1 and 1b (partly) are done, and Phase 2 is mostly done. See
+[Progress](#progress) for what changed, what the measurements showed and what is left. The sections below
+describe the state before that work.
+
 ## What we have now
 
 ### Code that differs per aircraft is spread across many files
@@ -246,6 +250,85 @@ Phase 1 doesn't depend on the others and gives a quick win; each fix in it is ch
 against the branch before it. Phases 2–5 should come before plane #4. Phase 6 must come before any high-detail
 graphics work. Every phase has to pass `npm test` and the Phase 0 state snapshots, and must not lower the Phase 0
 frame rates.
+
+## Progress
+
+### Phase 0 (done)
+
+- `npm run perf` (`scripts/perf.mjs`, `scripts/perf-browser.mjs`): the scenarios of the results table for every
+  aircraft, plus `lessons` (a new lesson every second: hitches), free flight idle and with stick input, and
+  `--mobile`. Reports fps, 95th-percentile and worst frame, frames over 50 ms, script time per frame, draw
+  calls (counted at the WebGL level, so any commit can be measured) and canvas uploads. `--compare <refs>` /
+  `--refs <refs>` measure other commits from temporary worktrees; `--profile` adds the hottest functions;
+  `--shots` saves screenshots; `--eval` runs a probe script in the page.
+- `npm run sim-snapshot` (part of `npm test`): the state after every procedure (start, all steps skipped, then
+  10 minutes at 100×) against `scripts/sim-snapshot.json`; it also times the sim at 1000× (about 5 ms per
+  0.1 s tick). Every refactor below left all 36 snapshots identical.
+- `__trainer.three` gives the renderer, scene and camera.
+
+### Phase 1 (done) and 1b (partly)
+
+Done: only the nodes a changed clip moves get new matrices; the click-only branches are hidden from the
+renderer; shaders and textures are prepared after loading; displays redraw at per-screen rates, only when
+the sim changed, at most two a frame; `AdaptiveResolution` undoes a step that did not help; airports are
+built when they come near; the Sky key is numeric; the cockpit skips its clip and lamp work while nothing
+changes; tighter `FlightPad` and progress-text subscriptions; postprocessing and the dev hook load lazily.
+
+Found on the way:
+
+- **Lights and the outline pass.** The outline effect draws its selection with the camera on another layer,
+  where the lights (on layer 0) are not collected. three.js then saw a new light set twice a frame and set up
+  the shader choice of every lit material again (`getParameters` / `getProgram`, ~12 % of the frame). The
+  lights are now on every layer.
+- **Don't put accessors on `visible`.** A getter on a few hundred objects' `visible` made `projectObject`
+  slower for every object (the property lookups stop being monomorphic) and cost more than it saved. The
+  click-only branches are hidden with a plain `visible = false` and `userData.pickOnly`; `shown()`,
+  `drawnAgain()` and `revealPickOnly()` (for the outline) handle them.
+- Materials drawn by meshes that need different shader variants (merged without tangents, moving parts with
+  them) get their own copy.
+
+Results (`npm run perf -- --refs 251fa7e,1ca1eb6 --mobile`; phase 0 commit → phase 1 commit, fps, RTX 4090):
+
+| Scenario | CJ4 | A320 | A380 | A380 phone layout |
+|---|---|---|---|---|
+| lessons | 292 → 419 | 134 → 217 | 89 → 147 | 131 → 234 |
+| cold and dark | 491 → 613 | 228 → 394 | 183 → 296 | 240 → 466 |
+| taxi | 422 → 620 | 192 → 333 | 137 → 287 | 242 → 516 |
+| takeoff | 417 → 586 | 158 → 280 | 112 → 225 | 179 → 350 |
+| cruise | 396 → 465 | 262 → 271 | 151 → 205 | 305 → 306 |
+| approach | 291 → 466 | 118 → 210 | 94 → 187 | 156 → 291 |
+| free flight, idle | 743 → 764 | 291 → 363 | 166 → 300 | 317 → 575 |
+| free flight, stick input | 587 → 682 | 174 → 341 | 82 → 275 | 130 → 517 |
+
+Script time per frame roughly halved (A380 approach 9.8 → 4.6 ms). Single runs vary by ±15 %: compare in
+one run, and repeat a surprising result (the A320 phone cruise once showed 346 → 245; repeated: 397 → 402).
+
+Still open in Phase 1: the `lessons` scenario has 1–4 frames over 50 ms per 13 s (down from 7); what is left
+there is not shader compiles. Not done in 1b, because it changes how phones render and needs a real phone
+to judge: the composer only while highlighting (needs `antialias` on the canvas instead), rendering only when
+something changes, and the immer draft at 1000× (5 ms a tick is acceptable).
+
+### Phase 2 (mostly done)
+
+- `src/aircraft/ids.ts` is the one aircraft list (`AircraftId` comes from it; `vite.config.ts` reads it).
+- `src/aircraft/<id>/profile.ts`: the facts and **traits** shared code reads (`family`, `fms.kind`,
+  `fms.startPage`, `fms.directEngagesNav`, `managedSpeed`, `autothrust`, `altSelInit`, `engineIdle`,
+  `presetSpeeds`, `mapControls`, `audio.*`, `phoneTextures`). `src/aircraft/airbus/` holds what the Airbus
+  planes share. `isAirbus` and every id comparison are gone from shared code; `check-controls` fails if one
+  comes back (files still allowed to: `src/aircraft/`, `src/data/`, and the family code not moved yet:
+  `src/sim/{cj4,a320,mcdu}.ts`, `src/displays/draw{A320,A380}.ts`).
+- `src/aircraft/<id>/displays.ts`: screen map, mirrored screens (replaces `SAME_AS`), power rules and drawing
+  for each plane; `src/displays/displays.ts` is only the scheduler.
+- `src/aircraft/<id>/cockpit.ts` and `exterior.ts`: the model wiring that was in `cockpitConfig.ts` /
+  `Exterior.tsx`.
+- Lesson data is one chunk per aircraft (`src/data/<id>/index.ts`, `preloadData()`), loaded alongside the
+  app: 77–92 KB each instead of all three in the main bundle.
+
+Left for Phase 2: the sim models (`MODELS` in `src/sim/sim.ts`, with `cj4.ts`, `a320.ts`, `mcdu.ts`) and the
+drawing code still live in `src/sim/` and `src/displays/`; the plane's code is not split into its own chunk
+(only its data is: the code is about 100 KB, three.js and React are most of the 1.4 MB app chunk); a few
+shared places still branch on `profile.family` where the state itself is per family (`s.ab`, `s.map`), which
+Phase 3 removes.
 
 ## Adding a plane after Phases 2–5
 

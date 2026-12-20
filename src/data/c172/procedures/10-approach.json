@@ -1,0 +1,96 @@
+{
+  "id": "approach",
+  "title": "ILS approach",
+  "phase": "Arrival",
+  "order": 10,
+  "summary": "Tune {ilsFreq}, switch to LOC and arm the ILS for runway {arrRwy}.",
+  "disclaimer": "EXAMPLE PROCEDURE for this simulator trainer. The route, speeds, settings and performance are illustrative. Use the aircraft checklist and Pilot’s Operating Handbook for operating procedures.",
+  "steps": [
+    {
+      "id": "tune",
+      "title": "Tune the ILS standby frequency",
+      "instruction": "Use the NAV knobs to set {ilsFreq} in standby.",
+      "targets": [
+        "radio.nav_khz",
+        "radio.nav_mhz"
+      ],
+      "expect": {
+        "fms.g1000.navStandby": "{c172IlsStandby}"
+      },
+      "why": "The standby NAV frequency sits alongside the active frequency."
+    },
+    {
+      "id": "swap",
+      "title": "Make the ILS active",
+      "instruction": "Press the NAV transfer button.",
+      "targets": [
+        "radio.nav_swap"
+      ],
+      "expect": {
+        "fms.nav1": "{ilsFreq}"
+      },
+      "why": "The localizer and glideslope indications use the active receiver."
+    },
+    {
+      "id": "course",
+      "title": "Set the inbound course",
+      "instruction": "Scroll the CRS knob to {c172Course}°.",
+      "targets": [
+        "ap.crs1_knob"
+      ],
+      "expect": {
+        "fgc.crs1": "{c172Course}"
+      },
+      "why": "The CDI is referenced to the final approach course."
+    },
+    {
+      "id": "loc",
+      "title": "Select LOC with CDI",
+      "instruction": "Select LOC with CDI.",
+      "targets": [
+        "pfd.nav_src"
+      ],
+      "expect": {
+        "fgc.navSource": "LOC1"
+      },
+      "why": "The PFD changes from GPS to localizer guidance."
+    },
+    {
+      "id": "arm",
+      "title": "Press APR",
+      "instruction": "Press APR.",
+      "targets": [
+        "ap.appr"
+      ],
+      "expect": {
+        "fgc.appr": true
+      },
+      "why": "The localizer and glideslope are armed for capture."
+    },
+    {
+      "id": "landing",
+      "title": "Landing light ON",
+      "instruction": "Landing light ON.",
+      "targets": [
+        "lights.landing"
+      ],
+      "expect": {
+        "lights.landing": true
+      },
+      "why": "Use the light for the current phase of flight."
+    },
+    {
+      "id": "flaps",
+      "title": "Extend 10° flaps",
+      "instruction": "Select 10° with airspeed in the flap range.",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 10
+      },
+      "why": "The first notch adds lift and drag for approach."
+    }
+  ],
+  "start": "approach"
+}

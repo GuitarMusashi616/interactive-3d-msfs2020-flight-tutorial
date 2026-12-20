@@ -1,0 +1,59 @@
+{
+  "id": "climb",
+  "title": "Climb with the GFC 700",
+  "phase": "Departure",
+  "order": 7,
+  "summary": "Select heading and flight level change, then intercept the GPS route.",
+  "disclaimer": "EXAMPLE PROCEDURE for this simulator trainer. The route, speeds, settings and performance are illustrative. Use the aircraft checklist and Pilot’s Operating Handbook for operating procedures.",
+  "steps": [
+    {
+      "id": "hdg",
+      "title": "Press HDG",
+      "instruction": "Press HDG.",
+      "targets": [
+        "ap.hdg"
+      ],
+      "expect": {
+        "fgc.lat": "HDG"
+      },
+      "why": "Heading mode follows the cyan bug."
+    },
+    {
+      "id": "flc",
+      "title": "Press FLC",
+      "instruction": "Press FLC.",
+      "targets": [
+        "ap.flc"
+      ],
+      "expect": {
+        "fgc.vert": "FLC"
+      },
+      "why": "Pitch holds the indicated airspeed selected at engagement."
+    },
+    {
+      "id": "ap",
+      "title": "Engage AP",
+      "instruction": "Engage AP.",
+      "targets": [
+        "ap.ap_engage"
+      ],
+      "expect": {
+        "fgc.ap": true
+      },
+      "why": "Monitor the flight director and the vertical mode annunciation."
+    },
+    {
+      "id": "gps",
+      "title": "Press NAV for GPS guidance",
+      "instruction": "Press NAV for GPS guidance.",
+      "targets": [
+        "ap.nav"
+      ],
+      "expect": {
+        "fgc.lat": "NAV"
+      },
+      "why": "NAV joins the active leg of the G1000 flight plan."
+    }
+  ],
+  "start": "climb"
+}

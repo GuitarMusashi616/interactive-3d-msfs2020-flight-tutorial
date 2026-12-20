@@ -123,7 +123,7 @@ modules.
     first); choosing a line replays the key that made the entry, with the choice
   - `types.ts`: `FmsState`, `CDU_KEYS`, the `FmsFrontEnd` interface
 - **Front ends** implement `FmsFrontEnd`: `key` (their section of `FmsState`), `init`, `press`,
-  `render`, `keyboard`, the pop-out `pad`, and `scratchBox`. There are four today:
+  `render`, `keyboard`, the pop-out `pad`, and `scratchBox`. The front ends are:
   - `cj4/cdu.ts` (`WT_CDU`, section `fms.wt`)
   - `airbus/mcdu.ts` (`AIRBUS_MCDU`, section `fms.mcdu`), used by the A320, the A380 and the A310. The A380's MFD
     is a different *view* of the same MCDU (`a380/mfd.ts`), not a separate front end.
@@ -351,7 +351,9 @@ in `Updates/Official/Steam/`, add-ons in `Updates/Community/`.
 | TBM 930 | `workingtitle-aircraft-tbm930-enhanced/…/Asobo_TBM930` (panel overlay), then `asobo-aircraft-tbm930/SimObjects/Airplanes/Asobo_TBM930` | `model/TBM930_interior_LOD00.gltf`, `model/TBM930_LOD00.gltf` |
 | A310-300 | `microsoft-aircraft-a310-300/SimObjects/Airplanes/microsoft_a310_300` | `model.Interior/A310_INTERIOR_LOD01.gltf` (LODs start at 01); the exterior is only in livery folders such as `model.aviatorsclub/A310_EXTERIOR_LOD1.gltf` |
 
-Their ids are `kingair`, `tbm930`, `a310` (lowercase letters and digits only: the import checks
+| Cessna 172 Skyhawk G1000 | `asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000` | `model/Cessna172SP_AS1000_interior_LOD00.gltf`, `model/Cessna172SP_LOD00.gltf` |
+
+Their ids are `kingair`, `tbm930`, `a310`, `c172` (lowercase letters and digits only: the import checks
 assume `[a-z0-9]+`).
 
 ### 1. Convert the models
@@ -500,7 +502,7 @@ assume `[a-z0-9]+`).
   `test-flying` measures off-track only on en-route legs: real procedures turn tighter than an aircraft at
   climb speed can follow.
 - **FMS:** `CDU_KEYS` is one list for every unit (and duplicated in `check-controls`). `sim-snapshot`'s
-  `FMS_SECTIONS` lists only `wt` and `mcdu`, so the G3X / GTC sections are hashed inside `fms`. The WT CDU's empty
+  `FMS_SECTIONS` lists `wt`, `mcdu` and `g1000`. The G3X / GTC sections are hashed inside `fms`. The WT CDU's empty
   weight is in its state section rather than `CJ4_PERF`. Scratchpad rules and messages stay per front
   end.
 - **Data:**

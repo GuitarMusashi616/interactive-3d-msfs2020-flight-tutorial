@@ -323,7 +323,7 @@ function step(s: S, dt: number) {
       if (slow > 0 && f.agl > 50) vsTarget = Math.min(vsTarget, -slow * 80);
       f.vs = approach(f.vs, vsTarget, 1200 * dt);
       const was = f.ias;
-      f.ias = clamp(was + acceleration(model, s, n1) * dt, 60, model.performance.maxSpeed);
+      f.ias = clamp(was + acceleration(model, s, n1) * dt, model.performance.airspeedFloor ?? 60, model.performance.maxSpeed);
       if (s.assist) {
         const [min, max] = model.speedLimits(s);
         if (f.ias > max) f.ias = Math.max(max, Math.min(f.ias, was - 2 * dt));

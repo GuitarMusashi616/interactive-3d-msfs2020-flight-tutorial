@@ -1,0 +1,15 @@
+c_gear
+c_tire_key
+c_wheel_key
+elevator_percent_key
+l_aileron_percent_key
+l_flap_percent_key
+l_gear
+l_tire_key
+prop_anim
+r_aileron_percent_key
+r_flap_percent_key
+r_gear
+r_tire_key
+rudder_percent_key
+trimtab_elevator_key

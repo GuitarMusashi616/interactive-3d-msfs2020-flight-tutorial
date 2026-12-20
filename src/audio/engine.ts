@@ -259,7 +259,7 @@ class AudioEngine {
     if (!ctx || ctx.state !== 'running') return;
     const t = ctx.currentTime;
     const k = 0.12; // smoothing time constant (s)
-    const { fanHz, fanGain, whineHz: whine, apuGain } = PROFILES[f.aircraft].audio;
+    const { fanHz, fanGain, whineHz: whine, apuGain, propellerTone } = PROFILES[f.aircraft].audio;
     const out = f.outside ? 1.6 : 1;
     for (let i = 0; i < 2; i++) {
       const v = this.eng[i];
@@ -270,9 +270,11 @@ class AudioEngine {
       const whineHz = 180 + n2 * whine;
       v.whine.frequency.setTargetAtTime(whineHz, t, k);
       v.whine2.frequency.setTargetAtTime(whineHz * 1.51, t, k);
-      v.whineGain.gain.setTargetAtTime(n2 > 0.02 ? (0.012 + n2 ** 1.5 * 0.035) * out : 0, t, k);
-      v.fan.frequency.setTargetAtTime(Math.max(5, n1 * fanHz), t, k);
-      v.fanGain.gain.setTargetAtTime(n1 > 0.15 ? n1 ** 3 * fanGain * out : 0, t, k);
+      v.whineGain.gain.setTargetAtTime(!propellerTone && n2 > 0.02 ? (0.012 + n2 ** 1.5 * 0.035) * out : 0, t, k);
+      const rotor = propellerTone ? n2 : n1;
+      const tone = propellerTone ? (n2 > 0.1 ? (0.2 + n1 * 0.8) * fanGain : 0) : (n1 > 0.15 ? n1 ** 3 * fanGain : 0);
+      v.fan.frequency.setTargetAtTime(Math.max(5, rotor * fanHz), t, k);
+      v.fanGain.gain.setTargetAtTime(tone * out, t, k);
     }
     if (this.apu) {
       const a = Math.max(0, f.apuN) / 100;

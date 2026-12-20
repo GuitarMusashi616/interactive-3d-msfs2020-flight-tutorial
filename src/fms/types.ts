@@ -10,6 +10,8 @@ import type { McduFms } from '../aircraft/airbus/mcdu';
 import type { G3xFms } from '../aircraft/kingair/g3x';
 import type { GtcFms } from '../aircraft/tbm930/gtc';
 
+import type { G1000State } from '../aircraft/c172/g1000';
+
 export interface AltConstraint {
   ft: number;
   kind: 'A' | 'B' | '@';
@@ -62,6 +64,7 @@ export interface FmsSections {
   mcdu?: McduFms;
   g3x?: G3xFms;
   gtc?: GtcFms;
+  g1000?: G1000State;
 }
 
 export interface FmsState extends FmsSections {
@@ -90,6 +93,8 @@ export interface FmsState extends FmsSections {
 
 /** An entry waiting for the pilot to pick one of several fixes of the same name. */
 export interface WptSelect {
+  /** Highlighted row when using a rotary cursor. */
+  cursor?: number;
   ident: string;
   cands: { lat: number; lon: number; kind: string; region?: string; freq?: number; distNm: number }[];
   /** Where the entry was made: page, page number, scratchpad and the key that made it. */
@@ -131,6 +136,7 @@ export const CDU_KEYS = [
   'PROC',
   // Garmin touch controller (GTC): on-screen ENTER / BACK / HOME, and the PFD mode key
   'ENT', 'BACK', 'HOME', 'PFDHOME',
+  'CURSOR', 'INNER_UP', 'INNER_DOWN', 'OUTER_UP', 'OUTER_DOWN',
 ] as const;
 export type CduKey = (typeof CDU_KEYS)[number];
 
@@ -169,5 +175,7 @@ export interface FmsFrontEnd<K extends keyof FmsSections = keyof FmsSections> {
   pad: { fn: [CduKey, string][][]; num: [CduKey, string][]; help: string };
   /** The scratchpad line has a box of its own (WT CDU). */
   scratchBox: boolean;
+  /** Use a rotary cursor and ENT on the shared duplicate-identifier page. */
+  rotaryCursor?: boolean;
   phosphor?: { background: string; foreground: string };
 }

@@ -40,7 +40,7 @@ const hash = (v) => createHash('sha1').update(JSON.stringify(canon(v))).digest('
  * One hash per top-level field, per system module section (`sys.apu`) and for the FMS core and its front
  * end's section (`fms`, `fms.mcdu`), so a mismatch says where.
  */
-const FMS_SECTIONS = ['wt', 'mcdu'];
+const FMS_SECTIONS = ['wt', 'mcdu', 'g1000'];
 const digest = (s) => {
   const { sys = {}, fms, ...rest } = s;
   const core = Object.fromEntries(Object.entries(fms).filter(([k]) => !FMS_SECTIONS.includes(k)));

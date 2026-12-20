@@ -205,6 +205,7 @@ export interface SysState {
   /** The TBM 930's own engine module (tbm930/sim.ts). */
   pt6?: Pt6State;
   cabin?: CabinState;
+  piston?: import('../aircraft/c172/systems').PistonState;
 }
 export type SysKey = keyof SysState;
 

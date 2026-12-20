@@ -1,11 +1,11 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# Interactive 3D flight tutorial: CJ4, A320neo, A380, A310, King Air and TBM 930 cockpit trainer
+# Interactive 3D flight tutorial: CJ4, A320neo, A380, A310, King Air, TBM 930 and Cessna 172 cockpit trainer
 
-A 3D cockpit rehearsal trainer for six aircraft: the
+A 3D cockpit rehearsal trainer for seven aircraft: the
 **Cessna Citation CJ4**, the **Airbus A320neo V2 (iniBuilds)**, the **Airbus A380X (FlyByWire)**, the
-**Airbus A310-300 (iniBuilds)**, the **Beechcraft King Air 350i** (Asobo) and the **Daher TBM 930**
-(Garmin G3000, single-engine turboprop). It renders the real virtual cockpit
+**Airbus A310-300 (iniBuilds)**, the **Beechcraft King Air 350i** (Asobo), the **Daher TBM 930**
+(Garmin G3000) and the **Cessna 172 Skyhawk G1000**. It renders the real virtual cockpit
 from local aircraft models, then walks you through a whole flight step by step, between any two airports
 you pick. It highlights each control, explains how to operate it, checks that you click the right one,
 and plays synthesized cockpit sounds.
@@ -16,8 +16,8 @@ Created in [T3 Code](https://t3.codes).
 
 ## Run it locally
 
-You need [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 22 or newer. All three aircraft are already in the
-repository (`assets-local/`, about 490 MB), so there is nothing to download in the app and no simulator is needed.
+You need [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 22 or newer. The converted aircraft are already in the
+repository (`assets-local/`), so there is nothing to download in the app and no simulator is needed.
 
 ```bash
 git clone https://github.com/guitarmusashi616/interactive-3d-msfs2020-flight-tutorial.git
@@ -32,7 +32,7 @@ Ctrl+C.
 - To try a branch: `git switch <branch>` before `npm install`.
 - To use it from a phone on the same network: `npm run dev -- --host`, then open the "Network" address it prints.
 - Faster start-up, without the development tools: `npm run build`, then `npm run preview` (<http://localhost:4173>).
-- "No plane found"? Check that `assets-local/<id>/meta.json` exists for `cj4`, `a320`, `a380`, `a310`, `kingair` and `tbm930`; `git checkout -- assets-local`
+- "No plane found"? Check that `assets-local/<id>/meta.json` exists for `cj4`, `a320`, `a380`, `a310`, `kingair`, `tbm930` and `c172`; `git checkout -- assets-local`
   brings them back.
 
 ## Live version (GitHub Pages)
@@ -72,9 +72,9 @@ Options for the asset step:
 
 ```bash
 npm run setup-assets -- --source "/path/to/flight-simulator"
-npm run setup-assets -- --aircraft a320                    # one aircraft only (cj4 | a320 | a380 | a310 | kingair | tbm930 | all)
+npm run setup-assets -- --aircraft a320                    # one aircraft only (cj4 | a320 | a380 | a310 | kingair | tbm930 | c172 | all)
 npm run setup-assets -- --lod 1                            # lighter cockpit model (LOD00 is the default)
-npm run setup-assets -- --ext-lod 1                        # exterior LOD (CJ4, A380, King Air and TBM 930 default 00, A320 default 02, A310 1)
+npm run setup-assets -- --ext-lod 1                        # exterior LOD (CJ4, A380, King Air, TBM 930 and C172 default 00, A320 default 02, A310 1)
 npm run setup-assets -- --texture-sets 1k,2k               # texture sets to build (default 1k,2k,4k)
 npm run setup-assets -- --uastc-data                       # normal / occlusion-roughness-metal maps as UASTC (sharper, ~5× larger)
 npm run setup-assets -- --no-exterior                      # cockpit only (no ✈ Outside view)
@@ -100,6 +100,15 @@ The King Air 350i is the default Asobo package
 The TBM 930 is the Asobo package (`asobo-aircraft-tbm930`), with the Working
 Title G3000 update (`workingtitle-aircraft-tbm930-enhanced`) layered on top; its pilot eye point allows for the
 `reference_datum_position` of its `flight_model.cfg`.
+The Cessna 172 uses the wheeled Asobo G1000 package (`asobo-aircraft-c172sp-as1000`) with the
+`Cessna172SP_AS1000_interior_LOD00.gltf` cockpit and `Cessna172SP_LOD00.gltf` exterior. Its four-seat cabin
+is part of the interior and loads with the cockpit.
+
+In the Skyhawk, use the right G1000 bezel for FPL, PROC and Direct-To. Scroll the outer FMS knob to move
+the cursor. The inner knob sets an identifier character, the outer knob advances to the next character,
+and ENT accepts the field. The MFD pop-out also accepts keyboard identifiers, arrow keys and Enter.
+The lessons enter en-route fixes individually, using the published lists for runway, departure, arrival and
+approach selection.
 
 Other scripts:
 

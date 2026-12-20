@@ -1,0 +1,103 @@
+{
+  "id": "cruise",
+  "title": "Cruise and arrival setup",
+  "phase": "Enroute",
+  "order": 8,
+  "summary": "Level at cruise and load the arrival and approach.",
+  "disclaimer": "EXAMPLE PROCEDURE for this simulator trainer. The route, speeds, settings and performance are illustrative. Use the aircraft checklist and Pilot’s Operating Handbook for operating procedures.",
+  "steps": [
+    {
+      "id": "level",
+      "title": "Cruise checks",
+      "instruction": "Check the selected altitude and GPS leg. Adjust power and mixture for level flight while monitoring RPM.",
+      "kind": "check",
+      "why": "The Skyhawk has manual throttle and mixture controls.",
+      "frame": [
+        "display.pfd1",
+        "cdu.screen",
+        "throttle_l",
+        "fuel.mixture"
+      ]
+    },
+    {
+      "id": "star",
+      "title": "Load {star}",
+      "instruction": "On PROC, choose the arrival for the destination.",
+      "kind": "cdu",
+      "targets": [
+        "cdu.screen",
+        "g1000.inner",
+        "g1000.outer"
+      ],
+      "keys": [
+        "PROC",
+        "L3",
+        "{starKeys}"
+      ],
+      "expect": {
+        "fmsWork.star": "{star}"
+      },
+      "why": "The arrival adds the terminal fixes.",
+      "when": "{hasStar}"
+    },
+    {
+      "id": "startrans",
+      "title": "Load {starTrans}",
+      "instruction": "Choose the arrival transition.",
+      "kind": "cdu",
+      "targets": [
+        "cdu.screen",
+        "g1000.inner",
+        "g1000.outer"
+      ],
+      "keys": [
+        "{starTransKeys}"
+      ],
+      "expect": {
+        "fmsWork.starTrans": "{starTrans}"
+      },
+      "why": "The transition joins the en-route segment to the published arrival.",
+      "when": "{hasStarTrans}"
+    },
+    {
+      "id": "approach",
+      "title": "Load {appr}",
+      "instruction": "On PROC, choose the approach for runway {arrRwy}.",
+      "kind": "cdu",
+      "targets": [
+        "cdu.screen",
+        "g1000.inner",
+        "g1000.outer"
+      ],
+      "keys": [
+        "PROC",
+        "L4",
+        "{apprKeys}"
+      ],
+      "expect": {
+        "fmsWork.approach": "{appr}"
+      },
+      "why": "Loading adds the approach fixes to the flight plan."
+    },
+    {
+      "id": "apptrans",
+      "title": "Select {appTrans}",
+      "instruction": "Choose the published transition from the approach list.",
+      "kind": "cdu",
+      "targets": [
+        "cdu.screen",
+        "g1000.inner",
+        "g1000.outer"
+      ],
+      "keys": [
+        "{appTransKeys}"
+      ],
+      "expect": {
+        "fmsWork.appTrans": "{appTrans}"
+      },
+      "why": "The transition leads to the final approach course.",
+      "when": "{hasAppTrans}"
+    }
+  ],
+  "start": "cruise"
+}

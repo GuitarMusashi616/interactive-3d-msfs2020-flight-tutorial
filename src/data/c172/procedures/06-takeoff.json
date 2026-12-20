@@ -1,0 +1,74 @@
+{
+  "id": "takeoff",
+  "title": "Takeoff",
+  "phase": "Departure",
+  "order": 6,
+  "summary": "Accelerate, rotate and establish a climb with the fixed gear.",
+  "disclaimer": "EXAMPLE PROCEDURE for this simulator trainer. The route, speeds, settings and performance are illustrative. Use the aircraft checklist and Pilot’s Operating Handbook for operating procedures.",
+  "steps": [
+    {
+      "id": "power",
+      "title": "Apply takeoff power",
+      "instruction": "Advance the throttle to FULL.",
+      "targets": [
+        "throttle_l"
+      ],
+      "expect": {
+        "levers.0": 3
+      },
+      "why": "Check that the RPM rises before rotating."
+    },
+    {
+      "id": "rotate_speed",
+      "title": "Reach rotation speed",
+      "instruction": "Hold centerline until the PFD reads 55 kt or above.",
+      "kind": "check",
+      "why": "Use the example reference on the airspeed tape.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "view": "outside",
+      "fly": true,
+      "expect": {
+        "flight.ias": {
+          "min": "vr"
+        }
+      },
+      "set": {
+        "flight.ias": "=vr+1"
+      }
+    },
+    {
+      "id": "rotate",
+      "title": "Rotate gently",
+      "instruction": "Use S or the flight pad to pull back one notch as the aircraft reaches the reference speed.",
+      "kind": "check",
+      "why": "A small pitch change lets the Skyhawk lift off and accelerate.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "view": "outside",
+      "fly": true,
+      "expect": {
+        "flight.onGround": false
+      },
+      "set": {
+        "flight.vs": 500,
+        "flight.alt": "{liftAlt}",
+        "flight.pitch": 6
+      }
+    },
+    {
+      "id": "climb",
+      "title": "Establish the climb",
+      "instruction": "Adjust pitch for about 76 kt and monitor the vertical speed.",
+      "kind": "check",
+      "why": "The clean climb leaves the fixed gear down.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "fly": true
+    }
+  ],
+  "start": "runway"
+}

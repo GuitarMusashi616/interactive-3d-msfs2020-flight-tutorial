@@ -38,12 +38,17 @@ function pressSelect(f: FmsState, key: CduKey, ctx: FmsContext, fe: FmsFrontEnd)
   const sel = f.select!;
   const back = { ...f, page: sel.page, pageNum: sel.pageNum, scratch: sel.scratch, msg: null };
   const pages = Math.max(1, Math.ceil(sel.cands.length / PER_PAGE));
+  if (fe.rotaryCursor && (key === 'OUTER_UP' || key === 'OUTER_DOWN')) {
+    const direction = key === 'OUTER_UP' ? 1 : -1;
+    const i = Math.max(0, Math.min(sel.cands.length - 1, (f.pageNum - 1) * PER_PAGE + (sel.cursor ?? 0) + direction));
+    return { ...f, pageNum: Math.floor(i / PER_PAGE) + 1, select: { ...sel, cursor: i % PER_PAGE } };
+  }
   if (key === 'NEXT' || key === 'PREV' || key === 'R6') {
     const n = key === 'PREV' ? ((f.pageNum + pages - 2) % pages) + 1 : (f.pageNum % pages) + 1;
     return { ...f, pageNum: n };
   }
   if (key === 'L6' || key === 'CLR' || key === 'BACK') return { ...back, select: null };
-  const lsk = lskOf(key);
+  const lsk = key === 'ENT' && fe.rotaryCursor ? ['L', (sel.cursor ?? 0) + 1] as const : lskOf(key);
   if (!lsk || lsk[1] > PER_PAGE) return f;
   const c = sel.cands[(f.pageNum - 1) * PER_PAGE + lsk[1] - 1];
   if (!c) return f;
@@ -61,7 +66,7 @@ function renderSelect(f: FmsState): CduScreen {
   const { items, first, pages } = pageOf(sel.cands, f.pageNum, PER_PAGE);
   items.forEach((c, k) => {
     const freq = c.freq ? `  ${c.kind === 'vor' ? c.freq.toFixed(2) : Math.round(c.freq)}` : '';
-    set(k + 1, 'left', [sg(`${KIND_NAME[c.kind] ?? c.kind.toUpperCase()} ${c.region ?? ''}${freq}`, 'w', true)], [sg(`${sel.ident}`, 'c'), sg(` ${formatLatLon(c.lat, c.lon).replace(/°/g, '')}`, 'g', true)]);
+    set(k + 1, 'left', [sg(`${KIND_NAME[c.kind] ?? c.kind.toUpperCase()} ${c.region ?? ''}${freq}`, 'w', true)], [sg(`${sel.cursor === k ? '›' : ''}${sel.ident}`, 'c'), sg(` ${formatLatLon(c.lat, c.lon).replace(/°/g, '')}`, 'g', true)]);
     set(k + 1, 'right', null, [sg(`${c.distNm}NM`, 'w', true)]);
     void first;
   });

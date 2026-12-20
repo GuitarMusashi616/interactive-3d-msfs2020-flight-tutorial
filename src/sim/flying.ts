@@ -51,6 +51,8 @@ export interface Performance {
   extraDrag: (s: S) => number;
   /** Slowest flying speed for the flap setting. */
   minSpeed: (s: S) => number;
+  /** Minimum modeled indicated airspeed in flight, in knots. */
+  airspeedFloor?: number;
   maxSpeed: number;
 }
 
@@ -59,7 +61,7 @@ function sink(p: Performance, v: number, extra: number): number {
   const r = v / p.glideSpeed;
   return ((v * FPM_PER_KT) / p.glide) * (0.5 * (r * r + 1 / (r * r)) + extra);
 }
-const drag = (p: Performance, s: S) => sink(p, Math.max(60, s.flight.ias), p.extraDrag(s));
+const drag = (p: Performance, s: S) => sink(p, Math.max(p.airspeedFloor ?? 60, s.flight.ias), p.extraDrag(s));
 /** What climb thrust is worth (ft/min), drag not counted. */
 function climbThrust(p: Performance, s: S): number {
   const alt = s.flight.alt;
@@ -118,7 +120,7 @@ export function handFly(model: AircraftModel, s: S, dt: number, n1: number) {
   if (slow > 0) path = Math.min(path, -slow * 0.5);
   const vs = Math.max(60, f.gs) * FPM_PER_KT * Math.sin((path * Math.PI) / 180);
   f.vs = approach(f.vs, vs, (f.agl < 100 && vs > f.vs ? 2400 : 1300) * dt);
-  f.ias = clamp(f.ias + acceleration(model, s, n1) * dt, 60, model.performance.maxSpeed);
+  f.ias = clamp(f.ias + acceleration(model, s, n1) * dt, model.performance.airspeedFloor ?? 60, model.performance.maxSpeed);
 }
 
 const notch = (v: number) => clamp(Math.round(v / STICK_STEP) * STICK_STEP, -STICK_MAX, STICK_MAX);

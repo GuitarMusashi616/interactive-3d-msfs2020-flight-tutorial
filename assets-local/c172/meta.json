@@ -1,0 +1,1886 @@
+{
+  "aircraft": "c172",
+  "title": "Cessna 172 Skyhawk G1000",
+  "generatedAt": "2026-12-20T03:27:54.008Z",
+  "source": "Updates/Official/Steam/asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/model/Cessna172SP_AS1000_interior_LOD00.gltf",
+  "exterior": {
+    "source": "Updates/Official/Steam/asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/model/Cessna172SP_LOD00.gltf",
+    "textures": [
+      {
+        "image": "C172SP_AIRFRAME_LIGHTS_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "source": "512x512",
+        "kind": "color",
+        "sizes": {
+          "1k": 512,
+          "2k": 512,
+          "4k": 512
+        },
+        "bytes": {
+          "1k": 23945,
+          "2k": 23945,
+          "4k": 23945
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_LIGHTS_ALBD.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_LIGHTS_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "source": "512x512",
+        "kind": "data",
+        "sizes": {
+          "1k": 512,
+          "2k": 512,
+          "4k": 512
+        },
+        "bytes": {
+          "1k": 54364,
+          "2k": 54364,
+          "4k": 54364
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_LIGHTS_COMP.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_LIGHTS_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "source": "512x512",
+        "kind": "normal",
+        "sizes": {
+          "1k": 512,
+          "2k": 512,
+          "4k": 512
+        },
+        "bytes": {
+          "1k": 40602,
+          "2k": 40602,
+          "4k": 40602
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_LIGHTS_NORM.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_LIGHTS_EMIS.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "source": "512x512",
+        "kind": "color",
+        "sizes": {
+          "1k": 512,
+          "2k": 512,
+          "4k": 512
+        },
+        "bytes": {
+          "1k": 34668,
+          "2k": 34668,
+          "4k": 34668
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_LIGHTS_EMIS.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_PROP_BLUR_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "source": "512x512",
+        "kind": "color",
+        "sizes": {
+          "1k": 512,
+          "2k": 512,
+          "4k": 512
+        },
+        "bytes": {
+          "1k": 67208,
+          "2k": 67208,
+          "4k": 67208
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_PROP_BLUR_ALBD.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_FUSELAGE_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "source": "2048x2048",
+        "kind": "color",
+        "sizes": {
+          "1k": 1024,
+          "2k": 2048,
+          "4k": 2048
+        },
+        "bytes": {
+          "1k": 107431,
+          "2k": 351399,
+          "4k": 351399
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_FUSELAGE_ALBD.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_FUSELAGE_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "source": "2048x2048",
+        "kind": "data",
+        "sizes": {
+          "1k": 1024,
+          "2k": 2048,
+          "4k": 2048
+        },
+        "bytes": {
+          "1k": 149770,
+          "2k": 390050,
+          "4k": 390050
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_FUSELAGE_COMP.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_FUSELAGE_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "source": "2048x2048",
+        "kind": "normal",
+        "sizes": {
+          "1k": 1024,
+          "2k": 2048,
+          "4k": 2048
+        },
+        "bytes": {
+          "1k": 64734,
+          "2k": 188396,
+          "4k": 188396
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_FUSELAGE_NORM.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_LIVERYCOLOR_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "source": "64x64",
+        "kind": "color",
+        "sizes": {
+          "1k": 64,
+          "2k": 64,
+          "4k": 64
+        },
+        "bytes": {
+          "1k": 777,
+          "2k": 777,
+          "4k": 777
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_LIVERYCOLOR_ALBD.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_RIVETS_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "source": "512x512",
+        "kind": "color",
+        "sizes": {
+          "1k": 512,
+          "2k": 512,
+          "4k": 512
+        },
+        "bytes": {
+          "1k": 25038,
+          "2k": 25038,
+          "4k": 25038
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_RIVETS_ALBD.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_RIVETS_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "source": "512x512",
+        "kind": "data",
+        "sizes": {
+          "1k": 512,
+          "2k": 512,
+          "4k": 512
+        },
+        "bytes": {
+          "1k": 15333,
+          "2k": 15333,
+          "4k": 15333
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_RIVETS_COMP.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_RIVETS_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "source": "512x512",
+        "kind": "normal",
+        "sizes": {
+          "1k": 512,
+          "2k": 512,
+          "4k": 512
+        },
+        "bytes": {
+          "1k": 29241,
+          "2k": 29241,
+          "4k": 29241
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_RIVETS_NORM.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_PROP_SLOW_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "source": "512x512",
+        "kind": "color",
+        "sizes": {
+          "1k": 512,
+          "2k": 512,
+          "4k": 512
+        },
+        "bytes": {
+          "1k": 13967,
+          "2k": 13967,
+          "4k": 13967
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_PROP_SLOW_ALBD.PNG.DDS"
+      },
+      {
+        "image": "GENERIC_PROPELER_SIDE_BLURED.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "source": "64x512",
+        "kind": "color",
+        "sizes": {
+          "1k": 512,
+          "2k": 512,
+          "4k": 512
+        },
+        "bytes": {
+          "1k": 11260,
+          "2k": 11260,
+          "4k": 11260
+        },
+        "from": "fs-base/texture/GENERIC_PROPELER_SIDE_BLURED.PNG.DDS"
+      },
+      {
+        "image": "FROST_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "source": "2048x2048",
+        "kind": "color",
+        "sizes": {
+          "1k": 1024,
+          "2k": 2048,
+          "4k": 2048
+        },
+        "bytes": {
+          "1k": 219010,
+          "2k": 793603,
+          "4k": 793603
+        },
+        "from": "fs-base/texture/detailMap/FROST_ALBD.PNG.DDS"
+      },
+      {
+        "image": "FROST_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "source": "2048x2048",
+        "kind": "data",
+        "sizes": {
+          "1k": 1024,
+          "2k": 2048,
+          "4k": 2048
+        },
+        "bytes": {
+          "1k": 242067,
+          "2k": 849031,
+          "4k": 849031
+        },
+        "from": "fs-base/texture/detailMap/FROST_COMP.PNG.DDS"
+      },
+      {
+        "image": "FROST_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "source": "2048x2048",
+        "kind": "normal",
+        "sizes": {
+          "1k": 1024,
+          "2k": 2048,
+          "4k": 2048
+        },
+        "bytes": {
+          "1k": 152856,
+          "2k": 507599,
+          "4k": 507599
+        },
+        "from": "fs-base/texture/detailMap/FROST_NORM.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_WINGS_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "source": "2048x2048",
+        "kind": "color",
+        "sizes": {
+          "1k": 1024,
+          "2k": 2048,
+          "4k": 2048
+        },
+        "bytes": {
+          "1k": 94108,
+          "2k": 293182,
+          "4k": 293182
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_WINGS_ALBD.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_WINGS_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "source": "2048x2048",
+        "kind": "data",
+        "sizes": {
+          "1k": 1024,
+          "2k": 2048,
+          "4k": 2048
+        },
+        "bytes": {
+          "1k": 122003,
+          "2k": 327185,
+          "4k": 327185
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_WINGS_COMP.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_WINGS_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "source": "2048x2048",
+        "kind": "normal",
+        "sizes": {
+          "1k": 1024,
+          "2k": 2048,
+          "4k": 2048
+        },
+        "bytes": {
+          "1k": 61349,
+          "2k": 179020,
+          "4k": 179020
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_WINGS_NORM.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_TAILLANDING_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "source": "2048x2048",
+        "kind": "color",
+        "sizes": {
+          "1k": 1024,
+          "2k": 2048,
+          "4k": 2048
+        },
+        "bytes": {
+          "1k": 112455,
+          "2k": 348583,
+          "4k": 348583
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_TAILLANDING_ALBD.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_TAILLANDING_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "source": "2048x2048",
+        "kind": "data",
+        "sizes": {
+          "1k": 1024,
+          "2k": 2048,
+          "4k": 2048
+        },
+        "bytes": {
+          "1k": 185711,
+          "2k": 479155,
+          "4k": 479155
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_TAILLANDING_COMP.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_TAILLANDING_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "source": "2048x2048",
+        "kind": "normal",
+        "sizes": {
+          "1k": 1024,
+          "2k": 2048,
+          "4k": 2048
+        },
+        "bytes": {
+          "1k": 69019,
+          "2k": 191977,
+          "4k": 191977
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_TAILLANDING_NORM.PNG.DDS"
+      },
+      {
+        "image": "GLASS_DEFAULTDIRT_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "source": "2048x2048",
+        "kind": "data",
+        "sizes": {
+          "1k": 1024,
+          "2k": 2048,
+          "4k": 2048
+        },
+        "bytes": {
+          "1k": 26304,
+          "2k": 110093,
+          "4k": 110093
+        },
+        "from": "fs-base/texture/Glass/GLASS_DEFAULTDIRT_COMP.PNG.DDS"
+      },
+      {
+        "image": "GLASS_DETAILMAP02_MASK.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "source": "2048x2048",
+        "kind": "color",
+        "sizes": {
+          "1k": 1024,
+          "2k": 2048,
+          "4k": 2048
+        },
+        "bytes": {
+          "1k": 97170,
+          "2k": 82337,
+          "4k": 82337
+        },
+        "from": "fs-base/texture/Glass/GLASS_DETAILMAP02_MASK.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_LIVERY_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC3",
+        "source": "2048x2048",
+        "kind": "color",
+        "sizes": {
+          "1k": 1024,
+          "2k": 2048,
+          "4k": 2048
+        },
+        "bytes": {
+          "1k": 87446,
+          "2k": 163348,
+          "4k": 163348
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_LIVERY_ALBD.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_WHEEL_STATIC_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "source": "2048x2048",
+        "kind": "color",
+        "sizes": {
+          "1k": 1024,
+          "2k": 2048,
+          "4k": 2048
+        },
+        "bytes": {
+          "1k": 201848,
+          "2k": 728922,
+          "4k": 728922
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_WHEEL_STATIC_ALBD.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_WHEEL_STATIC_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "source": "2048x2048",
+        "kind": "data",
+        "sizes": {
+          "1k": 1024,
+          "2k": 2048,
+          "4k": 2048
+        },
+        "bytes": {
+          "1k": 243128,
+          "2k": 760925,
+          "4k": 760925
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_WHEEL_STATIC_COMP.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_WHEEL_STATIC_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "source": "2048x2048",
+        "kind": "normal",
+        "sizes": {
+          "1k": 1024,
+          "2k": 2048,
+          "4k": 2048
+        },
+        "bytes": {
+          "1k": 210084,
+          "2k": 719377,
+          "4k": 719377
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_WHEEL_STATIC_NORM.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_WHEEL_BLURRED_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "source": "2048x2048",
+        "kind": "color",
+        "sizes": {
+          "1k": 1024,
+          "2k": 2048,
+          "4k": 2048
+        },
+        "bytes": {
+          "1k": 171197,
+          "2k": 609817,
+          "4k": 609817
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_WHEEL_BLURRED_ALBD.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_WHEEL_BLURRED_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "source": "2048x2048",
+        "kind": "data",
+        "sizes": {
+          "1k": 1024,
+          "2k": 2048,
+          "4k": 2048
+        },
+        "bytes": {
+          "1k": 171295,
+          "2k": 512002,
+          "4k": 512002
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_WHEEL_BLURRED_COMP.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_WHEEL_BLURRED_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "source": "2048x2048",
+        "kind": "normal",
+        "sizes": {
+          "1k": 1024,
+          "2k": 2048,
+          "4k": 2048
+        },
+        "bytes": {
+          "1k": 192304,
+          "2k": 655736,
+          "4k": 655736
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_WHEEL_BLURRED_NORM.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_STRUTS_ALBD.PNG.DDS",
+        "status": "ok",
+        "format": "BC1",
+        "source": "2048x2048",
+        "kind": "color",
+        "sizes": {
+          "1k": 1024,
+          "2k": 2048,
+          "4k": 2048
+        },
+        "bytes": {
+          "1k": 203058,
+          "2k": 705195,
+          "4k": 705195
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_STRUTS_ALBD.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_STRUTS_COMP.PNG.DDS",
+        "status": "ok",
+        "format": "BC7",
+        "source": "2048x2048",
+        "kind": "data",
+        "sizes": {
+          "1k": 1024,
+          "2k": 2048,
+          "4k": 2048
+        },
+        "bytes": {
+          "1k": 288500,
+          "2k": 961650,
+          "4k": 961650
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_STRUTS_COMP.PNG.DDS"
+      },
+      {
+        "image": "C172SP_AIRFRAME_STRUTS_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "source": "2048x2048",
+        "kind": "normal",
+        "sizes": {
+          "1k": 1024,
+          "2k": 2048,
+          "4k": 2048
+        },
+        "bytes": {
+          "1k": 172153,
+          "2k": 498924,
+          "4k": 498924
+        },
+        "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_AIRFRAME_STRUTS_NORM.PNG.DDS"
+      },
+      {
+        "image": "GLASS_CLASSIC_LIGHT_NORM.PNG.DDS",
+        "status": "ok",
+        "format": "BC5S",
+        "source": "512x512",
+        "kind": "normal",
+        "sizes": {
+          "1k": 512,
+          "2k": 512,
+          "4k": 512
+        },
+        "bytes": {
+          "1k": 47656,
+          "2k": 47656,
+          "4k": 47656
+        },
+        "from": "fs-base/texture/Glass/GLASS_CLASSIC_LIGHT_NORM.PNG.DDS"
+      }
+    ]
+  },
+  "lod": "00",
+  "textureSets": [
+    "1k",
+    "2k",
+    "4k"
+  ],
+  "pilotCamera": {
+    "eye": [
+      0.22908000000000003,
+      0.39619439999999995,
+      -0.048120000000000135
+    ],
+    "pitchDeg": 0,
+    "headingDeg": 0,
+    "cameraCfg": {
+      "eyepointFt": [
+        -3.95,
+        -0.85,
+        1.9
+      ],
+      "initialXyz": [
+        0.03,
+        0.06,
+        0.15
+      ],
+      "initialPbh": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "materialHints": {
+    "DECALS": {
+      "decal": true
+    },
+    "Collisions": {
+      "invisible": true
+    },
+    "SUN_VISOR": {
+      "glass": true
+    },
+    "PLACARDS_DECALS": {
+      "decal": true
+    },
+    "$RegistrationNumber": {
+      "decal": true
+    },
+    "AS1000_Decals": {
+      "decal": true
+    },
+    "InvisibleCollisionx": {
+      "invisible": true
+    },
+    "InvisibleCollision": {
+      "invisible": true
+    },
+    "Glass": {
+      "glass": true
+    },
+    "Collision": {
+      "invisible": true
+    },
+    "AS1000_Decals_Update": {
+      "decal": true
+    },
+    "OCCLUDER": {
+      "invisible": true
+    },
+    "LIVERY1": {
+      "decal": true
+    },
+    "RIVETS_METAL": {
+      "decal": true
+    },
+    "FROST": {
+      "decal": true
+    },
+    "RIVETS": {
+      "decal": true
+    },
+    "LIVERY2": {
+      "decal": true
+    },
+    "Invisible": {
+      "invisible": true
+    },
+    "Glass_Spots": {
+      "glass": true
+    }
+  },
+  "textures": [
+    {
+      "image": "C172SP_COCKPIT_PEDAL_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "source": "512x512",
+      "kind": "data",
+      "sizes": {
+        "1k": 512,
+        "2k": 512,
+        "4k": 512
+      },
+      "bytes": {
+        "1k": 66659,
+        "2k": 66659,
+        "4k": 66659
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_PEDAL_COMP.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_AS1000_INPUTS_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "source": "2048x2048",
+      "kind": "color",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 118023,
+        "2k": 342719,
+        "4k": 342719
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_AS1000_INPUTS_ALBD.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_AS1000_INPUTS_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "source": "2048x2048",
+      "kind": "data",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 221355,
+        "2k": 691347,
+        "4k": 691347
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_AS1000_INPUTS_COMP.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_AS1000_INPUTS_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "source": "2048x2048",
+      "kind": "normal",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 37334,
+        "2k": 133077,
+        "4k": 133077
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_AS1000_INPUTS_NORM.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_AS1000_INPUTS_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "source": "512x512",
+      "kind": "color",
+      "sizes": {
+        "1k": 512,
+        "2k": 512,
+        "4k": 512
+      },
+      "bytes": {
+        "1k": 2693,
+        "2k": 2693,
+        "4k": 2693
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_AS1000_INPUTS_EMIS.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_AS1000_DECAL_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "source": "2048x2048",
+      "kind": "color",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 243505,
+        "2k": 521512,
+        "4k": 521512
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_AS1000_DECAL_ALBD.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_AS1000_DECAL_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "source": "2048x2048",
+      "kind": "data",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 6126,
+        "2k": 14132,
+        "4k": 14132
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_AS1000_DECAL_COMP.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_AS1000_DECAL_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "source": "2048x2048",
+      "kind": "normal",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 8509,
+        "2k": 20988,
+        "4k": 20988
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_AS1000_DECAL_NORM.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_AS1000_DECAL_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "source": "32x32",
+      "kind": "color",
+      "sizes": {
+        "1k": 32,
+        "2k": 32,
+        "4k": 32
+      },
+      "bytes": {
+        "1k": 797,
+        "2k": 797,
+        "4k": 797
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_AS1000_DECAL_EMIS.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_AS1000_PANEL_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "source": "2048x2048",
+      "kind": "color",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 61150,
+        "2k": 172343,
+        "4k": 172343
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_AS1000_PANEL_ALBD.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_AS1000_PANEL_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "source": "2048x2048",
+      "kind": "data",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 181761,
+        "2k": 576630,
+        "4k": 576630
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_AS1000_PANEL_COMP.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_AS1000_PANEL_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "source": "2048x2048",
+      "kind": "normal",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 74729,
+        "2k": 349975,
+        "4k": 349975
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_AS1000_PANEL_NORM.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_PANEL2_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "source": "2048x2048",
+      "kind": "color",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 84107,
+        "2k": 239806,
+        "4k": 239806
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_PANEL2_ALBD.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_PANEL2_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "source": "2048x2048",
+      "kind": "data",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 229415,
+        "2k": 784479,
+        "4k": 784479
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_PANEL2_COMP.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_PANEL2_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "source": "2048x2048",
+      "kind": "normal",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 109849,
+        "2k": 535844,
+        "4k": 535844
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_PANEL2_NORM.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_TELEX_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "source": "1024x1024",
+      "kind": "color",
+      "sizes": {
+        "1k": 1024,
+        "2k": 1024,
+        "4k": 1024
+      },
+      "bytes": {
+        "1k": 67859,
+        "2k": 67859,
+        "4k": 67859
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_TELEX_ALBD.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_TELEX_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "source": "1024x1024",
+      "kind": "data",
+      "sizes": {
+        "1k": 1024,
+        "2k": 1024,
+        "4k": 1024
+      },
+      "bytes": {
+        "1k": 192196,
+        "2k": 192196,
+        "4k": 192196
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_TELEX_COMP.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_TELEX_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "source": "1024x1024",
+      "kind": "normal",
+      "sizes": {
+        "1k": 1024,
+        "2k": 1024,
+        "4k": 1024
+      },
+      "bytes": {
+        "1k": 85478,
+        "2k": 85478,
+        "4k": 85478
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_TELEX_NORM.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_PANEL1_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "source": "2048x2048",
+      "kind": "color",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 123391,
+        "2k": 458792,
+        "4k": 458792
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_PANEL1_ALBD.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_PANEL1_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "source": "2048x2048",
+      "kind": "data",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 219725,
+        "2k": 787666,
+        "4k": 787666
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_PANEL1_COMP.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_PANEL1_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "source": "2048x2048",
+      "kind": "normal",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 156901,
+        "2k": 605564,
+        "4k": 605564
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_PANEL1_NORM.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_AS1000_SHELL_P1_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "source": "2048x2048",
+      "kind": "color",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 80860,
+        "2k": 205730,
+        "4k": 205730
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_AS1000_SHELL_P1_ALBD.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_AS1000_SHELL_P1_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "source": "2048x2048",
+      "kind": "data",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 150829,
+        "2k": 456424,
+        "4k": 456424
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_AS1000_SHELL_P1_COMP.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_AS1000_SHELL_P1_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "source": "2048x2048",
+      "kind": "normal",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 13485,
+        "2k": 89197,
+        "4k": 89197
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_AS1000_SHELL_P1_NORM.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_SHELL_P2_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "source": "2048x2048",
+      "kind": "color",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 105543,
+        "2k": 312461,
+        "4k": 312461
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_SHELL_P2_ALBD.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_SHELL_P2_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "source": "2048x2048",
+      "kind": "data",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 171065,
+        "2k": 514848,
+        "4k": 514848
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_SHELL_P2_COMP.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_SHELL_P2_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "source": "2048x2048",
+      "kind": "normal",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 84812,
+        "2k": 245690,
+        "4k": 245690
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_SHELL_P2_NORM.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_GRILLE_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "source": "512x512",
+      "kind": "color",
+      "sizes": {
+        "1k": 512,
+        "2k": 512,
+        "4k": 512
+      },
+      "bytes": {
+        "1k": 26265,
+        "2k": 26265,
+        "4k": 26265
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_GRILLE_ALBD.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_GRILLE_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "source": "512x512",
+      "kind": "normal",
+      "sizes": {
+        "1k": 512,
+        "2k": 512,
+        "4k": 512
+      },
+      "bytes": {
+        "1k": 40372,
+        "2k": 40372,
+        "4k": 40372
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_GRILLE_NORM.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_GLASS_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "source": "512x512",
+      "kind": "normal",
+      "sizes": {
+        "1k": 512,
+        "2k": 512,
+        "4k": 512
+      },
+      "bytes": {
+        "1k": 70186,
+        "2k": 70186,
+        "4k": 70186
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_GLASS_NORM.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_LIGHTBULBS_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "source": "256x256",
+      "kind": "color",
+      "sizes": {
+        "1k": 256,
+        "2k": 256,
+        "4k": 256
+      },
+      "bytes": {
+        "1k": 6570,
+        "2k": 6570,
+        "4k": 6570
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_LIGHTBULBS_ALBD.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_LIGHTBULBS_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "source": "256x256",
+      "kind": "color",
+      "sizes": {
+        "1k": 256,
+        "2k": 256,
+        "4k": 256
+      },
+      "bytes": {
+        "1k": 7016,
+        "2k": 7016,
+        "4k": 7016
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_LIGHTBULBS_EMIS.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_YOKE_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "source": "2048x2048",
+      "kind": "color",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 87180,
+        "2k": 285665,
+        "4k": 285665
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_YOKE_ALBD.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_YOKE_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "source": "2048x2048",
+      "kind": "data",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 166597,
+        "2k": 504015,
+        "4k": 504015
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_YOKE_COMP.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_YOKE_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "source": "2048x2048",
+      "kind": "normal",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 82636,
+        "2k": 242478,
+        "4k": 242478
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_YOKE_NORM.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_SEATS_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "source": "2048x2048",
+      "kind": "color",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 96300,
+        "2k": 261663,
+        "4k": 261663
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_SEATS_ALBD.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_SEATS_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "source": "2048x2048",
+      "kind": "data",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 190481,
+        "2k": 541359,
+        "4k": 541359
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_SEATS_COMP.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_SEATS_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "source": "2048x2048",
+      "kind": "normal",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 102722,
+        "2k": 350338,
+        "4k": 350338
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_SEATS_NORM.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_PLACARDS_DECAL_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "source": "512x512",
+      "kind": "color",
+      "sizes": {
+        "1k": 512,
+        "2k": 512,
+        "4k": 512
+      },
+      "bytes": {
+        "1k": 37638,
+        "2k": 37638,
+        "4k": 37638
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_PLACARDS_DECAL_ALBD.PNG.DDS"
+    },
+    {
+      "image": "AS1000_DECALS_ALBD.TIF.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "source": "512x512",
+      "kind": "color",
+      "sizes": {
+        "1k": 512,
+        "2k": 512,
+        "4k": 512
+      },
+      "bytes": {
+        "1k": 32812,
+        "2k": 32812,
+        "4k": 32812
+      },
+      "from": "fs-base/texture/AS1000/AS1000_DECALS_ALBD.TIF.DDS"
+    },
+    {
+      "image": "AS1000_DECAL_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "source": "128x128",
+      "kind": "color",
+      "sizes": {
+        "1k": 128,
+        "2k": 128,
+        "4k": 128
+      },
+      "bytes": {
+        "1k": 1374,
+        "2k": 1374,
+        "4k": 1374
+      },
+      "from": "fs-base/texture/AS1000/AS1000_DECAL_EMIS.PNG.DDS"
+    },
+    {
+      "image": "AS1000_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "source": "2048x2048",
+      "kind": "color",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 84414,
+        "2k": 196684,
+        "4k": 196684
+      },
+      "from": "fs-base/texture/AS1000/AS1000_ALBD.PNG.DDS"
+    },
+    {
+      "image": "AS1000_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "source": "1024x1024",
+      "kind": "data",
+      "sizes": {
+        "1k": 1024,
+        "2k": 1024,
+        "4k": 1024
+      },
+      "bytes": {
+        "1k": 128505,
+        "2k": 128505,
+        "4k": 128505
+      },
+      "from": "fs-base/texture/AS1000/AS1000_COMP.PNG.DDS"
+    },
+    {
+      "image": "AS1000_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "source": "1024x1024",
+      "kind": "normal",
+      "sizes": {
+        "1k": 1024,
+        "2k": 1024,
+        "4k": 1024
+      },
+      "bytes": {
+        "1k": 32355,
+        "2k": 32355,
+        "4k": 32355
+      },
+      "from": "fs-base/texture/AS1000/AS1000_NORM.PNG.DDS"
+    },
+    {
+      "image": "AS1000_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "source": "256x256",
+      "kind": "color",
+      "sizes": {
+        "1k": 256,
+        "2k": 256,
+        "4k": 256
+      },
+      "bytes": {
+        "1k": 3312,
+        "2k": 3312,
+        "4k": 3312
+      },
+      "from": "fs-base/texture/AS1000/AS1000_EMIS.PNG.DDS"
+    },
+    {
+      "image": "ALTIMETER_MB_INHG_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "source": "1024x1024",
+      "kind": "color",
+      "sizes": {
+        "1k": 1024,
+        "2k": 1024,
+        "4k": 1024
+      },
+      "bytes": {
+        "1k": 102391,
+        "2k": 102391,
+        "4k": 102391
+      },
+      "from": "fs-base/texture/Gauges/ALTIMETER_MB_INHG_ALBD.PNG.DDS"
+    },
+    {
+      "image": "ALTIMETER_MB_INHG_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "source": "1024x1024",
+      "kind": "data",
+      "sizes": {
+        "1k": 1024,
+        "2k": 1024,
+        "4k": 1024
+      },
+      "bytes": {
+        "1k": 124743,
+        "2k": 124743,
+        "4k": 124743
+      },
+      "from": "fs-base/texture/Gauges/ALTIMETER_MB_INHG_COMP.PNG.DDS"
+    },
+    {
+      "image": "ALTIMETER_MB_INHG_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "source": "1024x1024",
+      "kind": "normal",
+      "sizes": {
+        "1k": 1024,
+        "2k": 1024,
+        "4k": 1024
+      },
+      "bytes": {
+        "1k": 63157,
+        "2k": 63157,
+        "4k": 63157
+      },
+      "from": "fs-base/texture/Gauges/ALTIMETER_MB_INHG_NORM.PNG.DDS"
+    },
+    {
+      "image": "AIRSPEEDINDICATOR_C172_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "source": "1024x1024",
+      "kind": "color",
+      "sizes": {
+        "1k": 1024,
+        "2k": 1024,
+        "4k": 1024
+      },
+      "bytes": {
+        "1k": 127943,
+        "2k": 127943,
+        "4k": 127943
+      },
+      "from": "fs-base/texture/Gauges/AIRSPEEDINDICATOR_C172_ALBD.PNG.DDS"
+    },
+    {
+      "image": "AIRSPEEDINDICATOR_C172_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "source": "1024x1024",
+      "kind": "data",
+      "sizes": {
+        "1k": 1024,
+        "2k": 1024,
+        "4k": 1024
+      },
+      "bytes": {
+        "1k": 138826,
+        "2k": 138826,
+        "4k": 138826
+      },
+      "from": "fs-base/texture/Gauges/AIRSPEEDINDICATOR_C172_COMP.PNG.DDS"
+    },
+    {
+      "image": "AIRSPEEDINDICATOR_C172_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "source": "1024x1024",
+      "kind": "normal",
+      "sizes": {
+        "1k": 1024,
+        "2k": 1024,
+        "4k": 1024
+      },
+      "bytes": {
+        "1k": 7139,
+        "2k": 7139,
+        "4k": 7139
+      },
+      "from": "fs-base/texture/Gauges/AIRSPEEDINDICATOR_C172_NORM.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_INPUTS_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "source": "2048x2048",
+      "kind": "color",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 127437,
+        "2k": 383498,
+        "4k": 383498
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_INPUTS_ALBD.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_INPUTS_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "source": "2048x2048",
+      "kind": "data",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 227054,
+        "2k": 653085,
+        "4k": 653085
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_INPUTS_COMP.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_INPUTS_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "source": "2048x2048",
+      "kind": "normal",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 75582,
+        "2k": 274787,
+        "4k": 274787
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_INPUTS_NORM.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_INPUTS_EMIS.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "source": "512x512",
+      "kind": "color",
+      "sizes": {
+        "1k": 512,
+        "2k": 512,
+        "4k": 512
+      },
+      "bytes": {
+        "1k": 1718,
+        "2k": 1718,
+        "4k": 1718
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_INPUTS_EMIS.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_AS1000_COMPASS_LABEL_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "source": "512x256",
+      "kind": "color",
+      "sizes": {
+        "1k": 512,
+        "2k": 512,
+        "4k": 512
+      },
+      "bytes": {
+        "1k": 19703,
+        "2k": 19703,
+        "4k": 19703
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_AS1000_COMPASS_LABEL_ALBD.PNG.DDS"
+    },
+    {
+      "image": "ATTITUDEINDICATOR_C172_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "source": "1024x1024",
+      "kind": "color",
+      "sizes": {
+        "1k": 1024,
+        "2k": 1024,
+        "4k": 1024
+      },
+      "bytes": {
+        "1k": 73943,
+        "2k": 73943,
+        "4k": 73943
+      },
+      "from": "fs-base/texture/Gauges/ATTITUDEINDICATOR_C172_ALBD.PNG.DDS"
+    },
+    {
+      "image": "ATTITUDEINDICATOR_C172_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "source": "1024x1024",
+      "kind": "data",
+      "sizes": {
+        "1k": 1024,
+        "2k": 1024,
+        "4k": 1024
+      },
+      "bytes": {
+        "1k": 124664,
+        "2k": 124664,
+        "4k": 124664
+      },
+      "from": "fs-base/texture/Gauges/ATTITUDEINDICATOR_C172_COMP.PNG.DDS"
+    },
+    {
+      "image": "ATTITUDEINDICATOR_C172_NORM.PNG.DDS",
+      "status": "ok",
+      "format": "BC5S",
+      "source": "1024x1024",
+      "kind": "normal",
+      "sizes": {
+        "1k": 1024,
+        "2k": 1024,
+        "4k": 1024
+      },
+      "bytes": {
+        "1k": 25370,
+        "2k": 25370,
+        "4k": 25370
+      },
+      "from": "fs-base/texture/Gauges/ATTITUDEINDICATOR_C172_NORM.PNG.DDS"
+    },
+    {
+      "image": "C172SP_COCKPIT_AS1000_GAUGES_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC7",
+      "source": "16x16",
+      "kind": "data",
+      "sizes": {
+        "1k": 16,
+        "2k": 16,
+        "4k": 16
+      },
+      "bytes": {
+        "1k": 611,
+        "2k": 611,
+        "4k": 611
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_COCKPIT_AS1000_GAUGES_COMP.PNG.DDS"
+    },
+    {
+      "image": "C172SP_GAUGE_BOUSSOLE_ALBD.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "source": "1024x1024",
+      "kind": "color",
+      "sizes": {
+        "1k": 1024,
+        "2k": 1024,
+        "4k": 1024
+      },
+      "bytes": {
+        "1k": 156076,
+        "2k": 156076,
+        "4k": 156076
+      },
+      "from": "asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000/TEXTURE/C172SP_GAUGE_BOUSSOLE_ALBD.PNG.DDS"
+    },
+    {
+      "image": "GLASS_DEFAULTDIRT_COMP.PNG.DDS",
+      "status": "ok",
+      "format": "BC1",
+      "source": "2048x2048",
+      "kind": "data",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 26304,
+        "2k": 110093,
+        "4k": 110093
+      },
+      "from": "fs-base/texture/Glass/GLASS_DEFAULTDIRT_COMP.PNG.DDS"
+    },
+    {
+      "image": "GLASS_DETAILMAP02_MASK.PNG.DDS",
+      "status": "ok",
+      "format": "BC3",
+      "source": "2048x2048",
+      "kind": "color",
+      "sizes": {
+        "1k": 1024,
+        "2k": 2048,
+        "4k": 2048
+      },
+      "bytes": {
+        "1k": 97170,
+        "2k": 82337,
+        "4k": 82337
+      },
+      "from": "fs-base/texture/Glass/GLASS_DETAILMAP02_MASK.PNG.DDS"
+    }
+  ]
+}

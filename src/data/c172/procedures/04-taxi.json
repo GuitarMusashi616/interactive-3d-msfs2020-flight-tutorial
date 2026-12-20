@@ -1,0 +1,77 @@
+{
+  "id": "taxi",
+  "title": "Before taxi and taxi",
+  "phase": "Ground",
+  "order": 4,
+  "summary": "Prepare the Skyhawk and taxi to runway {depRwy}.",
+  "disclaimer": "EXAMPLE PROCEDURE for this simulator trainer. The route, speeds, settings and performance are illustrative. Use the aircraft checklist and Pilot’s Operating Handbook for operating procedures.",
+  "steps": [
+    {
+      "id": "nav",
+      "title": "Position lights ON",
+      "instruction": "Position lights ON.",
+      "targets": [
+        "lights.nav"
+      ],
+      "expect": {
+        "lights.nav": true
+      },
+      "why": "Use the light for the current phase of flight."
+    },
+    {
+      "id": "taxi",
+      "title": "Taxi light ON",
+      "instruction": "Taxi light ON.",
+      "targets": [
+        "lights.taxi"
+      ],
+      "expect": {
+        "lights.taxi": true
+      },
+      "why": "Use the light for the current phase of flight."
+    },
+    {
+      "id": "trim",
+      "title": "Set takeoff trim",
+      "instruction": "Set takeoff trim.",
+      "targets": [
+        "trim_switch"
+      ],
+      "expect": {
+        "trim": "TO"
+      },
+      "why": "The trim wheel should be at the takeoff reference."
+    },
+    {
+      "id": "release",
+      "title": "Release parking brake",
+      "instruction": "Release parking brake.",
+      "targets": [
+        "parking_brake"
+      ],
+      "expect": {
+        "parkBrake": false
+      },
+      "why": "Use the toe brakes while moving."
+    },
+    {
+      "id": "line",
+      "title": "Taxi to runway {depRwy}",
+      "instruction": "Follow the taxi guidance. Use rudder steering, small power changes and the brakes.",
+      "kind": "check",
+      "why": "Stop at the hold line to complete the runway checks before crossing.",
+      "fly": true,
+      "view": "outside",
+      "expect": {
+        "taxi.linedUp": true
+      },
+      "set": {
+        "flight.lat": "{lineLat}",
+        "flight.lon": "{lineLon}",
+        "flight.hdg": "{lineHdg}",
+        "flight.ias": 0,
+        "levers.0": 0
+      }
+    }
+  ]
+}

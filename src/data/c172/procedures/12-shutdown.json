@@ -1,0 +1,213 @@
+{
+  "id": "shutdown",
+  "title": "After landing and shutdown",
+  "phase": "After landing",
+  "order": 12,
+  "summary": "Taxi clear and secure the engine and avionics.",
+  "disclaimer": "EXAMPLE PROCEDURE for this simulator trainer. The route, speeds, settings and performance are illustrative. Use the aircraft checklist and Pilot’s Operating Handbook for operating procedures.",
+  "steps": [
+    {
+      "id": "strobe",
+      "title": "Strobes OFF",
+      "instruction": "Strobes OFF.",
+      "targets": [
+        "lights.strobe"
+      ],
+      "expect": {
+        "lights.strobe": false
+      },
+      "why": "Use the light for the current phase of flight."
+    },
+    {
+      "id": "landing",
+      "title": "Landing light OFF",
+      "instruction": "Landing light OFF.",
+      "targets": [
+        "lights.landing"
+      ],
+      "expect": {
+        "lights.landing": false
+      },
+      "why": "Use the light for the current phase of flight."
+    },
+    {
+      "id": "taxi",
+      "title": "Taxi light ON",
+      "instruction": "Taxi light ON.",
+      "targets": [
+        "lights.taxi"
+      ],
+      "expect": {
+        "lights.taxi": true
+      },
+      "why": "Use the light for the current phase of flight."
+    },
+    {
+      "id": "flaps",
+      "title": "Retract flaps",
+      "instruction": "Right-click the flap selector until it reaches UP.",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 0
+      },
+      "why": "Clean up once clear of the runway."
+    },
+    {
+      "id": "taxi_in",
+      "title": "Taxi to the stand",
+      "instruction": "Follow the taxi guidance and stop at the parking stand.",
+      "kind": "check",
+      "why": "Keep taxi speed low near the stand.",
+      "fly": true,
+      "view": "outside",
+      "expect": {
+        "taxi.atStand": true
+      },
+      "set": {
+        "flight.lat": "{standLat}",
+        "flight.lon": "{standLon}",
+        "flight.hdg": "{standHdg}",
+        "flight.ias": 0,
+        "flight.gs": 0
+      }
+    },
+    {
+      "id": "brake",
+      "title": "Set parking brake",
+      "instruction": "Set parking brake.",
+      "targets": [
+        "parking_brake"
+      ],
+      "expect": {
+        "parkBrake": true
+      },
+      "why": "Hold the aircraft while shutting down."
+    },
+    {
+      "id": "bus2",
+      "title": "Avionics BUS 2 OFF",
+      "instruction": "Avionics BUS 2 OFF.",
+      "targets": [
+        "elec.bus2"
+      ],
+      "expect": {
+        "sys.piston.bus2": false
+      },
+      "why": "Check the switch position before continuing."
+    },
+    {
+      "id": "bus1",
+      "title": "Avionics BUS 1 OFF",
+      "instruction": "Avionics BUS 1 OFF.",
+      "targets": [
+        "elec.bus1"
+      ],
+      "expect": {
+        "sys.piston.bus1": false
+      },
+      "why": "Check the switch position before continuing."
+    },
+    {
+      "id": "cutoff",
+      "title": "Mixture IDLE CUTOFF",
+      "instruction": "Right-click the mixture knob to stop the engine.",
+      "targets": [
+        "fuel.mixture"
+      ],
+      "expect": {
+        "eng.0.running": false
+      },
+      "why": "Cut the fuel supply before switching off the ignition.",
+      "set": {
+        "sys.piston.mixture": 0
+      }
+    },
+    {
+      "id": "mag",
+      "title": "Ignition OFF",
+      "instruction": "Ignition OFF.",
+      "targets": [
+        "eng.magnetos"
+      ],
+      "expect": {
+        "sys.piston.magnetos": 0
+      },
+      "why": "Ground both magnetos after the engine stops."
+    },
+    {
+      "id": "taxi_off",
+      "title": "Taxi light OFF",
+      "instruction": "Taxi light OFF.",
+      "targets": [
+        "lights.taxi"
+      ],
+      "expect": {
+        "lights.taxi": false
+      },
+      "why": "Check the switch position before continuing."
+    },
+    {
+      "id": "nav",
+      "title": "Position lights OFF",
+      "instruction": "Position lights OFF.",
+      "targets": [
+        "lights.nav"
+      ],
+      "expect": {
+        "lights.nav": false
+      },
+      "why": "Use the light for the current phase of flight."
+    },
+    {
+      "id": "beacon",
+      "title": "Beacon OFF",
+      "instruction": "Beacon OFF.",
+      "targets": [
+        "lights.beacon"
+      ],
+      "expect": {
+        "lights.beacon": false
+      },
+      "why": "Use the light for the current phase of flight."
+    },
+    {
+      "id": "stby",
+      "title": "Standby battery OFF",
+      "instruction": "Standby battery OFF.",
+      "targets": [
+        "elec.standby"
+      ],
+      "expect": {
+        "sys.piston.standby": 1
+      },
+      "why": "Check the switch position before continuing."
+    },
+    {
+      "id": "alt",
+      "title": "ALT master OFF",
+      "instruction": "ALT master OFF.",
+      "targets": [
+        "elec.alternator"
+      ],
+      "expect": {
+        "sys.piston.alternator": false
+      },
+      "why": "Check the switch position before continuing."
+    },
+    {
+      "id": "bat",
+      "title": "BAT master OFF",
+      "instruction": "BAT master OFF.",
+      "targets": [
+        "elec.battery"
+      ],
+      "expect": {
+        "sys.piston.battery": false
+      },
+      "why": "Check the switch position before continuing."
+    }
+  ],
+  "start": "rollout"
+}

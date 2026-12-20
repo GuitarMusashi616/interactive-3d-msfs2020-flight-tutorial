@@ -89,6 +89,13 @@ const extLodArg = args.includes('--ext-lod') ? String(arg('ext-lod', '0')).padSt
  * texture lookups search them in order, case-insensitively.
  */
 const AIRCRAFT = {
+  c172: {
+    title: 'Cessna 172 Skyhawk G1000',
+    dirs: ['asobo-aircraft-c172sp-as1000/SimObjects/Airplanes/Asobo_C172sp_AS1000'],
+    cockpit: { folder: 'model', file: (lod) => `Cessna172SP_AS1000_interior_LOD${lod}.gltf`, lod: '00' },
+    exterior: { folder: 'model', file: (lod) => `Cessna172SP_LOD${lod}.gltf`, lod: '00' },
+    textureFolders: ['TEXTURE'],
+  },
   cj4: {
     title: 'Cessna Citation CJ4',
     dirs: ['asobo-aircraft-cj4/SimObjects/Airplanes/Asobo_CJ4'],

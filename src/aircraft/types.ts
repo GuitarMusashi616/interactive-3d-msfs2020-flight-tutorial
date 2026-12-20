@@ -26,7 +26,7 @@ export interface AircraftProfile {
   /** Folder under /assets-local/. */
   assets: string;
   /** Systems family: which panels and display styles it uses (its system modules are in its sim.ts). */
-  family: 'citation' | 'airbus' | 'turboprop';
+  family: 'citation' | 'airbus' | 'turboprop' | 'boeing';
   /** Name of the flight-management keyboard unit. */
   fieldEntry?: boolean;
   cduName: 'CDU' | 'MCDU' | 'MFD' | 'GTC';

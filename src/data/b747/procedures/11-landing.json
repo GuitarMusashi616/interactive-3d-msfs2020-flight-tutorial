@@ -1,0 +1,164 @@
+{
+  "id": "landing",
+  "title": "Landing",
+  "phase": "Arrival",
+  "order": 11,
+  "start": "final",
+  "summary": "Verify a stabilized approach, land by hand, and monitor the automatic rollout aids.",
+  "disclaimer": "EXAMPLE PROCEDURE for the MSFS 2020 Boeing 747-8 Intercontinental trainer. The {origin}–{dest} route, speeds and configuration are illustrative simulator values. Consult the simulator checklist for the full procedure.",
+  "steps": [
+    {
+      "id": "stable",
+      "title": "Stabilised",
+      "kind": "check",
+      "instruction": "Verify gear down, Flaps 30, target approach speed and centered ILS indications.",
+      "frame": [
+        "display.pfd1",
+        "display.mfd1"
+      ],
+      "why": "Most landing accidents begin with an approach that was too fast or too high. If it is not stable by 1,000 ft above the runway, go around."
+    },
+    {
+      "id": "mins",
+      "title": "Minimums",
+      "kind": "check",
+      "instruction": "Approaching 200 ft above the runway: runway in sight?",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "flight.agl": {
+          "max": 250
+        }
+      },
+      "set": {
+        "flight.lat": "{minsLat}",
+        "flight.lon": "{minsLon}",
+        "flight.alt": "{minsAlt}"
+      },
+      "why": "The decision point of the ILS: see the runway and land, or go around. There is no third choice."
+    },
+    {
+      "id": "disc",
+      "title": "Autopilot OFF",
+      "instruction": "Use the MCP disengage bar or control-wheel disconnect.",
+      "targets": [
+        "ap.ap_disc"
+      ],
+      "expect": {
+        "fgc.ap": false
+      },
+      "why": "This exercise finishes with a manual flare."
+    },
+    {
+      "id": "idle",
+      "title": "Throttles IDLE",
+      "instruction": "Bring all four thrust levers to IDLE for the flare.",
+      "targets": [
+        "throttle.1",
+        "throttle.2",
+        "throttle.3",
+        "throttle.4"
+      ],
+      "match": "all",
+      "expect": {
+        "levers.0": 0,
+        "levers.1": 0,
+        "levers.2": 0,
+        "levers.3": 0
+      },
+      "why": "With thrust left on, the aircraft would float along the runway instead of touching down."
+    },
+    {
+      "id": "touch",
+      "title": "Flare and touchdown",
+      "kind": "check",
+      "instruction": "Raise the nose 2–3° and let it settle onto the runway.",
+      "expect": {
+        "flight.onGround": true
+      },
+      "set": {
+        "flight.alt": "{arrElev}",
+        "flight.vs": 0,
+        "flight.ias": 110
+      },
+      "why": "Raising the nose slows the sink rate, and puts the strong main wheels on the ground before the nose wheel.",
+      "detail": "The trainer flares for you, unless you move the stick yourself: then pull back 10° at about 30 ft.",
+      "view": "outside",
+      "frame": [
+        "display.pfd1"
+      ]
+    },
+    {
+      "id": "spoilers",
+      "title": "Ground spoilers up",
+      "kind": "check",
+      "instruction": "Verify that the armed ground spoilers deploy.",
+      "why": "Spoilers remove lift so the autobrakes can decelerate the aircraft.",
+      "expect": {
+        "sys.spoilers.up": true
+      },
+      "frame": [
+        "display.ewd"
+      ]
+    },
+    {
+      "id": "reverse",
+      "title": "Select reverse thrust",
+      "instruction": "Lift each reverse lever after touchdown.",
+      "why": "Reverse thrust assists the ground spoilers and wheel brakes in slowing the aircraft.",
+      "targets": [
+        "reverse.1",
+        "reverse.2",
+        "reverse.3",
+        "reverse.4"
+      ],
+      "match": "all",
+      "expect": {
+        "sys.eicas.reverse.0": true,
+        "sys.eicas.reverse.1": true,
+        "sys.eicas.reverse.2": true,
+        "sys.eicas.reverse.3": true
+      }
+    },
+    {
+      "id": "stop",
+      "title": "Slow down",
+      "kind": "check",
+      "instruction": "Hold the brakes until you are at taxi speed (keyboard: B).",
+      "expect": {
+        "flight.ias": {
+          "max": 40
+        }
+      },
+      "set": {
+        "flight.ias": 30
+      },
+      "why": "You have to be slow before you can turn off: at high speed the nose wheel only skids.",
+      "fly": true,
+      "view": "outside",
+      "frame": [
+        "display.pfd1"
+      ]
+    },
+    {
+      "id": "stow",
+      "title": "Stow reversers",
+      "instruction": "Right-click each reverse lever to stow it before taxi.",
+      "why": "Stow the reversers before leaving the runway.",
+      "targets": [
+        "reverse.1",
+        "reverse.2",
+        "reverse.3",
+        "reverse.4"
+      ],
+      "match": "all",
+      "expect": {
+        "sys.eicas.reverse.0": false,
+        "sys.eicas.reverse.1": false,
+        "sys.eicas.reverse.2": false,
+        "sys.eicas.reverse.3": false
+      }
+    }
+  ]
+}

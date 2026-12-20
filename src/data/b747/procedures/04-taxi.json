@@ -1,0 +1,121 @@
+{
+  "id": "taxi",
+  "title": "Before taxi & taxi",
+  "phase": "Ground",
+  "order": 4,
+  "summary": "Set flap and trim for departure, then taxi the 747 to the assigned runway.",
+  "disclaimer": "EXAMPLE PROCEDURE for the MSFS 2020 Boeing 747-8 Intercontinental trainer. The {origin}–{dest} route, speeds and configuration are illustrative simulator values. Consult the simulator checklist for the full procedure.",
+  "steps": [
+    {
+      "id": "flaps",
+      "title": "Flaps 10",
+      "instruction": "Move the flap lever to 10.",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 10
+      },
+      "why": "Verify departure flap position on EICAS."
+    },
+    {
+      "id": "trim",
+      "title": "Trim for takeoff",
+      "instruction": "Set the pitch trim in the green T/O band (yoke trim switch).",
+      "targets": [
+        "trim_switch"
+      ],
+      "expect": {
+        "trim": "TO"
+      },
+      "why": "The trim balances the aircraft for takeoff. With wrong trim the nose is too heavy to lift, or comes up by itself too early."
+    },
+    {
+      "id": "fd",
+      "title": "Flight director on",
+      "instruction": "Press the FD button (pilot side) to show the flight director.",
+      "targets": [
+        "ap.fd1"
+      ],
+      "expect": {
+        "fgc.fd": true
+      },
+      "set": {
+        "fgc.lat": "TO",
+        "fgc.vert": "TO"
+      },
+      "why": "The flight director provides takeoff pitch and roll guidance."
+    },
+    {
+      "id": "taxi_light",
+      "title": "TAXI light on",
+      "instruction": "Turn the TAXI light on.",
+      "targets": [
+        "lights.taxi"
+      ],
+      "expect": {
+        "lights.taxi": true
+      },
+      "why": "It lights the taxiway ahead and tells others that you are moving."
+    },
+    {
+      "id": "brake_off",
+      "title": "Parking brake off",
+      "instruction": "Release the parking brake.",
+      "targets": [
+        "parking_brake"
+      ],
+      "expect": {
+        "parkBrake": false
+      },
+      "why": "The engines run and the aircraft is set for takeoff: you can start to roll."
+    },
+    {
+      "id": "roll",
+      "title": "Start rolling",
+      "kind": "check",
+      "fly": true,
+      "view": "outside",
+      "frame": [
+        "display.pfd1"
+      ],
+      "instruction": "Add thrust in small steps until the aircraft moves, then bring the thrust back to IDLE (keyboard: R more, F less thrust).",
+      "detail": "The flight controls move all four thrust levers together. Use small inputs and brake as needed.",
+      "expect": {
+        "flight.gs": {
+          "min": 5
+        }
+      },
+      "set": {
+        "parkBrake": false,
+        "flight.ias": 8,
+        "flight.gs": 8
+      },
+      "why": "It takes more thrust to start rolling than to keep rolling. Too much would blow loose things around behind you, and the jet speeds up quickly."
+    },
+    {
+      "id": "taxi",
+      "title": "Taxi to RW{depRwy}",
+      "kind": "check",
+      "instruction": "Steer along the green line to runway {depRwy} and line up on its centreline (keyboard: Q left, E right, B brakes). About 20 kt straight on, 10 kt in turns.",
+      "detail": "Each press turns the nose wheel 10° and it stays there: centre it again after the turn. The map on the flight controls shows the route. Too fast? Thrust to IDLE and hold the brakes. “Skip” takes you to the runway.",
+      "why": "On the ground you steer with the nose wheel, not the yoke. Go slowly in turns: the main wheels sit far behind you and cut the corner.",
+      "fly": true,
+      "view": "outside",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "taxi.linedUp": true
+      },
+      "set": {
+        "parkBrake": false,
+        "flight.lat": "{lineLat}",
+        "flight.lon": "{lineLon}",
+        "flight.hdg": "{lineHdg}",
+        "flight.ias": 0,
+        "flight.gs": 0
+      }
+    }
+  ]
+}

@@ -67,6 +67,8 @@ const LIGHT_LOOK: Record<LightKind, { color: string; size: number }> = {
   strobe: { color: '#f4f8ff', size: 1.6 },
   landing: { color: '#fff4d6', size: 1.1 },
   taxi: { color: '#fff4d6', size: 0.8 },
+  wing: { color: '#fff4d6', size: 0.75 },
+  logo: { color: '#fff4d6', size: 0.65 },
 };
 
 function glowTexture() {
@@ -101,7 +103,9 @@ function lightOn(kind: LightKind, s: SimState, t: number): boolean {
     case 'landing':
       return s.lights.landing;
     case 'taxi':
-      return s.lights.taxi;
+    case 'wing':
+    case 'logo':
+      return s.lights[kind];
   }
 }
 

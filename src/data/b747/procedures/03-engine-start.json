@@ -1,0 +1,256 @@
+{
+  "id": "engine-start",
+  "title": "Engine start",
+  "phase": "Engine start",
+  "order": 3,
+  "summary": "Start all four engines with the APU and monitor EICAS for each start.",
+  "disclaimer": "EXAMPLE PROCEDURE for the MSFS 2020 Boeing 747-8 Intercontinental trainer. The {origin}–{dest} route, speeds and configuration are illustrative simulator values. Consult the simulator checklist for the full procedure.",
+  "steps": [
+    {
+      "id": "apu_on",
+      "title": "APU selector ON",
+      "instruction": "Turn the APU selector from OFF to ON.",
+      "targets": [
+        "apu.selector"
+      ],
+      "expect": {
+        "sys.apu.master": true
+      },
+      "why": "This powers the APU controller."
+    },
+    {
+      "id": "apu_start",
+      "title": "APU START",
+      "instruction": "Turn the APU selector to START.",
+      "targets": [
+        "apu.selector"
+      ],
+      "expect": {
+        "sys.apu.starting": true
+      },
+      "why": "The APU will supply bleed air for engine start."
+    },
+    {
+      "id": "apu_avail",
+      "title": "APU available",
+      "kind": "check",
+      "instruction": "Wait for the APU to come up to speed.",
+      "why": "An available APU can supply the pneumatic manifold.",
+      "expect": {
+        "sys.apu.avail": true
+      }
+    },
+    {
+      "id": "bleed",
+      "title": "APU bleed on",
+      "instruction": "Press APU BLEED.",
+      "targets": [
+        "apu.bleed"
+      ],
+      "expect": {
+        "sys.apu.bleed": true
+      },
+      "why": "Bleed air turns the air turbine starters."
+    },
+    {
+      "id": "beacon",
+      "title": "Beacon on",
+      "instruction": "Switch on the beacon before starting engines.",
+      "targets": [
+        "lights.beacon"
+      ],
+      "expect": {
+        "lights.beacon": true
+      },
+      "why": "The beacon warns ground crew of engine start."
+    },
+    {
+      "id": "starter4",
+      "title": "Engine 4 starter",
+      "instruction": "Pull engine 4 START and check for N2 rotation.",
+      "targets": [
+        "eng.start4"
+      ],
+      "expect": {
+        "eng.3.starting": true
+      },
+      "why": "The starter turns the compressor before fuel is added."
+    },
+    {
+      "id": "fuel4",
+      "title": "Engine 4 fuel RUN",
+      "instruction": "Select RUN on fuel control 4.",
+      "targets": [
+        "eng.fuel4"
+      ],
+      "expect": {
+        "eng.3.runStop": true
+      },
+      "why": "Monitor the EGT rise and N2 acceleration.",
+      "frame": [
+        "eng.fuel4",
+        "display.ewd"
+      ]
+    },
+    {
+      "id": "idle4",
+      "title": "Engine 4 stabilized",
+      "kind": "check",
+      "instruction": "Wait for engine 4 to stabilize.",
+      "why": "Confirm that the starter cuts out and the engine holds idle.",
+      "expect": {
+        "eng.3.running": true
+      },
+      "frame": [
+        "display.ewd"
+      ]
+    },
+    {
+      "id": "starter3",
+      "title": "Engine 3 starter",
+      "instruction": "Pull engine 3 START and check for N2 rotation.",
+      "targets": [
+        "eng.start3"
+      ],
+      "expect": {
+        "eng.2.starting": true
+      },
+      "why": "The starter turns the compressor before fuel is added."
+    },
+    {
+      "id": "fuel3",
+      "title": "Engine 3 fuel RUN",
+      "instruction": "Select RUN on fuel control 3.",
+      "targets": [
+        "eng.fuel3"
+      ],
+      "expect": {
+        "eng.2.runStop": true
+      },
+      "why": "Monitor the EGT rise and N2 acceleration.",
+      "frame": [
+        "eng.fuel3",
+        "display.ewd"
+      ]
+    },
+    {
+      "id": "idle3",
+      "title": "Engine 3 stabilized",
+      "kind": "check",
+      "instruction": "Wait for engine 3 to stabilize.",
+      "why": "Confirm that the starter cuts out and the engine holds idle.",
+      "expect": {
+        "eng.2.running": true
+      },
+      "frame": [
+        "display.ewd"
+      ]
+    },
+    {
+      "id": "starter2",
+      "title": "Engine 2 starter",
+      "instruction": "Pull engine 2 START and check for N2 rotation.",
+      "targets": [
+        "eng.start2"
+      ],
+      "expect": {
+        "eng.1.starting": true
+      },
+      "why": "The starter turns the compressor before fuel is added."
+    },
+    {
+      "id": "fuel2",
+      "title": "Engine 2 fuel RUN",
+      "instruction": "Select RUN on fuel control 2.",
+      "targets": [
+        "eng.fuel2"
+      ],
+      "expect": {
+        "eng.1.runStop": true
+      },
+      "why": "Monitor the EGT rise and N2 acceleration.",
+      "frame": [
+        "eng.fuel2",
+        "display.ewd"
+      ]
+    },
+    {
+      "id": "idle2",
+      "title": "Engine 2 stabilized",
+      "kind": "check",
+      "instruction": "Wait for engine 2 to stabilize.",
+      "why": "Confirm that the starter cuts out and the engine holds idle.",
+      "expect": {
+        "eng.1.running": true
+      },
+      "frame": [
+        "display.ewd"
+      ]
+    },
+    {
+      "id": "starter1",
+      "title": "Engine 1 starter",
+      "instruction": "Pull engine 1 START and check for N2 rotation.",
+      "targets": [
+        "eng.start1"
+      ],
+      "expect": {
+        "eng.0.starting": true
+      },
+      "why": "The starter turns the compressor before fuel is added."
+    },
+    {
+      "id": "fuel1",
+      "title": "Engine 1 fuel RUN",
+      "instruction": "Select RUN on fuel control 1.",
+      "targets": [
+        "eng.fuel1"
+      ],
+      "expect": {
+        "eng.0.runStop": true
+      },
+      "why": "Monitor the EGT rise and N2 acceleration.",
+      "frame": [
+        "eng.fuel1",
+        "display.ewd"
+      ]
+    },
+    {
+      "id": "idle1",
+      "title": "Engine 1 stabilized",
+      "kind": "check",
+      "instruction": "Wait for engine 1 to stabilize.",
+      "why": "Confirm that the starter cuts out and the engine holds idle.",
+      "expect": {
+        "eng.0.running": true
+      },
+      "frame": [
+        "display.ewd"
+      ]
+    },
+    {
+      "id": "bleed_off",
+      "title": "APU bleed off",
+      "instruction": "Switch APU BLEED off.",
+      "targets": [
+        "apu.bleed"
+      ],
+      "expect": {
+        "sys.apu.bleed": false
+      },
+      "why": "The running engines supply their own bleed air."
+    },
+    {
+      "id": "apu_off",
+      "title": "APU off",
+      "instruction": "Right-click the APU selector to OFF.",
+      "targets": [
+        "apu.selector"
+      ],
+      "expect": {
+        "sys.apu.master": false
+      },
+      "why": "The engine generators supply the flight deck."
+    }
+  ]
+}

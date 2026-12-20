@@ -24,7 +24,7 @@ function clickKind(id: string, kind: 'click' | 'rclick' | 'wheel'): ClickKind | 
   if (id.startsWith('cdu.')) return 'key';
   if (id === 'yoke' || id === 'sidestick') return null;
   if (kind === 'wheel') return 'knob';
-  if (/^(throttle_[lr]|flaps_lever|gear_lever|speedbrake|parking_brake)$/.test(id)) return 'lever';
+  if (/^(throttle_[lr]|throttle\.[1-4]|reverse\.[1-4]|flaps_lever|gear_lever|speedbrake|parking_brake)$/.test(id)) return 'lever';
   if (/^(lights\.|landing_lights|strobe_lights|elec\.battery|elec\.avionics|adirs\.|eng\.mode|eng\.master|trim_switch|efis\.nd_)/.test(id)) return 'switch';
   return 'button';
 }
@@ -32,7 +32,7 @@ function clickKind(id: string, kind: 'click' | 'rclick' | 'wheel'): ClickKind | 
 /** Horizontal position of a control for stereo: overhead / pedestal centre, side panels left. */
 function panOf(id: string): number {
   // Engine masters: 1 left, 2 right; on the A380 1-2 left and 3-4 right.
-  const m = /^eng\.master(\d)$/.exec(id);
+  const m = /^(?:eng\.(?:master|fuel)|throttle\.|reverse\.)(\d)$/.exec(id);
   if (m) return Number(m[1]) <= getSimState().eng.length / 2 ? -0.15 : 0.15;
   if (/^(throttle_l|eng\.run_l|eng\.start_l|eng\.ign_l|ice\.pitot_l)$/.test(id)) return -0.15;
   if (/^(throttle_r|eng\.run_r|eng\.start_r|eng\.ign_r|ice\.pitot_r)$/.test(id)) return 0.15;

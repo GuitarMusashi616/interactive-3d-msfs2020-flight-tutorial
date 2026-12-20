@@ -1,0 +1,90 @@
+{
+  "id": "power-up",
+  "title": "Cold & dark → power up",
+  "phase": "Preflight",
+  "order": 1,
+  "start": "gate",
+  "summary": "Power the flight deck and align the inertial reference units.",
+  "disclaimer": "EXAMPLE PROCEDURE for the MSFS 2020 Boeing 747-8 Intercontinental trainer. The {origin}–{dest} route, speeds and configuration are illustrative simulator values. Consult the simulator checklist for the full procedure.",
+  "steps": [
+    {
+      "id": "brake",
+      "title": "Parking brake set",
+      "instruction": "Verify the parking brake is set.",
+      "targets": [
+        "parking_brake"
+      ],
+      "expect": {
+        "parkBrake": true
+      },
+      "why": "Secure the aircraft before applying electrical power."
+    },
+    {
+      "id": "battery",
+      "title": "Battery on",
+      "instruction": "Press BATTERY to ON.",
+      "targets": [
+        "elec.battery"
+      ],
+      "expect": {
+        "sys.elec.bat.0": true
+      },
+      "why": "The battery supplies essential DC power."
+    },
+    {
+      "id": "external",
+      "title": "Connect external power",
+      "instruction": "Select EXT PWR 1 while AVAIL is showing.",
+      "targets": [
+        "elec.ext_pwr"
+      ],
+      "expect": {
+        "sys.elec.extOn": true
+      },
+      "why": "Ground AC power feeds the main displays and CDUs."
+    },
+    {
+      "id": "irs",
+      "title": "IRS selectors to NAV",
+      "instruction": "Select NAV on the left, center and right IRS selectors.",
+      "targets": [
+        "irs.l",
+        "irs.c",
+        "irs.r"
+      ],
+      "expect": {
+        "sys.adirs.modes.0": 1,
+        "sys.adirs.modes.1": 1,
+        "sys.adirs.modes.2": 1
+      },
+      "why": "The inertial reference units initialize attitude and heading.",
+      "match": "all"
+    },
+    {
+      "id": "aligned",
+      "title": "IRS aligned",
+      "kind": "check",
+      "instruction": "Keep the aircraft still until the PFD and ND are available.",
+      "why": "The navigation display needs an aligned reference.",
+      "expect": {
+        "sys.adirs.align": 1
+      },
+      "frame": [
+        "display.pfd1",
+        "display.mfd1"
+      ]
+    },
+    {
+      "id": "nav",
+      "title": "Position lights on",
+      "instruction": "Switch on the NAV lights.",
+      "targets": [
+        "lights.nav"
+      ],
+      "expect": {
+        "lights.nav": true
+      },
+      "why": "The position lights identify the powered aircraft."
+    }
+  ]
+}

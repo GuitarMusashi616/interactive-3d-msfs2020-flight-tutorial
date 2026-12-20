@@ -198,6 +198,7 @@ export interface SysState {
   autobrake?: AutobrakeState;
   extLights?: ExtLightsState;
   ecam?: EcamState;
+  eicas?: { page: 'ENG' | 'ELEC' | 'FUEL' | 'GEAR'; reverse: boolean[] };
   map?: MapState;
   trp?: TrpState;
   srcElec?: SourceElecState;

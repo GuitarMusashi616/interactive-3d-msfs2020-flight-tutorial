@@ -20,7 +20,7 @@ const storage = async () => {
 type Status = 'checking' | 'idle' | 'downloading' | 'cached' | 'local' | 'session' | 'error';
 type Model = { status: Status; progress: number };
 const initial: Model = { status: 'checking', progress: 0 };
-export const useModels = create<Record<AircraftId, Model>>(() => ({ cj4: initial, a320: initial, a380: initial, a310: initial, kingair: initial, tbm930: initial }));
+export const useModels = create<Record<AircraftId, Model>>(() => ({ cj4: initial, a320: initial, a380: initial, a310: initial, kingair: initial, tbm930: initial, b747: initial }));
 function update(id: AircraftId, status: Status, progress = 0) {
   useModels.setState({ [id]: { status, progress } });
 }
@@ -122,10 +122,12 @@ async function inspect(id: AircraftId) {
       if (useModels.getState()[id].status === 'checking') update(id, 'local', 100);
       return;
     }
+    const entries = entriesFor(id);
+    if (!entries.length) return;
     const cache = await storage();
     if (!cache) return;
     const folder = new Map<string, Blob>();
-    for (const entry of entriesFor(id)) {
+    for (const entry of entries) {
       const url = key(id, entry);
       const current = await cache.match(url);
       const old = url.split('?')[0];
@@ -151,8 +153,9 @@ for (const id of AIRCRAFT_IDS) void inspect(id);
 
 export async function download(id: AircraftId) {
   if (!['idle', 'error'].includes(useModels.getState()[id].status)) return;
-  update(id, 'downloading');
   const entries = entriesFor(id);
+  if (!entries.length) return;
+  update(id, 'downloading');
   const total = entries.reduce((sum, entry) => sum + entry.size, 0);
   const folder = new Map<string, Blob>();
   const cache = await storage();

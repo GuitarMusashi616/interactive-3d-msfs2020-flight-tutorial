@@ -174,7 +174,9 @@ function parseAlt(s: string): AltConstraint | null {
   return { ft, kind: (m[3] as 'A' | 'B') ?? '@' };
 }
 
-function handleLsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
+const CJ4_PAYLOAD = { passengers: /^(\d{1,2})?(?:\/(\d{2,3}))?$/, cargo: /^\d{1,4}$/ };
+
+function handleLsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext, payload: typeof CJ4_PAYLOAD) {
   const s = f.scratch;
   const wt = wtOf(f);
   const del = s === 'DELETE';
@@ -263,7 +265,7 @@ function handleLsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
         return;
       }
       if (side === 'L' && n === 2) {
-        const m = /^(\d{1,2})?(?:\/(\d{2,3}))?$/.exec(s);
+        const m = payload.passengers.exec(s);
         if (!s || !m || (!m[1] && !m[2])) return fail(f);
         take(f);
         if (m[1]) wt.pax = Number(m[1]);
@@ -271,7 +273,7 @@ function handleLsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
         return;
       }
       if (side === 'L' && n === 3) {
-        if (!/^\d{1,4}$/.test(s)) return fail(f);
+        if (!payload.cargo.test(s)) return fail(f);
         wt.cargo = Number(take(f));
         return;
       }
@@ -441,7 +443,7 @@ function fplnLsk(f: D, side: 'L' | 'R', n: number, ctx: FmsContext) {
   void ctx;
 }
 
-export function pressWt(state: FmsState, key: CduKey, ctx: FmsContext): FmsState {
+export function pressWt(state: FmsState, key: CduKey, ctx: FmsContext, payload = CJ4_PAYLOAD): FmsState {
   if (!ctx.powered) return state;
   return produce(state, (f) => {
     // A message sits over the scratchpad until cleared; typing still works underneath.
@@ -455,7 +457,7 @@ export function pressWt(state: FmsState, key: CduKey, ctx: FmsContext): FmsState
     const lsk = lskOf(key);
     if (lsk) {
       f.msg = null;
-      handleLsk(f, lsk[0], lsk[1], ctx);
+      handleLsk(f, lsk[0], lsk[1], ctx, payload);
       return;
     }
     switch (key) {

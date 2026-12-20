@@ -124,7 +124,8 @@ modules.
   - `types.ts`: `FmsState`, `CDU_KEYS`, the `FmsFrontEnd` interface
 - **Front ends** implement `FmsFrontEnd`: `key` (their section of `FmsState`), `init`, `press`,
   `render`, `keyboard`, the pop-out `pad`, and `scratchBox`. There are four today:
-  - `cj4/cdu.ts` (`WT_CDU`, section `fms.wt`)
+  - `cj4/cdu.ts` (`WT_CDU`, section `fms.wt`), also used by the 747-8i through its CDU adapter
+    with widebody payload inputs and the 747 keypad mappings
   - `airbus/mcdu.ts` (`AIRBUS_MCDU`, section `fms.mcdu`), used by the A320, the A380 and the A310. The A380's MFD
     is a different *view* of the same MCDU (`a380/mfd.ts`), not a separate front end.
   - `kingair/g3x.ts` (`G3X`, section `fms.g3x`): the King Air's G3X Touch flight plan pane on the MFD.
@@ -349,6 +350,7 @@ in `Updates/Official/Steam/`, add-ons in `Updates/Community/`.
 |---|---|---|
 | King Air 350i | `asobo-aircraft-kingair350/SimObjects/Airplanes/Asobo_KingAir350` | `model/KINGAIR_350I_interior_LOD0.gltf`, `model/KINGAIR_350I_LOD0.gltf` (one-digit LODs) |
 | TBM 930 | `workingtitle-aircraft-tbm930-enhanced/…/Asobo_TBM930` (panel overlay), then `asobo-aircraft-tbm930/SimObjects/Airplanes/Asobo_TBM930` | `model/TBM930_interior_LOD00.gltf`, `model/TBM930_LOD00.gltf` |
+| Boeing 747-8i | `asobo-aircraft-b7478i/SimObjects/Airplanes/Asobo_B747_8i` | `model/747_8I_INTERIOR_LOD00.gltf`, `model/747_8I_LOD01.gltf` (static bake for skinned wings and nacelles) |
 | A310-300 | `microsoft-aircraft-a310-300/SimObjects/Airplanes/microsoft_a310_300` | `model.Interior/A310_INTERIOR_LOD01.gltf` (LODs start at 01); the exterior is only in livery folders such as `model.aviatorsclub/A310_EXTERIOR_LOD1.gltf` |
 
 Their ids are `kingair`, `tbm930`, `a310` (lowercase letters and digits only: the import checks
@@ -371,7 +373,7 @@ assume `[a-z0-9]+`).
    `exterior-anim-names.txt`. These name lists are what you
    map controls and clips against.
 4. Keep each file under 100 MB (GitHub's limit). Large `.bin` files are split into parts under 64 MB automatically. Commit the
-   models and the 1k / 2k sets; `tex-4k/` is git-ignored.
+   models and the 1k / 2k sets; `tex-4k/` is git-ignored. Aircraft in `LOCAL_ONLY_AIRCRAFT_IDS`, including the 747-8i, keep all converted assets local and use the same developer server or the folder picker on hosted builds.
 
 ### 2. Add the id and the profile
 

@@ -15,7 +15,7 @@ const verbose = args.includes('--verbose');
 const ROUTES = opt('--route')
   ? [opt('--route').split('-')]
   : [['KJFK', 'KBOS'], ['EGLL', 'LFPG'], ['KSFO', 'KLAX'], ['KDEN', 'KORD'], ['PANC', 'PAFA']];
-const AIRCRAFT = opt('--aircraft') ? [opt('--aircraft')] : ['cj4', 'a320', 'a380', 'a310', 'kingair', 'tbm930'];
+const AIRCRAFT = opt('--aircraft') ? [opt('--aircraft')] : ['cj4', 'a320', 'a380', 'a310', 'kingair', 'tbm930', 'b747'];
 
 const server = await createServer({ server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom', logLevel: 'error' });
 const load = (p) => server.ssrLoadModule(p);

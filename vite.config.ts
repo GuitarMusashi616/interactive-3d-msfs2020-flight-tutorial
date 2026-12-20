@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { AIRCRAFT_IDS } from './src/aircraft/ids';
+import { AIRCRAFT_IDS, LOCAL_ONLY_AIRCRAFT_IDS } from './src/aircraft/ids';
 
 /**
  * Texture sets (assets-local/<id>/tex-<set>/, made by setup-assets) that are committed and published on
@@ -17,9 +17,11 @@ const HOSTED_TEXTURE_SETS = ['1k', '2k'];
 function localAssets(): Plugin {
   const root = path.resolve(import.meta.dirname, 'assets-local');
   const hosted = process.env.VITE_HOSTED === '1';
+  const localOnly = new Set<string>(LOCAL_ONLY_AIRCRAFT_IDS);
   /** Texture sets of each aircraft the app may use. */
   const textureSets = Object.fromEntries(AIRCRAFT_IDS.map((id) => {
     const dir = path.join(root, id);
+    if (hosted && localOnly.has(id)) return [id, []];
     const sets = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /^tex-\w+$/.test(f)).map((f) => f.slice(4)) : [];
     return [id, sets.filter((set) => !hosted || HOSTED_TEXTURE_SETS.includes(set))];
   }));
@@ -29,7 +31,7 @@ function localAssets(): Plugin {
   };
   const manifests = Object.fromEntries(AIRCRAFT_IDS.map((id) => {
     const dir = path.join(root, id);
-    if (!hosted) return [id, []];
+    if (!hosted || localOnly.has(id)) return [id, []];
     const entries = fs.readdirSync(dir, { recursive: true, encoding: 'utf8' })
       .filter((name) => fs.statSync(path.join(dir, name)).isFile() && name !== 'manifest.json' && published(id, name))
       .map((name) => {
@@ -54,7 +56,8 @@ function localAssets(): Plugin {
     if (!req.url?.startsWith('/assets-local/')) return next();
     const rel = decodeURIComponent(req.url.slice('/assets-local/'.length).split('?')[0]);
     const file = path.resolve(root, rel);
-    if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+    const aircraft = path.relative(root, file).split(path.sep)[0];
+    if ((hosted && localOnly.has(aircraft)) || !file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
       res.statusCode = 404;
       res.end('Not found: run `npm run setup-assets` first.');
       return;
@@ -69,6 +72,7 @@ function localAssets(): Plugin {
     writeBundle(options) {
       if (!hosted || !options.dir) return;
       for (const [id, entries] of Object.entries(manifests)) {
+        if (!entries.length) continue;
         const dest = path.join(options.dir, 'assets-local', id);
         fs.cpSync(path.join(root, id), dest, { recursive: true, filter: (src) => published(id, path.relative(path.join(root, id), src) + path.sep) });
         fs.writeFileSync(path.join(dest, 'manifest.json'), JSON.stringify(entries.map((entry) => entry.path)));

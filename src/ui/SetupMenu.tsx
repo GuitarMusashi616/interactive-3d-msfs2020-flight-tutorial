@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AIRCRAFT_IDS, PROFILES } from '../aircraft';
+import { LOCAL_ONLY_AIRCRAFT_IDS } from '../aircraft/ids';
 import { cleanFlightId, DEFAULT_FLIGHT, DEFAULT_HELP, DEFAULT_SOUND, FLIGHT_ID_MAX, flightIdOf, useConfig, type FlightSettings, type HelpMode, type LessonHelp, type SoundSettings } from '../config';
 import { AIRPORTS, AIRPORT_REGIONS, bearingDeg, distanceNm, findAirport } from '../sim/navdb';
 import { autoCruiseFor, chooseRunways, currentRoute, maxCruiseFor, parseRouteString } from '../sim/route';
@@ -189,8 +190,9 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
         const { status, progress } = models[id];
         const ready = progress === 100;
         const busy = status === 'checking' || status === 'downloading';
+        const mustLoadLocal = LOCAL_ONLY_AIRCRAFT_IDS.includes(id);
         const label = {
-          checking: 'Checking downloads…', idle: 'Not downloaded', downloading: `Downloading · ${progress}%`,
+          checking: 'Checking downloads…', idle: mustLoadLocal ? 'Local models required' : 'Not downloaded', downloading: `Downloading · ${progress}%`,
           cached: 'Downloaded', local: 'Local folder', session: 'Ready for this visit', error: 'Download interrupted',
         }[status];
         return (

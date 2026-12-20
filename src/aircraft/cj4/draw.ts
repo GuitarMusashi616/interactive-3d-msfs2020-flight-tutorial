@@ -7,7 +7,7 @@ import { topOfDescent } from '../../fms/descent';
 import { COL, rad, text, box, type G } from '../../displays/lib';
 import { leverLabel } from '..';
 import { ilsGeometry, type SimState } from '../../sim/sim';
-import { cj4Vspeeds as vspeeds } from './sim';
+import { cj4Vspeeds as cj4Speeds } from './sim';
 import { mapRange } from '../../systems/map';
 import { CJ4_MAP } from './sim';
 
@@ -26,13 +26,22 @@ function fmaNames(s: SimState) {
   };
 }
 
-export function drawPfd(g: G, W: number, H: number, s: SimState, copilot: boolean) {
+interface SpeedBugs {
+  to: { v1: number; vr: number; v2: number } | null;
+  app: { vls: number; vapp: number } | null;
+}
+
+export function drawPfd(
+  g: G, W: number, H: number, s: SimState, copilot: boolean,
+  vspeeds: (s: SimState) => SpeedBugs = cj4Speeds,
+  modes = fmaNames(s),
+) {
   const f = s.flight;
   g.fillStyle = '#000';
   g.fillRect(0, 0, W, H);
 
   // Flight mode annunciator.
-  const m = fmaNames(s);
+  const m = modes;
   g.fillStyle = '#0b0e12';
   g.fillRect(0, 0, W, 56);
   text(g, m.lat, 16, 28, COL.G, 26);
@@ -441,7 +450,7 @@ export function drawMfd(g: G, W: number, H: number, s: SimState) {
   drawMap(g, 0, 282, W, H - 282, s);
 }
 
-function drawMap(g: G, x0: number, y0: number, w: number, h: number, s: SimState) {
+export function drawMap(g: G, x0: number, y0: number, w: number, h: number, s: SimState, formats = CJ4_MAP.formats) {
   const f = s.flight;
   g.save();
   g.beginPath();
@@ -454,7 +463,7 @@ function drawMap(g: G, x0: number, y0: number, w: number, h: number, s: SimState
   const nextD = leg ? distanceNm(f, leg.to) : 0;
   const range = mapRange(s);
   const map = s.sys.map!;
-  const format = CJ4_MAP.formats[map.format] ?? 'ARC';
+  const format = formats[map.format] ?? 'ARC';
   const arc = format === 'ARC';
   const plan = format === 'PLAN';
   const ox = x0 + w / 2,

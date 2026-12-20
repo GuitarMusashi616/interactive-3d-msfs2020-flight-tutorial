@@ -10,3 +10,5 @@ dist/
 .tools
 .cache/
 assets-local/**/tex-4k/
+# 747-8i models are converted from the local simulator installation.
+assets-local/b747/

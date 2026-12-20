@@ -2,7 +2,7 @@
  * src/aircraft/<id>/exterior.ts). */
 import type { SimState } from '../sim/sim';
 
-export type LightKind = 'nav_red' | 'nav_green' | 'nav_white' | 'beacon' | 'strobe' | 'landing' | 'taxi';
+export type LightKind = 'nav_red' | 'nav_green' | 'nav_white' | 'beacon' | 'strobe' | 'landing' | 'taxi' | 'wing' | 'logo';
 
 export interface ExteriorConfig {
   /** Nodes / materials that are effects, frost overlays, ground-service props or blur variants. */

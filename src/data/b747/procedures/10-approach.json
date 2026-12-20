@@ -1,0 +1,150 @@
+{
+  "id": "approach",
+  "title": "ILS approach",
+  "phase": "Arrival",
+  "order": 10,
+  "start": "approach",
+  "summary": "Tune the ILS, configure Flaps 30, and arm the landing systems.",
+  "disclaimer": "EXAMPLE PROCEDURE for the MSFS 2020 Boeing 747-8 Intercontinental trainer. The {origin}–{dest} route, speeds and configuration are illustrative simulator values. Consult the simulator checklist for the full procedure.",
+  "steps": [
+    {
+      "id": "tune",
+      "title": "Tune ILS {ilsFreq}",
+      "kind": "cdu",
+      "instruction": "Press NAV RAD and enter {ilsFreq} at 2L.",
+      "keys": [
+        "TUN",
+        "{ilsFreq}",
+        "L2"
+      ],
+      "targets": [
+        "cdu.tun",
+        "cdu.l2"
+      ],
+      "expect": {
+        "fms.nav1": "{ilsFreq}"
+      },
+      "why": "The ILS needs its frequency in NAV1 (example frequency: check the chart)."
+    },
+    {
+      "id": "appr",
+      "title": "APP armed",
+      "instruction": "Press APP to arm localizer and glideslope capture.",
+      "targets": [
+        "ap.appr"
+      ],
+      "expect": {
+        "fgc.appr": true
+      },
+      "why": "APP arms both the localizer and the glideslope capture. When to press it: only on the last leg towards the runway, once the aircraft is heading to cut the final approach course (the ILS course line on the PFD / map) in front of the runway, within about 45° of the runway direction and some 10–20 NM out, below the glideslope. This lesson starts you on exactly such an intercept heading. Armed earlier (still on the arrival, or flying the wrong way), the autopilot may grab the beam at a bad angle or too close in and the approach is lost. On a route with turns still to fly, stay in NAV / FMS until the last turn onto the final, then press it."
+    },
+    {
+      "id": "loc",
+      "title": "Localizer capture",
+      "kind": "check",
+      "instruction": "Watch LOC turn green as the aircraft turns onto the inbound course.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fgc.lat": "LOC"
+      },
+      "why": "The localizer is a radio beam along the runway centreline. Green LOC means the autopilot has it and follows it (white = still waiting)."
+    },
+    {
+      "id": "flaps15",
+      "title": "Flaps 10",
+      "instruction": "Extend flaps through the detents to 10.",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 10
+      },
+      "why": "Flaps 10 adds lift for the intermediate approach."
+    },
+    {
+      "id": "gs",
+      "title": "Glideslope capture",
+      "kind": "check",
+      "instruction": "Watch GS turn green as the glideslope is intercepted from below.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fgc.vert": "GS"
+      },
+      "why": "The autopilot now follows the radio beam down at 3° to the touchdown zone of the runway."
+    },
+    {
+      "id": "gear",
+      "title": "Gear DOWN",
+      "instruction": "Lower the landing gear.",
+      "targets": [
+        "gear_lever"
+      ],
+      "expect": {
+        "gear": "DOWN"
+      },
+      "why": "The gear is needed for landing, and its drag keeps the speed from rising as the nose goes down on the glideslope."
+    },
+    {
+      "id": "flaps35",
+      "title": "Flaps 30",
+      "instruction": "Select Flaps 30 for landing.",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 30
+      },
+      "why": "Flaps 30 is the landing configuration used in this exercise."
+    },
+    {
+      "id": "missed",
+      "title": "Missed-approach altitude",
+      "instruction": "Set the ALT selector to the missed-approach altitude ({cfAlt} ft in this example).",
+      "targets": [
+        "ap.alt_knob"
+      ],
+      "expect": {
+        "fgc.altSel": "{cfAlt}"
+      },
+      "why": "If you cannot land, you climb straight away. With the altitude already set, there is one thing less to do in a busy moment."
+    },
+    {
+      "id": "autobrake",
+      "title": "Autobrake 2",
+      "instruction": "Set AUTOBRAKE to 2.",
+      "targets": [
+        "autobrake"
+      ],
+      "expect": {
+        "sys.autobrake.setting": 2
+      },
+      "why": "The autobrake applies the selected deceleration after touchdown."
+    },
+    {
+      "id": "spoilers",
+      "title": "Arm ground spoilers",
+      "instruction": "Arm the ground spoilers with the speedbrake lever.",
+      "targets": [
+        "speedbrake"
+      ],
+      "expect": {
+        "sys.spoilers.arm": true
+      },
+      "why": "Armed spoilers deploy automatically after touchdown."
+    },
+    {
+      "id": "speed",
+      "title": "On speed",
+      "kind": "check",
+      "instruction": "Slow to VAPP (the AP bug) with the throttles: there is no autothrottle.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "why": "A stable approach: on speed, on the localizer and the glideslope, configured by 1,000 ft."
+    }
+  ]
+}

@@ -55,7 +55,7 @@ function taxiAlong(goal) {
 }
 
 /** Airbus logic (autothrust, the FCU): a profile trait, not the aircraft id. */
-const airbus = (a) => PROFILES[a].autothrust;
+const airbus = (a) => PROFILES[a].family === 'airbus';
 // The FCU buttons by what the type has: the A310's NAV and PROFILE pushbuttons, or the A320-style knob pushes.
 const has = (id) => id in modelOf(getSimState()).actions;
 const navButton = () => (has('fcu.nav') ? 'fcu.nav' : 'fcu.hdg');
@@ -149,6 +149,7 @@ for (const aircraft of AIRCRAFT_IDS.filter((a) => !only || a === only)) {
   if (aircraft === 'a320') check(t / 60 > 14 && t / 60 < 28, `A320 to FL345 in ${(t / 60).toFixed(1)} min`);
   if (aircraft === 'a380') check(t / 60 > 16 && t / 60 < 34, `A380 to FL345 in ${(t / 60).toFixed(1)} min`);
   if (aircraft === 'a310') check(t / 60 > 16 && t / 60 < 32, `A310 to FL345 in ${(t / 60).toFixed(1)} min`);
+  if (aircraft === 'b747') check(minutes[34500] > 14 && minutes[34500] < 36, `747-8 to FL345 in ${minutes[34500]?.toFixed(1) ?? 'never'} min`);
   // King Air 350: FL300 in roughly 20–35 min at 160 kt (its ceiling is 35,000 ft).
   if (aircraft === 'kingair') check(minutes[30000] > 18 && minutes[30000] < 36, `King Air to FL300 in ${minutes[30000]?.toFixed(1)} min`);
   if (aircraft === 'tbm930') check(/^(1[0-9]|2[0-5])\./.test(marks[24000] ?? ''), `TBM 930 to FL240 in ${marks[24000] ?? 'never'}`);
@@ -178,6 +179,15 @@ for (const aircraft of AIRCRAFT_IDS.filter((a) => !only || a === only)) {
     check(lim < 255, `levers below CL limit the A/THR (${Math.round(lim)} kt of 270)`);
     level(1);
     check(getSimState().fgc.athr === 'OFF', 'levers at IDLE switch the A/THR off');
+  }
+  if (has('ap.at_arm')) {
+    start('cruise', { assist: false });
+    fgc({ vert: 'ALT', spd: 255, athr: 'OFF' });
+    act('ap.at_arm');
+    act('ap.spd');
+    run(120);
+    const s = getSimState();
+    check(s.fgc.athr === 'ACTIVE' && Math.abs(s.flight.ias - 255) < 3, `A/T SPD holds 255 kt (${s.flight.ias.toFixed(1)} kt)`);
   }
   start('cruise', { assist: false });
   fly('throttle', null, idleOf(aircraft));
@@ -225,7 +235,7 @@ for (const aircraft of AIRCRAFT_IDS.filter((a) => !only || a === only)) {
   const c0 = lnav.trackOf(getSimState().flight, leg0).course;
   useSim.setState((s) => ({ flight: { ...s.flight, ...navdb.movePoint(s.flight, c0 + 90, 6), hdg: (c0 + 120) % 360 } }));
   fgc({ lat: 'HDG' });
-  act(a320 ? navButton() : 'ap.nav');
+  act(a320 ? navButton() : has('ap.lnav') ? 'ap.lnav' : 'ap.nav');
   run(420);
   const x = lnav.trackOf(getSimState().flight, lnav.activeLeg(getSimState().fms)).xtk;
   check(Math.abs(x) < 0.2, `NAV captures the route from 6 NM away (${x.toFixed(2)} NM off after 7 min)`);

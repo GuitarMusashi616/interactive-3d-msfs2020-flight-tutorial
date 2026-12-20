@@ -36,19 +36,19 @@
       "expect": {
         "fgc.navSource": "LOC1"
       },
-      "why": "The course needle and the autopilot now follow the localizer instead of the GPS flight plan."
+      "why": "The course needle now shows the localizer instead of the GPS flight plan. In NAV, the autopilot keeps flying the GPS fixes meanwhile, with LOC armed (white)."
     },
     {
       "id": "appr",
       "title": "APPR",
-      "instruction": "You are now on the intercept heading towards the final approach course, in front of the runway: press APPR.",
+      "instruction": "Press APPR. Started on its own, this lesson puts you on an intercept heading (HDG) in front of the runway; continuing your flight, NAV keeps flying the approach fixes (VNAV down to their altitudes) until the localizer.",
       "targets": [
         "ap.appr"
       ],
       "expect": {
         "fgc.appr": true
       },
-      "why": "Arms the localizer and the glideslope. When to press it: only on the last leg towards the runway, once the aircraft is heading to cut the final approach course (the ILS course line on the PFD / map) in front of the runway, within about 45° of the runway direction and some 10–20 NM out, below the glideslope. This lesson starts you on exactly such an intercept heading. Armed earlier (still on the arrival, or flying the wrong way), the autopilot may grab the beam at a bad angle or too close in and the approach is lost. On a route with turns still to fly, stay in NAV / FMS until the last turn onto the final, then press it."
+      "why": "Arms the localizer and the glideslope. When to press it: only on the last leg towards the runway, once the aircraft is heading to cut the final approach course (the ILS course line on the PFD / map) in front of the runway, within about 45° of the runway direction and some 10–20 NM out, below the glideslope. Started on its own, this lesson puts you on exactly such an intercept heading; continuing your flight in NAV, the loaded approach brings you onto the final course and the localizer is captured from NAV. Armed earlier (still on the arrival, or flying the wrong way), the autopilot may grab the beam at a bad angle or too close in and the approach is lost. On a route with turns still to fly, stay in NAV / FMS until the last turn onto the final, then press it."
     },
     {
       "id": "loc",
@@ -143,7 +143,16 @@
       "id": "speed",
       "title": "Approach speed",
       "kind": "check",
-      "instruction": "Hold VAPP with the power levers; keep the speed bug on the tape.",
+      "instruction": "Hold VAPP (the AP mark on the speed tape) with the power levers: there is no autothrottle, and the speed bug does not move them. The step continues once the speed is within 5 kt of VAPP.",
+      "expect": {
+        "flight.ias": {
+          "min": "vapp-5",
+          "max": "vapp+5"
+        }
+      },
+      "set": {
+        "flight.ias": "=vapp"
+      },
       "frame": [
         "display.pfd1"
       ],

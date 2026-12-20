@@ -125,6 +125,7 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
   // "Auto" (0): the sensible level for this trip and aircraft.
   const autoAlt = autoCruiseFor(dist, profile.maxCruiseAlt, course, profile.climbFtPerNm);
   const crzAlt = f.cruiseAlt || autoAlt;
+  const eastbound = ((course % 360) + 360) % 360 < 180;
   const fl = (a: number) => (a >= 18000 ? `FL${a / 100}` : `${a.toLocaleString()} ft`);
   const runways = origin && dest ? chooseRunways({ route: f.route }, origin, dest) : null;
   const autoDep = runways?.depRwy.id ?? '';
@@ -387,7 +388,11 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
                   <div>
                     {Math.round(dist)} NM direct · course {String(Math.round(course) % 360).padStart(3, '0')}°
                   </div>
-                  <div className="muted">Highest sensible level for this trip: FL{ceiling / 100}</div>
+                  <div className="muted">
+                    {autoAlt === ceiling
+                      ? `Auto: ${fl(autoAlt)}, the highest sensible level for this trip`
+                      : `Auto: ${fl(autoAlt)} (${eastbound ? 'odd' : 'even'} thousands flying ${eastbound ? 'east' : 'west'}); highest sensible for this trip: ${fl(ceiling)}`}
+                  </div>
                 </>
               )}
             </div>

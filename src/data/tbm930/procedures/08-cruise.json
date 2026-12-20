@@ -228,7 +228,7 @@
       "id": "tod",
       "title": "Top of descent",
       "kind": "check",
-      "instruction": "Find TOD on the MFD map: the top of descent, {todBeforeNm} NM before {iaf}. From the level-off it is about {todCruiseNm} NM, roughly {todCruiseMin} min at cruise speed.",
+      "instruction": "Find TOD on the MFD map: the top of descent, {todBeforeNm} NM before {iaf}. How far that is depends on where you levelled off: read it on the map. (Started on its own, this lesson begins about {todCruiseNm} NM, roughly {todCruiseMin} min at cruise speed, before it.)",
       "frame": [
         "display.mfd1"
       ],

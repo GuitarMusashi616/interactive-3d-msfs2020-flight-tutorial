@@ -126,3 +126,9 @@ export function pickControl(hits: THREE.Intersection[], x: number, y: number, ca
   } else if (!hit?.controlId) id = nearest(Object.keys(DATA.controls), () => 8);
   return id ? { nodeName: DATA.controls[id].nodes[0], controlId: id, path: hit?.path ?? [] } : hit;
 }
+
+/** Wheel notches in one wheel event: about 100 px (or 3 lines) each; a trackpad's small deltas count as one. */
+export function wheelNotches(delta: number, mode = 0): number {
+  const perNotch = mode === 1 ? 3 : mode === 2 ? 1 : 100;
+  return Math.min(10, Math.max(1, Math.floor(Math.abs(delta) / perNotch + 0.25)));
+}

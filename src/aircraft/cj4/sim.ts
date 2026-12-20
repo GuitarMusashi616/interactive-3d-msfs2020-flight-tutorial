@@ -53,6 +53,9 @@ export function leverN1(v: number) {
 }
 const FLAP_STEPS = [0, 15, 35] as const;
 
+/** Indicated speed (kt) of the climb Mach (about M 0.64) at this altitude: a straight-line fit, not air data. */
+export const cj4ClimbMachKt = (alt: number) => 250 - Math.max(0, alt - 29000) * 0.005;
+
 /** EXAMPLE speeds from a made-up linear fit (weights in lb), NOT CJ4 performance data: see src/fms/perf.ts. */
 export const CJ4_PERF: PerfTables = {
   takeoff: { v1: { ref: 12000, at: 92, per: 0.0034 }, vr: 4, v2: 13, vt: 140 },
@@ -333,10 +336,9 @@ const ACTIONS: Record<string, ControlAction> = {
         const app = approachOf(s.fms.act as FmsState['act']);
         const rw = app && findAirport(s.fms.act.dest!)?.runways.find((r) => r.id === app.runway);
         if (rw?.ils) s.fgc.crs1 = rw.ils.course;
-        if (s.fgc.lat === 'NAV') {
-          s.fgc.lat = 'ROL';
-          s.fgc.latArmed = 'LOC';
-        }
+        // NAV keeps flying the arrival and approach fixes; the localizer is captured when the aircraft comes
+        // onto it. (Dropping to ROL here left a continuous flight wings level, miles off the final course.)
+        if (s.fgc.lat === 'NAV') s.fgc.latArmed = 'LOC';
       } else if (s.fgc.lat === 'LOC' || s.fgc.latArmed === 'LOC') {
         s.fgc.latArmed = null;
         if (s.fgc.lat === 'LOC') s.fgc.lat = 'ROL';
@@ -386,6 +388,9 @@ export const CJ4: AircraftModel = {
     maxSpeed: 305,
   },
   pitchSpeed(s) {
+    // Up high a climb holds Mach 0.64 rather than the knots on the bug (the WT CJ4 climbs at 240 kt / M 0.64):
+    // about 250 kt at FL290, 195 kt at FL400. Without it the climb dies in the high thirties at 250 kt.
+    if (s.fgc.vert === 'FLC' && s.fgc.altSel > s.flight.alt) return Math.min(s.fgc.spd, cj4ClimbMachKt(s.flight.alt));
     if (s.fgc.vert !== 'TO') return s.fgc.spd;
     const v = cj4Vspeeds(s as SimState);
     return (v.to?.v2 ?? v.vrRaw + 9) + 20 + (s.flaps === 0 ? 30 : 0);
@@ -399,11 +404,16 @@ export const CJ4: AircraftModel = {
     // 200 kt near the destination, flap speeds, and VAPP on the glideslope.
     const f = s.flight;
     const dest = s.fms.act.dest ? findAirport(s.fms.act.dest) : undefined;
-    const min = s.flaps ? 110 : 140;
+    let min = s.flaps ? 110 : 140;
     let max = f.alt < 10000 ? 250 : 305;
     if (dest && distanceNm(f, dest) < 30 && f.alt < 10000) max = 200;
     if (s.flaps === 15 || s.fgc.lat === 'LOC') max = Math.min(max, 180);
-    if (s.flaps === 35 || s.fgc.vert === 'GS') max = Math.min(max, cj4Vspeeds(s as SimState).app?.vapp ?? 125);
+    if (s.flaps === 35 || s.fgc.vert === 'GS') {
+      // The floor stays below VAPP, so the throttles can bring the speed onto it (a 110 kt floor held it above).
+      const vapp = cj4Vspeeds(s as SimState).app?.vapp ?? 125;
+      max = Math.min(max, vapp);
+      min = Math.min(min, Math.max(vapp - 10, CJ4.performance.minSpeed(s) + 5));
+    }
     return [min, Math.max(min, max)];
   },
   touchdown() {},

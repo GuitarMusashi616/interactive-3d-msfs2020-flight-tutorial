@@ -12,11 +12,11 @@
       },
       "m1": {
         "title": "ENG 1 fuel lever OFF",
-        "instruction": "Move the ENG 1 fuel lever to OFF."
+        "instruction": "Move the ENG 1 fuel lever to OFF (right-click)."
       },
       "m2": {
         "title": "ENG 2 fuel lever OFF",
-        "instruction": "Move the ENG 2 fuel lever to OFF."
+        "instruction": "Move the ENG 2 fuel lever to OFF (right-click)."
       },
       "spool": {
         "instruction": "Watch N1 and N2 wind down on the engine gauges.",
@@ -30,7 +30,7 @@
       },
       "nav_off": {
         "title": "NAV lights off",
-        "instruction": "Switch the NAV lights off (EXT LT panel)."
+        "instruction": "Switch the NAV lights off (right-click) (EXT LT panel)."
       },
       "apu_off": {
         "instruction": "Switch the APU MASTER off to shut the APU down."

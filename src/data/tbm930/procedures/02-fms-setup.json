@@ -189,7 +189,7 @@
           "id": "to",
           "title": "To {to}",
           "kind": "cdu",
-          "instruction": "{nextText}ype {to} on the keypad, then touch the waypoint button ({toLsk}).{selText}",
+          "instruction": "{toNextText}ype {to} on the keypad, then touch the waypoint button ({toLsk}).{selText}",
           "keys": [
             "{toKeys}"
           ],

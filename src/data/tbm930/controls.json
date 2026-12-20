@@ -146,7 +146,7 @@
       "nodes": [
         "PARKBRAKE_KNOB_L"
       ],
-      "instructions": "Click to set (pull) the parking brake; right-click to release it."
+      "instructions": "Left-click: set (pull the handle). Right-click: release (push it in)."
     },
     "gear_lever": {
       "label": "Landing gear lever",

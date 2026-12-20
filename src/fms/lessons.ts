@@ -112,7 +112,10 @@ export function columnListVars(r: RouteInfo, route: { rows: number; firstRow: nu
     const nav = e.i > 0 && at.page > place(row - 1).page ? ['NEXT'] : [];
     const viaKeys = [...nav, e.via, `L${at.lsk}`];
     const toKeys = [...(e.awy ? [] : nav), e.to, `R${at.lsk}`, ...e.sel];
-    return { viaKeys, toKeys, viaTarget: `cdu.l${at.lsk}`, toTarget: `cdu.r${at.lsk}`, viaLsk: `${at.lsk}L`, toLsk: `${at.lsk}R`, nextText: nav.length ? 'Press NEXT for the next page of the plan, then t' : 'T' };
+    const nextText = nav.length ? 'Press NEXT for the next page of the plan, then t' : 'T';
+    // After an airway the TO goes on the line its VIA just went on: no NEXT (as in toKeys).
+    const toNextText = e.awy ? 'T' : nextText;
+    return { viaKeys, toKeys, viaTarget: `cdu.l${at.lsk}`, toTarget: `cdu.r${at.lsk}`, viaLsk: `${at.lsk}L`, toLsk: `${at.lsk}R`, nextText, toNextText };
   });
   return out;
 }

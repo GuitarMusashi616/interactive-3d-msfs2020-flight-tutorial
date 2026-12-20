@@ -36,7 +36,7 @@
       "id": "vpath",
       "title": "Top of descent",
       "kind": "check",
-      "instruction": "Begin the descent at TOD (on the MFD map, {todBeforeNm} NM before {iaf}: about {todDescentNm} NM or {todDescentMin} min from the start of this lesson). VPATH is armed (white) until then; watch it turn green as the descent starts.",
+      "instruction": "Begin the descent at TOD (on the MFD map, {todBeforeNm} NM before {iaf}; started on its own, this lesson begins about {todDescentNm} NM, {todDescentMin} min, before it; flown on from your cruise, it is wherever the map shows it). VPATH is armed (white) until then; watch it turn green as the descent starts.",
       "frame": [
         "display.pfd1"
       ],
@@ -54,7 +54,7 @@
     {
       "id": "idle",
       "title": "Throttles to IDLE",
-      "instruction": "Pull both throttles back to IDLE (right-click: they move together).",
+      "instruction": "Pull both throttles back to IDLE to start down (right-click: they move together). Then watch the speed: at idle on the path it slowly bleeds off.",
       "targets": [
         "throttle_l",
         "throttle_r"
@@ -64,13 +64,13 @@
         "levers.0": 0,
         "levers.1": 0
       },
-      "why": "No autothrottle: in the descent you manage the speed with the throttles (and the speedbrake if needed)."
+      "why": "No autothrottle: in the descent you manage the speed with the throttles (and the speedbrake if needed). VPATH holds the path, not the speed."
     },
     {
       "id": "spdbrk",
       "title": "Speed control",
       "kind": "check",
-      "instruction": "If the speed runs above 250 kt below 10,000 ft, use the speedbrake. This step continues by itself below {speedCheckAltText} ft.",
+      "instruction": "Hold the descent speed with the throttles: if it drops below about 220 kt, add a little thrust (Shift + scroll on the throttles for small steps; back to IDLE when it picks up). If it runs above 250 kt below 10,000 ft, use the speedbrake. This step continues by itself below {speedCheckAltText} ft.",
       "frame": [
         "display.pfd1"
       ],

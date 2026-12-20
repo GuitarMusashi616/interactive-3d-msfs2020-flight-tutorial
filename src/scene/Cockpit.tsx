@@ -12,7 +12,7 @@ import { useLivery } from './liveries';
 import { animatedNodes, batchStatic, PICK_LAYER, normalizeClip, setClipFraction, touch } from './staticBatch';
 import { buildPickTrees } from './fastPick';
 import { warmUp } from './warmUp';
-import { pickControl } from './pick';
+import { pickControl, wheelNotches } from './pick';
 import { isAdjustable } from '../ui/controlPad';
 import { buzz, isMobile, useTouch } from '../mobile';
 import { currentStep, isMapControl } from '../store';
@@ -176,6 +176,7 @@ function pick(e: ThreeEvent<PointerEvent | MouseEvent | WheelEvent>, touch = fal
   }
   return info;
 }
+
 
 export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
   const cfg = definitionOf(aircraft).cockpit;
@@ -359,12 +360,25 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
     click(info);
   };
 
-  // Right-click without a drag = "move back" on levers (flaps up, throttle back).
+  // Right-click without a drag = "move back" on levers (flaps up, throttle back). Windows sends the context menu
+  // event when the button comes up; Linux and macOS when it goes down, before any drag (look around) has
+  // happened: there it waits for the release, and a drag does nothing.
   const onContextMenu = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
     if (e.delta > 6) return;
     const info = pick(e);
-    if (info) click({ ...info, single: e.nativeEvent.altKey }, 'rclick');
+    if (!info) return;
+    const press = () => click({ ...info, single: e.nativeEvent.altKey }, 'rclick');
+    if (!(e.nativeEvent.buttons & 2)) return press();
+    const { clientX: x0, clientY: y0 } = e.nativeEvent;
+    const up = (u: PointerEvent) => {
+      if (u.type === 'pointerup' && u.button !== 2) return;
+      window.removeEventListener('pointerup', up, true);
+      window.removeEventListener('pointercancel', up, true);
+      if (u.type === 'pointerup' && Math.hypot(u.clientX - x0, u.clientY - y0) <= 6) press();
+    };
+    window.addEventListener('pointerup', up, true);
+    window.addEventListener('pointercancel', up, true);
   };
 
   const onMove = (e: ThreeEvent<PointerEvent>) => {
@@ -381,12 +395,17 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
     e.stopPropagation();
     const now = performance.now();
     const w = wheelStreak.current;
-    w.n = w.id === info.controlId && now - w.t < 140 ? w.n + 1 : 0;
-    w.id = info.controlId;
-    w.t = now;
     const n = e.nativeEvent;
     // With Shift some browsers scroll sideways.
-    wheel({ ...info, single: n.altKey, shift: n.shiftKey }, (n.deltaY || n.deltaX) < 0 ? 1 : -1, n.shiftKey || w.n >= 4);
+    const delta = n.deltaY || n.deltaX;
+    // A busy frame makes the browser merge quick notches into one event with a bigger delta: one step each.
+    const notches = wheelNotches(delta, n.deltaMode);
+    for (let k = 0; k < notches; k++) {
+      w.n = w.id === info.controlId && now - w.t < 140 ? w.n + 1 : 0;
+      w.id = info.controlId;
+      w.t = now;
+      wheel({ ...info, single: n.altKey, shift: n.shiftKey }, delta < 0 ? 1 : -1, n.shiftKey || w.n >= 4);
+    }
   };
 
   return (

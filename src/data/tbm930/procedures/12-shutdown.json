@@ -22,7 +22,7 @@
     {
       "id": "strobe",
       "title": "STROBE off",
-      "instruction": "Turn the STROBE lights off.",
+      "instruction": "Turn the STROBE lights off (right-click).",
       "targets": [
         "strobe_lights"
       ],
@@ -47,7 +47,7 @@
     {
       "id": "inert",
       "title": "INERT SEP off",
-      "instruction": "Switch the inertial separator off.",
+      "instruction": "Switch the inertial separator off (right-click).",
       "targets": [
         "ice.inert_sep"
       ],
@@ -148,7 +148,7 @@
     {
       "id": "lights",
       "title": "Lights off",
-      "instruction": "Turn the NAV lights and the taxi light off.",
+      "instruction": "Turn the NAV lights and the taxi light off (right-click).",
       "targets": [
         "lights.nav",
         "lights.taxi_ldg"

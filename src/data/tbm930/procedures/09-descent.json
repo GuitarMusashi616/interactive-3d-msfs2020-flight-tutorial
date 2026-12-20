@@ -35,7 +35,7 @@
       "id": "vpath",
       "title": "Top of descent",
       "kind": "check",
-      "instruction": "At the top of descent (TOD on the MFD map, {todBeforeNm} NM before {iaf}: about {todDescentNm} NM or {todDescentMin} min from the start of this lesson) the PFD shows VPTH and the aircraft descends.",
+      "instruction": "At the top of descent (TOD on the MFD map, {todBeforeNm} NM before {iaf}; started on its own, this lesson begins about {todDescentNm} NM, {todDescentMin} min, before it; flown on from your cruise, it is wherever the map shows it) the PFD shows VPTH and the aircraft descends.",
       "frame": [
         "display.pfd1"
       ],
@@ -65,7 +65,7 @@
       "id": "speed",
       "title": "Watch the speed",
       "kind": "check",
-      "instruction": "Keep the speed below 250 kt under 10,000 ft. This step continues by itself below {speedCheckAltText} ft.",
+      "instruction": "Hold the descent speed with the power lever: at FLT IDLE on the path it bleeds off, so if it drops below about 170 kt, add a little power (Shift + scroll for small steps). Keep it below 250 kt under 10,000 ft. This step continues by itself below {speedCheckAltText} ft.",
       "frame": [
         "display.pfd1"
       ],

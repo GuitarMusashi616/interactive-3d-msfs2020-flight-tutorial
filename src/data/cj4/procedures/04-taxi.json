@@ -77,7 +77,7 @@
     {
       "id": "brake_off",
       "title": "Parking brake off",
-      "instruction": "Release the parking brake.",
+      "instruction": "Release the parking brake: right-click the handle.",
       "targets": [
         "parking_brake"
       ],

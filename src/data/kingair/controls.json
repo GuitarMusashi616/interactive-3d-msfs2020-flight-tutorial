@@ -461,7 +461,7 @@
         "LANDING_GEAR_Switch_ParkingBrake",
         "LANDING_GEAR_Switch_ParkingBrake_Rod"
       ],
-      "instructions": "Click to set (pull); right-click to release (push)."
+      "instructions": "Left-click: set (pull the handle). Right-click: release (push it in)."
     },
     "trim_switch": {
       "label": "ELEVATOR TRIM wheel",

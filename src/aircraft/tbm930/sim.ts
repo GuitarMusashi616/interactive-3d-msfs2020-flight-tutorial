@@ -12,12 +12,13 @@ import type { FmsState } from '../../fms/types';
 import { gtcBugs, gtcOf } from './gtc';
 import { bearingDeg, distanceNm, findAirport } from '../../sim/navdb';
 import { type RouteInfo } from '../../sim/route';
+import { pointBefore, standardLegs } from '../../sim/routeplan';
 import type { AircraftModel, PresetId } from '../../sim/model';
 import { buildSystems, withSystemActions, type SourceElecState, type SystemModule, type Pt6State } from '../../systems';
-import { movingMap, type MapSettings } from '../../systems/map';
+import { movingMap, zoomMap, type MapSettings } from '../../systems/map';
 import { sel3 } from '../../systems/lights';
 import { navMessage } from '../../sim/lnav';
-import { nextDetent, stickAction, thrustFor } from '../../sim/flying';
+import { nextDetent, thrustFor } from '../../sim/flying';
 import { approach, clamp, fdOn, leverOf, setLat, setLevers, setVert, latch, onOff, wrap360, type ControlAction, type S, type SimState } from '../../sim/state';
 import { TBM930_PROFILE, TBM_DETENTS, TBM_FLT_IDLE } from './profile';
 
@@ -96,6 +97,38 @@ function sourceElectrics(): SystemModule<'srcElec'> {
 
 const tp = (s: St) => s.sys.pt6!;
 
+/**
+ * AUX BP and IGNITION: the values are 0 OFF, 1 AUTO, 2 ON, but in the cockpit the switch reads, bottom to
+ * top, OFF, ON, AUTO (TBM930_interior.xml: STATE_AUTO 0, STATE_ON 1, STATE_OFF 2, top to bottom).
+ * Positions here count from the bottom: a click moves the switch up one position, as on the other selectors.
+ */
+const OFF_ON_AUTO = [0, 2, 1];
+export const offOnAutoPos = (v: number) => OFF_ON_AUTO[v] ?? 0;
+const offOnAuto = (get: (s: S) => number, put: (s: S, v: number) => void) =>
+  sel3((s) => offOnAutoPos(get(s)), (s, p) => put(s, OFF_ON_AUTO[p]));
+
+/** STARTER: ON (up, held until the start ends), OFF, ABORT (down, springs back to OFF). */
+function startOn(s: S): string | void {
+  const t = tp(s);
+  const e = s.eng[0];
+  if (t.starter) return 'The STARTER is already ON: it drops back to OFF by itself at 52 % Ng (right-click: ABORT).';
+  if (!busOn(s)) return 'No electrical power: crash lever UP and SOURCE to BATT first.';
+  if (e.running) return 'The engine is already running.';
+  if (t.auxBp === 0) return 'Turn the AUX BP (auxiliary fuel pump) ON before the start: the engine needs fuel pressure.';
+  t.starter = true;
+  t.abortUntil = undefined;
+  e.starting = true;
+}
+function startAbort(s: S): string | void {
+  const t = tp(s);
+  const e = s.eng[0];
+  t.abortUntil = s.t + 1;
+  if (!t.starter) return;
+  t.starter = false;
+  if (!e.running) e.starting = false;
+  return 'STARTER ABORT: start aborted.';
+}
+
 /** The PT6A-66D: starter, ignition, fuel (from the power lever), propeller. */
 function pt6Engine(): SystemModule<'pt6'> {
   return {
@@ -104,23 +137,12 @@ function pt6Engine(): SystemModule<'pt6'> {
     init: (): Pt6State => ({ starter: false, ignition: 1, auxBp: 0, fuelAuto: false, inertSep: false, apTrims: false, bleed: 0, np: 0, ff: 0 }),
     actions: {
       'eng.starter': {
-        click: (s) => {
-          const t = tp(s);
-          const e = s.eng[0];
-          if (t.starter) {
-            t.starter = false;
-            if (!e.running) e.starting = false;
-            return 'Starter OFF (start aborted).';
-          }
-          if (!busOn(s)) return 'No electrical power: crash lever UP and SOURCE to BATT first.';
-          if (e.running) return 'The engine is already running.';
-          if (t.auxBp === 0) return 'Turn the AUX BP (auxiliary fuel pump) ON before the start: the engine needs fuel pressure.';
-          t.starter = true;
-          e.starting = true;
-        },
+        click: startOn,
+        rclick: startAbort,
+        wheel: (s, a) => ((a.dir ?? 1) > 0 ? startOn(s) : startAbort(s)),
       },
-      'eng.ignition': sel3((s) => tp(s).ignition, (s, v) => void (tp(s).ignition = v)),
-      'fuel.aux_bp': sel3((s) => tp(s).auxBp, (s, v) => void (tp(s).auxBp = v)),
+      'eng.ignition': offOnAuto((s) => tp(s).ignition, (s, v) => void (tp(s).ignition = v)),
+      'fuel.aux_bp': offOnAuto((s) => tp(s).auxBp, (s, v) => void (tp(s).auxBp = v)),
       'fuel.selector': onOff((s) => tp(s).fuelAuto, (s, v) => (tp(s).fuelAuto = v)),
       'ice.inert_sep': onOff((s) => tp(s).inertSep, (s, v) => (tp(s).inertSep = v)),
       'ap.trims': onOff((s) => tp(s).apTrims, (s, v) => (tp(s).apTrims = v)),
@@ -262,7 +284,12 @@ const ACTIONS: Record<string, ControlAction> = {
   },
   parking_brake: onOff((s) => s.parkBrake, (s, v) => (s.parkBrake = v)),
   trim_switch: { click: (s) => void (s.trim = 'TO') },
-  yoke: stickAction,
+  // Clicking a yoke hides or shows it (as in the simulator); it is flown with the keyboard or the flight pad.
+  yoke_hider_l: { click: (s) => void (s.yokeHidden[0] = !s.yokeHidden[0]) },
+  yoke_hider_r: { click: (s) => void (s.yokeHidden[1] = !s.yokeHidden[1]) },
+  // MFD softkeys: map range, one step closer or further (the GTC's lower knob does the same).
+  'mfd.range_in': { click: (s) => zoomMap(s, -1) },
+  'mfd.range_out': { click: (s) => zoomMap(s, 1) },
   // Autopilot (GMC 710)
   'ap.fd1': {
     click: (s) => {
@@ -392,10 +419,8 @@ const ACTIONS: Record<string, ControlAction> = {
         const app = approachOf(s.fms.act as FmsState['act']);
         const rw = app && findAirport(s.fms.act.dest!)?.runways.find((r) => r.id === app.runway);
         if (rw?.ils) s.fgc.crs1 = rw.ils.course;
-        if (s.fgc.lat === 'NAV') {
-          s.fgc.lat = 'ROL';
-          s.fgc.latArmed = 'LOC';
-        }
+        // NAV keeps flying the approach fixes; the localizer is captured when the aircraft comes onto it.
+        if (s.fgc.lat === 'NAV') s.fgc.latArmed = 'LOC';
       } else if (s.fgc.lat === 'LOC' || s.fgc.latArmed === 'LOC') {
         s.fgc.latArmed = null;
         if (s.fgc.lat === 'LOC') s.fgc.lat = 'ROL';
@@ -403,6 +428,25 @@ const ACTIONS: Record<string, ControlAction> = {
     },
   },
 };
+
+/**
+ * Where the TBM's approach lesson starts: before the first fix of the approach that has an altitude constraint
+ * (the IAF / IF, "where the altitude limits start"), at least ~14 NM along the plan from the runway, so NAV
+ * flies a few approach fixes before the localizer. Null when the plan has no constrained approach fix.
+ */
+export function approachStart(r: RouteInfo) {
+  const legs = standardLegs(r);
+  const rw = legs.findIndex((l) => l.src === 'dest' || l.ident === `RW${r.arrRwy.id}`);
+  const end = rw > 0 ? rw : legs.length;
+  let i = legs.findIndex((l, k) => k < end && l.src === 'app' && !!l.alt && !l.pseudo);
+  if (i < 1) i = legs.findIndex((l) => l.ident === r.cf);
+  if (i < 1) return null;
+  let along = 0;
+  for (let k = i + 1; k < end; k++) along += distanceNm(legs[k - 1], legs[k]);
+  const p = pointBefore(legs, legs[i].ident, Math.max(4, 14 - along));
+  const alt = Math.max(r.cfAlt, Math.round((legs[i].alt?.ft ?? r.cfAlt) / 100) * 100);
+  return { ...p, alt };
+}
 
 function nudge(s: S, dir: number) {
   if (s.fgc.vert === 'FLC') s.fgc.spd = clamp(s.fgc.spd + dir, 80, 266);
@@ -498,13 +542,22 @@ export const TBM: AircraftModel = {
         d.fgc.yd = true;
         d.fgc.spd = 190;
         break;
-      case 'approach':
+      case 'approach': {
+        // On the approach's own fixes in NAV, not on radar vectors: a few NM before the first approach fix with
+        // an altitude constraint, level at it, VNAV down to the approach altitude, then APR captures the ILS.
+        const start = approachStart(r);
+        if (start) {
+          Object.assign(f, { lat: start.lat, lon: start.lon, hdg: start.hdg, alt: start.alt });
+          Object.assign(d.fgc, { lat: 'NAV', latArmed: null, vert: 'ALT', holdAlt: start.alt, altSel: Math.min(start.alt, r.cfAlt), vnav: true, hdgBug: Math.round(start.hdg) % 360 || 360 });
+          d.fms.activeLeg = start.legIndex;
+        }
         f.ias = 150;
         d.flaps = 0;
         trim(d, 0);
         d.fgc.yd = true;
         d.fgc.navSource = 'FMS';
         break;
+      }
       case 'final':
         d.flaps = 34;
         trim(d, -480);

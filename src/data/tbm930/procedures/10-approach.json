@@ -4,7 +4,7 @@
   "phase": "Arrival",
   "order": 10,
   "start": "approach",
-  "summary": "Tune the ILS, switch the CDI to LOC1, arm the approach, configure for landing.",
+  "summary": "NAV flies the approach fixes: tune the ILS, switch the CDI to LOC1, arm the approach, configure for landing.",
   "disclaimer": "EXAMPLE PROCEDURE – verify in sim. Simplified for this trainer from general TBM 930 practice; for training reference only. The {origin}→{dest} flight, the {sid} departure, the {airway} airway, the approach fixes, speeds, torques and all numbers are illustrative examples. Use the in-sim checklist and the TBM 930 Pilot's Operating Handbook as the reference.",
   "steps": [
     {
@@ -52,19 +52,19 @@
       "expect": {
         "fgc.navSource": "LOC1"
       },
-      "why": "The autopilot can only capture the localizer with the CDI on LOC1."
+      "why": "The autopilot can only capture the localizer with the CDI on LOC1. NAV keeps flying the approach fixes meanwhile, with LOC armed (white on the PFD)."
     },
     {
       "id": "appr",
       "title": "Arm APR",
-      "instruction": "You are now on the intercept heading towards the final approach course, in front of the runway: press APR.",
+      "instruction": "The autopilot is in NAV, flying the approach fixes down to {cfAlt} ft with VNAV: press APR.",
       "targets": [
         "ap.appr"
       ],
       "expect": {
         "fgc.appr": true
       },
-      "why": "Arms the localizer and the glideslope. When to press it: only on the last leg towards the runway, once the aircraft is heading to cut the final approach course (the ILS course line on the PFD / map) in front of the runway, within about 45° of the runway direction and some 10–20 NM out, below the glideslope. This lesson starts you on exactly such an intercept heading. Armed earlier (still on the arrival, or flying the wrong way), the autopilot may grab the beam at a bad angle or too close in and the approach is lost. On a route with turns still to fly, stay in NAV / FMS until the last turn onto the final, then press it."
+      "why": "Arms the localizer and the glideslope. NAV keeps following the approach fixes; when the approach turns onto the final course (the ILS course line on the PFD / map) the autopilot captures the localizer, then the glideslope from below. Armed while still on the arrival, far from the runway or flying away from it, the autopilot may grab the beam at a bad angle; with the approach loaded and flown in NAV, arming it on the approach fixes is the normal way."
     },
     {
       "id": "loc",

@@ -105,6 +105,29 @@ function lightOn(kind: LightKind, s: SimState, t: number): boolean {
   }
 }
 
+/**
+ * The centres of the separate lenses of a light mesh: its vertices grouped by distance (a lens is a few cm
+ * across, the lenses of one mesh metres apart, e.g. both wing tips).
+ */
+function lensCentres(geo: THREE.BufferGeometry, gap = 0.6): THREE.Vector3[] {
+  const p = geo.getAttribute('position');
+  if (!p?.count) return [new THREE.Vector3()];
+  const groups: { first: THREE.Vector3; box: THREE.Box3 }[] = [];
+  const v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    const g = groups.find((x) => x.first.distanceTo(v) < gap);
+    if (g) g.box.expandByPoint(v);
+    else groups.push({ first: v.clone(), box: new THREE.Box3(v.clone(), v.clone()) });
+    if (groups.length > 8) break; // not lenses: one glow in the middle, as before
+  }
+  if (groups.length > 8) {
+    if (!geo.boundingBox) geo.computeBoundingBox();
+    return [geo.boundingBox!.getCenter(new THREE.Vector3())];
+  }
+  return groups.map((g) => g.box.getCenter(new THREE.Vector3()));
+}
+
 /** Soft shadow under the aircraft, only seen from outside on the ground. */
 function makeGround(center: THREE.Vector3, groundY: number, span: number) {
   const g = new THREE.Group();
@@ -202,21 +225,22 @@ export function Exterior({ aircraft }: { aircraft: AircraftId }) {
       const kind = cfg.lights[o.name];
       if (!kind) return;
       const look = LIGHT_LOOK[kind];
-      const sprite = new THREE.Sprite(
-        new THREE.SpriteMaterial({ map: tex, color: look.color, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }),
-      );
-      sprite.scale.setScalar(look.size);
-      sprite.visible = false;
-      sprite.raycast = () => {};
-      // Mesh lights (A320) have their node at the model origin: put the glow on the lens itself.
+      // Mesh lights (A320, TBM) have their node at the model origin: put the glow on the lens itself, one per
+      // lens (the TBM's wing strobes are one mesh with a lens at each tip: its middle is inside the cabin).
       const mesh = o as THREE.Mesh;
-      if (mesh.isMesh) {
-        if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
-        mesh.geometry.boundingBox!.getCenter(sprite.position);
+      const spots = mesh.isMesh ? lensCentres(mesh.geometry) : [new THREE.Vector3()];
+      for (const at of spots) {
+        const sprite = new THREE.Sprite(
+          new THREE.SpriteMaterial({ map: tex, color: look.color, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }),
+        );
+        sprite.scale.setScalar(look.size);
+        sprite.visible = false;
+        sprite.raycast = () => {};
+        sprite.position.copy(at);
+        o.add(sprite);
+        drawnAgain(sprite);
+        out.push({ kind, sprite });
       }
-      o.add(sprite);
-      drawnAgain(sprite);
-      out.push({ kind, sprite });
     });
     sprites.current = out;
     touch(scene);

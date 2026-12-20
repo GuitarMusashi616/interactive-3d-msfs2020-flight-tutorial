@@ -116,10 +116,11 @@ export function bestRunway(ap: Airport, course: number, among = ap.runways): Run
 
 /**
  * Highest sensible cruise altitude for a trip: room to climb at ~300 ft/NM on average (airliners climb ever more
- * slowly up high), to descend at ~318 ft/NM (3°), and to cruise for at least the last 15 % of the way.
+ * slowly up high; a slow turboprop climbs more steeply per mile), to descend at ~318 ft/NM (3°), and to cruise
+ * for at least the last 15 % of the way.
  */
-export function maxCruiseFor(distNm: number, ceiling: number): number {
-  const fit = Math.floor(((distNm * 0.85 - 20) / (1 / 300 + 1 / 318)) / 1000) * 1000;
+export function maxCruiseFor(distNm: number, ceiling: number, climbFtPerNm = 300): number {
+  const fit = Math.floor(((distNm * 0.85 - 20) / (1 / climbFtPerNm + 1 / 318)) / 1000) * 1000;
   return Math.max(6000, Math.min(ceiling, fit));
 }
 
@@ -127,8 +128,8 @@ export function maxCruiseFor(distNm: number, ceiling: number): number {
  * The automatic cruise level (menu "Auto"): the highest sensible one for the trip (maxCruiseFor), lowered to
  * the semicircular rule if needed: odd thousands flying east (course 000–179°), even thousands flying west.
  */
-export function autoCruiseFor(distNm: number, ceiling: number, courseDeg: number): number {
-  let alt = maxCruiseFor(distNm, ceiling);
+export function autoCruiseFor(distNm: number, ceiling: number, courseDeg: number, climbFtPerNm = 300): number {
+  let alt = maxCruiseFor(distNm, ceiling, climbFtPerNm);
   const east = ((courseDeg % 360) + 360) % 360 < 180;
   if (((alt / 1000) % 2 === 1) !== east) alt -= 1000;
   return Math.max(6000, alt);

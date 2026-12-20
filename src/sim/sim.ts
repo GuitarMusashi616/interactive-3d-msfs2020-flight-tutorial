@@ -49,7 +49,7 @@ export function cruiseAltOf(f: FlightSettings): number {
   const a = findAirport(f.origin);
   const b = findAirport(f.dest);
   const ceiling = PROFILES[f.aircraft]?.maxCruiseAlt ?? 35000;
-  return a && b ? autoCruiseFor(distanceNm(a, b), ceiling, bearingDeg(a, b)) : Math.min(24000, ceiling);
+  return a && b ? autoCruiseFor(distanceNm(a, b), ceiling, bearingDeg(a, b), PROFILES[f.aircraft]?.climbFtPerNm) : Math.min(24000, ceiling);
 }
 
 /** Rebuilds the route database from the menu settings (idempotent). */

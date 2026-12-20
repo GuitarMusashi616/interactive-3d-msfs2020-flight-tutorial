@@ -96,6 +96,7 @@ const SPECS: Record<string, PadSpec> = {
   'fcu.alt': { ...ALT, ...FCU },
   'fcu.vs': { ...VS, push: 'Push (level off)', pull: 'Pull (V/S)' },
   'dcp.range': { kind: 'knob', dirs: ['− Closer', '+ Further'], push: 'Push (auto range)', value: (s) => `${mapRange(s)} NM${s.sys.map?.range ? '' : ' (auto)'}` },
+  'gtc.map_range': { kind: 'knob', dirs: ['− Closer', '+ Further'], push: 'Push (auto range)', value: (s) => `${mapRange(s)} NM${s.sys.map?.range ? '' : ' (auto)'}` },
   'ccp.zoom': { kind: 'knob', dirs: ['− Out', '+ In'], value: (s) => `${mapRange(s)} NM` },
   'efis.nd_mode': selector(['LS', 'VOR', 'NAV', 'ARC', 'PLAN'], (s) => s.sys.map?.format ?? 0),
   'efis.nd_range': selector([], (s) => s.sys.map?.range ?? 0),
@@ -128,7 +129,7 @@ export function turn(ids: string[], dir: Dir, fast = false) {
 }
 export const push = (id: string) => {
   // A knob with a separate push button (the map RANGE knob): press that.
-  const node = DATA.controls[id]?.nodes.find((n) => /_Push_/.test(n));
+  const node = DATA.controls[id]?.nodes.find((n) => /_push_/i.test(n));
   useTrainer.getState().click(node ? { ...info(id), nodeName: node } : info(id), 'click');
 };
 export const pull = (id: string) => useTrainer.getState().click(info(id), 'rclick');

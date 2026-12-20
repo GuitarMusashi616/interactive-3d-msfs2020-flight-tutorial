@@ -14,13 +14,16 @@ import { QUICK_ZOOM, zoomReset } from './quickZoom';
 import { yokeNode } from './cockpitConfig';
 import { definitionOf } from '../aircraft/definitions';
 import { actionHeld, isField, matches, type BindingId } from '../keybindings';
+import { cduKeyboardOn } from '../ui/CduPopout';
 import { useConfig } from '../config';
 
 const ACTION = CameraControlsImpl.ACTION;
 
 /**
  * Left mouse is reserved for pressing cockpit controls. Right-drag looks around,
- * the wheel zooms (or dollies in orbit view), and middle-drag pans in orbit view.
+ * the wheel zooms (or dollies in orbit view), and middle-drag pans: in orbit view camera-controls' own
+ * truck, in the first-person view usePan (the look target there is only a millimetre ahead, so a truck
+ * would hardly move).
  * While the mouse is over a knob / lever that takes the wheel, the wheel goes to that control.
  */
 function applyMode(c: CameraControls, mode: CameraMode, wheelToControl: boolean, mobile: boolean) {
@@ -81,7 +84,7 @@ const MOVE_KEYS: BindingId[] = ['walkForward', 'walkBack', 'walkLeft', 'walkRigh
 function useWalking(ref: React.RefObject<CameraControls | null>) {
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (isField(e.target)) return;
+      if (isField(e.target) || cduKeyboardOn()) return;
       if (matches(e, 'seat')) {
         e.preventDefault();
         useTrainer.getState().backToSeat();
@@ -100,8 +103,10 @@ function useWalking(ref: React.RefObject<CameraControls | null>) {
     const c = ref.current;
     const stick = walkStick;
     if (!c || useConfig.getState().menuOpen) return;
-    const key = (id: BindingId) => (actionHeld(id) ? 1 : 0);
-    const keys = MOVE_KEYS.some((id) => actionHeld(id));
+    // Typing on the CDU (Shift+PgUp / PgDn pages it) does not walk.
+    const typing = cduKeyboardOn();
+    const key = (id: BindingId) => (!typing && actionHeld(id) ? 1 : 0);
+    const keys = !typing && MOVE_KEYS.some((id) => actionHeld(id));
     if (!(keys || stick.x || stick.y || stick.z)) return;
     const f = key('walkForward') - key('walkBack') + stick.y;
     const r = key('walkRight') - key('walkLeft') + stick.x;
@@ -122,32 +127,100 @@ function useWalking(ref: React.RefObject<CameraControls | null>) {
     const right = new THREE.Vector3().crossVectors(fwd, UP).normalize();
     const step = WALK_SPEED * (actionHeld('fast') || stick.fast ? FAST : 1) * Math.min(dt, 0.1);
     const delta = fwd.multiplyScalar(f * step).addScaledVector(right, r * step).addScaledVector(UP, z * step * 0.6);
-    const boxes = walkLimits();
-    const inside = boxes.some((b) => b.box.containsPoint(pos));
     // Outside, where distances are long, the joystick simply moves faster.
     if (!keys && cameraOutside(c.camera)) delta.multiplyScalar(6);
-    const next = pos.clone().add(delta);
-    // Inside the cabin: stay inside. Outside (the ✈ Outside view): walk around freely.
-    // Each axis on its own: a step is kept if it ends within one of the boxes (or does not move outward).
-    if (inside) {
-      const at = pos.clone();
-      for (const a of ['x', 'y', 'z'] as const) {
-        const v = at[a];
-        at[a] = next[a];
-        // Within a box across this axis, and not moving out of it along this one.
-        const ok = boxes.some(
-          (b) =>
-            !((at[a] < b.min[a] && delta[a] < 0) || (at[a] > b.max[a] && delta[a] > 0)) &&
-            (['x', 'y', 'z'] as const).every((q) => q === a || (b.box.min[q] <= at[q] && at[q] <= b.box.max[q])),
-        );
-        if (!ok) at[a] = v;
-      }
-      next.copy(at);
-    }
-    delta.subVectors(next, pos);
-    tgt.add(delta);
-    void c.setLookAt(next.x, next.y, next.z, tgt.x, tgt.y, tgt.z, false);
+    moveEye(c, delta, pos, tgt);
   });
+}
+
+/**
+ * Moves the eye (and what it looks at) by `delta`. Inside the cabin it stays inside; outside (the ✈ Outside
+ * view) it moves freely. Each axis on its own: a move is kept if it ends within one of the boxes (or does not
+ * move outward). `pos` / `tgt` must hold the camera's present position and target.
+ */
+function moveEye(c: CameraControls, delta: THREE.Vector3, pos: THREE.Vector3, tgt: THREE.Vector3) {
+  const boxes = walkLimits();
+  const inside = boxes.some((b) => b.box.containsPoint(pos));
+  const next = pos.clone().add(delta);
+  if (inside) {
+    const at = pos.clone();
+    for (const a of ['x', 'y', 'z'] as const) {
+      const v = at[a];
+      at[a] = next[a];
+      // Within a box across this axis, and not moving out of it along this one.
+      const ok = boxes.some(
+        (b) =>
+          !((at[a] < b.min[a] && delta[a] < 0) || (at[a] > b.max[a] && delta[a] > 0)) &&
+          (['x', 'y', 'z'] as const).every((q) => q === a || (b.box.min[q] <= at[q] && at[q] <= b.box.max[q])),
+      );
+      if (!ok) at[a] = v;
+    }
+    next.copy(at);
+  }
+  const moved = next.clone().sub(pos);
+  const look = tgt.clone().add(moved);
+  void c.setLookAt(next.x, next.y, next.z, look.x, look.y, look.z, false);
+}
+
+/** How far (m) a middle-drag across the whole view height moves the eye, as if panning something this far away. */
+const PAN_DEPTH = 0.7;
+
+/**
+ * Middle-drag in the first-person view: pans, moving the eye sideways and up / down with the drag, as
+ * if dragging the cockpit along (in orbit view camera-controls trucks instead).
+ */
+function usePan(ref: React.RefObject<CameraControls | null>, enabled: boolean) {
+  const gl = useThree((s) => s.gl);
+  useEffect(() => {
+    if (!enabled) return;
+    const el = gl.domElement;
+    let last: { x: number; y: number } | null = null;
+    const pos = new THREE.Vector3();
+    const tgt = new THREE.Vector3();
+    const down = (e: PointerEvent) => {
+      if (e.button !== 1 || useTrainer.getState().cameraMode !== 'look') return;
+      e.preventDefault(); // no autoscroll
+      last = { x: e.clientX, y: e.clientY };
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch {
+        // not an active pointer (a synthetic event): the window listeners still follow it
+      }
+    };
+    const move = (e: PointerEvent) => {
+      const c = ref.current;
+      if (!last || !c) return;
+      if (!(e.buttons & 4)) {
+        last = null;
+        return;
+      }
+      const dx = e.clientX - last.x;
+      const dy = e.clientY - last.y;
+      last = { x: e.clientX, y: e.clientY };
+      const cam = c.camera as THREE.PerspectiveCamera;
+      const perPx = (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * PAN_DEPTH) / Math.max(1, el.clientHeight) / (cam.zoom || 1);
+      const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
+      const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
+      const delta = right.multiplyScalar(-dx * perPx).addScaledVector(up, dy * perPx);
+      c.getPosition(pos);
+      c.getTarget(tgt);
+      moveEye(c, delta, pos, tgt);
+    };
+    const up = (e: PointerEvent) => {
+      if (e.button === 1) last = null;
+    };
+    const noAutoscroll = (e: MouseEvent) => void (e.button === 1 && e.preventDefault());
+    el.addEventListener('pointerdown', down);
+    el.addEventListener('mousedown', noAutoscroll);
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    return () => {
+      el.removeEventListener('pointerdown', down);
+      el.removeEventListener('mousedown', noAutoscroll);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+    };
+  }, [gl, ref, enabled]);
 }
 
 /**
@@ -263,6 +336,7 @@ export function CameraRig({ mobile = false }: { mobile?: boolean }) {
     return targetBox(step.targets).getSize(new THREE.Vector3()).length() < 0.45;
   }, [step, ready, mobile]);
   useWalking(ref);
+  usePan(ref, !mobile);
 
   // Zoomed in, the same finger movement should turn the head less.
   useFrame(() => {

@@ -274,7 +274,7 @@ export function StepCallout() {
         {spec.kind === 'cdu' && step.keys ? (
           <>
             <div className="callout-keys">{step.keyHint ?? entryHint(step.keys)}</div>
-            {!step.keyHint && <div className="callout-instructions">Click the outlined key, or type on your keyboard.</div>}
+            {!step.keyHint && <div className="callout-instructions">Click the outlined key, or click the screen and type on your keyboard (Esc gives the keyboard back to the flight controls).</div>}
           </>
         ) : spec.kind !== 'check' ? (
           <div className="callout-instructions">

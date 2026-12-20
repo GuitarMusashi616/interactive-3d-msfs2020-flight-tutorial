@@ -65,6 +65,8 @@ export interface AircraftProfile {
   /** Eye height above the ground when parked (m), for the outside world. */
   eyeHeight: number;
   maxCruiseAlt: number;
+  /** Average climb gradient to the cruise level (ft per NM) the trip planning allows for (default 300, an airliner). */
+  climbFtPerNm?: number;
   rangeNm: number;
   /** Arrow-key walking limits inside the cockpit (glTF metres; +X = left, +Z = forward). */
   walk: { min: [number, number, number]; max: [number, number, number] };
@@ -98,6 +100,8 @@ export interface AircraftProfile {
   cduOnPanel?: boolean;
   /** The yoke / sidestick can be hidden. */
   hideableYokes: boolean;
+  /** Controls on the pilot's yoke besides the trim switch: a step that uses one shows a hidden yoke. */
+  yokeControls?: string[];
   /** Number of engines. */
   engines: 1 | 2 | 4;
   /**

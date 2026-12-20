@@ -46,7 +46,7 @@ export function movingMap(settings: MapSettings): SystemModule<'map'> {
   const n = settings.formats.length;
   const actions: Record<string, ControlAction> = {
     [settings.rangeControl]: {
-      click: (s, a) => (settings.autoRange && /_Push_/.test(a.node) ? void (m(s).range = 0) : zoomMap(s, 1)),
+      click: (s, a) => (settings.autoRange && /_push_/i.test(a.node) ? void (m(s).range = 0) : zoomMap(s, 1)),
       rclick: (s) => zoomMap(s, -1),
       wheel: (s, a) => zoomMap(s, a.dir ?? 1),
     },

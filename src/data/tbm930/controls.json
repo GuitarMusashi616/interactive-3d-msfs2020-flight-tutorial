@@ -37,7 +37,7 @@
         "ENGINESTART_SWITCH_STARTER",
         "hitbox_ENGINESTART_SWITCH_STARTER"
       ],
-      "instructions": "Click to start (ON). It drops back to OFF by itself at 52 % Ng; click again to abort a start."
+      "instructions": "Three positions: ON (up), OFF, ABORT (down). Left-click (or scroll up): ON, the start begins; the switch drops back to OFF by itself at 52 % Ng. Right-click (or scroll down): ABORT, stops a start (it springs back to OFF)."
     },
     "eng.ignition": {
       "label": "IGNITION selector",
@@ -47,7 +47,7 @@
         "ENGINESTART_SWITCH_IGNITION",
         "hitbox_ENGINESTART_SWITCH_IGNITION"
       ],
-      "instructions": "Left-click: OFF → AUTO → ON. Right-click: back. Or scroll. AUTO fires the igniters during a start."
+      "instructions": "Three positions, bottom to top: OFF, ON, AUTO. Left-click: one position up. Right-click: one position down. Or scroll. AUTO fires the igniters during a start."
     },
     "fuel.aux_bp": {
       "label": "AUX BP selector (fuel pump)",
@@ -56,7 +56,7 @@
       "nodes": [
         "FUEL_SWITCH_AUXBP"
       ],
-      "instructions": "Left-click: OFF → AUTO → ON. Right-click: back. Or scroll."
+      "instructions": "Three positions, bottom to top: OFF, ON, AUTO. Left-click: one position up. Right-click: one position down. Or scroll."
     },
     "fuel.selector": {
       "label": "FUEL SEL button (AUTO / MAN)",
@@ -101,7 +101,7 @@
       "nodes": [
         "EXTLIGHTS_SWITCH_TAXI"
       ],
-      "instructions": "Left-click: OFF → TAXI → LDG. Right-click: back. Or scroll."
+      "instructions": "Three positions, bottom to top: OFF, TAXI, LDG. Left-click: one position up. Right-click: one position down. Or scroll."
     },
     "ice.pitot_l": {
       "label": "PITOT L heat switch",
@@ -179,14 +179,25 @@
       ],
       "instructions": "Left-click: one step down (UP → TO → LDG). Right-click: one step up. Or scroll."
     },
-    "yoke": {
-      "label": "Control wheel",
+    "yoke_hider_l": {
+      "label": "Pilot's control wheel (hide / show)",
       "panel": "Control wheel",
-      "location": "the pilot's control wheel, directly in front of the left seat",
+      "location": "the pilot's control wheel and its column, in front of the left seat",
       "nodes": [
+        "YOKE_LEFT_VISIBILITY",
         "YOKE_LEFT"
       ],
-      "instructions": "Left-click: pull back 10° (nose up). Right-click: push forward 10° (nose down). Keyboard: W / S push and pull, A / D bank, Q / E rudder, X centres."
+      "instructions": "Click the control wheel or its base to hide or show it, as in the simulator. Fly with the keyboard (W / S push and pull, A / D bank, Q / E rudder, X centres) or the flight pad."
+    },
+    "yoke_hider_r": {
+      "label": "Copilot's control wheel (hide / show)",
+      "panel": "Control wheel",
+      "location": "the copilot's control wheel and its column, in front of the right seat",
+      "nodes": [
+        "YOKE_RIGHT_VISIBILITY",
+        "YOKE_RIGHT"
+      ],
+      "instructions": "Click the control wheel or its base to hide or show it."
     },
     "trim_switch": {
       "label": "Pitch trim switch",
@@ -383,15 +394,37 @@
       "instructions": "Click to switch the map between heading up and north up.",
       "kind": "map"
     },
+    "mfd.range_in": {
+      "label": "RNG − softkey (MFD map)",
+      "panel": "MFD softkeys",
+      "location": "under the MFD (centre display), the 6th softkey from the left",
+      "nodes": [
+        "AS3000_PUSH_M_06"
+      ],
+      "instructions": "Click to zoom the MFD map in (a shorter range). Works at any time.",
+      "kind": "map"
+    },
+    "mfd.range_out": {
+      "label": "RNG + softkey (MFD map)",
+      "panel": "MFD softkeys",
+      "location": "under the MFD (centre display), the 7th softkey from the left",
+      "nodes": [
+        "AS3000_PUSH_M_07"
+      ],
+      "instructions": "Click to zoom the MFD map out (a longer range). Works at any time.",
+      "kind": "map"
+    },
     "gtc.map_range": {
       "label": "Map range knob (GTC)",
       "panel": "Touch controller (GTC)",
-      "location": "on the right edge of the pilot's touch controller, the lower knob",
+      "location": "on the right edge of each touch controller, the lower knob",
       "nodes": [
         "AS580_KNOB_02_L",
-        "AS580_push_KNOB_02_L"
+        "AS580_push_KNOB_02_L",
+        "AS580_KNOB_02_R",
+        "AS580_push_KNOB_02_R"
       ],
-      "instructions": "Scroll to zoom the MFD map in / out. Click (push) for automatic range.",
+      "instructions": "Scroll, or click (further) / right-click (closer), to change the range of the MFD map. Click the centre (push): automatic range, the next waypoint stays on the map. The RNG − / RNG + softkeys under the MFD do the same. It works at any time.",
       "kind": "map"
     },
     "display.pfd1": {

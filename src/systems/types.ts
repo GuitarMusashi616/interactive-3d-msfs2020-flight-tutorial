@@ -142,9 +142,11 @@ export interface SourceElecState {
 export interface Pt6State {
   /** STARTER switch on (it drops out by itself once the engine is running). */
   starter: boolean;
-  /** IGNITION selector: 0 OFF, 1 AUTO, 2 ON. */
+  /** Sim time until which the STARTER switch is held in ABORT (it springs back to OFF). */
+  abortUntil?: number;
+  /** IGNITION selector: 0 OFF, 1 AUTO, 2 ON (in the cockpit, bottom to top: OFF, ON, AUTO). */
   ignition: number;
-  /** AUX BP (auxiliary fuel boost pump) selector: 0 OFF, 1 AUTO, 2 ON. */
+  /** AUX BP (auxiliary fuel boost pump) selector: 0 OFF, 1 AUTO, 2 ON (in the cockpit, bottom to top: OFF, ON, AUTO). */
   auxBp: number;
   /** FUEL SEL: automatic tank switching (else MAN). */
   fuelAuto: boolean;

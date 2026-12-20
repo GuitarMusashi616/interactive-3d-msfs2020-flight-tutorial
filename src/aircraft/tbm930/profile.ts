@@ -30,11 +30,15 @@ export const TBM930_PROFILE: AircraftProfile = {
   presetSpeeds: { climb: 125, cruise: 200, final: 85 },
   eyeHeight: 2.1,
   maxCruiseAlt: 31000,
+  // ~124 kt at 2,000 → 600 ft/min: about 500 ft per NM on average up to FL300 (an airliner: ~300).
+  climbFtPerNm: 500,
   rangeNm: 1700,
   walk: { min: [-0.45, 0.6, -0.9], max: [0.45, 1.1, 0.35] },
   span: 12.8,
   cduFrame: ['cdu.screen', 'cdu.l1', 'cdu.r1', 'cdu.l6', 'cdu.r6', 'cdu.home', 'cdu.ent'],
-  hideableYokes: false,
+  hideableYokes: true,
+  // The AP / TRIM DISC button is on the yoke: a step that uses it shows the yoke.
+  yokeControls: ['ap.ap_disc'],
   engines: 1,
   engineLever: [0],
   // A five-blade propeller at 2,000 rpm: a ~170 Hz blade tone; the PT6A's compressor whine on top.

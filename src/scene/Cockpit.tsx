@@ -6,7 +6,7 @@ import { getSimState, power, useSim } from '../sim/sim';
 import { PROFILES } from '../aircraft';
 import { yokeNode, type CockpitConfig } from './cockpitConfig';
 import { definitionOf } from '../aircraft/definitions';
-import { indexModel, registry } from './registry';
+import { gltfName, indexModel, registry } from './registry';
 import { useModel } from './models';
 import { useLivery } from './liveries';
 import { animatedNodes, batchStatic, PICK_LAYER, normalizeClip, setClipFraction, touch } from './staticBatch';
@@ -16,6 +16,7 @@ import { pickControl } from './pick';
 import { isAdjustable } from '../ui/controlPad';
 import { buzz, isMobile, useTouch } from '../mobile';
 import { currentStep, isMapControl } from '../store';
+import { NODE_TO_CONTROL } from '../data/schema';
 import type { AircraftId } from '../config';
 
 interface MaterialHints {
@@ -26,6 +27,12 @@ interface MaterialHints {
 
 const isWindshield = (mat: THREE.Material) =>
   mat.name === 'WINDSHIELD' || (mat.userData as { ASOBO_material_code?: string }).ASOBO_material_code === 'Windshield';
+
+/** The node or one of its parents is a control's. */
+function ofControl(o: THREE.Object3D | null): boolean {
+  for (; o; o = o.parent) if (NODE_TO_CONTROL.has(o.name) || NODE_TO_CONTROL.has(gltfName(o) ?? '')) return true;
+  return false;
+}
 
 function prepareMaterials(root: THREE.Object3D, cfg: CockpitConfig) {
   const unlit = new Map<THREE.Material, THREE.Material>();
@@ -39,6 +46,12 @@ function prepareMaterials(root: THREE.Object3D, cfg: CockpitConfig) {
     const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     for (const mat of mats) {
       const hints = (mat.userData?.hints ?? {}) as MaterialHints;
+      // Collision shells that belong to no control (the TBM's PANEL_COLLISION over its autopilot keys) are
+      // neither drawn nor clicked. Those of a control (a yoke, the CJ4's VS wheel) are its click area.
+      if (/^collision/i.test(mat.name) && !cfg.hitboxNodes.has(mesh.name) && !ofControl(mesh)) {
+        mesh.visible = false;
+        continue;
+      }
       if (hints.invisible) {
         // Invisible click areas (e.g. the yoke-hider base) stay clickable.
         if (cfg.hitboxNodes.has(mesh.name)) mesh.userData.hitbox = true;

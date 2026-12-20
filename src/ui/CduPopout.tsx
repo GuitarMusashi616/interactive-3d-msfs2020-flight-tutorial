@@ -16,18 +16,32 @@ const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('') as CduKey[];
 /** LSKs line up with the CDU's data lines (rows 2, 4 … 12 of 14). */
 const lskPos = (i: number): CSSProperties => ({ top: `${((2 * (i + 1) + 0.5) / 14) * 100}%` });
 
-/** Are key presses going to the CDU? (Then they don't fly the aircraft.) */
+/**
+ * Are key presses going to the CDU? Only while it is focused (its screen or a key clicked, or the pop-out),
+ * whatever the lesson step: otherwise the keyboard flies the aircraft. Esc or a click elsewhere leaves it.
+ */
 export function cduKeyboardOn(): boolean {
   const t = useTrainer.getState();
-  return t.cduFocused || (currentStep(t)?.kind === 'cdu' && t.modelStatus === 'ready' && !t.inspector && !useConfig.getState().menuOpen);
+  return t.cduFocused && t.modelStatus === 'ready' && !t.inspector && !useConfig.getState().menuOpen;
 }
 
-/** Global keyboard → CDU: during every CDU step, or while the CDU is focused (click its screen or the pop-out). */
+/** A CDU step and the keyboard is not on the CDU: say how to type, once in a while. */
+let hintAt = 0;
+
+/** Global keyboard → CDU, while the CDU is focused (click its screen, one of its keys, or the pop-out). */
 export function useCduKeyboard() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = useTrainer.getState();
-      if (!cduKeyboardOn()) return;
+      if (!cduKeyboardOn()) {
+        const el = e.target as HTMLElement | null;
+        if (currentStep(t)?.kind !== 'cdu' || t.modelStatus !== 'ready' || e.ctrlKey || e.metaKey || e.altKey || (el && /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(el.tagName))) return;
+        if (!frontEndOf(getSimState().aircraft).keyboard(e) || Date.now() - hintAt < 8000) return;
+        hintAt = Date.now();
+        const name = PROFILES[getSimState().aircraft].cduName;
+        useTrainer.setState({ feedback: { kind: 'info', text: `To type on the ${name}, click its screen (or one of its keys) first. The keyboard flies the aircraft until then.`, at: Date.now() } });
+        return;
+      }
       const el = e.target as HTMLElement | null;
       if (el && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
       // Someone who tabbed to a button presses it with Enter / Space.
@@ -117,7 +131,7 @@ export function CduPopout() {
           <span className="cdu-step">{profile.cduName}</span>
         ) : (
         <span>
-          {profile.cduName} (captain) {focused ? '· keyboard on' : step?.kind === 'cdu' ? '· keyboard on' : '· click to type'}
+          {profile.cduName} (captain) {focused ? '· keyboard on' : '· click to type'}
         </span>
         )}
         {mobile && step?.kind === 'cdu' && <button onClick={skip}>Skip</button>}

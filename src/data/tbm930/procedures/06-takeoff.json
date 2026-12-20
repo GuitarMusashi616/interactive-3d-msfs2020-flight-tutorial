@@ -42,10 +42,8 @@
     {
       "id": "rotate",
       "title": "Rotate",
-      "instruction": "Pull the control wheel back gently to about 8° nose up.",
-      "targets": [
-        "yoke"
-      ],
+      "kind": "check",
+      "instruction": "Pull back gently to about 8° nose up: press S on the keyboard (pull), or ▼ Pull on the flight pad.",
       "frame": [
         "display.pfd1"
       ],
@@ -59,7 +57,8 @@
         "flight.alt": "{liftAlt}",
         "flight.pitch": 8
       },
-      "why": "Follow the flight director bars into the climb."
+      "why": "Follow the flight director bars into the climb.",
+      "detail": "Clicking the control wheel only hides or shows it."
     },
     {
       "id": "posrate",

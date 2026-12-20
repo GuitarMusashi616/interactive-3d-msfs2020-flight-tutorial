@@ -121,9 +121,9 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
   const dest = findAirport(f.dest);
   const dist = origin && dest ? distanceNm(origin, dest) : 0;
   const course = origin && dest ? bearingDeg(origin, dest) : 0;
-  const ceiling = maxCruiseFor(dist, profile.maxCruiseAlt);
+  const ceiling = maxCruiseFor(dist, profile.maxCruiseAlt, profile.climbFtPerNm);
   // "Auto" (0): the sensible level for this trip and aircraft.
-  const autoAlt = autoCruiseFor(dist, profile.maxCruiseAlt, course);
+  const autoAlt = autoCruiseFor(dist, profile.maxCruiseAlt, course, profile.climbFtPerNm);
   const crzAlt = f.cruiseAlt || autoAlt;
   const fl = (a: number) => (a >= 18000 ? `FL${a / 100}` : `${a.toLocaleString()} ft`);
   const runways = origin && dest ? chooseRunways({ route: f.route }, origin, dest) : null;

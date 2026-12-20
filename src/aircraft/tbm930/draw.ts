@@ -25,7 +25,7 @@ const clampN = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, 
 
 /** Softkey captions along the bottom of the PFD and MFD (index 0 = key 1, the leftmost). */
 export const PFD_SOFTKEYS = ['', 'PFD MAP', 'TRAFFIC', 'SENSORS', 'NAV SRC', 'BRG1', 'BRG2', 'OBS', 'WX LGND', '', 'DME', ''];
-export const MFD_SOFTKEYS = ['', 'MAP', 'ORIENT', 'DCLTR', 'WX', '', '', 'NRST', '', '', 'CHKLST', ''];
+export const MFD_SOFTKEYS = ['', 'MAP', 'ORIENT', 'DCLTR', 'WX', 'RNG −', 'RNG +', 'NRST', '', '', 'CHKLST', ''];
 
 function softkeys(g: G, W: number, H: number, labels: string[], on: (i: number) => string | null) {
   const w = W / 12;

@@ -144,7 +144,9 @@ on the first visit.
   the route). The route must be at least 100 NM and within the aircraft's range (CJ4 2,000 NM,
   A320 3,400 NM, A380 8,000 NM, A310 4,800 NM, King Air 1,800 NM, TBM 930 1,700 NM).
 - **Cruise level**: from 6,000 ft up to what the route length allows (at most FL450 for the CJ4, FL390 for
-  the A320, FL430 for the A380, FL410 for the A310, FL350 for the King Air and FL300 for the TBM 930).
+  the A320, FL430 for the A380, FL410 for the A310, FL350 for the King Air and FL300 for the TBM 930). The
+  length allows for an airliner's ~300 ft per NM of climb; the TBM climbs steeper per mile (~500 ft/NM), so
+  it gets higher levels on short trips (FL300 from about 210 NM).
 - **Sound**: see [Sound](#sound).
 
 **Start flight** reloads the cockpit and restarts the lessons for the new aircraft and route. Your choice is
@@ -273,7 +275,7 @@ PT6A-66D and the G3000:
 | 3 | Engine start | FUEL SEL AUTO, AUX BP ON, STARTER, power lever to LO IDLE at 13 % Ng, HI IDLE, GENERATOR MAIN |
 | 4 | Before taxi & taxi | pitot heat, flaps TO, AP / TRIMS, FD, power lever to FLT IDLE |
 | 5–9 | Before takeoff … VNAV descent | the CJ4 flow with the GMC 710 autopilot panel: FLC speed on the UP / DN wheel, power by hand (no autothrottle), approach, landing bugs and minimums on the GTC |
-| 10 | ILS approach | NAV1 tuned on the GTC, NAV SRC softkey to LOC1, APR, flaps TO / LDG |
+| 10 | ILS approach | starts in NAV on the approach fixes (a few NM before the first one with an altitude constraint, VNAV on): NAV1 tuned on the GTC, NAV SRC softkey to LOC1 (NAV keeps flying the fixes, LOC armed), APR, flaps TO / LDG |
 | 11–12 | Landing, shutdown | power lever to FLT IDLE, then CUT OFF; AUX BP, GENERATOR, SOURCE off and the crash lever down |
 
 Picking a procedure (or a step in the list) **fast-forwards** the aircraft: every earlier step is applied
@@ -285,7 +287,7 @@ engines and lights are already as you left them.
   The callout is placed beside the target (for CDU steps, beside the whole CDU), so it never covers the
   key or button you have to press. CDU steps frame the whole CDU from above the pedestal.
 - **CDU steps outline the next key** (K, then S, E, A for KSEA), on the 3D CDU and on the pop-out. Click it, or
-  type on your keyboard: both do the same, and the outline moves on.
+  click the CDU's screen and type on your keyboard: both do the same, and the outline moves on.
 - **Yokes get out of the way**: when the camera glides to a control and a yoke would fill the view (the CJ4
   parking brake), that yoke is hidden until the camera leaves.
 - **The takeoff run** (accelerate to VR, positive climb) is seen from the seat, with the runway ahead and the
@@ -326,8 +328,9 @@ engines and lights are already as you left them.
   **.** goes one step faster (1× → 2× → 4× → … → 256×) and **,** one step slower.
 - **The map** is set with the knobs in the cockpit, at any time, in any step: on the CJ4 the RANGE knob on the display control
   panel (scroll, or click further / right-click closer; click its centre for automatic range), FRMT for ARC / ROSE / PLAN, and on
-  the pedestal ZOOM, NAV DATA and DATA BASE; on the Airbus the EFIS ND mode and range selectors. On a touch screen, tap the knob
-  for its pad.
+  the pedestal ZOOM, NAV DATA and DATA BASE; on the TBM 930 the lower knob of either touch controller (scroll, or click further /
+  right-click closer; its centre: automatic range) and the RNG − / RNG + and ORIENT softkeys under the MFD; on the Airbus the
+  EFIS ND mode and range selectors. On a touch screen, tap the knob for its pad.
 
 ### Flying and taxiing
 
@@ -346,7 +349,9 @@ Press **Fly** for the flight-control pad. It comes up by itself when a step has 
 
 The stick stays where you put it. Pulling 10, 20 or 30° climbs at about 3, 7 or 12°; the bank follows the roll angle. Moving the
 stick disconnects the autopilot. You can also click the yoke or sidestick itself: left-click pulls 10°, right-click pushes.
-The mouse wheel does not move it. Letters go to the CDU instead during a CDU step.
+The mouse wheel does not move it. (The TBM 930's control wheel only hides / shows on a click, as in the simulator.)
+Letters go to the CDU only while it is focused: click its screen or one of its keys (or the pop-out); Esc or a click on
+any other control gives the keyboard back to the flight controls, whatever the lesson step.
 
 **Both throttles move together**, so one lever is enough; hold Alt to move only one. Shift + wheel moves them in small steps.
 
@@ -377,7 +382,7 @@ you steer it, and you get a word about your landing. The sim has no stall or ter
 | Right-click (no drag) | levers move **back / up one notch** (flaps up, throttle back) |
 | Right-drag | look around (seat view: drag right = look right, drag up = look up) or orbit (after a glide) |
 | Wheel | zoom; **over a knob or lever** it turns the knob (Shift or fast spinning = big steps) |
-| Middle-drag | pan (orbit view) |
+| Middle-drag | pan: in the seat view the eye moves sideways / up and down with the drag; in orbit view the camera trucks |
 
 The browser menu is disabled over the 3D view. **⌂ Seat** returns to the pilot's eye point.
 
@@ -566,7 +571,8 @@ A380: the A320 model with four engines (the thrust levers move in pairs: 1 + 2 a
 AUTO BRK selector (DISARM / BTV / LO / 2 / 3 / HI) with RTO, and its own weights, V-speeds, climb and fuel burn.
 
 TBM 930 ([`tbm930/sim.ts`](src/aircraft/tbm930/sim.ts)): crash lever, SOURCE (OFF / BATT / GPU) and GENERATOR selectors;
-a PT6A with starter, ignition, AUX BP, fuel selector and the single power lever (CUT OFF / LO IDLE / HI IDLE in the
+a PT6A with the three-position STARTER (ON / OFF / ABORT), IGNITION and AUX BP (bottom to top OFF / ON / AUTO, as on the
+model's panel), fuel selector and the single power lever (CUT OFF / LO IDLE / HI IDLE in the
 start gate with the propeller feathered, then FLT IDLE / CRZ / MAX), where an engine's `n1` is its torque and `n2` its Ng;
 flaps UP / TO / LDG, gear, the GMC 710 autopilot (with LVL) and EXAMPLE speed bugs from the weight. In the exterior
 the propeller turns at Np.

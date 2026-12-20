@@ -12,7 +12,7 @@ import type { SimState } from '../../sim/sim';
 import { leverOf } from '../../sim/state';
 import { TBM_SCREENS } from './displays';
 import { gtcBoxName, gtcButton, gtcKeys, type Rect } from './layout';
-import { TBM_MAP } from './sim';
+import { offOnAutoPos, TBM_MAP } from './sim';
 import { TBM_FLT_IDLE } from './profile';
 
 /** Long side (px) of each screen's canvas; the aspect comes from the mesh. */
@@ -72,8 +72,15 @@ function powerLever(s: SimState) {
 
 /** Asobo three-position switches: the first listed state is at 0 %, the second at 50 %, the rest at 100 %. */
 const three = (pos: number) => pos / 2;
+/**
+ * A switch's clip from its position counted from the bottom (0 bottom, 2 top): the clips run from the top
+ * position (0 %) down to the bottom one (100 %), e.g. SOURCE GPU / BATT / OFF, AUX BP AUTO / ON / OFF.
+ */
+const fromBottom = (pos: number) => 1 - pos / 2;
 
 export const TBM_COCKPIT: CockpitConfig = {
+  // Hidden with the yoke: the column and wheel; the base (…_VISIBILITY) stays, to click it back.
+  yokes: ['YOKE_UPDN_LEFT', 'YOKE_UPDN_RIGHT'],
   // The legacy AS_* screens sit under the WT_* ones; the pilot figure and its seat belt aren't needed.
   hidden: (name) => /^AS_(PFD|MFD|TSC)/.test(name) || name === 'SOL_PILOT_MALE',
   hitboxNodes: new Set([
@@ -134,16 +141,19 @@ export const TBM_COCKPIT: CockpitConfig = {
       // SOURCE: GPU (0 %), BATT (50 %), OFF (100 %); GENERATOR: ST-BY, MAIN, OFF.
       ELECTRICPOWER_SWITCH_SOURCE: three(e ? [2, 1, 0][e.source] : 2),
       ELECTRICPOWER_SWITCH_GENERATOR: three(e ? [2, 1, 0][e.gen] : 2),
-      ENGINESTART_SWITCH_STARTER: t?.starter ? 1 : 0,
-      ENGINESTART_SWITCH_IGNITION: three(t?.ignition ?? 1),
-      FUEL_SWITCH_AUXBP: three(t?.auxBp ?? 0),
+      // ON (0 %), OFF (50 %), ABORT (100 %): ON while the starter runs, ABORT for a moment (it springs back).
+      ENGINESTART_SWITCH_STARTER: t?.starter ? 0 : t?.abortUntil !== undefined && s.t < t.abortUntil ? 1 : 0.5,
+      // IGNITION and AUX BP: AUTO (0 %), ON (50 %), OFF (100 %).
+      ENGINESTART_SWITCH_IGNITION: fromBottom(offOnAutoPos(t?.ignition ?? 1)),
+      FUEL_SWITCH_AUXBP: fromBottom(offOnAutoPos(t?.auxBp ?? 0)),
       FUEL_PUSH_FUELSEL: t?.fuelAuto ? 0 : 1,
       DEICESYSTEM_SWITCH_INERTSEP: t?.inertSep ? 1 : 0,
       APTRIMS_SWITCH: t?.apTrims ? 1 : 0,
       PRESSURIZATION_SWITCH_BLEED: three(t?.bleed ?? 0),
       DEICESYSTEM_SWITCH_PITOT_L: s.pitot[0] ? 1 : 0,
       DEICESYSTEM_SWITCH_PITOT_R: s.pitot[1] ? 1 : 0,
-      EXTLIGHTS_SWITCH_TAXI: three(s.lights.landing ? 2 : s.lights.taxi ? 1 : 0),
+      // LDG (0 %), TAXI (50 %), OFF (100 %).
+      EXTLIGHTS_SWITCH_TAXI: fromBottom(s.lights.landing ? 2 : s.lights.taxi ? 1 : 0),
       EXTLIGHTS_PUSH_NAV: s.lights.nav ? 1 : 0,
       EXTLIGHTS_PUSH_STROBE: s.lights.strobe ? 1 : 0,
       knob_autopilot_HDG: knob(s.fgc.hdgBug, 1),
@@ -151,6 +161,7 @@ export const TBM_COCKPIT: CockpitConfig = {
       knob_autopilot_CRS1: knob(s.fgc.crs1, 1),
       knob_baro_STD_1: knob(Math.round(s.fgc.baro * 100), 1),
       AS580_KNOB_02_L: knob(TBM_MAP.ranges.indexOf(mapRange(s)), 1, 12),
+      AS580_KNOB_02_R: knob(TBM_MAP.ranges.indexOf(mapRange(s)), 1, 12),
       // Sun visors stowed against the ceiling.
       SUN_VISOR_PILOT_part01: 0,
       SUN_VISOR_PILOT_part02: 0,
@@ -158,5 +169,5 @@ export const TBM_COCKPIT: CockpitConfig = {
       SUN_VISOR_COPILOT_part02: 0,
     };
   },
-  instant: new Set(['knob_autopilot_HDG', 'knob_autopilot_ALTSEL', 'knob_autopilot_CRS1', 'knob_baro_STD_1', 'AS580_KNOB_02_L']),
+  instant: new Set(['knob_autopilot_HDG', 'knob_autopilot_ALTSEL', 'knob_autopilot_CRS1', 'knob_baro_STD_1', 'AS580_KNOB_02_L', 'AS580_KNOB_02_R']),
 };

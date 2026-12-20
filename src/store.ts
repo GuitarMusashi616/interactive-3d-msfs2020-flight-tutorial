@@ -269,7 +269,8 @@ function canContinue(proc: Procedure): boolean {
 
 /** The current step uses the pilot's yoke (trim switch, rotate): it is shown even if hidden. */
 export function yokeNeeded(s: Pick<TrainerState, 'procedureId' | 'stepIndex' | 'completed' | 'mode'>): boolean {
-  return !!currentStep(s)?.targets.some((t) => YOKE_TARGETS.has(t));
+  const onYoke = PROFILES[currentAircraft()].yokeControls ?? [];
+  return !!currentStep(s)?.targets.some((t) => YOKE_TARGETS.has(t) || onYoke.includes(t));
 }
 
 /** Learn mode starts and ends a lesson in the seat. In practice mode only the user moves the camera. */
@@ -445,7 +446,8 @@ export const useTrainer = create<TrainerState>((set, get) => {
         );
         return;
       }
-      if (PROFILES[currentAircraft()].fieldEntry && isCduKey(id) && !s.cduFocused && !isMobile()) set({ cduFocused: true });
+      // Touching a key of the CDU focuses it for typing; any other control (or the cockpit) takes the keyboard back.
+      if (isCduKey(id) && !s.cduFocused && !isMobile()) set({ cduFocused: true });
       if (s.cduFocused && !isCduKey(id)) set({ cduFocused: false });
       if (isYokeHider(id)) {
         if (id === 'yoke_hider_l' && yokeNeeded(s)) {

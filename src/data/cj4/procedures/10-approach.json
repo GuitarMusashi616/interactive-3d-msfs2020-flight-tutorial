@@ -36,19 +36,19 @@
       "expect": {
         "fgc.navSource": "LOC1"
       },
-      "why": "The PFD needle (now green) shows the localizer instead of the FMS route."
+      "why": "The PFD needle (now green) shows the localizer instead of the FMS route. In NAV, the autopilot keeps flying the FMS fixes meanwhile, with LOC armed (white on the FMA)."
     },
     {
       "id": "appr",
       "title": "Arm APPR",
-      "instruction": "You are now on the intercept heading towards the final approach course, in front of the runway: press APPR. The FMA shows LOC and GS armed in white.",
+      "instruction": "Press APPR: the FMA shows LOC and GS armed in white. Started on its own, this lesson puts you on an intercept heading (HDG) in front of the runway; continuing your flight, NAV keeps flying the approach fixes (VNAV down to their altitudes) until the localizer.",
       "targets": [
         "ap.appr"
       ],
       "expect": {
         "fgc.appr": true
       },
-      "why": "APPR arms both the localizer and the glideslope capture. When to press it: only on the last leg towards the runway, once the aircraft is heading to cut the final approach course (the ILS course line on the PFD / map) in front of the runway, within about 45° of the runway direction and some 10–20 NM out, below the glideslope. This lesson starts you on exactly such an intercept heading. Armed earlier (still on the arrival, or flying the wrong way), the autopilot may grab the beam at a bad angle or too close in and the approach is lost. On a route with turns still to fly, stay in NAV / FMS until the last turn onto the final, then press it."
+      "why": "APPR arms both the localizer and the glideslope capture. When to press it: only on the last leg towards the runway, once the aircraft is heading to cut the final approach course (the ILS course line on the PFD / map) in front of the runway, within about 45° of the runway direction and some 10–20 NM out, below the glideslope. Started on its own, this lesson puts you on exactly such an intercept heading; continuing your flight in NAV, the loaded approach brings you onto the final course and the localizer is captured from NAV. Armed earlier (still on the arrival, or flying the wrong way), the autopilot may grab the beam at a bad angle or too close in and the approach is lost. On a route with turns still to fly, stay in NAV / FMS until the last turn onto the final, then press it."
     },
     {
       "id": "loc",

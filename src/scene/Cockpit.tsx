@@ -359,12 +359,25 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
     click(info);
   };
 
-  // Right-click without a drag = "move back" on levers (flaps up, throttle back).
+  // Right-click without a drag = "move back" on levers (flaps up, throttle back). Windows sends the context menu
+  // event when the button comes up; Linux and macOS when it goes down, before any drag (look around) has
+  // happened: there it waits for the release, and a drag does nothing.
   const onContextMenu = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
     if (e.delta > 6) return;
     const info = pick(e);
-    if (info) click({ ...info, single: e.nativeEvent.altKey }, 'rclick');
+    if (!info) return;
+    const press = () => click({ ...info, single: e.nativeEvent.altKey }, 'rclick');
+    if (!(e.nativeEvent.buttons & 2)) return press();
+    const { clientX: x0, clientY: y0 } = e.nativeEvent;
+    const up = (u: PointerEvent) => {
+      if (u.type === 'pointerup' && u.button !== 2) return;
+      window.removeEventListener('pointerup', up, true);
+      window.removeEventListener('pointercancel', up, true);
+      if (u.type === 'pointerup' && Math.hypot(u.clientX - x0, u.clientY - y0) <= 6) press();
+    };
+    window.addEventListener('pointerup', up, true);
+    window.addEventListener('pointercancel', up, true);
   };
 
   const onMove = (e: ThreeEvent<PointerEvent>) => {

@@ -22,7 +22,7 @@
     {
       "id": "hdg",
       "title": "HDG bug to runway heading",
-      "instruction": "Set the heading bug to the runway heading ({depHdg3}): push the HDG knob to sync.",
+      "instruction": "Set the heading bug to the runway heading ({depHdg3}): scroll the HDG knob (Shift = 10°). Pushing it syncs the bug to your present heading, which can be a few degrees off: fine-tune from there.",
       "targets": [
         "hdg_knob"
       ],

@@ -58,10 +58,20 @@ export function modelUrl(aircraft: AircraftId, name: ModelName): string {
   return `${import.meta.env.BASE_URL}assets-local/${PROFILES[aircraft].assets}/${name}.gltf?v=${encodeURIComponent(registry.version)}&tex=${set}`;
 }
 
+/** The renderer each cached model was drawn with (its texture data was dropped after the upload to that one). */
+const drawnWith = new Map<string, THREE.WebGLRenderer>();
+
 /** useGLTF for an aircraft model. */
 export function useModel(aircraft: AircraftId, name: ModelName) {
   const gl = useThree((s) => s.gl);
   const url = modelUrl(aircraft, name);
+  // A new 3D view (Start new flight, a lost WebGL context, an aircraft flown before) has a renderer of its own,
+  // which cannot upload textures whose data is gone: that model is loaded again.
+  const owner = drawnWith.get(url);
+  if (owner && owner !== gl) {
+    useGLTF.clear(url);
+    drawnWith.delete(url);
+  }
   loaded.add(url);
   const gltf = useGLTF(url, false, false, (loader) => {
     if (!ktx2) {
@@ -73,6 +83,7 @@ export function useModel(aircraft: AircraftId, name: ModelName) {
     loader.setKTX2Loader(ktx2 as never);
     loader.setMeshoptDecoder(MeshoptDecoder);
   });
+  drawnWith.set(url, gl);
   gltfs.set(gltf.scene, gltf);
   if (!gltf.scene.userData.freeing) {
     gltf.scene.userData.freeing = true;
@@ -95,5 +106,6 @@ export function forgetModels(keep: (url: string) => boolean) {
     if (!keep(url)) {
       useGLTF.clear(url);
       loaded.delete(url);
+      drawnWith.delete(url);
     }
 }

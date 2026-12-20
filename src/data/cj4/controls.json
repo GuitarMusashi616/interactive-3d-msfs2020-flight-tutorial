@@ -186,7 +186,7 @@
       "nodes": [
         "LANDING_GEAR_Switch_ParkingBrake"
       ],
-      "instructions": "Click to pull / push the handle (keyboard default: Ctrl + .)."
+      "instructions": "Left-click: set (pull the handle). Right-click: release (push it in). Keyboard default in flight simulator: Ctrl + ."
     },
     "landing_lights": {
       "label": "LANDING light button",

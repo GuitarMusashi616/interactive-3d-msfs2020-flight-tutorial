@@ -174,7 +174,7 @@
           "id": "to",
           "title": "To {to}",
           "kind": "cdu",
-          "instruction": "{nextText}ype {to}, then touch the TO field ({toLsk}).{selText}",
+          "instruction": "{toNextText}ype {to}, then touch the TO field ({toLsk}).{selText}",
           "keys": [
             "{toKeys}"
           ],

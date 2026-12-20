@@ -16,7 +16,7 @@ import { initialFms, pressFms } from '../fms/unit';
 import { definitionLoaded, definitionOf } from '../aircraft/definitions';
 import { ilsGeometry, nearestAirport } from './geo';
 import { acceleration, byHand, FLY_ACTIONS, handFly, heldPitch, roll, speedOnPitch, trackArrival } from './flying';
-import { activeLegs, navHeading, sequence } from './lnav';
+import { activeLeg, activeLegs, navHeading, sequence, trackOf } from './lnav';
 import { runwayM, taxiDerived } from './taxi';
 import { cruiseStart, descentStart, gatePosition, standardLegs } from './routeplan';
 import type { AircraftModel, PresetId } from './model';
@@ -217,7 +217,11 @@ function step(s: S, dt: number) {
     if (g.lat === 'NAV') targetHdg = navHeading(s, legs) ?? f.hdg;
     // LOC capture: in front of the runway, flying towards it (not away or across from behind), and as close
     // to the centreline as the turn onto it needs: the steeper the intercept, the earlier the turn starts.
-    if (g.latArmed === 'LOC' && ils?.front) {
+    // Armed while NAV still flies the arrival, it waits for the leg that heads onto the final course: an
+    // arrival that runs out along the centreline and loops back (EGLL BIG09) crosses the beam on the way out.
+    const navLeg = g.lat === 'NAV' ? activeLeg(s.fms as FmsState, legs) : null;
+    const ontoFinal = !navLeg || !ils || Math.abs(angleDiff(trackOf(f, navLeg).course, ils.course)) < 80;
+    if (g.latArmed === 'LOC' && ils?.front && ontoFinal) {
       const cut = Math.abs(angleDiff(f.hdg, ils.course));
       const turnNm = (Math.max(f.gs, 120) ** 2 / (11.26 * Math.tan((bank * Math.PI) / 180)) / 6076) * (1 - Math.cos((Math.min(cut, 90) * Math.PI) / 180));
       if (cut < 110 && Math.abs(ils.xtkNm) < Math.min(2.5, turnNm + 0.3)) {
@@ -287,7 +291,12 @@ function step(s: S, dt: number) {
         if (Math.abs(f.alt - g.altSel) < 30) setVert(s, 'ALT');
         break;
       case 'FLC':
-        vsTarget = Math.abs(g.altSel - f.alt) > 50 ? speedOnPitch(model, s, n1, model.pitchSpeed(s), g.altSel > f.alt) : 0;
+        if (Math.abs(g.altSel - f.alt) > 50) vsTarget = speedOnPitch(model, s, n1, model.pitchSpeed(s), g.altSel > f.alt);
+        else if (g.altSel > 0) {
+          // Already at the selected altitude: capture it (ALTS, then ALT) rather than hold FLC level for ever.
+          g.vert = 'ALTS';
+          vsTarget = clamp((g.altSel - f.alt) * 4, -2000, 2000);
+        } else vsTarget = 0;
         break;
       case 'VS':
         vsTarget = g.vsTarget;

@@ -46,12 +46,14 @@
     {
       "id": "flc",
       "title": "FLC mode",
-      "instruction": "Press FLC. The FMA shows FLC (green) and ALTS (white, armed).",
+      "instruction": "Press FLC. The FMA shows FLC (green) and ALTS (white, armed); already close to the selected altitude, it goes straight to ALTS (capturing).",
       "targets": [
         "ap.flc"
       ],
       "expect": {
-        "fgc.vert": "FLC"
+        "fgc.vert": {
+          "in": ["FLC", "ALTS"]
+        }
       },
       "why": "Flight level change climbs at a constant speed; the throttle sets the climb rate."
     },

@@ -51,7 +51,9 @@
         "ap.flc"
       ],
       "expect": {
-        "fgc.vert": "FLC"
+        "fgc.vert": {
+          "in": ["FLC", "ALTS"]
+        }
       },
       "why": "Flight level change: climb power stays set and the pitch holds the speed."
     },

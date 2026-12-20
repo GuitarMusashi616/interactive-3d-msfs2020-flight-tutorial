@@ -7,7 +7,11 @@ const server = await createServer({ server: { middlewareMode: true, hmr: false, 
 try {
   const load = path => server.ssrLoadModule(path);
   const { useConfig, DEFAULT_FLIGHT } = await load('/src/config.ts');
-  const { useSim, getSimState: state, checkExpect } = await load('/src/sim/sim.ts');
+  const { useSim, getSimState: state, checkExpect, cruiseAltOf } = await load('/src/sim/sim.ts');
+  const { distanceNm, findAirport } = await load('/src/sim/navdb.ts');
+  const { ilsGeometry } = await load('/src/sim/geo.ts');
+  const { activeLegs } = await load('/src/sim/lnav.ts');
+  const { PROFILES } = await load('/src/aircraft/index.ts');
   const { loadAircraft } = await load('/src/aircraft/load.ts');
   const { AIRCRAFT_IDS } = await load('/src/aircraft/ids.ts');
   for (const id of AIRCRAFT_IDS) await loadAircraft(id);
@@ -184,6 +188,118 @@ try {
         assert.equal(state().fgc.lat, 'LOC');
         assert.equal(state().fgc.vert, 'GS');
       });
+    }
+    // Manual practice flight CJ4 EDDF–EGLL: the TO after an airway sits on the airway's line (no NEXT), and the
+    // instructions say NEXT exactly when the keys have it.
+    check('Route entry NEXT wording (EDDF–EGLL)', () => {
+      useConfig.setState({ flight: { ...DEFAULT_FLIGHT, aircraft, origin: 'EDDF', dest: 'EGLL', depRwy: '', arrRwy: '' } });
+      initTrainer();
+      for (const step of DATA.procedures.flatMap(p => p.steps).filter(s => s.kind === 'cdu' && /^(via|to)-\d/.test(s.id)))
+        assert.equal(/\bNEXT\b/.test(step.instruction), step.keys.includes('NEXT'), `${step.id}: "${step.instruction}" keys ${step.keys}`);
+    });
+    useConfig.setState({ flight: { ...DEFAULT_FLIGHT, aircraft } });
+    initTrainer();
+    check('Heading bug step explains reaching the exact runway heading', () => {
+      for (const step of DATA.procedures.flatMap(p => p.steps).filter(s => s.expect && typeof s.expect['fgc.hdgBug'] === 'number'))
+        if (/sync/i.test(step.instruction)) assert.match(step.instruction, /scroll/i, `${step.id}: push-to-sync alone gives the present heading, not exactly ${step.expect['fgc.hdgBug']}`);
+    });
+    if (DATA.controls['ap.flc'] && procedures.find(p => p.id === 'climb')?.steps.some(s => s.id === 'flc')) {
+      check('FLC at the selected altitude captures ALT; the FLC step takes ALTS', () => {
+        useTrainer.setState({ mode: 'learn' });
+        ui().selectProcedure('climb');
+        ui().goToStep(DATA.procedures.find(p => p.id === 'climb').steps.findIndex(s => s.id === 'flc'));
+        const alt = Math.round(state().flight.alt);
+        useSim.setState((s) => ({ gear: 'UP', flaps: 0, flight: { ...s.flight, onGround: false, vs: 0 }, fgc: { ...s.fgc, ap: true, altSel: alt + 30, vert: 'ALT', holdAlt: alt } }));
+        ui().click(info('ap.flc'));
+        useSim.getState().tick(0.1);
+        const step = currentStep(ui());
+        assert.equal(step?.id, 'flc');
+        assert.ok(checkExpect(state(), step.expect).ok, 'FLC step not satisfied by ' + state().fgc.vert);
+        for (let i = 0; i < 600 && state().fgc.vert !== 'ALT'; i++) useSim.getState().tick(0.1);
+        assert.equal(state().fgc.vert, 'ALT', `stuck in ${state().fgc.vert} at ${Math.round(state().flight.alt)} ft (ALT SEL ${alt + 30})`);
+        // Climbing into the capture band: FLC goes straight to ALTS, which the step accepts.
+        useSim.setState((s) => ({ flight: { ...s.flight, vs: 2400 }, fgc: { ...s.fgc, altSel: Math.round(s.flight.alt) + 250, vert: 'PIT' } }));
+        ui().click(info('ap.flc'));
+        useSim.getState().tick(0.1);
+        assert.equal(state().fgc.vert, 'ALTS');
+        assert.ok(checkExpect(state(), currentStep(ui()).expect).ok, 'FLC step not satisfied by ALTS');
+      });
+    }
+    // Manual practice flight CJ4 EDDF–EGLL: "click to pull / push" while a left-click on a set brake is refused.
+    if (DATA.controls.parking_brake) {
+      check('Parking brake text names the gesture that releases it', () => {
+        useSim.setState({ parkBrake: true });
+        useSim.getState().apply('parking_brake', 'click', { node: DATA.controls.parking_brake.nodes[0] });
+        if (!state().parkBrake) return;
+        useSim.getState().apply('parking_brake', 'rclick', { node: DATA.controls.parking_brake.nodes[0] });
+        assert.equal(state().parkBrake, false, 'right-click does not release it either');
+        assert.match(DATA.controls.parking_brake.instructions ?? '', /right-click/i, 'control instructions');
+        for (const step of DATA.procedures.flatMap(p => p.steps).filter(s => s.expect?.parkBrake === false && s.targets.includes('parking_brake')))
+          assert.match(step.instruction, /right-click/i, step.id);
+        useSim.setState({ parkBrake: true });
+      });
+    }
+    // Manual practice flight CJ4 EDDF–EGLL: the Auto cruise level (FL420) was out of reach at the lesson's 250 kt.
+    if (DATA.controls['ap.flc'] && !PROFILES[aircraft].managedSpeed) {
+      check('FLC climb reaches the Auto cruise level before the descent (EDDF–EGLL)', () => {
+        const flight = { ...DEFAULT_FLIGHT, aircraft, origin: 'EDDF', dest: 'EGLL', depRwy: '', arrRwy: '', cruiseAlt: 0 };
+        useConfig.setState({ flight });
+        initTrainer();
+        useTrainer.setState({ mode: 'learn' });
+        ui().selectProcedure('climb');
+        const climb = DATA.procedures.find(p => p.id === 'climb');
+        const spd = climb.steps.map(s => s.expect?.['fgc.spd']).filter(v => typeof v === 'number').at(-1);
+        const target = cruiseAltOf(flight);
+        const [a, b] = [findAirport('EDDF'), findAirport('EGLL')];
+        // Top of descent at ~318 ft/NM, as maxCruiseFor plans it.
+        const budget = distanceNm(a, b) * 0.85 - target / 318;
+        let nm = distanceNm(state().flight, a);
+        useSim.setState((s) => ({ gear: 'UP', flaps: 0, fgc: { ...s.fgc, ap: true, altSel: target, vert: 'FLC', spd, lat: 'ROL' } }));
+        for (let t = 0; t < 5400 && state().fgc.vert !== 'ALT'; t += 0.2) {
+          useSim.getState().tick(0.2);
+          nm += (state().flight.gs * 0.2) / 3600;
+        }
+        assert.equal(state().fgc.vert, 'ALT', `${spd} kt FLC stalled at ${Math.round(state().flight.alt)} ft (Auto ${target})`);
+        assert.ok(nm <= budget, `reached ${target} after ${Math.round(nm)} NM; descent planned from ${Math.round(budget)} NM`);
+      });
+      useConfig.setState({ flight: { ...DEFAULT_FLIGHT, aircraft } });
+      initTrainer();
+    }
+    // Manual practice flight CJ4 EDDF–EGLL, flown on from the descent lesson: the NAV source switch dropped NAV to
+    // ROL 8 NM off the final course, and LOC armed from NAV grabbed the beam on the BIG09 transition's outbound leg.
+    const appr = DATA.procedures.find(p => p.id === 'approach');
+    const srcStep = appr?.steps.find(s => s.expect && 'fgc.navSource' in s.expect);
+    if (srcStep && !PROFILES[aircraft].managedSpeed) {
+      check('Continuous arrival: NAV source + APPR from the descent captures LOC then GS (EDDF–EGLL)', () => {
+        useConfig.setState({ flight: { ...DEFAULT_FLIGHT, aircraft, origin: 'EDDF', dest: 'EGLL', depRwy: '', arrRwy: '', cruiseAlt: 0 } });
+        initTrainer();
+        useTrainer.setState({ mode: 'learn' });
+        ui().selectProcedure('descent');
+        useSim.setState((s) => ({ fgc: { ...s.fgc, altSel: 2500, vnav: true } }));
+        const iaf = activeLegs(state().fms).findIndex(l => l.ident === 'BIG');
+        let armed = false, ils = null;
+        for (let t = 0; t < 4000; t += 0.2) {
+          useSim.getState().tick(0.2);
+          const s = state();
+          if (s.fgc.vert === 'VPTH' && s.levers[0] > 0) useSim.setState((d) => ({ levers: d.levers.map(() => 0) }));
+          ils = ilsGeometry(s);
+          if (!armed && s.fms.activeLeg > iaf && s.fgc.vert === 'ALT' && s.flight.alt < 7500) {
+            armed = true;
+            assert.equal(s.fgc.lat, 'NAV');
+            useSim.setState((d) => ({ fms: { ...d.fms, nav1: ils.rw.ils.freq } }));
+            useSim.getState().apply(srcStep.targets[0], 'click', { node: '' });
+            assert.equal(state().fgc.lat, 'NAV', 'the NAV source switch dropped NAV');
+            useSim.getState().apply('ap.appr', 'click', { node: '' });
+          }
+          if (armed && s.fgc.lat === 'LOC' && ils?.along > 6) assert.ok(Math.abs(ils.xtkNm) < 2.5 && ils.gsDev < 0.6, `LOC captured ${ils.xtkNm.toFixed(1)} NM off, ${ils.gsDev.toFixed(1)} dots high`);
+          if (armed && s.fgc.vert === 'GS' && ils && ils.along < 3) break;
+        }
+        assert.ok(armed, 'never levelled after BIG');
+        assert.equal(`${state().fgc.lat}/${state().fgc.vert}`, 'LOC/GS', `at ${Math.round(state().flight.alt)} ft, ${ils?.along.toFixed(1)} NM out`);
+        assert.ok(ils.along < 3 && Math.abs(ils.locDev) < 0.2 && Math.abs(ils.gsDev) < 0.2, `along ${ils.along.toFixed(1)} loc ${ils.locDev.toFixed(2)} gs ${ils.gsDev.toFixed(2)}`);
+      });
+      useConfig.setState({ flight: { ...DEFAULT_FLIGHT, aircraft } });
+      initTrainer();
     }
     ui().holdStep();
     console.log(aircraft, procedures.length, 'procedures inspected');

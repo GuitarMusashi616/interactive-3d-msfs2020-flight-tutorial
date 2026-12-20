@@ -273,7 +273,7 @@
           "id": "to",
           "title": "To {to}",
           "kind": "cdu",
-          "instruction": "{nextText}ype {to}, then press LSK {toLsk} (TO).{selText}",
+          "instruction": "{toNextText}ype {to}, then press LSK {toLsk} (TO).{selText}",
           "keys": [
             "{toKeys}"
           ],

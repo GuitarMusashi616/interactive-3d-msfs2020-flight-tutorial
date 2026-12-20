@@ -51,7 +51,9 @@
         "ap.flc"
       ],
       "expect": {
-        "fgc.vert": "FLC"
+        "fgc.vert": {
+          "in": ["FLC", "ALTS"]
+        }
       },
       "why": "Climbs at a constant speed with the power you set."
     },

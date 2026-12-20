@@ -300,10 +300,8 @@ const ACTIONS: Record<string, ControlAction> = {
         const app = approachOf(s.fms.act as FmsState['act']);
         const rw = app && findAirport(s.fms.act.dest!)?.runways.find((r) => r.id === app.runway);
         if (rw?.ils) s.fgc.crs1 = rw.ils.course;
-        if (s.fgc.lat === 'NAV') {
-          s.fgc.lat = 'ROL';
-          s.fgc.latArmed = 'LOC';
-        }
+        // NAV keeps flying the arrival and approach fixes; the localizer is captured when the aircraft comes onto it.
+        if (s.fgc.lat === 'NAV') s.fgc.latArmed = 'LOC';
       } else if (s.fgc.lat === 'LOC' || s.fgc.latArmed === 'LOC') {
         s.fgc.latArmed = null;
         if (s.fgc.lat === 'LOC') s.fgc.lat = 'ROL';

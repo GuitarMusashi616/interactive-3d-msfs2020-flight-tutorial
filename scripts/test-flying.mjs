@@ -4,10 +4,11 @@
  * the cockpit use): taxi to the runway, takeoff, climb, turn, level off, taxi in. Also checks climb rates.
  *   node scripts/test-flying.mjs [--aircraft cj4|a320|a380|a310|kingair|tbm930] [--verbose]
  */
+import { steerTaxi } from './taxi-driver.mjs';
 import { createServer } from 'vite';
 
 const verbose = process.argv.includes('--verbose');
-const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
+const server = await createServer({ server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom', logLevel: 'error' });
 const load = (p) => server.ssrLoadModule(p);
 const config = await load('/src/config.ts');
 const { useSim, getSimState, syncRoute, derived, modelOf } = await load('/src/sim/sim.ts');
@@ -44,18 +45,8 @@ const start = (id, patch = {}) => {
 function taxiAlong(goal) {
   let off = 0;
   const t = run(900, (s) => {
-    const i = taxi.taxiInfo(s);
-    const ahead = taxi.pointAhead(i.route, i.pos, 14 + s.flight.gs * 0.9);
-    const want = (Math.atan2(-(ahead.x - i.pos.x), ahead.z - i.pos.z) * 180) / Math.PI;
-    const err = ((want - i.rel + 540) % 360) - 180;
-    const yaw = Math.max(-60, Math.min(60, Math.round((err * 1.6) / 10) * 10));
-    if (yaw !== s.input.yaw) fly('yaw', Math.sign(yaw - s.input.yaw), Math.abs(yaw - s.input.yaw));
-    const d = derived(s).taxi;
+    const d = steerTaxi(s, goal === 'atStand', taxi, derived, PROFILES[s.aircraft].idleDetent, fly);
     if (!d.onPavement) off += 0.1;
-    const goalKt = d.toGo < 40 ? (goal === 'atStand' && d.toGo < 12 ? 0 : 4) : Math.abs(err) > 12 ? 8 : 18;
-    const idle = PROFILES[s.aircraft].idleDetent;
-    fly('throttle', null, s.flight.gs < goalKt - 2 ? idle + 0.2 : idle);
-    fly('brake', null, s.flight.gs > goalKt + 2 || goalKt === 0 ? 0.6 : 0);
     return d[goal];
   });
   fly('brake', null, 0);
@@ -257,6 +248,10 @@ for (const aircraft of AIRCRAFT_IDS.filter((a) => !only || a === only)) {
   const t0 = getSimState();
   const iaf = lnav.activeLegs(t0.fms).find((l, i) => i >= t0.fms.activeLeg && l.alt && l.src !== 'sid');
   check(!t0.flight.onGround && t0.flight.alt === routeMod.currentRoute().cruiseAlt && t0.fgc.ap, `top of descent: level at ${t0.flight.alt} ft`);
+  if (!iaf) {
+    check(false, aircraft + ' descent start has no remaining altitude constraint');
+    continue;
+  }
   fgc({ altSel: iaf.alt.ft });
   act(a320 ? desButton() : 'ap.vnav');
   let fast = 0;

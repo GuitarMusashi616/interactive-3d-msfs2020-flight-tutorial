@@ -362,7 +362,9 @@ export const KINGAIR: AircraftModel = {
   pitchSpeed(s) {
     if (s.fgc.vert !== 'TO') return s.fgc.spd;
     const v = kaVspeeds(s as SimState);
-    return (v.to?.v2 ?? v.raw.v2) + 15 + (s.flaps === 0 ? 20 : 0);
+    // Leave a knot above the V2 + 15 lesson gate. The pitch controller can
+    // settle just below its target indefinitely on a high-elevation departure.
+    return (v.to?.v2 ?? v.raw.v2) + (s.flaps === 0 ? 35 : 16);
   },
   groundForces(s, n1) {
     const running = s.eng.some((e) => e.running);

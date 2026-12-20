@@ -3,19 +3,21 @@
  * Walks every procedure of every aircraft (for a few routes) through the real simulation code:
  * click / CDU steps are performed with the cockpit actions and MCDU / CDU keys, check steps tick the
  * simulation, and each step's `expect` must become true. Loads the TypeScript sources through Vite.
- *   node scripts/test-procedures.mjs [--aircraft cj4|a320|a380|a310|kingair|tbm930] [--route KJFK-KBOS] [--verbose]
+ *   node scripts/test-procedures.mjs [--aircraft cj4|a320|a380|a310|kingair|tbm930] [--route KJFK-KBOS] [--verbose] [--sweep]
  */
+import { steerTaxi } from './taxi-driver.mjs';
 import { createServer } from 'vite';
 
 const args = process.argv.slice(2);
 const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : undefined);
+const sweep = args.includes('--sweep');
 const verbose = args.includes('--verbose');
 const ROUTES = opt('--route')
   ? [opt('--route').split('-')]
   : [['KJFK', 'KBOS'], ['EGLL', 'LFPG'], ['KSFO', 'KLAX'], ['KDEN', 'KORD'], ['PANC', 'PAFA']];
 const AIRCRAFT = opt('--aircraft') ? [opt('--aircraft')] : ['cj4', 'a320', 'a380', 'a310', 'kingair', 'tbm930'];
 
-const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
+const server = await createServer({ server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom', logLevel: 'error' });
 const load = (p) => server.ssrLoadModule(p);
 const config = await load('/src/config.ts');
 const sim = await load('/src/sim/sim.ts');
@@ -27,6 +29,22 @@ const fms = await load('/src/fms/plan.ts');
 const navdb = await load('/src/sim/navdb.ts');
 const routeMod = await load('/src/sim/route.ts');
 const aircraftMod = await load('/src/aircraft/index.ts');
+
+const taxi = sweep && await load('/src/sim/taxi.ts');
+function driveTaxi(s, step, inbound) {
+  const st = sim.useSim;
+  st.getState().replace(s);
+  st.setState({ timeScale: 1, paused: false });
+  const fly = (id, dir, value) => st.getState().apply('fly.' + id, dir == null ? 'click' : 'wheel', { node: '', dir, value });
+  const idle = aircraftMod.PROFILES[s.aircraft].idleDetent;
+  for (let i = 0; i < 9000; i++) {
+    st.getState().tick(0.1);
+    const current = sim.getSimState();
+    if (sim.checkExpect(current, step.expect).ok) return { ok: true, state: current, how: 'taxi controls' };
+    steerTaxi(current, inbound, taxi, sim.derived, idle, fly);
+  }
+  return { ok: false, state: sim.getSimState(), how: 'taxi controls after 900s' };
+}
 
 let problems = 0;
 const bad = (m) => {
@@ -120,16 +138,31 @@ for (const aircraft of AIRCRAFT) {
           res = { ok: sim.checkExpect(s, step.expect).ok, state: s, how: step.keys.join(' ') };
         } else if (step.kind === 'check') {
           if (!step.expect) res = { ok: true, state: s, how: 'ack' };
-          else {
+          else if (sweep && step.fly && (proc.id === 'taxi' || proc.id === 'shutdown')) {
+            res = driveTaxi(s, step, proc.id === 'shutdown');
+          } else {
             let t = s;
+            // A check-style rotation expects the pitch input from the pad or
+            // keyboard. Waiting at full power alone will never lift the nose.
+            if (sweep && proc.id === 'takeoff' && step.id === 'rotate' && step.expect['flight.onGround'] === false) {
+              sim.useSim.getState().replace(s);
+              sim.useSim.getState().apply('fly.pitch', 'wheel', { node: '', dir: 1 });
+              t = sim.getSimState();
+            }
             let ok = false;
-            for (let k = 0; k < 260 && !ok; k++) {
+            // At idle the longer turboprop descents can take over 40 simulated minutes.
+            // A takeoff acceleration that takes even five minutes warrants investigation.
+            const seconds = sweep && proc.id === 'descent' ? 3600
+              : sweep && proc.id === 'takeoff' ? 300 : 1300;
+            for (let k = 0; k < seconds / 5 && !ok; k++) {
               t = tick(t, 5);
               ok = sim.checkExpect(t, step.expect).ok;
             }
             res = { ok, state: ok ? t : s, how: 'wait' };
+            if (!ok && sweep) console.log(aircraft, origin + '-' + dest, proc.id, step.id, 'unmet after ' + seconds + 's:', sim.checkExpect(t, step.expect).failing.join(', '), 'ALT', Math.round(t.flight.alt), 'IAS', Math.round(t.flight.ias), 'mode', t.fgc.vert);
             if (!ok && verbose) console.log(`    (wait timed out: ${sim.checkExpect(t, step.expect).failing.join(', ')})`);
-            if (!ok) res = { ok: true, state: flow.applyStep(s, step), how: 'skip (wait timed out)', skipped: true };
+            if (!ok && sweep && proc.id === 'takeoff') res = { ok: false, state: t, how: 'takeoff within ' + seconds + 's' };
+            else if (!ok) res = { ok: true, state: flow.applyStep(s, step), how: 'skip (wait timed out)', skipped: true };
           }
         } else if (step.expect) res = tryAction(s, step);
         else res = { ok: true, state: s, how: 'click (no expect)' };

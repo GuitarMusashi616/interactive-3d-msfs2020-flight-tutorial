@@ -850,3 +850,7 @@ src/scene/                   R3F scene: cockpit + exterior models and animations
 src/mobile.ts                touch detection, touch UI state, mouse → touch wording
 src/ui/                      setup menu, phone layout (MobileHud.tsx, controlPad.ts), side panel, pop-out CDU / MCDU, toast / instruction bar, inspector
 ```
+
+## Optional regression sweep
+
+[Run the on-demand bug sweep or copy the agent request](docs/bug-sweep.md). It runs only when requested.

@@ -19,7 +19,8 @@
     "sim-snapshot": "node scripts/sim-snapshot.mjs",
     "perf": "node scripts/perf.mjs",
     "build:pages": "VITE_HOSTED=1 vite build",
-    "deploy": "node scripts/deploy.mjs"
+    "deploy": "node scripts/deploy.mjs",
+    "bug-sweep": "node scripts/bug-sweep.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

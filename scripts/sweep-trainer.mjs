@@ -1,13 +1,15 @@
 // Exercise the trainer layer that direct simulation replay bypasses.
 import assert from 'node:assert/strict';
-import { Group } from 'three';
+import { Group, Mesh, MeshBasicMaterial, PerspectiveCamera } from 'three';
 import { createServer } from 'vite';
+import { produce } from 'immer';
 
 const server = await createServer({ server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom', logLevel: 'error' });
 try {
   const load = path => server.ssrLoadModule(path);
   const { useConfig, DEFAULT_FLIGHT } = await load('/src/config.ts');
-  const { useSim, getSimState: state, checkExpect } = await load('/src/sim/sim.ts');
+  const sim = await load('/src/sim/sim.ts');
+  const { useSim, getSimState: state, checkExpect } = sim;
   const { loadAircraft } = await load('/src/aircraft/load.ts');
   const { AIRCRAFT_IDS } = await load('/src/aircraft/ids.ts');
   for (const id of AIRCRAFT_IDS) await loadAircraft(id);
@@ -53,7 +55,9 @@ try {
       ui().cduKey('K');
       ui().cduKey('J');
       assert.equal(state().fms.mcdu?.mfdEdit?.text ?? state().fms.scratch, 'KJ');
+      ui().setCduFocused(true);
       ui().selectProcedure('engine-start');
+      assert.equal(ui().cduFocused, false, 'the keyboard stays on the CDU after the jump');
       assert.equal(state().fms.mcdu?.mfdEdit, undefined);
       assert.equal(state().fms.scratch, '');
       assert.equal(ui().procedureId, 'engine-start');
@@ -120,6 +124,38 @@ try {
       assert.equal(state().parkBrake, true);
       assert.ok(ui().completed || ui().stepIndex === index + 1);
     });
+    // Two-position switches only switch ON with a left-click and OFF with a right-click. A "How:" text
+    // that only says "click" (or "toggle") sends the pilot the wrong way when the lesson wants it OFF.
+    check('Written gestures of left-on / right-off switches', () => {
+      const base = sim.applyPreset(sim.initialSim(aircraft), 'gate');
+      const bad = [];
+      for (const [id, act] of Object.entries(sim.modelOf(base).actions)) {
+        const control = DATA.controls[id];
+        if (!control?.instructions || !act.click || !act.rclick) continue;
+        let first, second;
+        const once = produce(base, d => { first = act.click(d, {}); });
+        produce(once, d => { second = act.click(d, {}); });
+        if (![first, second].some(m => typeof m === 'string' && m.startsWith('Already'))) continue;
+        const texts = [control.instructions, ...procedures.flatMap(p => p.steps.filter(s => s.targets.includes(id) && s.instructions).map(s => s.instructions))];
+        for (const text of texts) if (/toggle/i.test(text) || !/right-click/i.test(text)) bad.push(`${id}: ${text}`);
+      }
+      assert.deepEqual(bad, []);
+    });
+    // The approach lessons cue each flap stage on the PFD speeds (green dot, S, F): the managed speed has to
+    // get there, or the cue never comes.
+    if (['a320', 'a380', 'a310'].includes(aircraft)) {
+      const { a320Vspeeds, a320SpeedTarget } = await load('/src/aircraft/airbus/sim.ts');
+      check('Approach managed speed reaches each flap cue', () => {
+        ui().setMode('learn');
+        ui().selectProcedure('approach');
+        const start = state();
+        const marks = a320Vspeeds(start);
+        for (const [flaps, cue] of [[0, marks.o], [1, marks.s], [2, marks.f]]) {
+          const target = a320SpeedTarget({ ...start, flaps, fgc: { ...start.fgc, spdManaged: true } });
+          assert.ok(target <= cue, `CONF ${flaps}: managed ${target} kt, cue ${Math.round(cue)} kt`);
+        }
+      });
+    }
     function selector(stepId, control, read, positions, gesture) {
       check(stepId, () => {
         ui().setMode('learn');
@@ -142,6 +178,7 @@ try {
     }
     if (aircraft === 'a310') {
       const { indexModel, registry } = await load('/src/scene/registry.ts');
+      const pick = await load('/src/scene/pick.ts');
       check('Captain MCDU framing and duplicate key bindings', () => {
         const root = new Group();
         const keys = ['PUSH_MCDUL_R1', 'PUSH2_MCDUL_R1'];
@@ -149,6 +186,23 @@ try {
         indexModel(root, keys);
         assert.deepEqual(registry.byControl.get('cdu.r1').map(o => o.name), [keys[0]]);
         for (const name of keys) assert.equal(NODE_TO_CONTROL.get(name), 'cdu.r1');
+      });
+      check('MCDU screen click through the instrument glass', () => {
+        const { pickControl } = pick;
+        const root = new Group();
+        const screen = new Mesh(undefined, new MeshBasicMaterial());
+        screen.name = 'FMS1_SCREEN';
+        const glass = new Mesh(undefined, Object.assign(new MeshBasicMaterial({ transparent: true, opacity: 0.57 }), { name: 'gauge_glass' }));
+        glass.name = 'Glass';
+        root.add(screen, glass);
+        indexModel(root, ['FMS1_SCREEN', 'Glass']);
+        const proc = procedures.find(p => p.steps.some(s => s.id === 'pair'));
+        ui().selectProcedure(proc.id);
+        ui().goToStep(proc.steps.findIndex(s => s.id === 'pair'));
+        const hit = pickControl([{ object: glass }, { object: screen }], 0, 0, new PerspectiveCamera(), 100, 100);
+        assert.equal(hit?.controlId, 'cdu.screen', `the click lands on ${hit?.nodeName}`);
+        ui().click(hit);
+        assert.equal(ui().cduFocused, true);
       });
       selector('mode', 'eng.mode', s => s.sys.engStart.mode, [1, 0, 2], 'rclick');
       selector('norm', 'eng.mode', s => s.sys.engStart.mode, [2, 0, 1], 'click');

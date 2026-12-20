@@ -350,7 +350,7 @@
         "LIGHTING_Switch_Light_Landing_1",
         "LIGHTING_Switch_Light_Landing_2"
       ],
-      "instructions": "Click either to toggle both landing lights."
+      "instructions": "Click either: both landing lights on; right-click: off."
     },
     "lights.taxi": {
       "label": "TAXI light switch",
@@ -461,7 +461,7 @@
         "LANDING_GEAR_Switch_ParkingBrake",
         "LANDING_GEAR_Switch_ParkingBrake_Rod"
       ],
-      "instructions": "Click to set (pull) / release (push)."
+      "instructions": "Click to set (pull); right-click to release (push)."
     },
     "trim_switch": {
       "label": "ELEVATOR TRIM wheel",

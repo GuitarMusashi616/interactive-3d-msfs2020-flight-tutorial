@@ -71,7 +71,7 @@ export function a320Vspeeds(s: SimState) {
 export function a320SpeedTarget(s: SimState): number {
   const v = a320Vspeeds(s);
   if (s.fgc.vert === 'TO' && !s.flight.onGround) return v.v2 + 10; // SRS
-  return s.fgc.spdManaged ? abManagedSpeed(s.fms, s.flight.alt, s.flaps, v.v2, v.vapp, airbusSpec(s.aircraft), perfOf(s.aircraft)) : s.fgc.spd;
+  return s.fgc.spdManaged ? abManagedSpeed(s.fms, s.flight.alt, s.flaps, v.v2, v.vapp, airbusSpec(s.aircraft), perfOf(s.aircraft), v) : s.fgc.spd;
 }
 
 // ───────────────────────────── controls ─────────────────────────────

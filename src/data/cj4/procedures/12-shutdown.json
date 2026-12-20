@@ -10,7 +10,7 @@
     {
       "id": "spdbrk",
       "title": "Speedbrake retract",
-      "instruction": "Retract the speedbrake.",
+      "instruction": "Retract the speedbrake: right-click the handle.",
       "targets": [
         "speedbrake"
       ],
@@ -34,7 +34,7 @@
     {
       "id": "strobe",
       "title": "STROBES off",
-      "instruction": "Turn the strobes off.",
+      "instruction": "Turn the strobes off (right-click).",
       "targets": [
         "strobe_lights"
       ],
@@ -46,7 +46,7 @@
     {
       "id": "landing",
       "title": "LANDING lights off",
-      "instruction": "Turn the landing lights off.",
+      "instruction": "Turn the landing lights off (right-click).",
       "targets": [
         "landing_lights"
       ],
@@ -93,7 +93,7 @@
     {
       "id": "stop_l",
       "title": "LEFT engine STOP",
-      "instruction": "Press the LEFT ENGINE RUN button to STOP.",
+      "instruction": "Right-click the LEFT ENGINE RUN button to STOP the engine (a left-click is RUN).",
       "targets": [
         "eng.run_l"
       ],
@@ -105,7 +105,7 @@
     {
       "id": "stop_r",
       "title": "RIGHT engine STOP",
-      "instruction": "Press the RIGHT ENGINE RUN button to STOP.",
+      "instruction": "Right-click the RIGHT ENGINE RUN button to STOP the engine (a left-click is RUN).",
       "targets": [
         "eng.run_r"
       ],
@@ -141,7 +141,7 @@
     {
       "id": "beacon",
       "title": "BEACON off",
-      "instruction": "Turn the beacon off.",
+      "instruction": "Turn the beacon off (right-click).",
       "targets": [
         "lights.beacon"
       ],
@@ -153,7 +153,7 @@
     {
       "id": "lights",
       "title": "NAV & TAXI lights off",
-      "instruction": "Turn the NAV and TAXI lights off.",
+      "instruction": "Turn the NAV and TAXI lights off (right-click).",
       "targets": [
         "lights.nav",
         "lights.taxi"
@@ -168,7 +168,7 @@
     {
       "id": "avionics",
       "title": "AVIONICS off",
-      "instruction": "Switch AVIONICS off.",
+      "instruction": "Switch AVIONICS off (right-click).",
       "targets": [
         "elec.avionics"
       ],

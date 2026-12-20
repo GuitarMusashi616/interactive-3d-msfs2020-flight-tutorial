@@ -376,11 +376,16 @@ export const KINGAIR: AircraftModel = {
     // 180 kt near the destination, the flap speeds, VAPP on the glideslope).
     const f = s.flight;
     const dest = s.fms.act.dest ? findAirport(s.fms.act.dest) : undefined;
-    const min = s.flaps ? 100 : 120;
+    let min = s.flaps ? 100 : 120;
     let max = f.alt < 10000 ? 230 : 245;
     if (dest && distanceNm(f, dest) < 30 && f.alt < 10000) max = 180;
     if (s.flaps === 14 || s.fgc.lat === 'LOC') max = Math.min(max, 170);
-    if (s.flaps === 35 || s.fgc.vert === 'GS') max = Math.min(max, kaVspeeds(s as SimState).app?.vapp ?? 112);
+    if (s.flaps === 35 || s.fgc.vert === 'GS') {
+      // The floor stays below VAPP, so the power levers can bring the speed onto it.
+      const vapp = kaVspeeds(s as SimState).app?.vapp ?? 112;
+      max = Math.min(max, vapp);
+      min = Math.min(min, Math.max(vapp - 10, KINGAIR.performance.minSpeed(s) + 5));
+    }
     return [min, Math.max(min, max)];
   },
   touchdown() {},

@@ -37,7 +37,7 @@
       },
       "nav_off": {
         "title": "NAV lights off",
-        "instruction": "Switch the NAV lights off (EXT LT panel)."
+        "instruction": "Switch the NAV lights off (right-click) (EXT LT panel)."
       }
     },
     "insert": [
@@ -47,7 +47,7 @@
           {
             "id": "m3",
             "title": "ENG 3 MASTER off",
-            "instruction": "Switch ENG 3 MASTER off.",
+            "instruction": "Switch ENG 3 MASTER off (right-click).",
             "targets": [
               "eng.master3"
             ],
@@ -59,7 +59,7 @@
           {
             "id": "m4",
             "title": "ENG 4 MASTER off",
-            "instruction": "Switch ENG 4 MASTER off.",
+            "instruction": "Switch ENG 4 MASTER off (right-click).",
             "targets": [
               "eng.master4"
             ],

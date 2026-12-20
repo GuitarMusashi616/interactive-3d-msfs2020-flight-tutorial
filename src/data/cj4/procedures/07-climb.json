@@ -116,7 +116,7 @@
       "why": "Knowing what the FMA says is how you know what the autopilot will do next."
     },
     {
-      "id": "alt_fl240",
+      "id": "alt_crz",
       "title": "ALT selector {crzText}",
       "instruction": "ATC: \"climb {crzText}\". Set the ALT selector to {crzAlt}.",
       "targets": [

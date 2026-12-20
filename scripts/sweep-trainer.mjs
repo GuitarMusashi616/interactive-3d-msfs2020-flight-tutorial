@@ -20,6 +20,12 @@ try {
   const { DATA, NODE_TO_CONTROL } = await load('/src/data/schema.ts');
   const { useTrainer, initTrainer, currentStep, highlightActive, highlightTargets } = await load('/src/store.ts');
   const ui = useTrainer.getState;
+  {
+    // Manual flight: quick wheel notches merged into one event by a busy frame were applied as one step.
+    const { wheelNotches } = await load('/src/scene/pick.ts');
+    assert.deepEqual([100, -100, 4, 200, -300, 120, 0].map(d => wheelNotches(d)), [1, 1, 1, 2, 3, 1, 1], 'pixel deltas');
+    assert.deepEqual([3, 6, -9].map(d => wheelNotches(d, 1)), [1, 2, 3], 'line deltas');
+  }
   const info = controlId => ({ controlId, nodeName: DATA.controls[controlId].nodes[0], path: [] });
   for (const aircraft of AIRCRAFT_IDS) {
     useConfig.setState({ flight: { ...DEFAULT_FLIGHT, aircraft } });
@@ -355,6 +361,86 @@ try {
       useConfig.setState({ flight: { ...DEFAULT_FLIGHT, aircraft } });
       initTrainer();
     }
+    // Manual flight CJ4 EDDF–EGLL (open defects): a switch that refuses a left-click needs a step text that names
+    // the right-click ("Retract the speedbrake", "Press … to STOP" while only a right-click does it).
+    check('OFF steps name the right-click their control needs', () => {
+      useTrainer.setState({ mode: 'learn' });
+      const acts = sim.modelOf(state()).actions;
+      const bad = [];
+      for (const proc of DATA.procedures) {
+        ui().selectProcedure(proc.id);
+        proc.steps.forEach((step, index) => {
+          const ids = step.targets.filter(id => acts[id]?.click && acts[id]?.rclick);
+          if (step.kind !== 'click' || !step.expect || !ids.length || ids.length !== step.targets.length) return;
+          ui().goToStep(index);
+          const start = state();
+          if (checkExpect(start, step.expect).ok) return;
+          let refused = false;
+          const after = gesture => ids.reduce((s, id) => produce(s, d => {
+            const msg = acts[id][gesture](d, { node: DATA.controls[id].nodes[0] });
+            if (gesture === 'click' && typeof msg === 'string' && /^Already/.test(msg)) refused = true;
+          }), start);
+          const left = checkExpect(after('click'), step.expect).ok;
+          if (refused && !left && checkExpect(after('rclick'), step.expect).ok && !/right-click/i.test(step.instruction))
+            bad.push(`${proc.id}/${step.id}: ${step.instruction}`);
+        });
+      }
+      assert.deepEqual(bad, []);
+    });
+    // Manual flight CJ4 EDDF–EGLL: on the glideslope the speed floor (110 kt with flaps) sat above VAPP (107 kt),
+    // so IAS was pinned at 110 kt whatever the thrust and "On speed" could never be met.
+    const speedStep = procedures.find(p => p.id === 'approach')?.steps.find(s => s.id === 'speed');
+    if (speedStep && !PROFILES[aircraft].managedSpeed) {
+      check('Approach speed: VAPP lies inside the trainer speed limits on the glideslope (EDDF–EGLL)', () => {
+        useConfig.setState({ flight: { ...DEFAULT_FLIGHT, aircraft, origin: 'EDDF', dest: 'EGLL', depRwy: '', arrRwy: '', cruiseAlt: 0 } });
+        initTrainer();
+        useTrainer.setState({ mode: 'learn' });
+        ui().selectProcedure('approach');
+        const landFlaps = Math.max(...procedures.find(p => p.id === 'approach').steps.map(s => s.expect?.flaps).filter(v => typeof v === 'number'));
+        const s = produce(state(), d => { d.flaps = landFlaps; d.gear = 'DOWN'; d.fgc.vert = 'GS'; d.fgc.lat = 'LOC'; });
+        const vapp = sim.derived(s).vapp;
+        const [min, max] = sim.modelOf(s).speedLimits(s);
+        assert.ok(min <= vapp - 5 && max >= vapp, `limits ${min}–${max} kt, VAPP ${vapp} kt`);
+        assert.ok(speedStep.expect, 'the On speed step has no condition');
+        assert.ok(checkExpect(produce(s, d => { d.flight.ias = vapp; }), speedStep.expect).ok, 'VAPP does not satisfy the step');
+        assert.ok(!checkExpect(produce(s, d => { d.flight.ias = vapp + 15; }), speedStep.expect).ok, 'the step passes 15 kt fast');
+      });
+      useConfig.setState({ flight: { ...DEFAULT_FLIGHT, aircraft } });
+      initTrainer();
+    }
+    // Manual flight CJ4 EDDF–EGLL: at idle on the VNAV path the speed fell from 221 kt to the 140 kt floor while
+    // the lesson only said "throttles to IDLE". Where idle bleeds the speed off, the lesson must say to add thrust.
+    const descent = procedures.find(p => p.id === 'descent');
+    const idleStep = descent?.steps.findIndex(s => s.id === 'idle' || s.id === 'power');
+    if (descent && idleStep >= 0 && !PROFILES[aircraft].managedSpeed) {
+      check('Idle VNAV descent: the lesson says to add thrust when the speed bleeds off', () => {
+        useTrainer.setState({ mode: 'learn' });
+        ui().selectProcedure('descent');
+        const idle = descent.steps[idleStep].expect;
+        useSim.setState((s) => ({ ...sim.applyPatch(s, idle), flight: { ...s.flight, alt: 30000, ias: 220, vs: -1500 }, fgc: { ...s.fgc, ap: true, vnav: true, altSel: 3000, vert: 'VPTH' } }));
+        const before = state().flight.ias;
+        for (let t = 0; t < 600; t += 0.5) useSim.getState().tick(0.5);
+        const lost = before - state().flight.ias;
+        if (lost < 15) return;
+        const text = descent.steps.slice(idleStep, idleStep + 2).map(s => s.instruction).join(' ');
+        assert.match(text, /add (a little )?(thrust|power)/i, `idle loses ${Math.round(lost)} kt in 10 min on the path`);
+      });
+    }
+    // Manual flight CJ4 EDDF–EGLL: "TOD about 20 NM from the start of this lesson" was 73 NM in the continuous flight.
+    check('TOD distances from a lesson preset are labelled as such (EDDF–EGLL)', () => {
+      useConfig.setState({ flight: { ...DEFAULT_FLIGHT, aircraft, origin: 'EDDF', dest: 'EGLL', depRwy: '', arrRwy: '', cruiseAlt: 0 } });
+      initTrainer();
+      for (const step of DATA.procedures.flatMap(p => p.steps).filter(s => /\b(TOD|T\/D)\b/.test(s.instruction) && /\d+ NM,? (or |roughly )?\d+ min/.test(s.instruction)))
+        assert.match(step.instruction, /started on its own/i, step.id);
+      // A step id that names a flight level has to expect that level (alt_fl240 set the Auto FL420).
+      for (const step of DATA.procedures.flatMap(p => p.steps)) {
+        const fl = /\bfl(\d{3})\b/.exec(step.id);
+        const alts = Object.entries(step.expect ?? {}).filter(([k]) => /alt/i.test(k)).flatMap(([, v]) => typeof v === 'number' ? [v] : [v?.min, v?.max].filter(x => typeof x === 'number'));
+        if (fl && alts.length) assert.ok(alts.some(a => Math.abs(a - fl[1] * 100) <= 600), `step id ${step.id} expects ${alts.join('/')} ft`);
+      }
+    });
+    useConfig.setState({ flight: { ...DEFAULT_FLIGHT, aircraft } });
+    initTrainer();
     ui().holdStep();
     console.log(aircraft, procedures.length, 'procedures inspected');
   }

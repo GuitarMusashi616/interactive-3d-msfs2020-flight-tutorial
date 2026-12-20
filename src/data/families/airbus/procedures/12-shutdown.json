@@ -122,7 +122,7 @@
     {
       "id": "m1",
       "title": "ENG 1 MASTER off",
-      "instruction": "Switch ENG 1 MASTER off.",
+      "instruction": "Switch ENG 1 MASTER off (right-click).",
       "targets": [
         "eng.master1"
       ],
@@ -134,7 +134,7 @@
     {
       "id": "m2",
       "title": "ENG 2 MASTER off",
-      "instruction": "Switch ENG 2 MASTER off.",
+      "instruction": "Switch ENG 2 MASTER off (right-click).",
       "targets": [
         "eng.master2"
       ],
@@ -170,7 +170,7 @@
     {
       "id": "beacon",
       "title": "Beacon off",
-      "instruction": "Switch the BEACON off: the ground crew may approach.",
+      "instruction": "Switch the BEACON off (right-click): the ground crew may approach.",
       "targets": [
         "lights.beacon"
       ],
@@ -182,7 +182,7 @@
     {
       "id": "belts",
       "title": "Seat belts off",
-      "instruction": "Switch the SEAT BELTS signs off.",
+      "instruction": "Switch the SEAT BELTS signs off (right-click).",
       "targets": [
         "lights.seatbelt"
       ],
@@ -223,7 +223,7 @@
     {
       "id": "nav_off",
       "title": "NAV & LOGO lights off",
-      "instruction": "Switch NAV & LOGO off (EXT LT panel).",
+      "instruction": "Switch NAV & LOGO off (right-click) (EXT LT panel).",
       "targets": [
         "lights.nav"
       ],

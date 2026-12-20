@@ -35,7 +35,7 @@
       "id": "vpath",
       "title": "Top of descent",
       "kind": "check",
-      "instruction": "Wait for the top of descent (TOD on the MFD map, {todBeforeNm} NM before {iaf}: about {todDescentNm} NM or {todDescentMin} min from the start of this lesson). There the mode line shows VPTH and the aircraft starts down.",
+      "instruction": "Wait for the top of descent (TOD on the MFD map, {todBeforeNm} NM before {iaf}; started on its own, this lesson begins about {todDescentNm} NM, {todDescentMin} min, before it; flown on from your cruise, it is wherever the map shows it). There the mode line shows VPTH and the aircraft starts down.",
       "frame": [
         "display.pfd1"
       ],
@@ -52,7 +52,7 @@
     {
       "id": "idle",
       "title": "Power back",
-      "instruction": "Pull both power levers back to IDLE.",
+      "instruction": "Pull both power levers back to IDLE to start down. Then watch the speed: at idle on the path it slowly bleeds off.",
       "targets": [
         "throttle_l",
         "throttle_r"
@@ -68,7 +68,7 @@
       "id": "speed",
       "title": "Speed check",
       "kind": "check",
-      "instruction": "Watch the speed tape: not above the red line, 250 kt or less below 10,000 ft. This step continues by itself below {speedCheckAltText} ft.",
+      "instruction": "Hold the descent speed with the power levers: if it drops below about 150 kt, add a little power (Shift + scroll for small steps). Not above the red line, and 250 kt or less below 10,000 ft. This step continues by itself below {speedCheckAltText} ft.",
       "frame": [
         "display.pfd1"
       ],

@@ -128,7 +128,16 @@
       "id": "speed",
       "title": "On speed",
       "kind": "check",
-      "instruction": "Slow to VAPP (the AP bug) with the throttles: there is no autothrottle.",
+      "instruction": "Slow to VAPP with the throttles (there is no autothrottle): VAPP is the AP mark on the speed tape, not the speed bug (that still shows the climb speed and does not move the throttles). Ease the throttles forward if the speed falls below VAPP. The step continues once the speed is within 5 kt of VAPP.",
+      "expect": {
+        "flight.ias": {
+          "min": "vapp-5",
+          "max": "vapp+5"
+        }
+      },
+      "set": {
+        "flight.ias": "=vapp"
+      },
       "frame": [
         "display.pfd1"
       ],

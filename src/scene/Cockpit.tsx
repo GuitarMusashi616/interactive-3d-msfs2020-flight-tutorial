@@ -12,7 +12,7 @@ import { useLivery } from './liveries';
 import { animatedNodes, batchStatic, PICK_LAYER, normalizeClip, setClipFraction, touch } from './staticBatch';
 import { buildPickTrees } from './fastPick';
 import { warmUp } from './warmUp';
-import { pickControl } from './pick';
+import { pickControl, wheelNotches } from './pick';
 import { isAdjustable } from '../ui/controlPad';
 import { buzz, isMobile, useTouch } from '../mobile';
 import { currentStep, isMapControl } from '../store';
@@ -176,6 +176,7 @@ function pick(e: ThreeEvent<PointerEvent | MouseEvent | WheelEvent>, touch = fal
   }
   return info;
 }
+
 
 export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
   const cfg = definitionOf(aircraft).cockpit;
@@ -394,12 +395,17 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
     e.stopPropagation();
     const now = performance.now();
     const w = wheelStreak.current;
-    w.n = w.id === info.controlId && now - w.t < 140 ? w.n + 1 : 0;
-    w.id = info.controlId;
-    w.t = now;
     const n = e.nativeEvent;
     // With Shift some browsers scroll sideways.
-    wheel({ ...info, single: n.altKey, shift: n.shiftKey }, (n.deltaY || n.deltaX) < 0 ? 1 : -1, n.shiftKey || w.n >= 4);
+    const delta = n.deltaY || n.deltaX;
+    // A busy frame makes the browser merge quick notches into one event with a bigger delta: one step each.
+    const notches = wheelNotches(delta, n.deltaMode);
+    for (let k = 0; k < notches; k++) {
+      w.n = w.id === info.controlId && now - w.t < 140 ? w.n + 1 : 0;
+      w.id = info.controlId;
+      w.t = now;
+      wheel({ ...info, single: n.altKey, shift: n.shiftKey }, delta < 0 ? 1 : -1, n.shiftKey || w.n >= 4);
+    }
   };
 
   return (

@@ -22,7 +22,7 @@
     {
       "id": "strobe",
       "title": "STROBE off",
-      "instruction": "Turn the STROBE lights off.",
+      "instruction": "Turn the STROBE lights off (right-click).",
       "targets": [
         "strobe_lights"
       ],
@@ -34,7 +34,7 @@
     {
       "id": "landing",
       "title": "LANDING lights off",
-      "instruction": "Turn the LANDING lights off.",
+      "instruction": "Turn the LANDING lights off (right-click).",
       "targets": [
         "landing_lights"
       ],
@@ -60,7 +60,7 @@
     {
       "id": "autoign",
       "title": "AUTO IGNITION OFF",
-      "instruction": "Set both AUTO IGNITION switches to OFF.",
+      "instruction": "Set both AUTO IGNITION switches to OFF (right-click).",
       "targets": [
         "eng.ign_l",
         "eng.ign_r"
@@ -109,7 +109,7 @@
     {
       "id": "avionics",
       "title": "AVIONICS MASTER off",
-      "instruction": "Switch the AVIONICS MASTER off.",
+      "instruction": "Switch the AVIONICS MASTER off (right-click).",
       "targets": [
         "elec.avionics"
       ],
@@ -177,7 +177,7 @@
     {
       "id": "gens",
       "title": "Generators OFF",
-      "instruction": "Switch GEN 1 and GEN 2 OFF.",
+      "instruction": "Switch GEN 1 and GEN 2 OFF (right-click).",
       "targets": [
         "elec.gen_l",
         "elec.gen_r"
@@ -192,7 +192,7 @@
     {
       "id": "beacon",
       "title": "BEACON off",
-      "instruction": "Turn the BEACON off.",
+      "instruction": "Turn the BEACON off (right-click).",
       "targets": [
         "lights.beacon"
       ],
@@ -204,7 +204,7 @@
     {
       "id": "lights",
       "title": "Lights off",
-      "instruction": "Turn the NAV and TAXI lights off.",
+      "instruction": "Turn the NAV and TAXI lights off (right-click).",
       "targets": [
         "lights.nav",
         "lights.taxi"

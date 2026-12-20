@@ -143,7 +143,16 @@
       "id": "speed",
       "title": "Approach speed",
       "kind": "check",
-      "instruction": "Hold VAPP with the power levers; keep the speed bug on the tape.",
+      "instruction": "Hold VAPP (the AP mark on the speed tape) with the power levers: there is no autothrottle, and the speed bug does not move them. The step continues once the speed is within 5 kt of VAPP.",
+      "expect": {
+        "flight.ias": {
+          "min": "vapp-5",
+          "max": "vapp+5"
+        }
+      },
+      "set": {
+        "flight.ias": "=vapp"
+      },
       "frame": [
         "display.pfd1"
       ],

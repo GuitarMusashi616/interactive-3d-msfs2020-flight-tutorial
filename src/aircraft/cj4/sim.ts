@@ -404,11 +404,16 @@ export const CJ4: AircraftModel = {
     // 200 kt near the destination, flap speeds, and VAPP on the glideslope.
     const f = s.flight;
     const dest = s.fms.act.dest ? findAirport(s.fms.act.dest) : undefined;
-    const min = s.flaps ? 110 : 140;
+    let min = s.flaps ? 110 : 140;
     let max = f.alt < 10000 ? 250 : 305;
     if (dest && distanceNm(f, dest) < 30 && f.alt < 10000) max = 200;
     if (s.flaps === 15 || s.fgc.lat === 'LOC') max = Math.min(max, 180);
-    if (s.flaps === 35 || s.fgc.vert === 'GS') max = Math.min(max, cj4Vspeeds(s as SimState).app?.vapp ?? 125);
+    if (s.flaps === 35 || s.fgc.vert === 'GS') {
+      // The floor stays below VAPP, so the throttles can bring the speed onto it (a 110 kt floor held it above).
+      const vapp = cj4Vspeeds(s as SimState).app?.vapp ?? 125;
+      max = Math.min(max, vapp);
+      min = Math.min(min, Math.max(vapp - 10, CJ4.performance.minSpeed(s) + 5));
+    }
     return [min, Math.max(min, max)];
   },
   touchdown() {},

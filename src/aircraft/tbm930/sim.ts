@@ -499,11 +499,16 @@ export const TBM: AircraftModel = {
     // near the destination, flap speeds, VAPP on the glideslope).
     const f = s.flight;
     const dest = s.fms.act.dest ? findAirport(s.fms.act.dest) : undefined;
-    const min = s.flaps ? 80 : 100;
+    let min = s.flaps ? 80 : 100;
     let max = f.alt < 10000 ? 250 : 266;
     if (dest && distanceNm(f, dest) < 30 && f.alt < 10000) max = 160;
     if (s.flaps === 10 || s.fgc.lat === 'LOC') max = Math.min(max, 150);
-    if (s.flaps === 34 || s.fgc.vert === 'GS') max = Math.min(max, tbmVspeeds(s as SimState).b.vapp);
+    if (s.flaps === 34 || s.fgc.vert === 'GS') {
+      // The floor stays below VAPP, so the power lever can bring the speed onto it.
+      const vapp = tbmVspeeds(s as SimState).b.vapp;
+      max = Math.min(max, vapp);
+      min = Math.min(min, Math.max(vapp - 10, TBM.performance.minSpeed(s) + 5));
+    }
     return [min, Math.max(min, max)];
   },
   touchdown() {},

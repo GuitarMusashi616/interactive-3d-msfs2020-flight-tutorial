@@ -30,6 +30,7 @@ export const A310_PROFILE: AircraftProfile = {
   walk: { min: [-0.75, 0.85, 14.6], max: [0.75, 1.85, 16.0] },
   span: 43.9,
   cduFrame: ['cdu.screen', 'cdu.l1', 'cdu.r1', 'cdu.l6', 'cdu.r6', 'cdu.z', 'cdu.dir', 'cdu.clr'],
+  guideFirstCduNode: true,
   hideableYokes: false,
   engines: 2,
   engineLever: [0, 1],

@@ -8,6 +8,8 @@ Copy this request into an agent session in the project.
 
 For automation alone, run `npm run bug-sweep` from the repo root with dependencies installed. No browser or running app is required for this command. Run from a stable checkout. Record the commit and any uncommitted changes before starting. Concurrent file edits can mix lesson, aircraft and route revisions during a run. Exit 1 means a suite failed, 2 means only review items remain, and 0 means the automated checks passed. Missing model node lists and waits that the replay skipped are review items. A simulated wait can depend on a pilot action. Reproduce it before changing the trainer.
 
+If the agent session interrupts a long run, keep the completed results. Resume at the first unfinished aircraft with `npm run bug-sweep -- --from cj4` (substitute its ID). This reruns both suites for that aircraft and continues in alphabetical order. It skips shared checks. Only combine results from the same revision, and retain any earlier failures. If shared checks did not finish, restart the full command.
+
 ## What keeps breaking
 
 I reviewed 51 project threads including settled work and agent continuations. The strongest recurring pattern was a mismatch between the lesson, the clickable 3D part and the state the simulator accepted. Camera and overlay problems often made a working control look broken. These categories overlap. The examples below group related reports and follow-ups together.
@@ -51,7 +53,7 @@ Use the local Vite app (`npm run dev`) in a fresh browser profile. Start at 1280
 5. **Flight.** On A380 RJTT → RJNO compare continuous descent with a Learn jump to ILS. Check the route into runway 26 via SAIGO, KASAZ and CF26 when that procedure is selected. Record speed at the first flap prompt and again at the requested green-dot cue. Wait for the cue before moving the lever. Watch for a premature turn to the airport, missed LOC or G/S, or late flap prompts. On King Air check cruise capture at the selected altitude.
 6. **Rendering.** Leave the view still for 30 seconds, return from exterior to seat twice and reload. Check King Air and A310 for black frames, A320 for flicker, TBM for beacon flashes inside and A380 for stalls. Inspect console and failed asset requests. If a hosted URL was supplied, repeat a cold load there without deploying.
 
-For a missed click, inspect `window.__trainer.currentStep()`, `window.__trainer.project(controlId)` and `window.__trainer.pick(x, y)` in development. Compare with a screenshot and the actual pointer result. A projected center can still be obscured. The A310 LSK 1R has two meshes, and the center of their combined box can hit the book between the MCDUs. Inspect each candidate in the browser console, then tap or click the visible key and confirm that the expected lesson field changed.
+For a missed click, inspect `window.__trainer.currentStep()`, `window.__trainer.project(controlId)` and `window.__trainer.pick(x, y)` in development. Compare with a screenshot and the actual pointer result. A projected center can still be obscured. On the A310 confirm the guide frames only the captain’s MCDU. Type KJFK/KBOS on the default flight and tap the highlighted 1R key to advance. A previous version framed both units, putting the center on a book and the second highlight under the phone’s Fly button. Both physical keys should still work if brought into view. Inspect each candidate in the browser console, then tap or click the visible key and confirm that the expected lesson field changed.
 
 ```js
 const t = window.__trainer;

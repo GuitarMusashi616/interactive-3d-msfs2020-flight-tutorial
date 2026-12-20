@@ -62,6 +62,7 @@ export function indexModel(root: THREE.Object3D, gltfNodeNames: string[]): strin
   }
   registry.byName.clear();
   registry.byControl.clear();
+  const guideFirst = PROFILES[getSimState().aircraft].guideFirstCduNode;
   root.traverse((o) => {
     const name = gltfName(o);
     if (name && !registry.byName.has(name)) registry.byName.set(name, o);
@@ -70,7 +71,8 @@ export function indexModel(root: THREE.Object3D, gltfNodeNames: string[]): strin
   for (const [id, c] of Object.entries(DATA.controls)) {
     const objs = c.nodes.map((n) => registry.byName.get(n)).filter((o): o is THREE.Object3D => !!o);
     c.nodes.filter((n) => !registry.byName.has(n)).forEach((n) => missing.push(`${id}: ${n}`));
-    registry.byControl.set(id, objs);
+    // Picking still uses every node in DATA. Only the guide should ignore the duplicate keypad.
+    registry.byControl.set(id, guideFirst && id.startsWith('cdu.') ? objs.slice(0, 1) : objs);
   }
   return missing;
 }

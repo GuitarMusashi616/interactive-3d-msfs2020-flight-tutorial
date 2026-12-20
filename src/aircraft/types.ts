@@ -89,6 +89,8 @@ export interface AircraftProfile {
   noCduPopout?: boolean;
   /** Controls whose union is the pilot's CDU/MCDU unit (framing for CDU steps). */
   cduFrame: string[];
+  /** Paired CDU bindings list the captain first. Frame and highlight that unit alone. */
+  guideFirstCduNode?: boolean;
   /**
    * The CDU is a screen on the main panel (the King Air's MFD), not a unit on the pedestal: CDU steps
    * frame it from the pilot's eye instead of from above the pedestal.

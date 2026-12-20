@@ -1,5 +1,6 @@
 // Exercise the trainer layer that direct simulation replay bypasses.
 import assert from 'node:assert/strict';
+import { Group } from 'three';
 import { createServer } from 'vite';
 
 const server = await createServer({ server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom', logLevel: 'error' });
@@ -10,7 +11,7 @@ try {
   const { loadAircraft } = await load('/src/aircraft/load.ts');
   const { AIRCRAFT_IDS } = await load('/src/aircraft/ids.ts');
   for (const id of AIRCRAFT_IDS) await loadAircraft(id);
-  const { DATA } = await load('/src/data/schema.ts');
+  const { DATA, NODE_TO_CONTROL } = await load('/src/data/schema.ts');
   const { useTrainer, initTrainer, currentStep, highlightActive, highlightTargets } = await load('/src/store.ts');
   const ui = useTrainer.getState;
   const info = controlId => ({ controlId, nodeName: DATA.controls[controlId].nodes[0], path: [] });
@@ -140,6 +141,15 @@ try {
       selector('norm', 'eng.mode', s => s.sys.engStart.mode, [2, 1], 'rclick');
     }
     if (aircraft === 'a310') {
+      const { indexModel, registry } = await load('/src/scene/registry.ts');
+      check('Captain MCDU framing and duplicate key bindings', () => {
+        const root = new Group();
+        const keys = ['PUSH_MCDUL_R1', 'PUSH2_MCDUL_R1'];
+        for (const name of keys) root.add(Object.assign(new Group(), { name }));
+        indexModel(root, keys);
+        assert.deepEqual(registry.byControl.get('cdu.r1').map(o => o.name), [keys[0]]);
+        for (const name of keys) assert.equal(NODE_TO_CONTROL.get(name), 'cdu.r1');
+      });
       selector('mode', 'eng.mode', s => s.sys.engStart.mode, [1, 0, 2], 'rclick');
       selector('norm', 'eng.mode', s => s.sys.engStart.mode, [2, 0, 1], 'click');
     }

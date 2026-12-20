@@ -248,8 +248,8 @@ function loadSim(procId: string, stepIndex = 0, help = FULL_HELP) {
 /** Practice mode left something as it was: say so once per jump. */
 function helpNote(help: LessonHelp): Feedback | null {
   if (fullHelp(help)) return null;
-  const kept = !help.configure && !help.teleport ? 'The cockpit and the aircraft stay' : help.configure ? 'The aircraft stays where it is' : 'The switches stay';
-  return { kind: 'info', text: `${kept} as you left them (Menu → Lessons to change this).`, at: Date.now() };
+  const kept = !help.configure && !help.teleport ? 'The cockpit and the aircraft stay as you left them' : help.configure ? 'The aircraft stays where you left it' : 'The switches stay as you left them';
+  return { kind: 'info', text: `${kept} (Menu → Lessons to change this).`, at: Date.now() };
 }
 
 const isThrottle = (id?: string) => id === 'throttle_l' || id === 'throttle_r';
@@ -373,7 +373,8 @@ export const useTrainer = create<TrainerState>((set, get) => {
       const mode = get().mode === 'free' ? 'learn' : get().mode;
       const help = helpFor(mode);
       loadSim(id, 0, help);
-      set((s) => ({ mode, procedureId: id, ...entering(id, 0, mode), alreadySet: [], feedback: helpNote(help), seatRequest: seated({ ...s, mode }) }));
+      // A new lesson starts with the keyboard on the flight controls, not on a CDU left focused by the last one.
+      set((s) => ({ mode, procedureId: id, ...entering(id, 0, mode), alreadySet: [], feedback: helpNote(help), cduFocused: false, seatRequest: seated({ ...s, mode }) }));
     },
     setMode: (mode) => {
       const was = get().mode;

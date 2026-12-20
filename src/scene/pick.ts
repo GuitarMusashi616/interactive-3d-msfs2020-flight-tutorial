@@ -67,6 +67,8 @@ function solidHits(hits: THREE.Intersection[]): ClickInfo[] {
     const windshield = mat?.name === 'WINDSHIELD' || mat?.userData?.ASOBO_material_code === 'Windshield';
     if (hints.glass || windshield) continue;
     const info = describe(object);
+    // Instrument glass without the glass hint (the A310's "gauge_glass" over its MCDU screens): see through it.
+    if (!info.controlId && mat?.transparent && /glass/i.test(mat.name)) continue;
     // Painted labels are one big transparent sheet over a whole panel, and its buttons: see through it.
     if (hints.decal && !info.controlId) continue;
     out.push(info);

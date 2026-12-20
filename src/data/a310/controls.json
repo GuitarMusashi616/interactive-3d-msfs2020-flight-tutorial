@@ -448,7 +448,7 @@
     },
     "efis.fd": {
       "label": "FD switch",
-      "instructions": "Click to switch the flight director ON / OFF.",
+      "instructions": "Click: flight director ON; right-click: OFF.",
       "location": "on the captain's EFIS control panel (left end of the glareshield): the FD switch at its right edge",
       "nodes": [
         "CPT_FLT_DIR"

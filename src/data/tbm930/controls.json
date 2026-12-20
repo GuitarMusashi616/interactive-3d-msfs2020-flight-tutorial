@@ -65,7 +65,7 @@
       "nodes": [
         "FUEL_PUSH_FUELSEL"
       ],
-      "instructions": "Click to switch between automatic tank selection (AUTO) and MAN."
+      "instructions": "Click: automatic tank selection (AUTO); right-click: MAN."
     },
     "ap.trims": {
       "label": "AP / TRIMS switch",
@@ -83,7 +83,7 @@
       "nodes": [
         "EXTLIGHTS_PUSH_NAV"
       ],
-      "instructions": "Click to switch the navigation (position) lights on / off."
+      "instructions": "Click: navigation (position) lights on; right-click: off."
     },
     "strobe_lights": {
       "label": "STROBE light button",
@@ -92,7 +92,7 @@
       "nodes": [
         "EXTLIGHTS_PUSH_STROBE"
       ],
-      "instructions": "Click to switch the strobe (anti-collision) lights on / off."
+      "instructions": "Click: strobe (anti-collision) lights on; right-click: off."
     },
     "lights.taxi_ldg": {
       "label": "LANDING / TAXI light switch",
@@ -110,7 +110,7 @@
       "nodes": [
         "DEICESYSTEM_SWITCH_PITOT_L"
       ],
-      "instructions": "Click to switch the left pitot / static heating on / off."
+      "instructions": "Click: left pitot / static heating on; right-click: off."
     },
     "ice.pitot_r": {
       "label": "PITOT R heat switch",
@@ -119,7 +119,7 @@
       "nodes": [
         "DEICESYSTEM_SWITCH_PITOT_R"
       ],
-      "instructions": "Click to switch the right pitot / static heating on / off."
+      "instructions": "Click: right pitot / static heating on; right-click: off."
     },
     "ice.inert_sep": {
       "label": "INERT SEP switch",
@@ -128,7 +128,7 @@
       "nodes": [
         "DEICESYSTEM_SWITCH_INERTSEP"
       ],
-      "instructions": "Click to switch the engine inertial separator on / off."
+      "instructions": "Click: engine inertial separator on; right-click: off."
     },
     "air.bleed": {
       "label": "BLEED selector",

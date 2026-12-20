@@ -350,7 +350,7 @@
         "LIGHTING_Switch_Light_Landing_1",
         "LIGHTING_Switch_Light_Landing_2"
       ],
-      "instructions": "Click either to toggle both landing lights."
+      "instructions": "Click either: both landing lights on; right-click: off."
     },
     "lights.taxi": {
       "label": "TAXI light switch",

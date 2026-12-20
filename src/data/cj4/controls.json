@@ -196,7 +196,7 @@
         "LIGHTING_Push_Light_Landing_1",
         "LIGHTING_Push_Light_Landing_1_SEQ1"
       ],
-      "instructions": "Click to push."
+      "instructions": "Click to push it on; right-click: off."
     },
     "strobe_lights": {
       "label": "STROBE light button",
@@ -206,7 +206,7 @@
         "LIGHTING_Push_Light_Strobe_1",
         "LIGHTING_Push_Light_Strobe_1_SEQ1"
       ],
-      "instructions": "Click to push."
+      "instructions": "Click to push it on; right-click: off."
     },
     "elec.battery": {
       "label": "BATTERY switch",
@@ -234,7 +234,7 @@
         "LIGHTING_Push_Light_Beacon_1",
         "LIGHTING_Push_Light_Beacon_1_SEQ1"
       ],
-      "instructions": "Click to push (lit = on)."
+      "instructions": "Click to push it on (lit = on); right-click: off."
     },
     "lights.nav": {
       "label": "NAV light button",
@@ -244,7 +244,7 @@
         "LIGHTING_Push_Light_Navigation_1",
         "LIGHTING_Push_Light_Navigation_1_SEQ1"
       ],
-      "instructions": "Click to push (lit = on)."
+      "instructions": "Click to push it on (lit = on); right-click: off."
     },
     "lights.taxi": {
       "label": "TAXI light button",
@@ -254,7 +254,7 @@
         "LIGHTING_Push_Light_Taxi_1",
         "LIGHTING_Push_Light_Taxi_1_SEQ1"
       ],
-      "instructions": "Click to push (lit = on)."
+      "instructions": "Click to push it on (lit = on); right-click: off."
     },
     "lights.logo": {
       "label": "LOGO light button",
@@ -264,7 +264,7 @@
         "LIGHTING_Push_Light_Logo_1",
         "LIGHTING_Push_Light_Logo_1_SEQ1"
       ],
-      "instructions": "Click to push (lit = on)."
+      "instructions": "Click to push it on (lit = on); right-click: off."
     },
     "lights.seatbelt": {
       "label": "SEAT BELT button",
@@ -274,7 +274,7 @@
         "LIGHTING_Push_Light_SeatBelt",
         "LIGHTING_Push_Light_SeatBelt_SEQ1"
       ],
-      "instructions": "Click to push."
+      "instructions": "Click to push it on; right-click: off."
     },
     "eng.run_l": {
       "label": "L ENGINE RUN button",
@@ -286,7 +286,7 @@
         "FUEL_Push_RunStop_1_SEQ2",
         "FUEL_Push_RunStop_1_Cover"
       ],
-      "instructions": "Click to push (RUN lights). In the sim the guard opens automatically."
+      "instructions": "Click to push it to RUN (lights); right-click: STOP. In the sim the guard opens automatically."
     },
     "eng.run_r": {
       "label": "R ENGINE RUN button",
@@ -298,7 +298,7 @@
         "FUEL_Push_RunStop_2_SEQ2",
         "FUEL_Push_RunStop_2_Cover"
       ],
-      "instructions": "Click to push (RUN lights)."
+      "instructions": "Click to push it to RUN (lights); right-click: STOP."
     },
     "eng.start_l": {
       "label": "L ENGINE START button",
@@ -328,7 +328,7 @@
         "ENGINE_Push_Ignition_1",
         "ENGINE_Push_Ignition_1_SEQ1"
       ],
-      "instructions": "Click to push (ON = continuous ignition). Normally left in NORM."
+      "instructions": "Click: ON (continuous ignition); right-click: back to NORM. Normally left in NORM."
     },
     "eng.ign_r": {
       "label": "R IGNITION button",
@@ -338,7 +338,7 @@
         "ENGINE_Push_Ignition_2",
         "ENGINE_Push_Ignition_2_SEQ1"
       ],
-      "instructions": "Click to push."
+      "instructions": "Click: ON (continuous ignition); right-click: back to NORM."
     },
     "ice.pitot_l": {
       "label": "L PITOT/STATIC heat button",
@@ -348,7 +348,7 @@
         "DEICE_Push_Pitot_1",
         "DEICE_Push_Pitot_1_SEQ1"
       ],
-      "instructions": "Click to push (lit = on)."
+      "instructions": "Click to push it on (lit = on); right-click: off."
     },
     "ice.pitot_r": {
       "label": "R PITOT/STATIC heat button",
@@ -358,7 +358,7 @@
         "DEICE_Push_Pitot_2",
         "DEICE_Push_Pitot_2_SEQ1"
       ],
-      "instructions": "Click to push (lit = on)."
+      "instructions": "Click to push it on (lit = on); right-click: off."
     },
     "speedbrake": {
       "label": "Speedbrake lever",
@@ -368,7 +368,7 @@
         "HANDLING_Lever_Spoilers",
         "HANDLING_Lever_Spoilers_Rod"
       ],
-      "instructions": "Click to extend / retract (key: /)."
+      "instructions": "Click to extend; right-click to retract (key: /)."
     },
     "dcp.nav": {
       "label": "NAV source button (DCP)",

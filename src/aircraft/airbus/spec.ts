@@ -63,15 +63,27 @@ export function abWeights(f: FmsState, fuelLb: number, perf: PerfTables) {
   return { zfw, tow, gw, lw: tow != null ? tow - trip : null, trip };
 }
 
-/** Managed speed target for the current phase (A/THR SPEED mode with the FCU speed knob pushed). */
-export function abManagedSpeed(f: FmsState, alt: number, flaps: number, v2: number, vapp: number, spec: AirbusSpec, perf: PerfTables): number {
+/** Characteristic speeds on the PFD: green dot (O), S and F. */
+export interface AbMarks {
+  o: number;
+  s: number;
+  f: number;
+}
+
+/**
+ * Managed speed target for the current phase (A/THR SPEED mode with the FCU speed knob pushed).
+ * In the approach each configuration slows to the speed that clears the next one, as the lesson's cues
+ * ask: clean to green dot, CONF 1 to S, CONF 2 to F (never above the configuration's table speed).
+ */
+export function abManagedSpeed(f: FmsState, alt: number, flaps: number, v2: number, vapp: number, spec: AirbusSpec, perf: PerfTables, marks?: AbMarks): number {
   const p = mcduOf(f).phase;
   if (p === 'PREFLIGHT' || p === 'TAKEOFF') return v2 + 10;
   if (p === 'APPROACH' || flaps > 0) {
     if (flaps >= 3) return vapp;
-    if (flaps === 2) return Math.max(vapp, spec.flapSpeeds[2]);
-    if (flaps === 1) return Math.max(vapp, spec.flapSpeeds[1]);
-    return Math.max(vapp, spec.flapSpeeds[0]);
+    // Only on the way down: after takeoff the flaps retract on the table speeds.
+    const arriving = p === 'APPROACH' || p === 'DESCENT';
+    const mark = marks && arriving ? [marks.o, marks.s, marks.f][flaps] : Infinity;
+    return Math.max(vapp, Math.min(spec.flapSpeeds[flaps as 0 | 1 | 2], Math.floor(mark)));
   }
   if (alt < 10000) return 250;
   return climbSpeed(perf, alt);

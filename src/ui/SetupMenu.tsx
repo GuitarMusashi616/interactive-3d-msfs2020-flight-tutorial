@@ -17,6 +17,8 @@ import { liveriesOf, type Livery } from '../scene/liveries';
 function AircraftOptions({ aircraft }: { aircraft: FlightSettings['aircraft'] }) {
   const profile = PROFILES[aircraft];
   const cabin = useConfig((s) => s.cabin);
+  const experimental = useConfig((s) => s.experimental);
+  const setExperimental = useConfig((s) => s.setExperimental);
   const setCabin = useConfig((s) => s.setCabin);
   const chosen = useConfig((s) => s.liveries[aircraft] ?? '');
   const setLivery = useConfig((s) => s.setLivery);
@@ -51,10 +53,16 @@ function AircraftOptions({ aircraft }: { aircraft: FlightSettings['aircraft'] })
             Passenger cabin
             <span className="muted small">
               {' '}
-              · click the cockpit door to open it and walk back (arrow keys{profile.cabin.walk.max[1] - profile.cabin.walk.min[1] > 2 ? `, ${keyLabel('camUp')} / ${keyLabel('camDown')} between the decks` : ''}). In the cabin, choose Lavatory or Call attendant. A large extra
+              · click the cockpit door to open it and walk back (arrow keys{profile.cabin.walk.max[1] - profile.cabin.walk.min[1] > 2 ? `, ${keyLabel('camUp')} / ${keyLabel('camDown')} between the decks` : ''}). A large extra
               download and millions more triangles: slower computers may stutter.
             </span>
           </span>
+        </label>
+      )}
+      {profile.cabin && cabin && (
+        <label className="check">
+          <input type="checkbox" checked={experimental} onChange={(e) => setExperimental(e.target.checked)} />
+          <span>Experimental features <span className="muted small">· passengers, flight attendants, Lavatory and Call attendant</span></span>
         </label>
       )}
     </div>

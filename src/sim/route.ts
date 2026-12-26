@@ -12,7 +12,7 @@
  * Gaps in the real data are filled with generated examples: no SID → direct from the runway; no ILS
  * approach at the destination → a generated ILS ("example" parts are fictional).
  *
- * Without the database the whole route is generated (fictional SID, airway, approach fixes and ILS),
+ * Without the database the whole route is generated (fictional SID, direct legs, approach fixes and ILS),
  * as before; KJFK → KBOS then keeps its hand-made example route.
  */
 import { emptyPlan, planLegs, sidBody, starBody } from '../fms/plan';
@@ -21,7 +21,6 @@ import { findAirwayRoute } from './routefind';
 import { navDataLoaded } from './navdata';
 import {
   AIRPORTS,
-  AIRWAYS,
   APPROACHES,
   SIDS,
   STARS,
@@ -36,7 +35,6 @@ import {
   bumpNavEpoch,
   hasRealData,
   isAirway,
-  interpolate,
   movePoint,
   type Airport,
   type Approach,
@@ -167,7 +165,8 @@ export function standardPlan(r: RouteInfo): Plan {
 
 /** (Re)builds the route for a flight. Idempotent for the same request. */
 export function setRoute(req: RouteRequest): RouteInfo {
-  const key = JSON.stringify(req);
+  // Startup may request the same flight before and after the nav files arrive.
+  const key = JSON.stringify([navDataLoaded(), req]);
   if (current && key === currentKey) return current;
   applyNavData();
   clearGenerated();
@@ -599,7 +598,6 @@ function exampleRoute(req: RouteRequest, origin: Airport, dest: Airport): RouteI
       example: true,
     };
     SIDS.KJFK = [sid];
-    AIRWAYS.EX1 = ['MERIT', 'HFD', 'PUT'];
     const ils = Object.assign({ ident: 'IBOS', freq: '110.30', course: 35 }, { example: true });
     arrRwy.ils = ils;
     const approach: Approach = {
@@ -618,7 +616,7 @@ function exampleRoute(req: RouteRequest, origin: Airport, dest: Airport): RouteI
       ],
     };
     APPROACHES.KBOS = [approach, { name: 'RNAV 22L', runway: '22L', type: 'RNAV', example: true, transitions: [{ name: 'VECTORS', legs: [] }], legs: [{ ident: 'RW22L', alt: { ft: 70, kind: '@' } }] }];
-    return { ...base, sid, route: [{ via: 'EX1', to: 'PUT' }], approach, appTrans: 'PUT', ils };
+    return { ...base, sid, route: [{ via: 'DIRECT', to: 'HFD' }, { via: 'DIRECT', to: 'PUT' }], approach, appTrans: 'PUT', ils };
   }
   const name = makeNamer(`${origin.ident}-${dest.ident}-${depRwy.id}-${arrRwy.id}`);
   const r = rng(`${origin.ident}/${dest.ident}`);
@@ -641,16 +639,8 @@ function exampleRoute(req: RouteRequest, origin: Airport, dest: Airport): RouteI
   SIDS[origin.ident] = [sid, ...(SIDS[origin.ident] ?? [])];
   const approach = exampleApproach(dest, arrRwy, sidEndP, name);
   const iaf = approach.transitions[1].name;
-  const iafP = findFix(iaf)!;
-  // Airway: evenly spaced fixes between the SID end and the transition fix.
-  const n = Math.max(1, Math.min(6, Math.round(distanceNm(sidEndP, iafP) / 180)));
-  const awy = [sidEnd];
-  for (let i = 1; i <= n; i++) awy.push(wpt(name(), interpolate(sidEndP, iafP, i / (n + 1))));
-  awy.push(iaf);
-  const airway = `EX${1 + Math.floor(r() * 9)}`;
-  AIRWAYS[airway] = awy;
   const other = dest.runways.find((x) => x.id !== arrRwy.id && Math.abs(((x.hdg - arrRwy.hdg + 540) % 360) - 180) > 20);
   if (other && !APPROACHES[dest.ident].some((a) => a.runway === other.id))
     APPROACHES[dest.ident].push({ name: `RNAV ${other.id}`, runway: other.id, type: 'RNAV', example: true, transitions: [{ name: 'VECTORS', legs: [] }], legs: [{ ident: `RW${other.id}`, alt: { ft: round100(other.elevFt + 50), kind: '@' } }] });
-  return { ...base, sid, route: [{ via: airway, to: iaf }], approach, appTrans: iaf, ils: arrRwy.ils! };
+  return { ...base, sid, route: [{ via: 'DIRECT', to: iaf }], approach, appTrans: iaf, ils: arrRwy.ils! };
 }

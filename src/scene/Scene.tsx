@@ -176,6 +176,7 @@ export function Scene({ aircraft, rev, onContextLost }: { aircraft: AircraftId; 
   // Phones load the exterior model only once it is asked for (memory).
   const exterior = useTrainer((s) => s.exteriorAvailable && (!mobile || s.exteriorRequest > 0));
   // The passenger cabin (menu option, off by default): after the cockpit has loaded.
+  const experimental = useConfig((s) => s.experimental);
   const cabin = useConfig((s) => s.cabin) && !!PROFILES[aircraft].cabin && status === 'ready';
   // Resolution: the tier's pixel ratio, adjusted within it by AdaptiveResolution.
   const renderScale = useGraphics((s) => s.settings.renderScale);
@@ -229,7 +230,7 @@ export function Scene({ aircraft, rev, onContextLost }: { aircraft: AircraftId; 
         {cabin && (
           <Optional key={aircraft}>
             <Suspense fallback={null}>
-              <Cabin aircraft={aircraft} />
+              <Cabin aircraft={aircraft} experimental={experimental} />
             </Suspense>
           </Optional>
         )}
@@ -243,7 +244,7 @@ export function Scene({ aircraft, rev, onContextLost }: { aircraft: AircraftId; 
         </Suspense>
         {status === 'ready' && <AdaptiveResolution dpr={dpr} top={top} floor={floor} setDpr={setDpr} />}
       </Canvas>
-      {cabin && <CabinMenu key={aircraft} />}
+      {cabin && experimental && <CabinMenu key={aircraft} />}
       {!mobile && <StepCallout />}
       {status === 'loading' && <Loader aircraft={aircraft} />}
     </div>

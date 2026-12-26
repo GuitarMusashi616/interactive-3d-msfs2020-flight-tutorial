@@ -6,7 +6,7 @@
  * get their real runways and ILS, and their real SIDs, STARs and approaches; fixes are looked up among
  * every waypoint, VOR, NDB and airport in the world. Where the real data has a gap (an airport without
  * an ILS approach) and when the database is not available at all, the trainer GENERATES fictional
- * example data instead (generated SID, "EX1"-style airway, approach fixes CFxx / FFxx and an ILS with a
+ * example data instead (generated SID, direct legs, approach fixes CFxx / FFxx and an ILS with a
  * made-up frequency): see src/sim/route.ts. Only KJFK → KBOS keeps a hand-made example route then.
  *
  * For a trainer only: the real data is frozen at the sim's AIRAC cycle, and the generated data is made
@@ -409,8 +409,6 @@ export function findAirport(ident: string): Airport | undefined {
 export const SIDS: Record<string, Sid[]> = {};
 export const STARS: Record<string, Star[]> = {};
 export const APPROACHES: Record<string, Approach[]> = {};
-/** Example airways (generated, only without the real database): name → fix idents. */
-export const AIRWAYS: Record<string, string[]> = {};
 /** Fixes of the generated example data. */
 let generated: Fix[] = [];
 
@@ -450,7 +448,7 @@ export const navDataLabel = () => (applied && navSource ? 'MSFS 2020 NAV DATA' :
 
 export const hasRealData = (ident: string) => applied && !!NAV_AIRPORTS[ident];
 
-/** Removes the generated examples of the last route (procedures, airways, fixes, ILS). */
+/** Removes the generated examples of the last route (procedures, fixes, ILS). */
 export function clearGenerated() {
   epoch++;
   generated = [];
@@ -462,7 +460,6 @@ export function clearGenerated() {
     APPROACHES[k] = APPROACHES[k].filter((a) => !a.example);
     if (!APPROACHES[k].length && !hasRealData(k)) delete APPROACHES[k];
   }
-  for (const k of Object.keys(AIRWAYS)) delete AIRWAYS[k];
   for (const ap of AIRPORTS) for (const r of ap.runways) if (r.ils && (r.ils as { example?: boolean }).example) delete r.ils;
 }
 
@@ -523,22 +520,13 @@ export function findFix(ident: string, airportCtx?: string[], near?: { lat: numb
 
 // ───────────────────────────── airways ─────────────────────────────
 
-/** Is this an airway (real, or a generated example)? */
-export const isAirway = (name: string) => !!AIRWAYS[name] || airwayExists(name);
+export const isAirway = airwayExists;
 
 /**
  * The fixes along an airway from `from` (excluded) to the fix `to` (included), or null when the airway
  * does not join them. Real airways may be flown either way.
  */
 export function airwaySegment(name: string, from: { ident: string; lat: number; lon: number }, to: string): Fix[] | null {
-  const ex = AIRWAYS[name];
-  if (ex) {
-    const i = ex.indexOf(from.ident);
-    const j = ex.indexOf(to);
-    if (i < 0 || j <= i) return null;
-    const out = ex.slice(i + 1, j + 1).map((id) => findFix(id));
-    return out.every(Boolean) ? (out as Fix[]) : null;
-  }
   const chains = airwayChains(name);
   if (!chains.length) return null;
   // The airway's graph (its chains can branch or come in pieces).
@@ -581,8 +569,6 @@ export function airwaySegment(name: string, from: { ident: string; lat: number; 
 
 /** Does the airway pass the fix `at`? */
 export function airwayHas(name: string, at: { ident: string; lat: number; lon: number }): boolean {
-  const ex = AIRWAYS[name];
-  if (ex) return ex.includes(at.ident);
   for (const c of airwayChains(name)) for (const i of c.fixes) {
     const f = fixAt(i);
     if (f.ident === at.ident && distanceNm(f, at) < 3) return true;

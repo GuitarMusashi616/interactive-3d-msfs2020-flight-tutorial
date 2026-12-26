@@ -58,6 +58,8 @@ export interface Config {
    * a large extra download and several million more triangles to draw.
    */
   cabin: boolean;
+  experimental: boolean;
+  setExperimental: (v: boolean) => void;
   /** Chosen livery per aircraft (an id from its liveries.json); none = the model's own paint. */
   liveries: Partial<Record<AircraftId, string>>;
   /** Bumped whenever a new flight setup is applied: the trainer reloads its data and sim. */
@@ -106,7 +108,7 @@ export const DEFAULT_HELP: Record<HelpMode, LessonHelp> = {
 
 const KEY = 'cockpit-trainer-config-v1';
 
-type Saved = Pick<Config, 'flight' | 'sound' | 'help' | 'cabin' | 'liveries'>;
+type Saved = Pick<Config, 'flight' | 'sound' | 'help' | 'cabin' | 'experimental' | 'liveries'>;
 
 function load(): Saved {
   try {
@@ -115,6 +117,7 @@ function load(): Saved {
       sound?: Partial<SoundSettings>;
       help?: Partial<Record<HelpMode, Partial<LessonHelp>>>;
       cabin?: boolean;
+      experimental?: boolean;
       liveries?: Partial<Record<AircraftId, string>>;
     } | null;
     if (raw)
@@ -125,18 +128,19 @@ function load(): Saved {
           learn: { ...DEFAULT_HELP.learn, ...raw.help?.learn },
           practice: { ...DEFAULT_HELP.practice, ...raw.help?.practice },
         },
+        experimental: raw.experimental === true,
         cabin: raw.cabin === true,
         liveries: { ...raw.liveries },
       };
   } catch {
     /* storage blocked or corrupt: defaults */
   }
-  return { flight: { ...DEFAULT_FLIGHT }, sound: { ...DEFAULT_SOUND }, help: structuredClone(DEFAULT_HELP), cabin: false, liveries: {} };
+  return { flight: { ...DEFAULT_FLIGHT }, sound: { ...DEFAULT_SOUND }, help: structuredClone(DEFAULT_HELP), cabin: false, experimental: false, liveries: {} };
 }
 
 function save(c: Saved) {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ flight: c.flight, sound: c.sound, help: c.help, cabin: c.cabin, liveries: c.liveries }));
+    localStorage.setItem(KEY, JSON.stringify({ flight: c.flight, sound: c.sound, help: c.help, cabin: c.cabin, experimental: c.experimental, liveries: c.liveries }));
   } catch {
     /* ignore */
   }
@@ -149,6 +153,11 @@ export const useConfig = create<Config>((set, get) => ({
   sound: initial.sound,
   help: initial.help,
   cabin: initial.cabin,
+  experimental: initial.experimental,
+  setExperimental: (experimental) => {
+    set({ experimental });
+    save(get());
+  },
   liveries: initial.liveries,
   rev: 0,
   menuOpen: true,

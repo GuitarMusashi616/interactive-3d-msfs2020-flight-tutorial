@@ -20,7 +20,8 @@
     "perf": "node scripts/perf.mjs",
     "build:pages": "VITE_HOSTED=1 vite build",
     "deploy": "node scripts/deploy.mjs",
-    "bug-sweep": "node scripts/bug-sweep.mjs"
+    "bug-sweep": "node scripts/bug-sweep.mjs",
+    "deploy:assets": "node scripts/publish-assets.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

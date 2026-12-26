@@ -1,0 +1,10 @@
+{
+  "rules": [
+    {
+      "allowed": {
+        "origins": ["https://guitarmusashi616.github.io", "http://localhost:5173", "http://localhost:4173"],
+        "methods": ["GET", "HEAD"]
+      }
+    }
+  ]
+}

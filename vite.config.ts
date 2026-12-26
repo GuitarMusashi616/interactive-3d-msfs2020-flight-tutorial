@@ -17,8 +17,17 @@ const HOSTED_TEXTURE_SETS = ['1k', '2k'];
 function localAssets(): Plugin {
   const root = path.resolve(import.meta.dirname, 'assets-local');
   const hosted = process.env.VITE_HOSTED === '1';
+  const catalog = hosted && !process.env.PREPARE_ASSETS && fs.existsSync('aircraft-catalog.json')
+    ? JSON.parse(fs.readFileSync('aircraft-catalog.json', 'utf8')) : undefined;
+  if (catalog) {
+    for (const id of AIRCRAFT_IDS) {
+      if (!catalog.manifests[id]?.length || !catalog.textureSets[id]?.length)
+        throw new Error(`Publish assets for ${id} first`);
+    }
+    if (!new URL(catalog.base).pathname.endsWith('/')) throw new Error('Invalid asset base');
+  }
   /** Texture sets of each aircraft the app may use. */
-  const textureSets = Object.fromEntries(AIRCRAFT_IDS.map((id) => {
+  const textureSets = catalog?.textureSets ?? Object.fromEntries(AIRCRAFT_IDS.map((id) => {
     const dir = path.join(root, id);
     const sets = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /^tex-\w+$/.test(f)).map((f) => f.slice(4)) : [];
     return [id, sets.filter((set) => !hosted || HOSTED_TEXTURE_SETS.includes(set))];
@@ -27,7 +36,7 @@ function localAssets(): Plugin {
     const set = /(?:^|[\\/])tex-(\w+)[\\/]/.exec(name)?.[1];
     return !set || textureSets[id].includes(set);
   };
-  const manifests = Object.fromEntries(AIRCRAFT_IDS.map((id) => {
+  const manifests: Record<string, {path: string; size: number; hash: string}[]> = catalog?.manifests ?? Object.fromEntries(AIRCRAFT_IDS.map((id) => {
     const dir = path.join(root, id);
     if (!hosted) return [id, []];
     const entries = fs.readdirSync(dir, { recursive: true, encoding: 'utf8' })
@@ -41,6 +50,10 @@ function localAssets(): Plugin {
       if (!entries.some((entry) => entry.path === file)) throw new Error(`Missing ${id}/${file}`);
     return [id, entries];
   }));
+  if (hosted && process.env.PREPARE_ASSETS) {
+    fs.mkdirSync('.cache', { recursive: true });
+    fs.writeFileSync('.cache/aircraft.json', JSON.stringify({ manifests, textureSets }));
+  }
   const types: Record<string, string> = {
     '.gltf': 'model/gltf+json',
     '.bin': 'application/octet-stream',
@@ -65,9 +78,9 @@ function localAssets(): Plugin {
   };
   return {
     name: 'local-aircraft-assets',
-    config: () => ({ define: { __AIRCRAFT_FILES__: JSON.stringify(manifests), __TEXTURE_SETS__: JSON.stringify(textureSets) } }),
+    config: () => ({ define: { __R2_BASE__: JSON.stringify(catalog?.base ?? ''), __AIRCRAFT_FILES__: JSON.stringify(manifests), __TEXTURE_SETS__: JSON.stringify(textureSets) } }),
     writeBundle(options) {
-      if (!hosted || !options.dir) return;
+      if (!hosted || catalog || process.env.PREPARE_ASSETS || !options.dir) return;
       for (const [id, entries] of Object.entries(manifests)) {
         const dest = path.join(options.dir, 'assets-local', id);
         fs.cpSync(path.join(root, id), dest, { recursive: true, filter: (src) => published(id, path.relative(path.join(root, id), src) + path.sep) });

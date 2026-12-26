@@ -860,3 +860,30 @@ src/ui/                      setup menu, phone layout (MobileHud.tsx, controlPad
 ## Optional regression sweep
 
 [Run the on-demand bug sweep or copy the agent request](docs/bug-sweep.md). It runs only when requested.
+
+## Publishing aircraft separately on Cloudflare R2
+
+The Pages build uses `aircraft-catalog.json` when present. Without it, the build includes the
+aircraft as before. Development still uses local files. Each catalog maps aircraft paths to
+immutable SHA-256 object names. Keep old objects while any preview or rollback depends on them.
+
+For initial setup, sign in with `npx wrangler@4 login`, enable R2 in the Cloudflare dashboard,
+and use a new bucket dedicated to public aircraft assets. Set `CLOUDFLARE_ACCOUNT_ID` to the
+account shown by `npx wrangler@4 whoami`. Update the origins in the CORS file for forks.
+
+```bash
+export R2_BUCKET=msfs-tutorial-aircraft
+npx wrangler@4 r2 bucket create "$R2_BUCKET"
+npx wrangler@4 r2 bucket cors set "$R2_BUCKET" --file scripts/assets/r2-cors.json
+npx wrangler@4 r2 bucket dev-url enable "$R2_BUCKET"
+npm run deploy:assets
+```
+
+The public r2.dev URL is rate-limited and intended for testing. Use a custom domain for
+production traffic. R2 usage above the free allowance can incur charges.
+
+After changing aircraft files, rerun `npm run deploy:assets`. It scans the hosted sets,
+uploads missing objects and checks public metadata downloads and CORS before writing the catalog.
+Review and commit that file, then run `npm run deploy` from a clean checkout. Code-only
+changes only need `npm run deploy`. To switch back to bundled hosting, remove the catalog
+from the commit and rebuild with the original aircraft folders available.

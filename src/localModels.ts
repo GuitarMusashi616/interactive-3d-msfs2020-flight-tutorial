@@ -9,6 +9,14 @@ declare const __AIRCRAFT_FILES__: Record<AircraftId, Entry[]>;
 /** Texture sets (tex-1k/, tex-2k/, tex-4k/) the server has for each aircraft. */
 declare const __TEXTURE_SETS__: Record<AircraftId, TextureSet[]>;
 const base = `${import.meta.env.BASE_URL}assets-local/`;
+// Keep logical paths for glTF relative references and existing browser cache entries.
+declare const __R2_BASE__: string;
+const remote = new Map<string, string>();
+if (__R2_BASE__) {
+  for (const id of AIRCRAFT_IDS) {
+    for (const entry of __AIRCRAFT_FILES__[id]) remote.set(id + '/' + entry.path, __R2_BASE__ + entry.hash);
+  }
+}
 const files = new Map<string, Blob>();
 const urls = new Map<string, string>();
 const hosted = import.meta.env.VITE_HOSTED === '1';
@@ -63,6 +71,7 @@ THREE.DefaultLoadingManager.setURLModifier((url) => {
   const id = asked.split('/')[0] as AircraftId;
   const rel = asked.replace(/^([^/]+\/(?:[^/]+\/)*?)tex-\w+\//, `$1tex-${textureSetFor(id)}/`);
   const file = files.get(rel);
+  if (!file && remote.has(rel)) return remote.get(rel)!;
   if (!file) return rel === asked ? url : base + rel.split('/').map(encodeURIComponent).join('/') + (query === undefined ? '' : '?' + query);
   let blob = urls.get(rel);
   if (!blob) urls.set(rel, (blob = URL.createObjectURL(file)));
@@ -107,7 +116,7 @@ export async function addLocalModels(picked: File[]) {
 export async function fetchModelMeta<T>(id: AircraftId, name = 'meta.json'): Promise<T> {
   const file = files.get(id + '/' + name);
   if (file) return JSON.parse(await file.text());
-  const response = await fetch(base + id + '/' + name);
+  const response = await fetch(remote.get(id + '/' + name) ?? base + id + '/' + name);
   if (!response.ok) throw Error(String(response.status));
   return response.json();
 }
@@ -179,7 +188,7 @@ export async function download(id: AircraftId) {
           continue;
         }
       }
-      const response = await fetch(url, { signal: controller.signal });
+      const response = await fetch(remote.get(id + '/' + entry.path) ?? url, { signal: controller.signal });
       if (!response.ok || !response.body) throw Error(entry.path);
       const reader = response.body.getReader();
       const chunks: BlobPart[] = [];

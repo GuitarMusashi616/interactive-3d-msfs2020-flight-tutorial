@@ -1,0 +1,626 @@
+{
+  "controls": {
+    "elec.battery": {
+      "label": "BAT master",
+      "panel": "Lower left instrument panel",
+      "location": "Lower left instrument panel",
+      "instructions": "Click to toggle. Right-click switches off.",
+      "nodes": [
+        "ELECTRICAL_Switch_Battery_Master_1"
+      ]
+    },
+    "elec.alternator": {
+      "label": "ALT master",
+      "panel": "Lower left instrument panel",
+      "location": "Lower left instrument panel",
+      "instructions": "Click to toggle. Right-click switches off.",
+      "nodes": [
+        "ELECTRICAL_Switch_Alternator_1"
+      ]
+    },
+    "elec.bus1": {
+      "label": "AVIONICS BUS 1",
+      "panel": "Lower left instrument panel",
+      "location": "Lower left instrument panel",
+      "instructions": "Click to toggle. Right-click switches off.",
+      "nodes": [
+        "ELECTRICAL_Switch_Avionics_Master_1"
+      ]
+    },
+    "elec.bus2": {
+      "label": "AVIONICS BUS 2",
+      "panel": "Lower left instrument panel",
+      "location": "Lower left instrument panel",
+      "instructions": "Click to toggle. Right-click switches off.",
+      "nodes": [
+        "ELECTRICAL_Switch_Avionics_Master_2"
+      ]
+    },
+    "fuel.pump": {
+      "label": "Auxiliary fuel pump",
+      "panel": "Lower left instrument panel",
+      "location": "Lower left instrument panel",
+      "instructions": "Click to toggle. Right-click switches off.",
+      "nodes": [
+        "FUEL_Switch_Pump_1"
+      ]
+    },
+    "ice.pitot": {
+      "label": "Pitot heat",
+      "panel": "Lower left instrument panel",
+      "location": "Lower left instrument panel",
+      "instructions": "Click to toggle. Right-click switches off.",
+      "nodes": [
+        "DEICE_Switch_PitotHeat"
+      ]
+    },
+    "elec.standby": {
+      "label": "Standby battery",
+      "panel": "Lower left instrument panel",
+      "location": "Lower left instrument panel",
+      "instructions": "Left-click toward ARM, right-click toward TEST.",
+      "nodes": [
+        "ELECTRICAL_Switch_Battery_STBY"
+      ]
+    },
+    "eng.magnetos": {
+      "label": "Ignition key",
+      "panel": "Lower left instrument panel",
+      "location": "Lower left instrument panel",
+      "instructions": "Click toward START. Right-click toward OFF. The key springs back to BOTH after cranking.",
+      "nodes": [
+        "ELECTRICAL_Switch_Magneto"
+      ]
+    },
+    "throttle_l": {
+      "label": "Throttle",
+      "panel": "Lower instrument panel and pedestal",
+      "location": "Lower instrument panel and pedestal",
+      "instructions": "Click or scroll up to advance. Right-click or scroll down to retract. Shift-scroll for fine adjustment.",
+      "nodes": [
+        "ENGINE_Lever_Throttle_1"
+      ]
+    },
+    "fuel.mixture": {
+      "label": "Mixture",
+      "panel": "Lower instrument panel and pedestal",
+      "location": "Lower instrument panel and pedestal",
+      "instructions": "Click to enrich fully, right-click to cut off or scroll to adjust.",
+      "nodes": [
+        "FUEL_Lever_Mixture_1"
+      ]
+    },
+    "fuel.cutoff": {
+      "label": "Fuel shutoff",
+      "panel": "Lower instrument panel and pedestal",
+      "location": "Lower instrument panel and pedestal",
+      "instructions": "Click to toggle the fuel shutoff valve.",
+      "nodes": [
+        "FUEL_Switch_Cutoff_1"
+      ]
+    },
+    "air.cabin_heat": {
+      "label": "Cabin heat",
+      "panel": "Lower instrument panel and pedestal",
+      "location": "Lower instrument panel and pedestal",
+      "instructions": "Click to toggle. Right-click switches off.",
+      "nodes": [
+        "PASSENGER_Switch_Cabin_Heat_1"
+      ]
+    },
+    "air.cabin_air": {
+      "label": "Cabin air",
+      "panel": "Lower instrument panel and pedestal",
+      "location": "Lower instrument panel and pedestal",
+      "instructions": "Click to toggle. Right-click switches off.",
+      "nodes": [
+        "PASSENGER_Switch_Cabin_Air_1"
+      ]
+    },
+    "parking_brake": {
+      "label": "Parking brake",
+      "panel": "Lower instrument panel and pedestal",
+      "location": "Lower instrument panel and pedestal",
+      "instructions": "Click to toggle. Right-click switches off.",
+      "nodes": [
+        "LANDING_GEAR_Switch_ParkingBrake"
+      ]
+    },
+    "flaps_lever": {
+      "label": "Flap selector",
+      "panel": "Lower instrument panel and pedestal",
+      "location": "Lower instrument panel and pedestal",
+      "instructions": "Click to extend one notch. Right-click or scroll up to retract.",
+      "nodes": [
+        "HANDLING_Lever_Flaps"
+      ]
+    },
+    "trim_switch": {
+      "label": "Elevator trim wheel",
+      "panel": "Lower instrument panel and pedestal",
+      "location": "Lower instrument panel and pedestal",
+      "instructions": "Click to place the wheel at the takeoff mark.",
+      "nodes": [
+        "HANDLING_Wheel_ElevatorTrim"
+      ]
+    },
+    "fuel.selector": {
+      "label": "Fuel tank selector",
+      "panel": "On the floor between the front seats",
+      "location": "On the floor between the front seats",
+      "instructions": "Click toward RIGHT. Right-click toward LEFT. The center position feeds from BOTH tanks.",
+      "nodes": [
+        "FUEL_Lever_Selector"
+      ]
+    },
+    "lights.beacon": {
+      "label": "Beacon",
+      "panel": "Lower left instrument panel",
+      "location": "Lower left instrument panel",
+      "instructions": "Click to toggle. Right-click switches off.",
+      "nodes": [
+        "LIGHTING_Switch_Light_Beacon_1"
+      ]
+    },
+    "lights.nav": {
+      "label": "Position lights",
+      "panel": "Lower left instrument panel",
+      "location": "Lower left instrument panel",
+      "instructions": "Click to toggle. Right-click switches off.",
+      "nodes": [
+        "LIGHTING_Switch_Light_Nav_1"
+      ]
+    },
+    "lights.strobe": {
+      "label": "Strobe lights",
+      "panel": "Lower left instrument panel",
+      "location": "Lower left instrument panel",
+      "instructions": "Click to toggle. Right-click switches off.",
+      "nodes": [
+        "LIGHTING_Switch_Light_Strobe_1"
+      ]
+    },
+    "lights.landing": {
+      "label": "Landing light",
+      "panel": "Lower left instrument panel",
+      "location": "Lower left instrument panel",
+      "instructions": "Click to toggle. Right-click switches off.",
+      "nodes": [
+        "LIGHTING_Switch_Light_Landing_1"
+      ]
+    },
+    "lights.taxi": {
+      "label": "Taxi light",
+      "panel": "Lower left instrument panel",
+      "location": "Lower left instrument panel",
+      "instructions": "Click to toggle. Right-click switches off.",
+      "nodes": [
+        "LIGHTING_Switch_Light_Taxi_1"
+      ]
+    },
+    "lights.integ": {
+      "label": "Panel lighting",
+      "panel": "Interior light dimmers",
+      "location": "Interior light dimmers",
+      "instructions": "Scroll to turn the knob.",
+      "nodes": [
+        "LIGHTING_Knob_Panel"
+      ],
+      "kind": "cabin"
+    },
+    "lights.flood": {
+      "label": "Glareshield and reading lights",
+      "panel": "Interior light dimmers",
+      "location": "Interior light dimmers",
+      "instructions": "Scroll to turn the knob.",
+      "nodes": [
+        "LIGHTING_Knob_Glareshield",
+        "LIGHTING_Knob_Light_Pilot",
+        "LIGHTING_Knob_Light_Copilot"
+      ],
+      "kind": "cabin"
+    },
+    "lights.avionics": {
+      "label": "Avionics brightness",
+      "panel": "Interior light dimmers",
+      "location": "Interior light dimmers",
+      "instructions": "Scroll to turn the knob.",
+      "nodes": [
+        "LIGHTING_Knob_Avionics"
+      ],
+      "kind": "cabin"
+    },
+    "display.backup": {
+      "label": "Display backup",
+      "panel": "Audio panel",
+      "location": "Audio panel",
+      "instructions": "Click to toggle. Right-click switches off.",
+      "nodes": [
+        "AS1000_MID_Push_Display_Backup_1"
+      ]
+    },
+    "display.pfd1": {
+      "label": "Primary flight display",
+      "panel": "Left G1000 screen",
+      "location": "Left G1000 screen",
+      "instructions": "Read the flight instruments.",
+      "nodes": [
+        "AS1000_PFD_Screen_1"
+      ]
+    },
+    "cdu.screen": {
+      "label": "Multifunction display",
+      "panel": "Right G1000 screen",
+      "location": "Right G1000 screen",
+      "instructions": "Click to focus the G1000 keyboard.",
+      "nodes": [
+        "AS1000_PFD_Screen_2"
+      ]
+    },
+    "display.stby": {
+      "label": "Standby gauges",
+      "panel": "Below the G1000 screens",
+      "location": "Below the G1000 screens",
+      "instructions": "Cross-check the mechanical gauges.",
+      "nodes": [
+        "INSTRUMENT_AirspeedIndicator_1",
+        "INSTRUMENT_Altimeter_1",
+        "INSTRUMENT_AttitudeIndicator_1"
+      ]
+    },
+    "yoke_hider_l": {
+      "label": "Pilot yoke",
+      "panel": "Left seat",
+      "location": "Left seat",
+      "instructions": "Click to hide or show the yoke.",
+      "nodes": [
+        "HANDLING_Yoke_Hider_1",
+        "HANDLING_YOKE_1"
+      ]
+    },
+    "yoke_hider_r": {
+      "label": "Copilot yoke",
+      "panel": "Right seat",
+      "location": "Right seat",
+      "instructions": "Click to hide or show the yoke.",
+      "nodes": [
+        "HANDLING_Yoke_Hider_2",
+        "HANDLING_YOKE_2"
+      ]
+    },
+    "ap.ap_disc": {
+      "label": "AP disconnect",
+      "panel": "Pilot yoke",
+      "location": "Pilot yoke",
+      "instructions": "Click the control.",
+      "nodes": [
+        "HANDLING_Yoke_Push_AP_Disconect"
+      ]
+    },
+    "cdu.fpln": {
+      "label": "FPL",
+      "panel": "G1000 bezel",
+      "location": "G1000 bezel",
+      "instructions": "Click the control.",
+      "nodes": [
+        "AS1000_PFD_Push_FlightPlan_2"
+      ]
+    },
+    "cdu.proc": {
+      "label": "PROC",
+      "panel": "G1000 bezel",
+      "location": "G1000 bezel",
+      "instructions": "Click the control.",
+      "nodes": [
+        "AS1000_PFD_Push_Procedure_2"
+      ]
+    },
+    "cdu.dir": {
+      "label": "Direct-To",
+      "panel": "G1000 bezel",
+      "location": "G1000 bezel",
+      "instructions": "Click the control.",
+      "nodes": [
+        "AS1000_PFD_Push_DirectTo_2"
+      ]
+    },
+    "cdu.menu": {
+      "label": "MENU",
+      "panel": "G1000 bezel",
+      "location": "G1000 bezel",
+      "instructions": "Click the control.",
+      "nodes": [
+        "AS1000_PFD_Push_Menu_2"
+      ]
+    },
+    "cdu.clr": {
+      "label": "CLR",
+      "panel": "G1000 bezel",
+      "location": "G1000 bezel",
+      "instructions": "Click the control.",
+      "nodes": [
+        "AS1000_PFD_Push_Clear_2"
+      ]
+    },
+    "cdu.ent": {
+      "label": "ENT",
+      "panel": "G1000 bezel",
+      "location": "G1000 bezel",
+      "instructions": "Click the control.",
+      "nodes": [
+        "AS1000_PFD_Push_Enter_2"
+      ]
+    },
+    "cdu.cursor": {
+      "label": "FMS cursor",
+      "panel": "G1000 bezel",
+      "location": "G1000 bezel",
+      "instructions": "Click the control.",
+      "nodes": [
+        "AS1000_PFD_Push_FMS_Inner_2"
+      ]
+    },
+    "g1000.inner": {
+      "label": "Inner FMS knob",
+      "panel": "G1000 bezel",
+      "location": "G1000 bezel",
+      "instructions": "Scroll to turn the knob.",
+      "nodes": [
+        "AS1000_PFD_Knob_FMS_Inner_2"
+      ]
+    },
+    "g1000.outer": {
+      "label": "Outer FMS knob",
+      "panel": "G1000 bezel",
+      "location": "G1000 bezel",
+      "instructions": "Scroll to turn the knob.",
+      "nodes": [
+        "AS1000_PFD_Knob_FMS_Outer_2"
+      ]
+    },
+    "ap.baro_knob": {
+      "label": "BARO",
+      "panel": "G1000 bezel",
+      "location": "G1000 bezel",
+      "instructions": "Scroll to turn the knob.",
+      "nodes": [
+        "AS1000_PFD_Knob_Baro_1",
+        "AS1000_PFD_Knob_Baro_2"
+      ]
+    },
+    "ap.crs1_knob": {
+      "label": "CRS",
+      "panel": "G1000 bezel",
+      "location": "G1000 bezel",
+      "instructions": "Scroll to turn the knob.",
+      "nodes": [
+        "AS1000_PFD_Knob_Course_1",
+        "AS1000_PFD_Knob_Course_2"
+      ]
+    },
+    "radio.nav_mhz": {
+      "label": "Outer NAV tuning knob",
+      "panel": "G1000 bezel",
+      "location": "G1000 bezel",
+      "instructions": "Scroll to turn the knob.",
+      "nodes": [
+        "AS1000_PFD_Knob_NAV_Mhz_1",
+        "AS1000_PFD_Knob_NAV_Mhz_2"
+      ]
+    },
+    "radio.nav_khz": {
+      "label": "Inner NAV tuning knob",
+      "panel": "G1000 bezel",
+      "location": "G1000 bezel",
+      "instructions": "Scroll to turn the knob.",
+      "nodes": [
+        "AS1000_PFD_Knob_NAV_Khz_1",
+        "AS1000_PFD_Knob_NAV_Khz_2"
+      ]
+    },
+    "radio.com_mhz": {
+      "label": "Outer COM tuning knob",
+      "panel": "G1000 bezel",
+      "location": "G1000 bezel",
+      "instructions": "Scroll to turn the knob.",
+      "nodes": [
+        "AS1000_PFD_Knob_COM_Mhz_1",
+        "AS1000_PFD_Knob_COM_Mhz_2"
+      ]
+    },
+    "radio.com_khz": {
+      "label": "Inner COM tuning knob",
+      "panel": "G1000 bezel",
+      "location": "G1000 bezel",
+      "instructions": "Scroll to turn the knob.",
+      "nodes": [
+        "AS1000_PFD_Knob_COM_Khz_1",
+        "AS1000_PFD_Knob_COM_Khz_2"
+      ]
+    },
+    "radio.nav_swap": {
+      "label": "NAV transfer",
+      "panel": "G1000 bezel",
+      "location": "G1000 bezel",
+      "instructions": "Click the control.",
+      "nodes": [
+        "AS1000_PFD_Push_NAV_Swap_1",
+        "AS1000_PFD_Push_NAV_Swap_2"
+      ]
+    },
+    "radio.com_swap": {
+      "label": "COM transfer",
+      "panel": "G1000 bezel",
+      "location": "G1000 bezel",
+      "instructions": "Click the control.",
+      "nodes": [
+        "AS1000_PFD_Push_COM_Swap_1",
+        "AS1000_PFD_Push_COM_Swap_2"
+      ]
+    },
+    "pfd.nav_src": {
+      "label": "CDI",
+      "panel": "PFD softkeys",
+      "location": "PFD softkeys",
+      "instructions": "Click the control.",
+      "nodes": [
+        "AS1000_PFD_Push_Softkey_6_1"
+      ]
+    },
+    "mfd.range": {
+      "label": "RANGE",
+      "panel": "Lower right MFD bezel",
+      "location": "Lower right MFD bezel",
+      "instructions": "Scroll up to zoom out or down to zoom in.",
+      "nodes": [
+        "AS1000_PFD_Joystick_Range_Knob_2",
+        "AS1000_PFD_Joystick_Range_Knob_Visual_2"
+      ],
+      "kind": "map"
+    },
+    "mfd.orientation": {
+      "label": "ORIENT",
+      "panel": "MFD softkeys",
+      "location": "MFD softkeys",
+      "instructions": "Click to switch between heading up and north up.",
+      "nodes": [
+        "AS1000_PFD_Push_Softkey_3_2"
+      ],
+      "kind": "map"
+    },
+    "ap.ap_engage": {
+      "label": "AP",
+      "panel": "Lower left G1000 bezel",
+      "location": "Lower left G1000 bezel",
+      "instructions": "Click the control.",
+      "nodes": [
+        "Autopilot_Push_Autopilot_1",
+        "Autopilot_Push_Autopilot_2"
+      ]
+    },
+    "ap.fd1": {
+      "label": "FD",
+      "panel": "Lower left G1000 bezel",
+      "location": "Lower left G1000 bezel",
+      "instructions": "Click the control.",
+      "nodes": [
+        "Autopilot_Push_FlightDirector_1",
+        "Autopilot_Push_FlightDirector_2"
+      ]
+    },
+    "ap.hdg": {
+      "label": "HDG",
+      "panel": "Lower left G1000 bezel",
+      "location": "Lower left G1000 bezel",
+      "instructions": "Click the control.",
+      "nodes": [
+        "Autopilot_Push_Heading_1",
+        "Autopilot_Push_Heading_2"
+      ]
+    },
+    "ap.nav": {
+      "label": "NAV",
+      "panel": "Lower left G1000 bezel",
+      "location": "Lower left G1000 bezel",
+      "instructions": "Click the control.",
+      "nodes": [
+        "Autopilot_Push_Navigation_1",
+        "Autopilot_Push_Navigation_2"
+      ]
+    },
+    "ap.appr": {
+      "label": "APR",
+      "panel": "Lower left G1000 bezel",
+      "location": "Lower left G1000 bezel",
+      "instructions": "Click the control.",
+      "nodes": [
+        "Autopilot_Push_Approach_1",
+        "Autopilot_Push_Approach_2"
+      ]
+    },
+    "ap.alt": {
+      "label": "ALT",
+      "panel": "Lower left G1000 bezel",
+      "location": "Lower left G1000 bezel",
+      "instructions": "Click the control.",
+      "nodes": [
+        "Autopilot_Push_Altitude_1",
+        "Autopilot_Push_Altitude_2"
+      ]
+    },
+    "ap.flc": {
+      "label": "FLC",
+      "panel": "Lower left G1000 bezel",
+      "location": "Lower left G1000 bezel",
+      "instructions": "Click the control.",
+      "nodes": [
+        "Autopilot_Push_FlightLevelChange_1",
+        "Autopilot_Push_FlightLevelChange_2"
+      ]
+    },
+    "ap.vs": {
+      "label": "VS",
+      "panel": "Lower left G1000 bezel",
+      "location": "Lower left G1000 bezel",
+      "instructions": "Click the control.",
+      "nodes": [
+        "Autopilot_Push_VerticalSpeed_1",
+        "Autopilot_Push_VerticalSpeed_2"
+      ]
+    },
+    "ap.vnav": {
+      "label": "VNV",
+      "panel": "Lower left G1000 bezel",
+      "location": "Lower left G1000 bezel",
+      "instructions": "Click the control.",
+      "nodes": [
+        "Autopilot_Push_VerticalNavigation_1",
+        "Autopilot_Push_VerticalNavigation_2"
+      ]
+    },
+    "ap.vs_up": {
+      "label": "NOSE UP",
+      "panel": "Lower left G1000 bezel",
+      "location": "Lower left G1000 bezel",
+      "instructions": "Click the control.",
+      "nodes": [
+        "Autopilot_Push_VerticalSpeed_UP_1",
+        "Autopilot_Push_VerticalSpeed_UP_2"
+      ]
+    },
+    "ap.vs_down": {
+      "label": "NOSE DN",
+      "panel": "Lower left G1000 bezel",
+      "location": "Lower left G1000 bezel",
+      "instructions": "Click the control.",
+      "nodes": [
+        "Autopilot_Push_VerticalSpeed_DN_1",
+        "Autopilot_Push_VerticalSpeed_DN_2"
+      ]
+    },
+    "hdg_knob": {
+      "label": "HDG knob",
+      "panel": "G1000 bezel",
+      "location": "G1000 bezel",
+      "instructions": "Scroll to set the heading bug. Click to sync it to the current heading.",
+      "nodes": [
+        "Autopilot_Knob_Heading_1",
+        "Autopilot_Knob_Heading_Push_1",
+        "Autopilot_Knob_Heading_2",
+        "Autopilot_Knob_Heading_Push_2"
+      ]
+    },
+    "ap.alt_knob": {
+      "label": "ALT SEL knob",
+      "panel": "G1000 bezel",
+      "location": "G1000 bezel",
+      "instructions": "Scroll the inner knob for hundreds and the outer knob for thousands.",
+      "nodes": [
+        "Autopilot_Knob_Altitude_Hundred_1",
+        "Autopilot_Knob_Altitude_Thousand_1",
+        "Autopilot_Knob_Altitude_Hundred_2",
+        "Autopilot_Knob_Altitude_Thousand_2"
+      ]
+    }
+  }
+}

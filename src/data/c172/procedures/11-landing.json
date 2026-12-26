@@ -1,0 +1,56 @@
+{
+  "id": "landing",
+  "title": "Landing",
+  "phase": "Arrival",
+  "order": 11,
+  "summary": "Disconnect AP, complete the flare, and roll out.",
+  "disclaimer": "EXAMPLE PROCEDURE for this simulator trainer. The route, speeds, settings and performance are illustrative. Use the aircraft checklist and Pilot’s Operating Handbook for operating procedures.",
+  "steps": [
+    {
+      "id": "flaps",
+      "title": "Configure for landing",
+      "instruction": "Select full flaps once the airspeed is in range.",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 30
+      },
+      "why": "The landing flap setting increases drag and steepens the approach."
+    },
+    {
+      "id": "disc",
+      "title": "Disconnect the autopilot",
+      "instruction": "Disconnect the autopilot.",
+      "targets": [
+        "ap.ap_disc"
+      ],
+      "expect": {
+        "fgc.ap": false
+      },
+      "why": "Fly the remaining approach and flare by hand."
+    },
+    {
+      "id": "touchdown",
+      "title": "Flare and land",
+      "instruction": "Maintain runway alignment, reduce the throttle as the runway comes up and raise the nose gently for touchdown.",
+      "kind": "check",
+      "why": "Touch down on the main wheels and lower the nosewheel smoothly.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "view": "outside",
+      "fly": true,
+      "expect": {
+        "flight.onGround": true
+      },
+      "set": {
+        "flight.alt": "{arrElev}",
+        "flight.ias": 48,
+        "levers.0": 0,
+        "flight.vs": 0
+      }
+    }
+  ],
+  "start": "final"
+}

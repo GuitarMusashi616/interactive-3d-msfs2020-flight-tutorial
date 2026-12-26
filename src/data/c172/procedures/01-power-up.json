@@ -1,0 +1,94 @@
+{
+  "id": "power-up",
+  "title": "Cold and dark power-up",
+  "phase": "Preflight",
+  "order": 1,
+  "summary": "Secure the aircraft and check the split master and standby battery.",
+  "disclaimer": "EXAMPLE PROCEDURE for this simulator trainer. The route, speeds, settings and performance are illustrative. Use the aircraft checklist and Pilot’s Operating Handbook for operating procedures.",
+  "steps": [
+    {
+      "id": "brake",
+      "title": "Set parking brake",
+      "instruction": "Set parking brake.",
+      "targets": [
+        "parking_brake"
+      ],
+      "expect": {
+        "parkBrake": true
+      },
+      "why": "Hold the aircraft at the stand."
+    },
+    {
+      "id": "bat",
+      "title": "BAT master ON",
+      "instruction": "BAT master ON.",
+      "targets": [
+        "elec.battery"
+      ],
+      "expect": {
+        "sys.piston.battery": true
+      },
+      "why": "Check the switch position before continuing."
+    },
+    {
+      "id": "alt",
+      "title": "ALT master ON",
+      "instruction": "ALT master ON.",
+      "targets": [
+        "elec.alternator"
+      ],
+      "expect": {
+        "sys.piston.alternator": true
+      },
+      "why": "Check the switch position before continuing."
+    },
+    {
+      "id": "test",
+      "title": "Select STBY BATT TEST",
+      "instruction": "Select STBY BATT TEST.",
+      "targets": [
+        "elec.standby"
+      ],
+      "expect": {
+        "sys.piston.standby": 0
+      },
+      "why": "Observe the standby battery test lamp."
+    },
+    {
+      "id": "arm",
+      "title": "Move STBY BATT to ARM",
+      "instruction": "Move STBY BATT to ARM.",
+      "targets": [
+        "elec.standby"
+      ],
+      "expect": {
+        "sys.piston.standby": 2
+      },
+      "why": "Arm backup power for essential instruments."
+    },
+    {
+      "id": "beacon",
+      "title": "Beacon ON",
+      "instruction": "Beacon ON.",
+      "targets": [
+        "lights.beacon"
+      ],
+      "expect": {
+        "lights.beacon": true
+      },
+      "why": "Use the light for the current phase of flight."
+    },
+    {
+      "id": "avionics",
+      "title": "Avionics masters",
+      "instruction": "Confirm BUS 1 and BUS 2 are off before cranking.",
+      "kind": "check",
+      "why": "The avionics are isolated during the start.",
+      "frame": [
+        "elec.bus1",
+        "elec.bus2"
+      ]
+    }
+  ],
+  "start": "gate"
+}

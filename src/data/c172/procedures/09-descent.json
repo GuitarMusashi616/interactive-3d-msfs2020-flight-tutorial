@@ -1,0 +1,63 @@
+{
+  "id": "descent",
+  "title": "Descent planning",
+  "phase": "Arrival",
+  "order": 9,
+  "summary": "Set a lower altitude and establish a controlled descent.",
+  "disclaimer": "EXAMPLE PROCEDURE for this simulator trainer. The route, speeds, settings and performance are illustrative. Use the aircraft checklist and Pilot’s Operating Handbook for operating procedures.",
+  "steps": [
+    {
+      "id": "alt",
+      "title": "Select descent altitude",
+      "instruction": "Set {c172DescentAlt} ft on the altitude selector.",
+      "targets": [
+        "ap.alt_knob"
+      ],
+      "expect": {
+        "fgc.altSel": "{c172DescentAlt}"
+      },
+      "why": "The preselect is the level-off target."
+    },
+    {
+      "id": "vs",
+      "title": "Select VS",
+      "instruction": "Select VS.",
+      "targets": [
+        "ap.vs"
+      ],
+      "expect": {
+        "fgc.vert": "VS"
+      },
+      "why": "VS mode holds a selected vertical speed."
+    },
+    {
+      "id": "rate",
+      "title": "Select a descent rate",
+      "instruction": "Press NOSE DN to select a descent rate of at least 400 ft/min.",
+      "targets": [
+        "ap.vs_down"
+      ],
+      "expect": {
+        "fgc.vsTarget": {
+          "max": -400
+        }
+      },
+      "why": "Reduce power to contain airspeed as the aircraft descends.",
+      "set": {
+        "fgc.vsTarget": -500
+      }
+    },
+    {
+      "id": "scan",
+      "title": "Monitor descent",
+      "instruction": "Verify a downward trend and manage power to stay below the flap-extension range when nearing the approach.",
+      "kind": "check",
+      "why": "With vertical-speed mode, airspeed remains the pilot’s responsibility.",
+      "frame": [
+        "display.pfd1",
+        "throttle_l"
+      ]
+    }
+  ],
+  "start": "descent"
+}

@@ -26,7 +26,7 @@ export interface AircraftProfile {
   /** Folder under /assets-local/. */
   assets: string;
   /** Systems family: which panels and display styles it uses (its system modules are in its sim.ts). */
-  family: 'citation' | 'airbus' | 'turboprop' | 'boeing';
+  family: 'citation' | 'airbus' | 'turboprop' | 'boeing' | 'piston';
   /** Name of the flight-management keyboard unit. */
   fieldEntry?: boolean;
   cduName: 'CDU' | 'MCDU' | 'MFD' | 'GTC';
@@ -36,7 +36,7 @@ export interface AircraftProfile {
      * Garmin G3X Touch flight plan pages (King Air MFD) or the Garmin touch controller (GTC, TBM 930); the
      * front end itself is the definition's `fms`.
      */
-    kind: 'wt' | 'airbus' | 'g3x' | 'gtc';
+    kind: 'wt' | 'airbus' | 'g3x' | 'gtc' | 'g1000';
     /** The page shown at power-up. */
     startPage: string;
     /** A DIRECT TO engages NAV by itself (otherwise the pilot presses NAV). */
@@ -113,6 +113,7 @@ export interface AircraftProfile {
   audio: {
     /** Fan rotation (Hz) at 100 % N1, and the fan tone's loudness. */
     fanHz: number;
+    propellerTone?: boolean;
     fanGain: number;
     /** Compressor whine rise (Hz) from 0 to 100 % N2. */
     whineHz: number;

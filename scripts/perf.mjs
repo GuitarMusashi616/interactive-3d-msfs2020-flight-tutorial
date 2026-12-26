@@ -30,7 +30,7 @@ import { createServer } from 'vite';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const args = process.argv.slice(2);
 const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
-const AIRCRAFT = opt('--aircraft', 'cj4,a320,a380,a310,kingair,tbm930,b747').split(',');
+const AIRCRAFT = opt('--aircraft', 'cj4,a320,a380,a310,kingair,tbm930,b747,c172').split(',');
 const SCENARIOS = opt('--scenarios', 'lessons,cold,taxi,takeoff,cruise,approach,free-idle,free-input').split(',');
 const seconds = +opt('--seconds', 5);
 // --compare a,b: also measure these refs; --refs a,b: only these refs (the working tree can change meanwhile).

@@ -1,11 +1,11 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# Interactive 3D flight tutorial: CJ4, A320neo, A380, A310, King Air, TBM 930 and 747-8i cockpit trainer
+# Interactive 3D flight tutorial: CJ4, A320neo, A380, A310, King Air, TBM 930, Cessna 172 G1000 and 747-8i cockpit trainer
 
 A 3D cockpit rehearsal trainer for seven aircraft: the
 **Cessna Citation CJ4**, the **Airbus A320neo V2 (iniBuilds)**, the **Airbus A380X (FlyByWire)**, the
 **Airbus A310-300 (iniBuilds)**, the **Beechcraft King Air 350i** (Asobo), the **Daher TBM 930**
-(Garmin G3000, single-engine turboprop), and the **Boeing 747-8 Intercontinental** (stock MSFS 2020). It renders the real virtual cockpit
+(Garmin G3000, single-engine turboprop), the **Cessna 172 G1000**, and the **Boeing 747-8 Intercontinental** (stock MSFS 2020). It renders the real virtual cockpit
 from local aircraft models, then walks you through a whole flight step by step, between any two airports
 you pick. It highlights each control, explains how to operate it, checks that you click the right one,
 and plays synthesized cockpit sounds.
@@ -75,7 +75,7 @@ Options for the asset step:
 
 ```bash
 npm run setup-assets -- --source "/path/to/flight-simulator"
-npm run setup-assets -- --aircraft a320                    # one aircraft only (cj4 | a320 | a380 | a310 | kingair | tbm930 | b747 | all)
+npm run setup-assets -- --aircraft a320                    # one aircraft only (cj4 | a320 | a380 | a310 | kingair | tbm930 | b747 | c172 | all)
 npm run setup-assets -- --lod 1                            # lighter cockpit model (LOD00 is the default)
 npm run setup-assets -- --ext-lod 1                        # exterior LOD (CJ4, A380, King Air and TBM 930 default 00, A320 default 02, A310 1, 747-8i 01)
 npm run setup-assets -- --texture-sets 1k,2k               # texture sets to build (default 1k,2k,4k)
@@ -100,9 +100,9 @@ stays well below GitHub's 100 MB limit. The A310-300 is the iniBuilds aircraft i
 (the Airbus house livery, `model.Pax` with `texture.Airbus`, is used).
 The King Air 350i is the default Asobo package
 (`asobo-aircraft-kingair350`, in `Official`); its models use one-digit LOD names (`KINGAIR_350I_interior_LOD0.gltf`).
-The 747-8i uses local models from the stock `asobo-aircraft-b7478i` package. Run
+The 747-8i uses models from the stock `asobo-aircraft-b7478i` package. Run
 `npm run setup-ktx`, then `npm run setup-assets -- --aircraft b747 --source "/mnt/d/MSFS 2020"`.
-The generated `assets-local/b747/` directory stays local. The dev server detects it automatically.
+The hosted trainer downloads the published conversion on demand.
 On the hosted site, use **Open assets-local folder** below the aircraft cards and select your `assets-local` folder.
 The 747 lessons cover a four-engine start, TO/GA, the MCP, CDU route entry, and landing with autobrakes
 and reverse thrust. They use a simplified MOD/EXEC CDU and example performance values. The package's
@@ -139,7 +139,7 @@ Other scripts:
 The **☰** button (or the route link under the panel title) opens the setup menu. It also opens by itself
 on the first visit.
 
-- **Aircraft**: CJ4, A320neo, A380, A310, King Air 350i, TBM 930 or 747-8i. A card is greyed out until `setup-assets` has converted that aircraft.
+- **Aircraft**: CJ4, A320neo, A380, A310, King Air 350i, TBM 930, Cessna 172 G1000 or 747-8i. Choose an aircraft and livery before downloading.
 - **Livery**: the paint schemes `setup-assets` found for the selected aircraft (its own and installed community
   liveries); **Default** is the model's own. It applies at once, to the exterior and (where the livery repaints
   them) the cabin and cockpit, and is remembered per aircraft.

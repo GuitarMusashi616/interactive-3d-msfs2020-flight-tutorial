@@ -1,0 +1,94 @@
+{
+  "id": "before-takeoff",
+  "title": "Before takeoff",
+  "phase": "Departure",
+  "order": 5,
+  "summary": "Configure the controls and G1000 for departure.",
+  "disclaimer": "EXAMPLE PROCEDURE for this simulator trainer. The route, speeds, settings and performance are illustrative. Use the aircraft checklist and Pilot’s Operating Handbook for operating procedures.",
+  "steps": [
+    {
+      "id": "runup",
+      "title": "Run-up checks",
+      "instruction": "Review the selected fuel tank, flight controls and engine indications. In free flight the key can move from BOTH to each magneto and back.",
+      "kind": "check",
+      "why": "A magneto check confirms the engine can run on each ignition circuit.",
+      "frame": [
+        "eng.magnetos",
+        "cdu.screen"
+      ]
+    },
+    {
+      "id": "heading",
+      "title": "Set the runway heading",
+      "instruction": "Scroll the HDG knob to {depHdg3}°.",
+      "targets": [
+        "hdg_knob"
+      ],
+      "expect": {
+        "fgc.hdgBug": "{depHdg}"
+      },
+      "why": "The bug marks the runway direction."
+    },
+    {
+      "id": "altitude",
+      "title": "Set initial altitude",
+      "instruction": "Set {initAltText} ft with the ALT knob.",
+      "targets": [
+        "ap.alt_knob"
+      ],
+      "expect": {
+        "fgc.altSel": "{initAlt}"
+      },
+      "why": "The altitude preselect identifies the initial clearance."
+    },
+    {
+      "id": "fd",
+      "title": "Select flight director",
+      "instruction": "Select flight director.",
+      "targets": [
+        "ap.fd1"
+      ],
+      "expect": {
+        "fgc.fd": true
+      },
+      "why": "The PFD shows the active guidance modes."
+    },
+    {
+      "id": "landing",
+      "title": "Landing light ON",
+      "instruction": "Landing light ON.",
+      "targets": [
+        "lights.landing"
+      ],
+      "expect": {
+        "lights.landing": true
+      },
+      "why": "Use the light for the current phase of flight."
+    },
+    {
+      "id": "strobe",
+      "title": "Strobes ON",
+      "instruction": "Strobes ON.",
+      "targets": [
+        "lights.strobe"
+      ],
+      "expect": {
+        "lights.strobe": true
+      },
+      "why": "Use the light for the current phase of flight."
+    },
+    {
+      "id": "taxi",
+      "title": "Taxi light OFF",
+      "instruction": "Taxi light OFF.",
+      "targets": [
+        "lights.taxi"
+      ],
+      "expect": {
+        "lights.taxi": false
+      },
+      "why": "Use the light for the current phase of flight."
+    }
+  ],
+  "start": "runway"
+}

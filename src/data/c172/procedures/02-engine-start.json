@@ -1,0 +1,156 @@
+{
+  "id": "engine-start",
+  "title": "Start the piston engine",
+  "phase": "Engine start",
+  "order": 2,
+  "summary": "Set fuel and mixture, then crank with the ignition key.",
+  "disclaimer": "EXAMPLE PROCEDURE for this simulator trainer. The route, speeds, settings and performance are illustrative. Use the aircraft checklist and Pilot’s Operating Handbook for operating procedures.",
+  "steps": [
+    {
+      "id": "tank",
+      "title": "Fuel selector BOTH",
+      "instruction": "Fuel selector BOTH.",
+      "expect": {
+        "sys.piston.fuelTank": 1
+      },
+      "why": "Both tanks feed the engine.",
+      "kind": "check",
+      "frame": [
+        "fuel.selector"
+      ]
+    },
+    {
+      "id": "valve",
+      "title": "Fuel shutoff OPEN",
+      "instruction": "Fuel shutoff OPEN.",
+      "targets": [
+        "fuel.cutoff"
+      ],
+      "expect": {
+        "sys.piston.fuelOpen": true
+      },
+      "why": "Fuel must reach the injection system."
+    },
+    {
+      "id": "throttle",
+      "title": "Crack the throttle",
+      "instruction": "Shift-scroll the throttle up slightly for start. Check that the propeller area is clear.",
+      "kind": "check",
+      "why": "A small throttle opening supports idle after the engine catches.",
+      "frame": [
+        "throttle_l"
+      ]
+    },
+    {
+      "id": "pump",
+      "title": "Auxiliary pump ON",
+      "instruction": "Auxiliary pump ON.",
+      "targets": [
+        "fuel.pump"
+      ],
+      "expect": {
+        "sys.piston.pump": true
+      },
+      "why": "Pressurize the fuel supply for priming."
+    },
+    {
+      "id": "prime",
+      "title": "Mixture FULL RICH to prime",
+      "instruction": "Mixture FULL RICH to prime.",
+      "targets": [
+        "fuel.mixture"
+      ],
+      "expect": {
+        "sys.piston.mixture": 1
+      },
+      "why": "Allow fuel to reach the injection system."
+    },
+    {
+      "id": "pump_off",
+      "title": "Auxiliary pump OFF",
+      "instruction": "Auxiliary pump OFF.",
+      "targets": [
+        "fuel.pump"
+      ],
+      "expect": {
+        "sys.piston.pump": false
+      },
+      "why": "The engine-driven pump supplies fuel once running."
+    },
+    {
+      "id": "cutoff",
+      "title": "Mixture IDLE CUTOFF",
+      "instruction": "Mixture IDLE CUTOFF.",
+      "targets": [
+        "fuel.mixture"
+      ],
+      "expect": {
+        "sys.piston.mixture": 0
+      },
+      "why": "Prepare to introduce mixture as the engine catches."
+    },
+    {
+      "id": "crank",
+      "title": "Crank the engine",
+      "instruction": "Turn the ignition key through BOTH to START.",
+      "targets": [
+        "eng.magnetos"
+      ],
+      "expect": {
+        "sys.piston.magnetos": 4
+      },
+      "why": "The starter turns the fixed-pitch propeller."
+    },
+    {
+      "id": "catch",
+      "title": "Advance mixture as it catches",
+      "instruction": "Click the mixture knob to feed fuel while the starter is cranking.",
+      "targets": [
+        "fuel.mixture"
+      ],
+      "expect": {
+        "eng.0.running": true
+      },
+      "why": "The engine continues on the magnetos after the key returns to BOTH.",
+      "set": {
+        "sys.piston.mixture": 1,
+        "sys.piston.magnetos": 3,
+        "eng.0.starting": false
+      }
+    },
+    {
+      "id": "bus1",
+      "title": "Avionics BUS 1 ON",
+      "instruction": "Avionics BUS 1 ON.",
+      "targets": [
+        "elec.bus1"
+      ],
+      "expect": {
+        "sys.piston.bus1": true
+      },
+      "why": "Check the switch position before continuing."
+    },
+    {
+      "id": "bus2",
+      "title": "Avionics BUS 2 ON",
+      "instruction": "Avionics BUS 2 ON.",
+      "targets": [
+        "elec.bus2"
+      ],
+      "expect": {
+        "sys.piston.bus2": true
+      },
+      "why": "Check the switch position before continuing."
+    },
+    {
+      "id": "rpm",
+      "title": "Check RPM and alternator",
+      "instruction": "Check the engine strip and verify that the bus voltage rises.",
+      "kind": "check",
+      "why": "The alternator should carry the electrical load with the engine running.",
+      "frame": [
+        "cdu.screen"
+      ]
+    }
+  ]
+}

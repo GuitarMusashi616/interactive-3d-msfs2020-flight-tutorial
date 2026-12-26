@@ -1,0 +1,160 @@
+{
+  "id": "fms-setup",
+  "title": "G1000 flight plan setup",
+  "phase": "Preflight",
+  "order": 3,
+  "summary": "Enter the airports and the departure and en-route waypoints for {origin} to {dest}.",
+  "disclaimer": "EXAMPLE PROCEDURE for this simulator trainer. The route, speeds, settings and performance are illustrative. Use the aircraft checklist and Pilot’s Operating Handbook for operating procedures.",
+  "steps": [
+    {
+      "id": "origin",
+      "title": "Enter departure airport",
+      "instruction": "Press FPL, enter {origin} in the origin field and press ENT.",
+      "kind": "cdu",
+      "targets": [
+        "cdu.screen",
+        "g1000.inner",
+        "g1000.outer"
+      ],
+      "keys": [
+        "HOME",
+        "FPLN",
+        "{origin}",
+        "ENT"
+      ],
+      "expect": {
+        "fmsWork.origin": "{origin}"
+      },
+      "why": "The G1000 offers runway and departure choices for this airport."
+    },
+    {
+      "id": "dest",
+      "title": "Enter destination airport",
+      "instruction": "Use the outer FMS knob to move to Destination. Enter {dest} and press ENT.",
+      "kind": "cdu",
+      "targets": [
+        "cdu.screen",
+        "g1000.inner",
+        "g1000.outer"
+      ],
+      "keys": [
+        "OUTER_UP",
+        "{dest}",
+        "ENT"
+      ],
+      "expect": {
+        "fmsWork.dest": "{dest}"
+      },
+      "why": "Arrival and approach options use this airport."
+    },
+    {
+      "id": "runway",
+      "title": "Load runway {depRwy}",
+      "instruction": "Press PROC and select the departure runway.",
+      "kind": "cdu",
+      "targets": [
+        "cdu.screen",
+        "g1000.inner",
+        "g1000.outer"
+      ],
+      "keys": [
+        "PROC",
+        "L1",
+        "{rwyKeys}"
+      ],
+      "expect": {
+        "fmsWork.depRwy": "{depRwy}"
+      },
+      "why": "The map starts the route at the selected runway."
+    },
+    {
+      "id": "sid",
+      "title": "Select {sid}",
+      "instruction": "Choose the published departure on the PROC page.",
+      "kind": "cdu",
+      "targets": [
+        "cdu.screen",
+        "g1000.inner",
+        "g1000.outer"
+      ],
+      "keys": [
+        "PROC",
+        "L2",
+        "{sidKeys}"
+      ],
+      "expect": {
+        "fmsWork.sid": "{sid}"
+      },
+      "why": "The departure adds its published fixes.",
+      "when": "{hasSid}"
+    },
+    {
+      "id": "sidtrans",
+      "title": "Select {sidTrans}",
+      "instruction": "Select the en-route transition from the departure list.",
+      "kind": "cdu",
+      "targets": [
+        "cdu.screen",
+        "g1000.inner",
+        "g1000.outer"
+      ],
+      "keys": [
+        "{sidTransKeys}"
+      ],
+      "expect": {
+        "fmsWork.sidTrans": "{sidTrans}"
+      },
+      "why": "The transition joins the departure to the en-route segment.",
+      "when": "{hasSidTrans}"
+    },
+    {
+      "id": "route",
+      "each": "route",
+      "steps": [
+        {
+          "id": "waypoint",
+          "title": "Add {to}",
+          "instruction": "Open FPL and add {to} to the next waypoint field.{selText}",
+          "kind": "cdu",
+          "targets": [
+            "cdu.screen",
+            "g1000.inner",
+            "g1000.outer"
+          ],
+          "keys": [
+            "HOME",
+            "FPLN",
+            "{routePageKeys}",
+            "{to}",
+            "{routeRowKeys}",
+            "{sel}"
+          ],
+          "expect": {
+            "fmsWork.route.{i}.to": "{to}"
+          },
+          "why": "Verify each fix on the moving map."
+        }
+      ]
+    },
+    {
+      "id": "bugs",
+      "title": "Enable reference speeds",
+      "instruction": "Press MENU and open V-speed references. Press ENT to enable the bugs.",
+      "kind": "cdu",
+      "targets": [
+        "cdu.screen",
+        "g1000.inner",
+        "g1000.outer"
+      ],
+      "keys": [
+        "MENU",
+        "L2",
+        "ENT"
+      ],
+      "expect": {
+        "fms.g1000.speedBugs": true
+      },
+      "why": "The PFD marks the example rotation and climb references."
+    }
+  ]
+}

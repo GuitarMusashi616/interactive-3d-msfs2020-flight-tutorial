@@ -1,0 +1,1472 @@
+{
+  "controls": {
+    "elec.battery": {
+      "label": "BATTERY",
+      "panel": "Overhead electrical and pneumatic panel",
+      "location": "Overhead electrical and pneumatic panel",
+      "nodes": [
+        "push_ovhd_electrics_battery"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "elec.ext_pwr": {
+      "label": "EXT PWR 1",
+      "panel": "Overhead electrical and pneumatic panel",
+      "location": "Overhead electrical and pneumatic panel",
+      "nodes": [
+        "push_ovhd_electrics_ext_pwr_01"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "apu.selector": {
+      "label": "APU selector",
+      "panel": "Overhead electrical and pneumatic panel",
+      "location": "Overhead electrical and pneumatic panel",
+      "nodes": [
+        "knob_ovhd_electrics_apu"
+      ],
+      "instructions": "Left-click OFF to ON, then ON to START. Right-click to select OFF."
+    },
+    "apu.bleed": {
+      "label": "APU BLEED",
+      "panel": "Overhead electrical and pneumatic panel",
+      "location": "Overhead electrical and pneumatic panel",
+      "nodes": [
+        "push_ovhd_pneumatics_apu_bleed_air"
+      ],
+      "instructions": "Left-click to select ON or RUN. Right-click to select OFF or CUTOFF."
+    },
+    "irs.l": {
+      "label": "L IRS mode",
+      "panel": "Overhead electrical and pneumatic panel",
+      "location": "Overhead electrical and pneumatic panel",
+      "nodes": [
+        "knob_ovhd_irs_l"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "irs.c": {
+      "label": "C IRS mode",
+      "panel": "Overhead electrical and pneumatic panel",
+      "location": "Overhead electrical and pneumatic panel",
+      "nodes": [
+        "knob_ovhd_irs_c"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "irs.r": {
+      "label": "R IRS mode",
+      "panel": "Overhead electrical and pneumatic panel",
+      "location": "Overhead electrical and pneumatic panel",
+      "nodes": [
+        "knob_ovhd_irs_r"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "eng.start1": {
+      "label": "Engine 1 START",
+      "panel": "Overhead electrical and pneumatic panel",
+      "location": "Overhead electrical and pneumatic panel",
+      "nodes": [
+        "switch_ovhd_start_fuel_engine_light_01"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "eng.start2": {
+      "label": "Engine 2 START",
+      "panel": "Overhead electrical and pneumatic panel",
+      "location": "Overhead electrical and pneumatic panel",
+      "nodes": [
+        "switch_ovhd_start_fuel_engine_light_02"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "eng.start3": {
+      "label": "Engine 3 START",
+      "panel": "Overhead electrical and pneumatic panel",
+      "location": "Overhead electrical and pneumatic panel",
+      "nodes": [
+        "switch_ovhd_start_fuel_engine_light_03"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "eng.start4": {
+      "label": "Engine 4 START",
+      "panel": "Overhead electrical and pneumatic panel",
+      "location": "Overhead electrical and pneumatic panel",
+      "nodes": [
+        "switch_ovhd_start_fuel_engine_light_04"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "air.pack1": {
+      "label": "PACK 1",
+      "panel": "Overhead electrical and pneumatic panel",
+      "location": "Overhead electrical and pneumatic panel",
+      "nodes": [
+        "push_ovhd_pneumatics_packs_01"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "air.pack2": {
+      "label": "PACK 2",
+      "panel": "Overhead electrical and pneumatic panel",
+      "location": "Overhead electrical and pneumatic panel",
+      "nodes": [
+        "push_ovhd_pneumatics_packs_02"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "air.pack3": {
+      "label": "PACK 3",
+      "panel": "Overhead electrical and pneumatic panel",
+      "location": "Overhead electrical and pneumatic panel",
+      "nodes": [
+        "push_ovhd_pneumatics_packs_03"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "lights.beacon": {
+      "label": "BEACON",
+      "panel": "Overhead exterior lights",
+      "location": "Overhead exterior lights",
+      "nodes": [
+        "btn_lights_beacon"
+      ],
+      "instructions": "Left-click to select ON or RUN. Right-click to select OFF or CUTOFF."
+    },
+    "lights.nav": {
+      "label": "NAV",
+      "panel": "Overhead exterior lights",
+      "location": "Overhead exterior lights",
+      "nodes": [
+        "btn_lights_nav"
+      ],
+      "instructions": "Left-click to select ON or RUN. Right-click to select OFF or CUTOFF."
+    },
+    "lights.logo": {
+      "label": "LOGO",
+      "panel": "Overhead exterior lights",
+      "location": "Overhead exterior lights",
+      "nodes": [
+        "btn_lights_logo"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "lights.wing": {
+      "label": "WING",
+      "panel": "Overhead exterior lights",
+      "location": "Overhead exterior lights",
+      "nodes": [
+        "btn_lights_wing"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "lights.taxi": {
+      "label": "TAXI",
+      "panel": "Overhead exterior lights",
+      "location": "Overhead exterior lights",
+      "nodes": [
+        "btn_lights_taxi"
+      ],
+      "instructions": "Left-click to select ON or RUN. Right-click to select OFF or CUTOFF."
+    },
+    "strobe_lights": {
+      "label": "STROBE",
+      "panel": "Overhead exterior lights",
+      "location": "Overhead exterior lights",
+      "nodes": [
+        "btn_lights_strobe"
+      ],
+      "instructions": "Left-click to select ON or RUN. Right-click to select OFF or CUTOFF."
+    },
+    "landing_lights": {
+      "label": "Landing lights",
+      "panel": "Overhead exterior lights",
+      "location": "Overhead exterior lights",
+      "nodes": [
+        "ovhd_landing_switch_inbd_L",
+        "ovhd_landing_switch_inbd_R",
+        "ovhd_landing_switch_outbd_L",
+        "ovhd_landing_switch_outbd_R"
+      ],
+      "instructions": "Left-click to select ON or RUN. Right-click to select OFF or CUTOFF."
+    },
+    "lights.seatbelt": {
+      "label": "SEAT BELTS",
+      "panel": "Overhead exterior lights",
+      "location": "Overhead exterior lights",
+      "nodes": [
+        "PASSENGERS_Switch_SeatBeltSign"
+      ],
+      "instructions": "Left-click to select ON or RUN. Right-click to select OFF or CUTOFF."
+    },
+    "parking_brake": {
+      "label": "Parking brake",
+      "panel": "Center pedestal and pilots\u2019 controls",
+      "location": "Center pedestal and pilots\u2019 controls",
+      "nodes": [
+        "lever_parking_brake"
+      ],
+      "instructions": "Left-click to select ON or RUN. Right-click to select OFF or CUTOFF."
+    },
+    "gear_lever": {
+      "label": "Landing gear lever",
+      "panel": "Center pedestal and pilots\u2019 controls",
+      "location": "Center pedestal and pilots\u2019 controls",
+      "nodes": [
+        "lever_gears_landing_gear1"
+      ],
+      "instructions": "Left-click to raise. Right-click to lower."
+    },
+    "flaps_lever": {
+      "label": "Flap lever",
+      "panel": "Center pedestal and pilots\u2019 controls",
+      "location": "Center pedestal and pilots\u2019 controls",
+      "nodes": [
+        "lever_flaps"
+      ],
+      "instructions": "Left-click for more flap. Right-click to retract one detent."
+    },
+    "speedbrake": {
+      "label": "Speedbrake lever",
+      "panel": "Center pedestal and pilots\u2019 controls",
+      "location": "Center pedestal and pilots\u2019 controls",
+      "nodes": [
+        "lever_speed_brake"
+      ],
+      "instructions": "Left-click to arm or disarm the ground spoilers. Right-click in flight to toggle speedbrakes."
+    },
+    "trim_switch": {
+      "label": "Stabilizer trim",
+      "panel": "Center pedestal and pilots\u2019 controls",
+      "location": "Center pedestal and pilots\u2019 controls",
+      "nodes": [
+        "HANDLING_YOKE_Switch_ElevatorTrim",
+        "switch_yoke_trim_01_copilot"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "yoke": {
+      "label": "Control column",
+      "panel": "Center pedestal and pilots\u2019 controls",
+      "location": "Center pedestal and pilots\u2019 controls",
+      "nodes": [
+        "COCKPIT_yoke_pilot",
+        "COCKPIT_yoke_copilot"
+      ],
+      "instructions": "Left-click to pull or right-click to push. Use the flight controls to steer and bank."
+    },
+    "autobrake": {
+      "label": "Autobrake selector",
+      "panel": "Center pedestal and pilots\u2019 controls",
+      "location": "Center pedestal and pilots\u2019 controls",
+      "nodes": [
+        "knob_gears_altn_autobrake"
+      ],
+      "instructions": "Scroll to select a landing autobrake position."
+    },
+    "ap.toga": {
+      "label": "TO/GA",
+      "panel": "Center pedestal and pilots\u2019 controls",
+      "location": "Center pedestal and pilots\u2019 controls",
+      "nodes": [
+        "ENGINE_Switch_TOGA_1",
+        "ENGINE_Switch_TOGA_2"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "eng.fuel1": {
+      "label": "Fuel control 1",
+      "panel": "Center pedestal and pilots\u2019 controls",
+      "location": "Center pedestal and pilots\u2019 controls",
+      "nodes": [
+        "btn_fuel_flow_ctrl_1"
+      ],
+      "instructions": "Left-click to select ON or RUN. Right-click to select OFF or CUTOFF."
+    },
+    "eng.fuel2": {
+      "label": "Fuel control 2",
+      "panel": "Center pedestal and pilots\u2019 controls",
+      "location": "Center pedestal and pilots\u2019 controls",
+      "nodes": [
+        "btn_fuel_flow_ctrl_2"
+      ],
+      "instructions": "Left-click to select ON or RUN. Right-click to select OFF or CUTOFF."
+    },
+    "eng.fuel3": {
+      "label": "Fuel control 3",
+      "panel": "Center pedestal and pilots\u2019 controls",
+      "location": "Center pedestal and pilots\u2019 controls",
+      "nodes": [
+        "btn_fuel_flow_ctrl_3"
+      ],
+      "instructions": "Left-click to select ON or RUN. Right-click to select OFF or CUTOFF."
+    },
+    "eng.fuel4": {
+      "label": "Fuel control 4",
+      "panel": "Center pedestal and pilots\u2019 controls",
+      "location": "Center pedestal and pilots\u2019 controls",
+      "nodes": [
+        "btn_fuel_flow_ctrl_4"
+      ],
+      "instructions": "Left-click to select ON or RUN. Right-click to select OFF or CUTOFF."
+    },
+    "throttle.1": {
+      "label": "Thrust lever 1",
+      "panel": "Center pedestal and pilots\u2019 controls",
+      "location": "Center pedestal and pilots\u2019 controls",
+      "nodes": [
+        "throttle_01"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "throttle.2": {
+      "label": "Thrust lever 2",
+      "panel": "Center pedestal and pilots\u2019 controls",
+      "location": "Center pedestal and pilots\u2019 controls",
+      "nodes": [
+        "throttle_02"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "throttle.3": {
+      "label": "Thrust lever 3",
+      "panel": "Center pedestal and pilots\u2019 controls",
+      "location": "Center pedestal and pilots\u2019 controls",
+      "nodes": [
+        "throttle_03"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "throttle.4": {
+      "label": "Thrust lever 4",
+      "panel": "Center pedestal and pilots\u2019 controls",
+      "location": "Center pedestal and pilots\u2019 controls",
+      "nodes": [
+        "throttle_04"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "ap.fd1": {
+      "label": "Flight director",
+      "panel": "Mode control panel",
+      "location": "Mode control panel",
+      "nodes": [
+        "switch_autopilot_fd_l",
+        "switch_autopilot_fd_r"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "ap.at_arm": {
+      "label": "A/T ARM",
+      "panel": "Mode control panel",
+      "location": "Mode control panel",
+      "nodes": [
+        "switch_autopilot_at_arm"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "ap.spd": {
+      "label": "SPD",
+      "panel": "Mode control panel",
+      "location": "Mode control panel",
+      "nodes": [
+        "btn_autopilot_spd"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "ap.hdg": {
+      "label": "HDG SEL",
+      "panel": "Mode control panel",
+      "location": "Mode control panel",
+      "nodes": [
+        "btn_autopilot_hdg_sel",
+        "btn_autopilot_hdg"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "hdg_knob": {
+      "label": "Heading selector",
+      "panel": "Mode control panel",
+      "location": "Mode control panel",
+      "nodes": [
+        "knob_autopilot_heading"
+      ],
+      "instructions": "Scroll to change the selected value. Hold Shift for larger heading, altitude or speed changes."
+    },
+    "ap.alt_knob": {
+      "label": "Altitude selector",
+      "panel": "Mode control panel",
+      "location": "Mode control panel",
+      "nodes": [
+        "knob_autopilot_alt"
+      ],
+      "instructions": "Scroll to change the selected value. Hold Shift for larger heading, altitude or speed changes."
+    },
+    "ap.alt": {
+      "label": "ALT HOLD",
+      "panel": "Mode control panel",
+      "location": "Mode control panel",
+      "nodes": [
+        "btn_autopilot_hold"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "ap.speed_knob": {
+      "label": "IAS selector",
+      "panel": "Mode control panel",
+      "location": "Mode control panel",
+      "nodes": [
+        "knob_autopilot_speed"
+      ],
+      "instructions": "Scroll to change the selected value. Hold Shift for larger heading, altitude or speed changes."
+    },
+    "ap.flc": {
+      "label": "FLCH",
+      "panel": "Mode control panel",
+      "location": "Mode control panel",
+      "nodes": [
+        "btn_autopilot_flch"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "ap.vs": {
+      "label": "V/S",
+      "panel": "Mode control panel",
+      "location": "Mode control panel",
+      "nodes": [
+        "btn_autopilot_vs"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "ap.vs_wheel": {
+      "label": "Vertical speed wheel",
+      "panel": "Mode control panel",
+      "location": "Mode control panel",
+      "nodes": [
+        "wheel_autopilot_vert_speed"
+      ],
+      "instructions": "Scroll to change the selected value. Hold Shift for larger heading, altitude or speed changes."
+    },
+    "ap.lnav": {
+      "label": "LNAV",
+      "panel": "Mode control panel",
+      "location": "Mode control panel",
+      "nodes": [
+        "btn_autopilot_lnav"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "ap.vnav": {
+      "label": "VNAV",
+      "panel": "Mode control panel",
+      "location": "Mode control panel",
+      "nodes": [
+        "btn_autopilot_vnav"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "ap.appr": {
+      "label": "APP",
+      "panel": "Mode control panel",
+      "location": "Mode control panel",
+      "nodes": [
+        "btn_autopilot_app"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "ap.ap_engage": {
+      "label": "CMD",
+      "panel": "Mode control panel",
+      "location": "Mode control panel",
+      "nodes": [
+        "btn_autopilot_ap_engage_l",
+        "btn_autopilot_ap_engage_c",
+        "btn_autopilot_ap_engage_r"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "ap.ap_disc": {
+      "label": "Autopilot disengage",
+      "panel": "Mode control panel",
+      "location": "Mode control panel",
+      "nodes": [
+        "btn_autopilot_disengage",
+        "btn_yoke_autopilot_disengage_pilot",
+        "btn_yoke_autopilot_disengage_pilot001"
+      ],
+      "instructions": "Left-click to operate."
+    },
+    "efis.range": {
+      "label": "ND range",
+      "panel": "EFIS panel beside the MCP",
+      "location": "EFIS panel beside the MCP",
+      "nodes": [
+        "knob_afds_tfc_l1",
+        "knob_afds_tfc_r"
+      ],
+      "instructions": "Scroll to select a position or click to toggle an overlay.",
+      "kind": "map"
+    },
+    "efis.mode": {
+      "label": "ND mode",
+      "panel": "EFIS panel beside the MCP",
+      "location": "EFIS panel beside the MCP",
+      "nodes": [
+        "knob_afds_ctr_l1",
+        "knob_afds_ctr_r"
+      ],
+      "instructions": "Scroll to select a position or click to toggle an overlay.",
+      "kind": "map"
+    },
+    "ccp.navdata": {
+      "label": "ARPT overlay",
+      "panel": "EFIS panel beside the MCP",
+      "location": "EFIS panel beside the MCP",
+      "nodes": [
+        "btn_afds_arpt_l1",
+        "btn_afds_arpt_r"
+      ],
+      "instructions": "Scroll to select a position or click to toggle an overlay.",
+      "kind": "map"
+    },
+    "ccp.database": {
+      "label": "DATA overlay",
+      "panel": "EFIS panel beside the MCP",
+      "location": "EFIS panel beside the MCP",
+      "nodes": [
+        "btn_afds_data_l1",
+        "btn_afds_data_r"
+      ],
+      "instructions": "Scroll to select a position or click to toggle an overlay.",
+      "kind": "map"
+    },
+    "lights.ann": {
+      "label": "Annunciator test",
+      "panel": "Flight deck lighting and cabin controls",
+      "location": "Flight deck lighting and cabin controls",
+      "nodes": [
+        "btn_lights_test"
+      ],
+      "instructions": "Click a switch or scroll to adjust a dimmer.",
+      "kind": "cabin"
+    },
+    "lights.dome": {
+      "label": "Dome light",
+      "panel": "Flight deck lighting and cabin controls",
+      "location": "Flight deck lighting and cabin controls",
+      "nodes": [
+        "knob_ovhd_lights_dome"
+      ],
+      "instructions": "Click a switch or scroll to adjust a dimmer.",
+      "kind": "cabin"
+    },
+    "lights.flood": {
+      "label": "Panel flood",
+      "panel": "Flight deck lighting and cabin controls",
+      "location": "Flight deck lighting and cabin controls",
+      "nodes": [
+        "ovhd_knob_lights_flood"
+      ],
+      "instructions": "Click a switch or scroll to adjust a dimmer.",
+      "kind": "cabin"
+    },
+    "lights.integ": {
+      "label": "Panel lighting",
+      "panel": "Flight deck lighting and cabin controls",
+      "location": "Flight deck lighting and cabin controls",
+      "nodes": [
+        "knob_ovhd_lights_glareshield_panelflood2"
+      ],
+      "instructions": "Click a switch or scroll to adjust a dimmer.",
+      "kind": "cabin"
+    },
+    "lights.emer_exit": {
+      "label": "Emergency lights",
+      "panel": "Flight deck lighting and cabin controls",
+      "location": "Flight deck lighting and cabin controls",
+      "nodes": [
+        "switch_ovhd_misc_emer_light"
+      ],
+      "instructions": "Click a switch or scroll to adjust a dimmer.",
+      "kind": "cabin"
+    },
+    "pa.briefing": {
+      "label": "Cabin chime",
+      "panel": "Flight deck lighting and cabin controls",
+      "location": "Flight deck lighting and cabin controls",
+      "nodes": [
+        "switch_cabin_chime"
+      ],
+      "instructions": "Click a switch or scroll to adjust a dimmer.",
+      "kind": "cabin"
+    },
+    "brt.ewd": {
+      "label": "Upper EICAS brightness",
+      "panel": "Flight deck lighting and cabin controls",
+      "location": "Flight deck lighting and cabin controls",
+      "nodes": [
+        "knob_eicas_master_brt_upr"
+      ],
+      "instructions": "Click a switch or scroll to adjust a dimmer.",
+      "kind": "cabin"
+    },
+    "brt.sd": {
+      "label": "Lower EICAS brightness",
+      "panel": "Flight deck lighting and cabin controls",
+      "location": "Flight deck lighting and cabin controls",
+      "nodes": [
+        "knob_eicas_master_brt_lwr"
+      ],
+      "instructions": "Click a switch or scroll to adjust a dimmer.",
+      "kind": "cabin"
+    },
+    "eicas.eng": {
+      "label": "ENG",
+      "panel": "EICAS display select panel",
+      "location": "EICAS display select panel",
+      "nodes": [
+        "eicas_push_eng"
+      ],
+      "instructions": "Press to show the selected synoptic.",
+      "kind": "map"
+    },
+    "eicas.elec": {
+      "label": "ELEC",
+      "panel": "EICAS display select panel",
+      "location": "EICAS display select panel",
+      "nodes": [
+        "eicas_push_elec"
+      ],
+      "instructions": "Press to show the selected synoptic.",
+      "kind": "map"
+    },
+    "eicas.fuel": {
+      "label": "FUEL",
+      "panel": "EICAS display select panel",
+      "location": "EICAS display select panel",
+      "nodes": [
+        "eicas_push_fuel"
+      ],
+      "instructions": "Press to show the selected synoptic.",
+      "kind": "map"
+    },
+    "eicas.gear": {
+      "label": "GEAR",
+      "panel": "EICAS display select panel",
+      "location": "EICAS display select panel",
+      "nodes": [
+        "eicas_push_gear"
+      ],
+      "instructions": "Press to show the selected synoptic.",
+      "kind": "map"
+    },
+    "display.pfd1": {
+      "label": "Captain PFD",
+      "panel": "Main instrument panel",
+      "location": "Main instrument panel",
+      "nodes": [
+        "SCREEN_PFD1"
+      ],
+      "instructions": "Read the flight or systems indications."
+    },
+    "display.mfd1": {
+      "label": "Captain ND",
+      "panel": "Main instrument panel",
+      "location": "Main instrument panel",
+      "nodes": [
+        "SCREEN_MFD1"
+      ],
+      "instructions": "Read the flight or systems indications."
+    },
+    "display.mfd2": {
+      "label": "First officer ND",
+      "panel": "Main instrument panel",
+      "location": "Main instrument panel",
+      "nodes": [
+        "SCREEN_MFD2"
+      ],
+      "instructions": "Read the flight or systems indications."
+    },
+    "display.pfd2": {
+      "label": "First officer PFD",
+      "panel": "Main instrument panel",
+      "location": "Main instrument panel",
+      "nodes": [
+        "SCREEN_PFD2"
+      ],
+      "instructions": "Read the flight or systems indications."
+    },
+    "display.ewd": {
+      "label": "Upper EICAS",
+      "panel": "Main instrument panel",
+      "location": "Main instrument panel",
+      "nodes": [
+        "SCREEN_EICAS1"
+      ],
+      "instructions": "Read the flight or systems indications."
+    },
+    "display.sd": {
+      "label": "Lower EICAS",
+      "panel": "Main instrument panel",
+      "location": "Main instrument panel",
+      "nodes": [
+        "SCREEN_EICAS2"
+      ],
+      "instructions": "Read the flight or systems indications."
+    },
+    "display.stby": {
+      "label": "Standby attitude display",
+      "panel": "Main instrument panel",
+      "location": "Main instrument panel",
+      "nodes": [
+        "SCREEN_AttitudeDisplay"
+      ],
+      "instructions": "Read the flight or systems indications."
+    },
+    "cdu.screen": {
+      "label": "CDU screen",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "SCREEN_FMC1",
+        "SCREEN_FMC2",
+        "SCREEN_FMC3"
+      ],
+      "instructions": "Open the CDU keyboard or use the line select keys."
+    },
+    "cdu.a": {
+      "label": "A",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_a",
+        "btn_CDU2_a",
+        "btn_CDU3_a"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.b": {
+      "label": "B",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_b",
+        "btn_CDU2_b",
+        "btn_CDU3_b"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.c": {
+      "label": "C",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_c",
+        "btn_CDU2_c",
+        "btn_CDU3_c"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.d": {
+      "label": "D",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_d",
+        "btn_CDU2_d",
+        "btn_CDU3_d"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.e": {
+      "label": "E",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_e",
+        "btn_CDU2_e",
+        "btn_CDU3_e"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.f": {
+      "label": "F",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_f",
+        "btn_CDU2_f",
+        "btn_CDU3_f"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.g": {
+      "label": "G",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_g",
+        "btn_CDU2_g",
+        "btn_CDU3_g"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.h": {
+      "label": "H",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_h",
+        "btn_CDU2_h",
+        "btn_CDU3_h"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.i": {
+      "label": "I",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_i",
+        "btn_CDU2_i",
+        "btn_CDU3_i"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.j": {
+      "label": "J",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_j",
+        "btn_CDU2_j",
+        "btn_CDU3_j"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.k": {
+      "label": "K",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_k",
+        "btn_CDU2_k",
+        "btn_CDU3_k"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.l": {
+      "label": "L",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_l",
+        "btn_CDU2_l",
+        "btn_CDU3_l"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.m": {
+      "label": "M",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_m",
+        "btn_CDU2_m",
+        "btn_CDU3_m"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.n": {
+      "label": "N",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_n",
+        "btn_CDU2_n",
+        "btn_CDU3_n"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.o": {
+      "label": "O",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_o",
+        "btn_CDU2_o",
+        "btn_CDU3_o"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.p": {
+      "label": "P",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_p",
+        "btn_CDU2_p",
+        "btn_CDU3_p"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.q": {
+      "label": "Q",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_q",
+        "btn_CDU2_q",
+        "btn_CDU3_q"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.r": {
+      "label": "R",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_r",
+        "btn_CDU2_r",
+        "btn_CDU3_r"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.s": {
+      "label": "S",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_s",
+        "btn_CDU2_s",
+        "btn_CDU3_s"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.t": {
+      "label": "T",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_t",
+        "btn_CDU2_t",
+        "btn_CDU3_t"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.u": {
+      "label": "U",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_u",
+        "btn_CDU2_u",
+        "btn_CDU3_u"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.v": {
+      "label": "V",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_v",
+        "btn_CDU2_v",
+        "btn_CDU3_v"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.w": {
+      "label": "W",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_w",
+        "btn_CDU2_w",
+        "btn_CDU3_w"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.x": {
+      "label": "X",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_x",
+        "btn_CDU2_x",
+        "btn_CDU3_x"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.y": {
+      "label": "Y",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_y",
+        "btn_CDU2_y",
+        "btn_CDU3_y"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.z": {
+      "label": "Z",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_z",
+        "btn_CDU2_z",
+        "btn_CDU3_z"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.0": {
+      "label": "0",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_0",
+        "btn_CDU2_0",
+        "btn_CDU3_0"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.1": {
+      "label": "1",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_1",
+        "btn_CDU2_1",
+        "btn_CDU3_1"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.2": {
+      "label": "2",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_2",
+        "btn_CDU2_2",
+        "btn_CDU3_2"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.3": {
+      "label": "3",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_3",
+        "btn_CDU2_3",
+        "btn_CDU3_3"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.4": {
+      "label": "4",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_4",
+        "btn_CDU2_4",
+        "btn_CDU3_4"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.5": {
+      "label": "5",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_5",
+        "btn_CDU2_5",
+        "btn_CDU3_5"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.6": {
+      "label": "6",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_6",
+        "btn_CDU2_6",
+        "btn_CDU3_6"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.7": {
+      "label": "7",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_7",
+        "btn_CDU2_7",
+        "btn_CDU3_7"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.8": {
+      "label": "8",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_8",
+        "btn_CDU2_8",
+        "btn_CDU3_8"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.9": {
+      "label": "9",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_9",
+        "btn_CDU2_9",
+        "btn_CDU3_9"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.l1": {
+      "label": "L1",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_L_1",
+        "btn_CDU2_L_1",
+        "btn_CDU3_L_1"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.l2": {
+      "label": "L2",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_L_2",
+        "btn_CDU2_L_2",
+        "btn_CDU3_L_2"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.l3": {
+      "label": "L3",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_L_3",
+        "btn_CDU2_L_3",
+        "btn_CDU3_L_3"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.l4": {
+      "label": "L4",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_L_4",
+        "btn_CDU2_L_4",
+        "btn_CDU3_L_4"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.l5": {
+      "label": "L5",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_L_5",
+        "btn_CDU2_L_5",
+        "btn_CDU3_L_5"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.l6": {
+      "label": "L6",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_L_6",
+        "btn_CDU2_L_6",
+        "btn_CDU3_L_6"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.r1": {
+      "label": "R1",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_R_1",
+        "btn_CDU2_R_1",
+        "btn_CDU3_R_1"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.r2": {
+      "label": "R2",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_R_2",
+        "btn_CDU2_R_2",
+        "btn_CDU3_R_2"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.r3": {
+      "label": "R3",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_R_3",
+        "btn_CDU2_R_3",
+        "btn_CDU3_R_3"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.r4": {
+      "label": "R4",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_R_4",
+        "btn_CDU2_R_4",
+        "btn_CDU3_R_4"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.r5": {
+      "label": "R5",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_R_5",
+        "btn_CDU2_R_5",
+        "btn_CDU3_R_5"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.r6": {
+      "label": "R6",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_R_6",
+        "btn_CDU2_R_6",
+        "btn_CDU3_R_6"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.idx": {
+      "label": "MENU",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_menu",
+        "btn_CDU2_menu",
+        "btn_CDU3_menu"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.fpln": {
+      "label": "RTE",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_rte",
+        "btn_CDU2_rte",
+        "btn_CDU3_rte"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.perf": {
+      "label": "INIT REF",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_init",
+        "btn_CDU2_init",
+        "btn_CDU3_init"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.tun": {
+      "label": "NAV RAD",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_nav_rad",
+        "btn_CDU2_nav_rad",
+        "btn_CDU3_nav_rad"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.deparr": {
+      "label": "DEP ARR",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_dep_arr",
+        "btn_CDU2_dep_arr",
+        "btn_CDU3_dep_arr"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.legs": {
+      "label": "LEGS",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_legs",
+        "btn_CDU2_legs",
+        "btn_CDU3_legs"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.exec": {
+      "label": "EXEC",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_exe",
+        "btn_CDU2_exe",
+        "btn_CDU3_exe"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.prev": {
+      "label": "PREV PAGE",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_page_prev",
+        "btn_CDU2_page_prev",
+        "btn_CDU3_page_prev"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.next": {
+      "label": "NEXT PAGE",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_page_next",
+        "btn_CDU2_page_next",
+        "btn_CDU3_page_next"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.dot": {
+      "label": "DOT",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_dot",
+        "btn_CDU2_dot",
+        "btn_CDU3_dot"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.sp": {
+      "label": "SP",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_sp",
+        "btn_CDU2_sp",
+        "btn_CDU3_sp"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.div": {
+      "label": "DIV",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_divide",
+        "btn_CDU2_divide",
+        "btn_CDU3_divide"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.plusminus": {
+      "label": "PLUSMINUS",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_ope",
+        "btn_CDU2_ope",
+        "btn_CDU3_ope"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.clr": {
+      "label": "CLR",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_clr",
+        "btn_CDU2_clr",
+        "btn_CDU3_clr",
+        "btn_CDU1_del",
+        "btn_CDU2_del",
+        "btn_CDU3_del"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "cdu.prog": {
+      "label": "PROG",
+      "panel": "Center pedestal CDU",
+      "location": "Center pedestal CDU",
+      "nodes": [
+        "btn_CDU1_prog",
+        "btn_CDU2_prog",
+        "btn_CDU3_prog"
+      ],
+      "instructions": "Press the labeled CDU key."
+    },
+    "reverse.1": {
+      "label": "Reverse thrust lever 1",
+      "panel": "Thrust quadrant",
+      "location": "Aft side of thrust lever 1",
+      "nodes": [
+        "throttle_01_rear1"
+      ],
+      "instructions": "Left-click to select reverse at idle on the ground. Right-click to stow."
+    },
+    "reverse.2": {
+      "label": "Reverse thrust lever 2",
+      "panel": "Thrust quadrant",
+      "location": "Aft side of thrust lever 2",
+      "nodes": [
+        "throttle_02_rear1"
+      ],
+      "instructions": "Left-click to select reverse at idle on the ground. Right-click to stow."
+    },
+    "reverse.3": {
+      "label": "Reverse thrust lever 3",
+      "panel": "Thrust quadrant",
+      "location": "Aft side of thrust lever 3",
+      "nodes": [
+        "throttle_03_rear1"
+      ],
+      "instructions": "Left-click to select reverse at idle on the ground. Right-click to stow."
+    },
+    "reverse.4": {
+      "label": "Reverse thrust lever 4",
+      "panel": "Thrust quadrant",
+      "location": "Aft side of thrust lever 4",
+      "nodes": [
+        "throttle_04_rear1"
+      ],
+      "instructions": "Left-click to select reverse at idle on the ground. Right-click to stow."
+    }
+  }
+}

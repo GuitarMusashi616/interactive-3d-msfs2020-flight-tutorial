@@ -1,11 +1,11 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# Interactive 3D flight tutorial: CJ4, A320neo, A380, A310, King Air and TBM 930 cockpit trainer
+# Interactive 3D flight tutorial: CJ4, A320neo, A380, A310, King Air, TBM 930 and 747-8i cockpit trainer
 
-A 3D cockpit rehearsal trainer for six aircraft: the
+A 3D cockpit rehearsal trainer for seven aircraft: the
 **Cessna Citation CJ4**, the **Airbus A320neo V2 (iniBuilds)**, the **Airbus A380X (FlyByWire)**, the
-**Airbus A310-300 (iniBuilds)**, the **Beechcraft King Air 350i** (Asobo) and the **Daher TBM 930**
-(Garmin G3000, single-engine turboprop). It renders the real virtual cockpit
+**Airbus A310-300 (iniBuilds)**, the **Beechcraft King Air 350i** (Asobo), the **Daher TBM 930**
+(Garmin G3000, single-engine turboprop), and the **Boeing 747-8 Intercontinental** (stock MSFS 2020). It renders the real virtual cockpit
 from local aircraft models, then walks you through a whole flight step by step, between any two airports
 you pick. It highlights each control, explains how to operate it, checks that you click the right one,
 and plays synthesized cockpit sounds.
@@ -75,9 +75,9 @@ Options for the asset step:
 
 ```bash
 npm run setup-assets -- --source "/path/to/flight-simulator"
-npm run setup-assets -- --aircraft a320                    # one aircraft only (cj4 | a320 | a380 | a310 | kingair | tbm930 | all)
+npm run setup-assets -- --aircraft a320                    # one aircraft only (cj4 | a320 | a380 | a310 | kingair | tbm930 | b747 | all)
 npm run setup-assets -- --lod 1                            # lighter cockpit model (LOD00 is the default)
-npm run setup-assets -- --ext-lod 1                        # exterior LOD (CJ4, A380, King Air and TBM 930 default 00, A320 default 02, A310 1)
+npm run setup-assets -- --ext-lod 1                        # exterior LOD (CJ4, A380, King Air and TBM 930 default 00, A320 default 02, A310 1, 747-8i 01)
 npm run setup-assets -- --texture-sets 1k,2k               # texture sets to build (default 1k,2k,4k)
 npm run setup-assets -- --uastc-data                       # normal / occlusion-roughness-metal maps as UASTC (sharper, ~5× larger)
 npm run setup-assets -- --no-exterior                      # cockpit only (no ✈ Outside view)
@@ -100,6 +100,15 @@ stays well below GitHub's 100 MB limit. The A310-300 is the iniBuilds aircraft i
 (the Airbus house livery, `model.Pax` with `texture.Airbus`, is used).
 The King Air 350i is the default Asobo package
 (`asobo-aircraft-kingair350`, in `Official`); its models use one-digit LOD names (`KINGAIR_350I_interior_LOD0.gltf`).
+The 747-8i uses local models from the stock `asobo-aircraft-b7478i` package. Run
+`npm run setup-ktx`, then `npm run setup-assets -- --aircraft b747 --source "/mnt/d/MSFS 2020"`.
+The generated `assets-local/b747/` directory stays local. The dev server detects it automatically.
+On the hosted site, use **Open assets-local folder** below the aircraft cards and select your `assets-local` folder.
+The 747 lessons cover a four-engine start, TO/GA, the MCP, CDU route entry, and landing with autobrakes
+and reverse thrust. They use a simplified MOD/EXEC CDU and example performance values. The package's
+flight-deck model has no separate walkable passenger cabin. The conversion includes wing and engine texture replacements from the two
+Aviators Club liveries and bakes the skinned outer-wing and nacelle geometry in its rest pose.
+
 The TBM 930 is the Asobo package (`asobo-aircraft-tbm930`), with the Working
 Title G3000 update (`workingtitle-aircraft-tbm930-enhanced`) layered on top; its pilot eye point allows for the
 `reference_datum_position` of its `flight_model.cfg`.
@@ -130,7 +139,7 @@ Other scripts:
 The **☰** button (or the route link under the panel title) opens the setup menu. It also opens by itself
 on the first visit.
 
-- **Aircraft**: CJ4, A320neo, A380, A310, King Air 350i or TBM 930. A card is greyed out until `setup-assets` has converted that aircraft.
+- **Aircraft**: CJ4, A320neo, A380, A310, King Air 350i, TBM 930 or 747-8i. A card is greyed out until `setup-assets` has converted that aircraft.
 - **Livery**: the paint schemes `setup-assets` found for the selected aircraft (its own and installed community
   liveries); **Default** is the model's own. It applies at once, to the exterior and (where the livery repaints
   them) the cabin and cockpit, and is remembered per aircraft.
@@ -145,9 +154,9 @@ on the first visit.
   (VTBS Suvarnabhumi, VTBD Don Mueang, VTSP Phuket, VTCC Chiang Mai) and Vietnam (VVTS Tan Son Nhat, VVNB Noi Bai,
   VVDN Da Nang), with a departure and an arrival runway each ("Auto" picks the one best aligned with
   the route). The route must be at least 100 NM and within the aircraft's range (CJ4 2,000 NM,
-  A320 3,400 NM, A380 8,000 NM, A310 4,800 NM, King Air 1,800 NM, TBM 930 1,700 NM).
+  A320 3,400 NM, A380 8,000 NM, A310 4,800 NM, King Air 1,800 NM, TBM 930 1,700 NM, 747-8i 7,700 NM).
 - **Cruise level**: from 6,000 ft up to what the route length allows (at most FL450 for the CJ4, FL390 for
-  the A320, FL430 for the A380, FL410 for the A310, FL350 for the King Air and FL300 for the TBM 930). The
+  the A320, FL430 for the A380, FL410 for the A310, FL350 for the King Air, FL300 for the TBM 930, and FL430 for the 747-8i). The
   length allows for an airliner's ~300 ft per NM of climb; the TBM climbs steeper per mile (~500 ft/NM), so
   it gets higher levels on short trips (FL300 from about 210 NM).
 - **Sound**: see [Sound](#sound).

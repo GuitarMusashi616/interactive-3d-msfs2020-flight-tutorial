@@ -1,0 +1,287 @@
+{
+  "id": "cruise",
+  "title": "Cruise & arrival setup",
+  "phase": "Enroute",
+  "order": 8,
+  "start": "cruise",
+  "summary": "Enter the arrival and ILS, verify the legs, and calculate example approach speeds.",
+  "disclaimer": "EXAMPLE PROCEDURE for the MSFS 2020 Boeing 747-8 Intercontinental trainer. The {origin}–{dest} route, speeds and configuration are illustrative simulator values. Consult the simulator checklist for the full procedure.",
+  "steps": [
+    {
+      "id": "level",
+      "title": "Level off at {crzText}",
+      "kind": "check",
+      "instruction": "Watch the FMA: ALTS then ALT at {crzText}.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fgc.vert": "ALT"
+      },
+      "set": {
+        "flight.alt": "{crzAlt}",
+        "fgc.holdAlt": "{crzAlt}",
+        "flight.vs": 0
+      },
+      "why": "Level-off happens on its own; your job is to set cruise thrust."
+    },
+    {
+      "id": "prog",
+      "title": "PROGRESS page",
+      "kind": "cdu",
+      "instruction": "Press PROG and check the route progress.",
+      "keys": [
+        "PROG"
+      ],
+      "targets": [
+        "cdu.prog"
+      ],
+      "expect": {
+        "fms.page": "PROG"
+      },
+      "why": "PROG shows the distance to the next waypoint and the destination, and your fuel."
+    },
+    {
+      "id": "deparr",
+      "title": "DEP/ARR",
+      "kind": "cdu",
+      "instruction": "Press DEP/ARR.",
+      "keys": [
+        "DEPARR"
+      ],
+      "targets": [
+        "cdu.deparr"
+      ],
+      "expect": {
+        "fms.page": "DEPARR"
+      },
+      "why": "VNAV plans the descent backwards from the runway, so the arrival must be loaded long before the descent."
+    },
+    {
+      "id": "arr",
+      "title": "{dest} arrivals",
+      "kind": "cdu",
+      "instruction": "Press LSK 2R (ARR> for {dest}).",
+      "keys": [
+        "R2"
+      ],
+      "targets": [
+        "cdu.r2"
+      ],
+      "expect": {
+        "fms.page": "ARRIVAL"
+      },
+      "why": "This page lists what is published for the destination: arrival routes on the left, approaches on the right."
+    },
+    {
+      "id": "ils",
+      "title": "Approach {appr}",
+      "kind": "cdu",
+      "instruction": "Select {appr} in the APPROACHES column with {apprKeyText}.",
+      "keys": [
+        "{apprKeys}"
+      ],
+      "targets": [
+        "{apprTarget}"
+      ],
+      "expect": {
+        "fmsWork.approach": "{appr}"
+      },
+      "why": "Choose the approach first: the STARS column then lists only the arrivals to its runway."
+    },
+    {
+      "id": "trans",
+      "when": "{hasAppTrans}",
+      "steps": [
+        {
+          "id": "trans",
+          "title": "Transition {appTrans}",
+          "kind": "cdu",
+          "instruction": "Select the {appTrans} transition with {appTransKeyText}.",
+          "keys": [
+            "{appTransKeys}"
+          ],
+          "targets": [
+            "{appTransTarget}"
+          ],
+          "expect": {
+            "fmsWork.appTrans": "{appTrans}"
+          },
+          "why": "The approach transition joins the arrival to the final approach."
+        }
+      ]
+    },
+    {
+      "id": "star",
+      "when": "{hasStar}",
+      "steps": [
+        {
+          "id": "star",
+          "title": "STAR {star}",
+          "kind": "cdu",
+          "instruction": "Select the {star} arrival in the STARS column with {starKeyText}.",
+          "keys": [
+            "{starKeys}"
+          ],
+          "targets": [
+            "{starTarget}"
+          ],
+          "expect": {
+            "fmsWork.star": "{star}"
+          },
+          "why": "A STAR (standard terminal arrival) is the published path from the airways to the approach."
+        }
+      ]
+    },
+    {
+      "id": "startrans",
+      "when": "{hasStarTrans}",
+      "steps": [
+        {
+          "id": "startrans",
+          "title": "STAR transition {starTrans}",
+          "kind": "cdu",
+          "instruction": "Select the {starTrans} transition with {starTransKeyText}.",
+          "keys": [
+            "{starTransKeys}"
+          ],
+          "targets": [
+            "{starTransTarget}"
+          ],
+          "expect": {
+            "fmsWork.starTrans": "{starTrans}"
+          },
+          "why": "The STAR transition starts where the route ends ({lastTo})."
+        }
+      ]
+    },
+    {
+      "id": "exec",
+      "title": "EXEC",
+      "kind": "cdu",
+      "instruction": "Press EXEC.",
+      "keys": [
+        "EXEC"
+      ],
+      "targets": [
+        "cdu.exec"
+      ],
+      "expect": {
+        "fms.act.approach": "{appr}",
+        "fmsMod": false
+      },
+      "why": "EXEC adds the arrival and approach to the active flight plan."
+    },
+    {
+      "id": "legs",
+      "title": "Check LEGS",
+      "kind": "cdu",
+      "instruction": "Press LEGS and check the constraints: {iaf} {iafAlt}A, {cf} {cfAlt}A, {ff} {ffAlt}.",
+      "keys": [
+        "LEGS"
+      ],
+      "targets": [
+        "cdu.legs"
+      ],
+      "expect": {
+        "fms.page": "LEGS"
+      },
+      "why": "VNAV descends to meet these altitudes. Check them against the chart: the aircraft does exactly what is written here."
+    },
+    {
+      "id": "perf",
+      "title": "APPROACH REF",
+      "kind": "cdu",
+      "instruction": "Press PERF, then LSK 4L (<APPROACH).",
+      "keys": [
+        "PERF",
+        "L4"
+      ],
+      "targets": [
+        "cdu.perf",
+        "cdu.l4"
+      ],
+      "expect": {
+        "fms.page": "APPROACH"
+      },
+      "why": "The landing speeds depend on the weight and the weather at the destination: they are worked out on this page."
+    },
+    {
+      "id": "oat",
+      "title": "OAT 8 °C",
+      "kind": "cdu",
+      "instruction": "Type 8, then LSK 1R (OAT).",
+      "keys": [
+        "8",
+        "R1"
+      ],
+      "targets": [
+        "cdu.r1"
+      ],
+      "expect": {
+        "fms.wt.appOat": 8
+      },
+      "why": "Warm air is thinner, so temperature changes the landing distance. (Example values from the ATIS.)"
+    },
+    {
+      "id": "wind",
+      "title": "Wind 040/08",
+      "kind": "cdu",
+      "instruction": "Type 040/08, then LSK 2L (WIND).",
+      "keys": [
+        "040/08",
+        "L2"
+      ],
+      "targets": [
+        "cdu.l2"
+      ],
+      "expect": {
+        "fms.wt.appWind": "040/08"
+      },
+      "why": "Headwind shortens the landing, tailwind lengthens it. The wind also shows how much crosswind to expect."
+    },
+    {
+      "id": "qnh",
+      "title": "QNH 29.92",
+      "kind": "cdu",
+      "instruction": "Type 29.92, then LSK 2R (QNH).",
+      "keys": [
+        "29.92",
+        "R2"
+      ],
+      "targets": [
+        "cdu.r2"
+      ],
+      "expect": {
+        "fms.wt.appQnh": "29.92"
+      },
+      "why": "The altimeter needs the air pressure at the destination, or it would show a wrong height on the approach."
+    },
+    {
+      "id": "send",
+      "title": "SEND VREF / VAPP",
+      "kind": "cdu",
+      "instruction": "Press LSK 6R (SEND>).",
+      "keys": [
+        "R6"
+      ],
+      "targets": [
+        "cdu.r6"
+      ],
+      "expect": {
+        "fms.wt.appSent": true
+      },
+      "why": "Puts the REF and AP (approach speed) bugs on the PFD for the landing."
+    },
+    {
+      "id": "tod",
+      "title": "Top of descent",
+      "kind": "check",
+      "instruction": "Find TOD on the ND: the top of descent, {todBeforeNm} NM before {iaf}. From the level-off it is about {todCruiseNm} NM, roughly {todCruiseMin} min at cruise speed.",
+      "frame": [
+        "display.mfd1"
+      ],
+      "why": "The FMS plans the descent backwards from the {iaf} constraint ({iafAltText} ft) on a 3° path. The descent lesson sets it up before the aircraft gets there."
+    }
+  ]
+}

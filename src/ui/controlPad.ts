@@ -61,8 +61,18 @@ const FCU = { push: 'Push (managed)', pull: 'Pull (selected)' };
 const SPECS: Record<string, PadSpec> = {
   throttle_l: THROTTLE,
   throttle_r: THROTTLE,
+  ...Object.fromEntries([1, 2, 3, 4].map(n => [
+    `throttle.${n}`,
+    { ...THROTTLE, value: (s: SimState) => leverLabel(s, s.levers[n - 1]) },
+  ])),
+  'apu.selector': {
+    kind: 'lever', dirs: ['OFF', 'ON / START'],
+    value: s => s.sys.apu?.starting ? 'START' : s.sys.apu?.avail ? 'AVAIL' : s.sys.apu?.master ? 'ON' : 'OFF',
+  },
+  'efis.range': { kind: 'knob', dirs: ['− Closer', '+ Further'], value: s => `${mapRange(s)} NM` },
+  'efis.mode': { kind: 'selector', dirs: ['◀', '▶'], value: s => settingsOf(s, 'map')?.formats[s.sys.map?.format ?? 0] ?? '' },
   flaps_lever: { kind: 'lever', dirs: ['▼ Flaps down', '▲ Flaps up'], value: (s) => PROFILES[s.aircraft].flapLabel(s.flaps) },
-  'elec.battery': { kind: 'lever', dirs: ['▼ Down', '▲ Up'], value: (s) => s.sys.power?.battery ?? 'OFF' },
+  'elec.battery': { kind: 'lever', dirs: ['▼ Down', '▲ Up'], value: (s) => s.sys.power?.battery ?? (s.sys.elec?.bat[0] ? 'ON' : 'OFF') },
   hdg_knob: { ...HDG, push: 'Push (sync to heading)' },
   'ap.alt_knob': ALT,
   'ap.speed_knob': SPD,

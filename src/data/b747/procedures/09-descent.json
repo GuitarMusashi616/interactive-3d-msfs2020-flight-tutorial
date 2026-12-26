@@ -1,0 +1,95 @@
+{
+  "id": "descent",
+  "title": "VNAV descent",
+  "phase": "Arrival",
+  "order": 9,
+  "start": "descent",
+  "summary": "Set the cleared altitude and follow the FMC descent path and restrictions.",
+  "disclaimer": "EXAMPLE PROCEDURE for the MSFS 2020 Boeing 747-8 Intercontinental trainer. The {origin}–{dest} route, speeds and configuration are illustrative simulator values. Consult the simulator checklist for the full procedure.",
+  "steps": [
+    {
+      "id": "alt",
+      "title": "ALT selector {cfAlt}",
+      "instruction": "Set the ALT selector down to {cfAlt} ft (lowest altitude you are cleared to).",
+      "targets": [
+        "ap.alt_knob"
+      ],
+      "expect": {
+        "fgc.altSel": "{cfAlt}"
+      },
+      "detail": "Spin the wheel quickly (or hold Shift) for 1,000 ft steps.",
+      "why": "VNAV will not descend below the selected altitude: set it lower first."
+    },
+    {
+      "id": "vnav",
+      "title": "VNAV on",
+      "instruction": "Press VNAV to arm the computed descent path.",
+      "targets": [
+        "ap.vnav"
+      ],
+      "expect": {
+        "fgc.vnav": true
+      },
+      "why": "VNAV follows the FMS vertical path and the LEGS constraints."
+    },
+    {
+      "id": "vpath",
+      "title": "Top of descent",
+      "kind": "check",
+      "instruction": "Begin the descent at TOD (on the ND, {todBeforeNm} NM before {iaf}: about {todDescentNm} NM or {todDescentMin} min from the start of this lesson). VNAV PTH is armed (white) until then; watch it turn green as the descent starts.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fgc.vert": "VPTH"
+      },
+      "set": {
+        "flight.lat": "{todLat}",
+        "flight.lon": "{todLon}",
+        "fms.activeLeg": "{todLeg}"
+      },
+      "detail": "A few minutes at cruise first: use ⏱ 8× or 16×.",
+      "why": "VNAV PTH = following the computed 3° descent path to the next constraint."
+    },
+    {
+      "id": "spdbrk",
+      "title": "Speed control",
+      "kind": "check",
+      "instruction": "If the speed runs above 250 kt below 10,000 ft, use the speedbrake. This step continues by itself below {speedCheckAltText} ft.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "why": "Speed limit 250 kt below 10,000 ft (example: check local rules).",
+      "expect": {
+        "flight.alt": {
+          "max": "{speedCheckAlt}"
+        }
+      },
+      "set": {
+        "flight.alt": "{speedCheckAlt}"
+      }
+    },
+    {
+      "id": "valt",
+      "title": "Level at the {iaf} constraint",
+      "kind": "check",
+      "instruction": "VNAV levels off at {iafAltText} ft for the {iaf} constraint (VNAV ALT).",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fgc.vert": "ALT",
+        "flight.alt": {
+          "max": "{iafAltMax}"
+        }
+      },
+      "set": {
+        "flight.alt": "{iafAlt}",
+        "fgc.holdAlt": "{iafAlt}",
+        "flight.vs": 0
+      },
+      "detail": "About 6–7 minutes: use ⏱ 8× or 16×.",
+      "why": "Altitude constraints keep you above terrain and clear of other traffic. Being level here also puts you below the glideslope, where you want to intercept it."
+    }
+  ]
+}

@@ -14,6 +14,7 @@ import { screenBrightness } from '../systems/cabin';
 export type { ScreenId } from './types';
 
 const DEFAULT_SIZES: Partial<Record<ScreenId, [number, number]>> = {
+  mcpIas: [192, 64], mcpHdg: [192, 64], mcpAlt: [192, 64], mcpVs: [192, 64],
   pfd1: [540, 734],
   pfd2: [540, 734],
   mfd1: [540, 734],
@@ -150,6 +151,7 @@ export function screenCanvas(id: ScreenId, aircraft: AircraftId = 'cj4'): HTMLCa
 
 /** Redraws a second per screen (the sim steps at 10 Hz; slow-changing screens need fewer). */
 const SCREEN_HZ: Partial<Record<ScreenId, number>> = {
+  mcpIas: 8, mcpHdg: 8, mcpAlt: 8, mcpVs: 8,
   pfd1: 12, pfd2: 12, nd1: 10, nd2: 10, mfd1: 8, mfd2: 8, stby: 10, stby2: 6,
   ewd: 5, sd: 4, cdu1: 8, cdu2: 8, fcu: 6, baro1: 4, baro2: 4, bat1: 2, bat2: 2,
   eng: 6, trp: 3, fuel: 2, irs: 2, radios: 5, loadsheet: 1,

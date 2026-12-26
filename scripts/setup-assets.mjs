@@ -154,6 +154,14 @@ const AIRCRAFT = {
     exterior: { folder: 'model.Pax', file: (lod) => `A310_EXTERIOR_LOD${Math.max(1, Number(lod))}.gltf`, lod: '01' },
     textureFolders: ['texture.Airbus', 'texture'],
   },
+  b747: {
+    title: 'Boeing 747-8 Intercontinental',
+    dirs: ['asobo-aircraft-b7478i/SimObjects/Airplanes/Asobo_B747_8i'],
+    cockpit: { folder: 'model', file: (lod) => `747_8I_INTERIOR_LOD${lod}.gltf`, lod: '00' },
+    exterior: { folder: 'model', file: (lod) => `747_8I_LOD${lod}.gltf`, lod: '01', keepSkins: /^(WING_(LEFT|RIGHT)_1|REACTOR_(INER|OUTER).*|FLAPS_(OUTER|FAIRING).*|WING_FLAP_Casing_.*)$/i },
+    textureFolders: ['TEXTURE', 'texture'],
+    lean: true,
+  },
   kingair: {
     title: 'Beechcraft King Air 350i',
     dirs: ['asobo-aircraft-kingair350/SimObjects/Airplanes/Asobo_KingAir350'],

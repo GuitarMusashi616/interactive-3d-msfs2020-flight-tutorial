@@ -1,0 +1,153 @@
+{
+  "id": "takeoff",
+  "title": "Takeoff",
+  "phase": "Departure",
+  "order": 6,
+  "start": "runway",
+  "summary": "Use TO/GA, rotate at the computed VR and retract the landing gear and flaps.",
+  "disclaimer": "EXAMPLE PROCEDURE for the MSFS 2020 Boeing 747-8 Intercontinental trainer. The {origin}–{dest} route, speeds and configuration are illustrative simulator values. Consult the simulator checklist for the full procedure.",
+  "steps": [
+    {
+      "id": "to",
+      "title": "Takeoff thrust",
+      "instruction": "Press a TO/GA switch on the thrust levers.",
+      "targets": [
+        "ap.toga"
+      ],
+      "expect": {
+        "levers.0": 3,
+        "levers.1": 3,
+        "levers.2": 3,
+        "levers.3": 3
+      },
+      "why": "TO/GA commands takeoff thrust on all four engines."
+    },
+    {
+      "id": "vr",
+      "title": "Accelerate to VR",
+      "kind": "check",
+      "instruction": "Keep straight and watch the speed reach VR.",
+      "view": "outside",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "flight.ias": {
+          "min": "vr"
+        }
+      },
+      "set": {
+        "flight.ias": "=vr+1"
+      },
+      "why": "Rotating early or late changes the takeoff distance and the climb.",
+      "fly": true
+    },
+    {
+      "id": "rotate",
+      "title": "Rotate",
+      "instruction": "At VR, pull the yoke back 10° (click it once).",
+      "targets": [
+        "yoke"
+      ],
+      "expect": {
+        "flight.onGround": false
+      },
+      "set": {
+        "flight.vs": 1500,
+        "flight.alt": "{liftAlt}",
+        "flight.pitch": 10
+      },
+      "why": "Raise the nose smoothly to about 10–12°, following the flight director. Too early and the aircraft does not fly yet; too fast a pull and the tail hits the runway.",
+      "fly": true,
+      "view": "outside",
+      "frame": [
+        "display.pfd1"
+      ],
+      "detail": "Each click, or press of the S key, pulls 10° more; right-click or W pushes. After liftoff the trainer follows the flight director, unless you move the stick again: then you fly."
+    },
+    {
+      "id": "posrate",
+      "title": "Positive rate",
+      "kind": "check",
+      "instruction": "Check a positive climb: vertical speed up, altimeter rising.",
+      "view": "outside",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "flight.vs": {
+          "min": 300
+        },
+        "flight.agl": {
+          "min": 50
+        }
+      },
+      "why": "If the aircraft sinks back onto the runway, you want the wheels to be there. Raise the gear only once you are sure you climb."
+    },
+    {
+      "id": "gear",
+      "title": "Gear UP",
+      "instruction": "Raise the landing gear.",
+      "targets": [
+        "gear_lever"
+      ],
+      "expect": {
+        "gear": "UP"
+      },
+      "why": "The wheels cause a lot of drag: without them the aircraft climbs much better, above all if an engine fails."
+    },
+    {
+      "id": "accel",
+      "title": "Climb and accelerate",
+      "kind": "check",
+      "instruction": "Climb through 1,000 ft above the runway and accelerate past V2 + 15.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "flight.agl": {
+          "min": 1000
+        },
+        "flight.ias": {
+          "min": "v2+15"
+        }
+      },
+      "set": {
+        "flight.alt": "{accelAlt}",
+        "flight.ias": "=v2+16"
+      },
+      "why": "Without flaps the wings need more speed to carry the aircraft, so get speed and height first."
+    },
+    {
+      "id": "flaps",
+      "title": "Flaps up",
+      "instruction": "Retract through the intermediate detents to UP.",
+      "targets": [
+        "flaps_lever"
+      ],
+      "expect": {
+        "flaps": 0
+      },
+      "why": "Retract the flaps as the aircraft accelerates."
+    },
+    {
+      "id": "clb",
+      "title": "Climb thrust",
+      "instruction": "Reduce each thrust lever to CLB.",
+      "targets": [
+        "throttle.1",
+        "throttle.2",
+        "throttle.3",
+        "throttle.4"
+      ],
+      "expect": {
+        "levers.0": 2,
+        "levers.1": 2,
+        "levers.2": 2,
+        "levers.3": 2
+      },
+      "why": "Climb thrust replaces takeoff thrust after cleanup.",
+      "match": "all"
+    }
+  ]
+}

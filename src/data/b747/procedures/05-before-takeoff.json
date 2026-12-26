@@ -1,0 +1,96 @@
+{
+  "id": "before-takeoff",
+  "title": "Before takeoff",
+  "phase": "Departure",
+  "order": 5,
+  "start": "runway",
+  "summary": "Set the MCP clearance, arm autothrottle, and verify the runway entry configuration.",
+  "disclaimer": "EXAMPLE PROCEDURE for the MSFS 2020 Boeing 747-8 Intercontinental trainer. The {origin}–{dest} route, speeds and configuration are illustrative simulator values. Consult the simulator checklist for the full procedure.",
+  "steps": [
+    {
+      "id": "alt",
+      "title": "ALT selector {initAlt}",
+      "instruction": "Set the altitude selector to {initAlt} ft (the initial altitude).",
+      "targets": [
+        "ap.alt_knob"
+      ],
+      "expect": {
+        "fgc.altSel": "{initAlt}"
+      },
+      "why": "Always set the cleared altitude first: it is the target every vertical mode will stop at."
+    },
+    {
+      "id": "hdg",
+      "title": "HDG bug to runway heading",
+      "instruction": "Set the heading bug to the runway heading ({depHdg3}): push the HDG knob to sync.",
+      "targets": [
+        "hdg_knob"
+      ],
+      "expect": {
+        "fgc.hdgBug": "{depHdg}"
+      },
+      "why": "Gives the autopilot / FD a sensible heading if you need HDG right after takeoff."
+    },
+    {
+      "id": "vspeeds",
+      "title": "V-speeds on the PFD",
+      "kind": "check",
+      "instruction": "Check V1 / VR / V2 on the PFD speed tape.",
+      "frame": [
+        "display.pfd1"
+      ],
+      "expect": {
+        "fms.wt.toSent": true
+      },
+      "why": "V1, VR and V2 appear on the speed tape. Without them you would not know when to raise the nose, or until when you can still stop."
+    },
+    {
+      "id": "arm",
+      "title": "Autothrottle armed",
+      "instruction": "Set the A/T ARM switch.",
+      "targets": [
+        "ap.at_arm"
+      ],
+      "expect": {
+        "fgc.athr": "ARMED"
+      },
+      "why": "The thrust mode can then be selected with TO/GA."
+    },
+    {
+      "id": "landing",
+      "title": "LANDING lights on",
+      "instruction": "Turn the LANDING lights on.",
+      "targets": [
+        "landing_lights"
+      ],
+      "expect": {
+        "lights.landing": true
+      },
+      "why": "They light the runway ahead and make you easy to see for other aircraft."
+    },
+    {
+      "id": "strobe",
+      "title": "STROBES on",
+      "instruction": "Turn the STROBE lights on.",
+      "targets": [
+        "strobe_lights"
+      ],
+      "expect": {
+        "lights.strobe": true
+      },
+      "why": "The bright flashes tell everybody that you are on an active runway."
+    },
+    {
+      "id": "sign",
+      "title": "Fasten seat belts",
+      "instruction": "Set the passenger seat-belt sign to ON.",
+      "targets": [
+        "lights.seatbelt"
+      ],
+      "expect": {
+        "lights.seatbelt": true
+      },
+      "why": "The sign is part of the cabin preparation for departure."
+    }
+  ]
+}

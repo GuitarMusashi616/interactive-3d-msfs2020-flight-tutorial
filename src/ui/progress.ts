@@ -41,7 +41,10 @@ export function progressLines(step: Step | undefined, s: SimState): string[] {
   if (('taxi.linedUp' in step.expect || 'taxi.atStand' in step.expect) && s.flight.onGround)
     out.push(`${d.taxi.toGo} m to go · ${Math.round(s.flight.gs)} kt${d.taxi.onPavement ? '' : ' · off the taxiway!'}`);
   for (const [path, exp] of Object.entries(step.expect)) {
-    const label = LABELS[path];
+    const engine = /^eng\.(\d+)\.n2$/.exec(path);
+    const lever = /^levers\.(\d+)$/.exec(path);
+    const label = s.levers.length > 2 && lever ? `Thrust lever ${Number(lever[1]) + 1}`
+      : s.levers.length > 2 && engine ? `Engine ${Number(engine[1]) + 1} N2` : LABELS[path];
     if (!label) continue;
     const v = getPath(d, path);
     if (typeof exp === 'number') out.push(`${label}: ${fmt(path, v, s)} → ${fmt(path, exp, s)}`);

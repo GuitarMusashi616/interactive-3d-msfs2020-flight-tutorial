@@ -10,3 +10,6 @@ dist/
 .tools
 .cache/
 assets-local/**/tex-4k/
+
+# Aircraft binaries live in R2. Keep local conversions private to this checkout.
+/assets-local/

@@ -6,7 +6,7 @@ import path from 'node:path';
 import { AIRCRAFT_IDS } from './src/aircraft/ids';
 
 /**
- * Texture sets (assets-local/<id>/tex-<set>/, made by setup-assets) that are committed and published on
+ * Texture sets (assets-local/<id>/tex-<set>/, made by setup-assets) that are published on
  * the hosted site. The others (tex-4k) are only built locally: they are in .gitignore.
  */
 const HOSTED_TEXTURE_SETS = ['1k', '2k'];
@@ -17,7 +17,8 @@ const HOSTED_TEXTURE_SETS = ['1k', '2k'];
 function localAssets(): Plugin {
   const root = path.resolve(import.meta.dirname, 'assets-local');
   const hosted = process.env.VITE_HOSTED === '1';
-  const catalog = hosted && !process.env.PREPARE_ASSETS && fs.existsSync('aircraft-catalog.json')
+  const useCatalog = hosted || !AIRCRAFT_IDS.every(id => fs.existsSync(path.join(root, id, 'meta.json')));
+  const catalog = useCatalog && !process.env.PREPARE_ASSETS && fs.existsSync('aircraft-catalog.json')
     ? JSON.parse(fs.readFileSync('aircraft-catalog.json', 'utf8')) : undefined;
   if (catalog) {
     for (const id of AIRCRAFT_IDS) {

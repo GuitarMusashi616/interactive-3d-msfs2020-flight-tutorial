@@ -16,24 +16,21 @@ Created in [T3 Code](https://t3.codes).
 
 ## Run it locally
 
-You need [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 22 or newer. All three aircraft are already in the
-repository (`assets-local/`, about 490 MB), so there is nothing to download in the app and no simulator is needed.
+You need [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 22 or newer. Aircraft download from Cloudflare R2 on selection. A shallow clone skips historical aircraft binaries.
 
 ```bash
-git clone https://github.com/guitarmusashi616/interactive-3d-msfs2020-flight-tutorial.git
+git clone --depth 1 https://github.com/guitarmusashi616/interactive-3d-msfs2020-flight-tutorial.git
 cd interactive-3d-msfs2020-flight-tutorial
 npm install
 npm run dev
 ```
 
-Open <http://localhost:5173>, pick a plane (it says **Local folder**) and press **Start flight**. Stop the server with
+Open <http://localhost:5173>, select a plane to download it, then select it again to start. Stop the server with
 Ctrl+C.
 
-- To try a branch: `git switch <branch>` before `npm install`.
+- To try a branch: `git fetch origin <branch> && git switch --detach FETCH_HEAD` before `npm install`.
 - To use it from a phone on the same network: `npm run dev -- --host`, then open the "Network" address it prints.
 - Faster start-up, without the development tools: `npm run build`, then `npm run preview` (<http://localhost:4173>).
-- "No plane found"? Check that `assets-local/<id>/meta.json` exists for `cj4`, `a320`, `a380`, `a310`, `kingair` and `tbm930`; `git checkout -- assets-local`
-  brings them back.
 
 ## Live version (GitHub Pages)
 
@@ -47,12 +44,18 @@ the `gh-pages` branch, which GitHub Pages serves. A failing test or build leaves
 On `main` the script replaces the site. On any other branch it publishes a **preview** at
 `…/interactive-3d-msfs2020-flight-tutorial/preview/<branch>/` and leaves the site itself alone.
 
-The deployment includes the aircraft folders from `assets-local` with the 1k and 2k texture sets (not the 4k
-set, which is only built locally). Select a plane to download it: the models plus the texture set your graphics
+The deployment includes a catalog of R2 assets with 1k and 2k textures. Select a plane to download it: the models plus the texture set your graphics
 setting uses (see [Graphics settings](#graphics-settings)).
 The illustration and progress bar fill with color during the download. Select the ready plane to
 start the tutorial. Your browser reuses cached files on later visits unless site data is cleared
 or evicted. You can also choose **Open assets-local folder** to use files from disk for this visit.
+
+### Resuming a flight
+
+The trainer saves one active flight in this browser every two seconds and when the page is hidden.
+Reload to resume the aircraft, route, switches, instruments and lesson. Starting a new flight replaces
+the save. Missing model files can be fetched again independently. Clearing site data, private browsing
+or storage restrictions may remove the save. Keep only one active trainer tab per site.
 
 ## Rebuilding the aircraft files (optional)
 
@@ -657,18 +660,13 @@ It reads from the game folder **read-only** and writes only to `assets-local/<ai
    any extra model a livery brings (e.g. a decal layer, in `liveries/models/`). `liveries.json` lists them: name,
    author, registration and the textures each replaces. BC1 / BC2 (DXT3) / BC3 / BC7 DDS sources are decoded.
 
-The app checks for `assets-local/<aircraft>/meta.json` to know which aircraft are available.
+A complete local conversion in `assets-local/` is served by Vite for local development.
+Otherwise the app uses the same R2 catalog as GitHub Pages. The bucket allows localhost ports
+5173 and 4173. Other origins need a matching CORS rule or local models.
 
-Vite serves `assets-local/` at `/assets-local/` in dev and preview.
-
-**What is committed.** The models and the 1k and 2k texture sets are in the repository (about 7 + 36 + 44 MB of 1k
-and 21 + 86 + 143 + 39 MB of 2k textures for the CJ4, A320, A380 and A310; 8 MB of 1k and 21 MB of 2k for the King Air;
-9 MB of 1k and 22 MB of 2k for the TBM 930). The optional parts come on top: the A320 and A380 cabins (about 60 and
-80 MB with their textures) and the liveries (A320 40 MB, A380 164 MB, A310 30 MB, CJ4 12 MB, TBM 930 9 MB, King Air
-2 MB). They are not part of an aircraft's download on the hosted site: they are fetched when the cabin option or a
-livery is chosen. `tex-4k/` folders are in `.gitignore` and built locally with
-`npm run setup-assets` (it would add several hundred MB to every clone). The hosted build publishes only the
-committed sets (`HOSTED_TEXTURE_SETS` in `vite.config.ts`).
+**What is committed.** Only the aircraft catalog is versioned for model delivery.
+Local conversions are ignored by Git. Cabins and liveries load on demand. The 4k textures
+are local only. Keep a complete local conversion for publishing asset updates.
 
 ## Graphics settings
 

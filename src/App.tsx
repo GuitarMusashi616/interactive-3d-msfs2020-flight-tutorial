@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { initTrainer, useTrainer } from './store';
+import { readFlight, watchFlight } from './flightSave';
+import { initTrainer, restoreFlight, useTrainer } from './store';
 import { CduPopout, useCduKeyboard } from './ui/CduPopout';
 import { DATA } from './data/schema';
 import { loadAircraft } from './aircraft/load';
@@ -11,7 +12,7 @@ import { FeedbackToast, InspectorPanel, InstructionBar } from './ui/Overlays';
 import { SetupMenu } from './ui/SetupMenu';
 import { AudioDriver } from './audio/AudioDriver';
 import { useConfig, type AircraftId } from './config';
-import { fetchModelMeta, textureSetFor, useModels } from './localModels';
+import { download, fetchModelMeta, textureSetFor, useModels } from './localModels';
 import { lightenGraphics, useGraphics } from './graphics';
 import { forgetModels } from './scene/models';
 import { MobileHud } from './ui/MobileHud';
@@ -48,7 +49,7 @@ export function App() {
   // The texture set in use (the setting, as far as this aircraft has it): another one reloads the 3D
   // view, and the models with the old textures are dropped from memory.
   const wantedSet = useGraphics((s) => s.settings.textureSet);
-  useModels((m) => m[aircraft].status);
+  const { status: modelStatus, progress } = useModels((m) => m[aircraft]);
   const textureSet = textureSetFor(aircraft, wantedSet);
   useEffect(() => forgetModels((url) => url.endsWith(`&tex=${textureSet}`)), [textureSet]);
 
@@ -61,18 +62,35 @@ export function App() {
 
   // A new flight setup (menu "Start"): load that aircraft's code and lessons, then reload the procedures, route
   // and simulator. The 3D view waits for it.
+  const [resuming, setResuming] = useState(false);
   const [dataRev, setDataRev] = useState(-1);
   useEffect(() => {
     let cancelled = false;
     loadAircraft(aircraft).then(() => {
       if (cancelled) return;
       initTrainer();
+      const saved = rev === 0 && readFlight();
+      if (saved) restoreFlight(saved);
+      setResuming(!!saved);
       setDataRev(rev);
     });
     return () => {
       cancelled = true;
     };
   }, [rev, aircraft]);
+
+  useEffect(() => {
+    if (!resuming || rev !== 0 || !firstRun) return;
+    if (modelStatus === 'idle') void download(aircraft);
+    if (useModels.getState()[aircraft].progress === 100) {
+      setResuming(false);
+      useConfig.setState({ firstRun: false, menuOpen: false });
+    }
+  }, [resuming, rev, firstRun, aircraft, modelStatus]);
+
+  useEffect(() => {
+    if (!firstRun && dataRev === rev) return watchFlight(rev);
+  }, [firstRun, dataRev, rev]);
 
   useEffect(() => {
     if (firstRun) return;
@@ -97,6 +115,17 @@ export function App() {
       cancelled = true;
     };
   }, [aircraft, firstRun, rev]);
+
+  if (firstRun && resuming && rev === 0) return (
+    <main className="hangar"><div>
+      <h1>Resuming {PROFILES[aircraft].short}</h1>
+      {modelStatus === 'error' ? <>
+        <p>Some aircraft files are unavailable. Your flight is saved.</p>
+        <button onClick={() => void download(aircraft)}>Retry</button>
+      </> : <p>Restoring aircraft files… {progress}%</p>}
+      <button onClick={() => setResuming(false)}>Choose another aircraft</button>
+    </div></main>
+  );
 
   if (firstRun || assets === 'missing') return <SetupMenu picker />;
 

@@ -19,7 +19,7 @@ if (__R2_BASE__) {
 }
 const files = new Map<string, Blob>();
 const urls = new Map<string, string>();
-const hosted = import.meta.env.VITE_HOSTED === '1';
+const hosted = !!__R2_BASE__ || import.meta.env.VITE_HOSTED === '1';
 const storage = async () => {
   try { return await caches.open('aircraft-models-v1'); }
   catch { return undefined; }
@@ -47,7 +47,7 @@ export function textureSets(id: AircraftId): TextureSet[] {
     const set = /^tex-(\w+)\//.exec(rel)?.[1] as TextureSet | undefined;
     if (set) local.add(set);
   }
-  const sets = local.size ? [...local] : __TEXTURE_SETS__[id] ?? [];
+  const sets = local.size && useModels.getState()[id].status === 'local' ? [...local] : __TEXTURE_SETS__[id] ?? [];
   return TEXTURE_SETS.filter((s) => sets.includes(s));
 }
 /** The texture set an aircraft loads: the graphics setting, or the nearest smaller (else larger) one there is. */
@@ -86,6 +86,9 @@ function install(id: AircraftId, folder: Map<string, Blob>, status: Status) {
     files.delete(key);
   }
   for (const [path, file] of folder) files.set(id + '/' + path, file);
+  if (status === 'cached') {
+    try { localStorage.setItem(base + id + ':installed', '1'); } catch { /* optional */ }
+  }
   update(id, status, 100);
 }
 
@@ -153,7 +156,12 @@ async function inspect(id: AircraftId) {
     if (useModels.getState()[id].status === 'checking') install(id, folder, 'cached');
   } catch { /* Cache access may be restricted by browser settings. */ }
   finally {
-    if (useModels.getState()[id].status === 'checking') update(id, 'idle');
+    if (useModels.getState()[id].status === 'checking') {
+      update(id, 'idle');
+      try {
+        if (localStorage.getItem(base + id + ':installed')) void download(id);
+      } catch { /* The saved flight can still request its own missing files. */ }
+    }
   }
 }
 for (const id of AIRCRAFT_IDS) void inspect(id);
@@ -161,6 +169,11 @@ for (const id of AIRCRAFT_IDS) void inspect(id);
 export async function download(id: AircraftId) {
   if (!['idle', 'error'].includes(useModels.getState()[id].status)) return;
   update(id, 'downloading');
+  // Request eviction protection where the browser can grant it without interrupting a flight.
+  if (navigator.permissions && navigator.storage?.persist) {
+    void navigator.permissions.query({ name: 'persistent-storage' as PermissionName })
+      .then(p => p.state === 'granted' ? navigator.storage.persist() : false).catch(() => {});
+  }
   const entries = entriesFor(id);
   const total = entries.reduce((sum, entry) => sum + entry.size, 0);
   const folder = new Map<string, Blob>();

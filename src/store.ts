@@ -638,6 +638,15 @@ export function initTrainer() {
   useTrainer.setState((s) => ({ ...entering(id, 0, s.mode), alreadySet: [], feedback: null, seatRequest: s.seatRequest + 1 }));
 }
 
+export function restoreFlight(saved: import('./flightSave').FlightSave) {
+  cancelAdvance();
+  useTrainer.setState({ mode: 'free' }); // Suppress step evaluation while replacing the simulator.
+  useSim.getState().replace(saved.sim);
+  useSim.getState().setTimeScale(saved.timeScale);
+  useSim.setState({ paused: saved.paused });
+  useTrainer.setState({ ...saved.lesson, autoSince: 0, feedback: { kind: 'info', text: 'Flight resumed', at: Date.now() } });
+}
+
 /** The lesson after this one; undefined at the end of the flight. */
 export const followingProcedure = (id: string): Procedure | undefined => DATA.procedures[DATA.procedures.findIndex((p) => p.id === id) + 1];
 

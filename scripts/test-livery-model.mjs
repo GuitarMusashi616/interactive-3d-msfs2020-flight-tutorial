@@ -4,7 +4,12 @@ import { GLTFLoader } from 'three-stdlib';
 
 const server = await createServer({ server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom', logLevel: 'error' });
 try {
-  const { exteriorDecals } = await server.ssrLoadModule('/src/scene/liveryModel.ts');
+  const { exteriorDecals, paintedPath } = await server.ssrLoadModule('/src/scene/liveryModel.ts');
+  const paint = { textures: { wing: "wing-blue" } };
+  assert.equal(paintedPath("tex-2k/WING.ktx2", paint), "liveries/tex-2k/wing-blue.ktx2");
+  for (const path of ["cockpit.bin", "tex-1k/glass.ktx2", "liveries/tex-1k/wing.ktx2"])
+    assert.equal(paintedPath(path, paint), path);
+  assert.equal(paintedPath("tex-1k/wing.ktx2"), "tex-1k/wing.ktx2");
   const loader = new GLTFLoader();
   loader.register(exteriorDecals);
   // A shared loader must only strip the bundled interior of the known overlay.

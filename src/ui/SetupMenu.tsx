@@ -11,15 +11,10 @@ import { LoadModels } from './LoadModels';
 import { GraphicsSection } from './GraphicsSettings';
 import { ControlsSection } from './ControlsSettings';
 import { keyLabel } from '../keybindings';
-import { liveriesOf, type Livery } from '../scene/liveries';
+import { liveriesOf, type Livery } from '../localModels';
 
-/** Livery and passenger cabin options of the aircraft picked in the menu (they apply at once). */
-function AircraftOptions({ aircraft }: { aircraft: FlightSettings['aircraft'] }) {
-  const profile = PROFILES[aircraft];
-  const cabin = useConfig((s) => s.cabin);
-  const experimental = useConfig((s) => s.experimental);
-  const setExperimental = useConfig((s) => s.setExperimental);
-  const setCabin = useConfig((s) => s.setCabin);
+function LiveryPicker({ aircraft }: { aircraft: FlightSettings['aircraft'] }) {
+  const source = useModels(m => m[aircraft].status === 'local');
   const chosen = useConfig((s) => s.liveries[aircraft] ?? '');
   const setLivery = useConfig((s) => s.setLivery);
   const [liveries, setLiveries] = useState<Livery[]>([]);
@@ -28,24 +23,25 @@ function AircraftOptions({ aircraft }: { aircraft: FlightSettings['aircraft'] })
     setLiveries([]);
     void liveriesOf(aircraft).then((l) => live && setLiveries(l));
     return () => void (live = false);
-  }, [aircraft]);
-  if (!liveries.length && !profile.cabin) return null;
+  }, [aircraft, source]);
+  return <div className="aircraft-options"><label>
+    <span className="muted small">Livery · {liveries.length + 1} available</span>
+    <select value={chosen} onChange={e => setLivery(aircraft, e.target.value)}>
+      <option value="">Default · {PROFILES[aircraft].short}</option>
+      {liveries.map(l => <option key={l.id} value={l.id}>{l.name}{l.by && ' · ' + l.by}</option>)}
+    </select>
+  </label></div>;
+}
+
+function AircraftOptions({ aircraft }: { aircraft: FlightSettings['aircraft'] }) {
+  const profile = PROFILES[aircraft];
+  const cabin = useConfig((s) => s.cabin);
+  const experimental = useConfig((s) => s.experimental);
+  const setExperimental = useConfig((s) => s.setExperimental);
+  const setCabin = useConfig((s) => s.setCabin);
+  if (!profile.cabin) return null;
   return (
     <div className="aircraft-options">
-      {liveries.length > 0 && (
-        <label>
-          <span className="muted small">Livery</span>
-          <select value={chosen} onChange={(e) => setLivery(aircraft, e.target.value)}>
-            <option value="">Default ({profile.short})</option>
-            {liveries.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.name}
-                {l.by ? ` · ${l.by}` : ''}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
       {profile.cabin && (
         <label className="check">
           <input type="checkbox" checked={cabin} onChange={(e) => setCabin(e.target.checked)} />
@@ -118,12 +114,19 @@ const HELP_ROWS: [keyof LessonHelp, string, string][] = [
  * approach from the navigation database, src/sim/route.ts), reloads the lessons for the aircraft and
  * puts you at the gate.
  */
-export function SetupMenu({ picker = false }: { picker?: boolean }) {
+export function SetupMenu({ picker = false, canResume = false }: { picker?: boolean; canResume?: boolean }) {
   const cfg = useConfig();
   const models = useModels();
   const mobile = useMobile();
   const [f, setF] = useState<FlightSettings>(() => ({ ...cfg.flight }));
-  const firstRun = cfg.firstRun;
+  const [search, setSearch] = useState('');
+  const fleet = AIRCRAFT_IDS.filter(id => {
+    const p = PROFILES[id];
+    return [id, p.title, p.subtitle, p.family].join(' ').toLowerCase().includes(search.trim().toLowerCase());
+  });
+  const selected = models[f.aircraft];
+  const busy = selected.status === 'checking' || selected.status === 'downloading';
+  const ready = selected.progress === 100;
   const profile = PROFILES[f.aircraft];
   const origin = findAirport(f.origin);
   const dest = findAirport(f.dest);
@@ -176,14 +179,15 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       if (sub) setSub(null);
-      else if (!firstRun) cfg.setMenuOpen(false);
+      else if (!picker) cfg.setMenuOpen(false);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [cfg, firstRun, sub]);
+  }, [cfg, picker, sub]);
 
   const start = () => {
-    if (problem) return;
+    if (problem || busy) return;
+    if (!ready) return void download(f.aircraft);
     audio.resume();
     audio.ui('start');
     cfg.applyFlight({ ...f, cruiseAlt: Math.round(f.cruiseAlt / 1000) * 1000 });
@@ -194,36 +198,26 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
 
   const cards = (
     <div className="aircraft-cards">
-      {AIRCRAFT_IDS.map(id => {
+      {fleet.map(id => {
         const { status, progress } = models[id];
-        const ready = progress === 100;
-        const busy = status === 'checking' || status === 'downloading';
         const label = {
           checking: 'Checking downloads…', idle: 'Not downloaded', downloading: `Downloading · ${progress}%`,
           cached: 'Downloaded', local: 'Local folder', session: 'Ready for this visit', error: 'Download interrupted',
         }[status];
         return (
-          <button key={id} disabled={busy || (!ready && !sizeMB(id))}
-            className={`aircraft-card ${!picker && f.aircraft === id ? 'on' : ''}`}
-            onClick={() => {
-              if (!ready) return void download(id);
-              if (!picker) return set({ aircraft: id });
-              audio.resume();
-              audio.ui('start');
-              const flight = problem || dist > PROFILES[id].rangeNm ? DEFAULT_FLIGHT : f;
-              cfg.applyFlight({ ...flight, aircraft: id, cruiseAlt: Math.min(flight.cruiseAlt, PROFILES[id].maxCruiseAlt) });
-            }}>
+          <button key={id} aria-pressed={f.aircraft === id}
+            className={`aircraft-card ${f.aircraft === id ? 'on' : ''}`}
+            onClick={() => set({ aircraft: id })}>
             <span className="plane-art" aria-hidden="true">
               <img src={`${import.meta.env.BASE_URL}${id}.svg`} alt="" />
-              <img style={{ clipPath: `inset(0 ${100 - progress}% 0 0)` }} src={`${import.meta.env.BASE_URL}${id}.svg`} alt="" />
+              <img style={{ clipPath: `inset(0 ${100 - (f.aircraft === id ? 100 : progress)}% 0 0)` }} src={`${import.meta.env.BASE_URL}${id}.svg`} alt="" />
             </span>
             <span className="plane-info">
               <strong>{PROFILES[id].title}</strong>
               <span className="meter"><span style={{ width: progress + '%' }} /></span>
               <span className="plane-state">
                 <span>{label}</span>
-                <b>{ready ? (picker ? 'Start tutorial →' : f.aircraft === id ? 'Selected' : 'Select') :
-                  busy ? '' : status === 'error' ? 'Retry ↓' : sizeMB(id) ? `Download · ${sizeMB(id)} MB ↓` : 'Choose folder'}</b>
+                <b>{f.aircraft === id ? '✓ Selected' : progress === 100 ? 'Ready' : sizeMB(id) + ' MB'}</b>
               </span>
             </span>
           </button>
@@ -233,89 +227,33 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
   );
 
   if (picker) return (
-    <main className="hangar">
+    <main className="hangar planner">
       <div>
-        <div className="trainer-name">Cockpit trainer</div>
-        <h1>Choose your aircraft</h1>
-        <p>{AIRCRAFT_IDS.some((id) => models[id].status === 'local') ? 'Select a plane to start the tutorial.' : 'Download a plane, then select it to start the tutorial.'}</p>
-        {cards}
-        {mobile ? <p className="m-tip">On a phone, start with the CJ4: it is the smaller download and needs much less memory.</p> : <LoadModels />}
-      </div>
-    </main>
-  );
-
-  if (sub) {
-    const [, title] = SUB_PAGES.find(([id]) => id === sub)!;
-    return (
-      <div className="menu-backdrop" role="dialog" aria-modal="true" aria-label={title}>
-        <div className="menu menu-sub">
-          <header className="menu-head">
-            <div className="menu-crumbs">
-              <button className="link" onClick={() => setSub(null)}>
-                ‹ Flight setup
-              </button>
-              <h2>{title}</h2>
-            </div>
-            <button className="icon" onClick={() => cfg.setMenuOpen(false)} aria-label="Close the menu">×</button>
-          </header>
-          {sub === 'controls' && <ControlsSection />}
-          {sub === 'graphics' && <GraphicsSection title={false} />}
-          {sub === 'sound' && (
-            <section>
-              <div className="sound-grid">
-                <label className="toggle">
-                  <input type="checkbox" checked={sound.enabled} onChange={(e) => setSound({ enabled: e.target.checked })} /> Sound on
-                </label>
-                <label className="toggle">
-                  <input type="checkbox" checked={sound.callouts} disabled={!sound.enabled} onChange={(e) => setSound({ callouts: e.target.checked })} />{' '}
-                  Voice callouts
-                </label>
-                <Slider label="Master" value={sound.master} disabled={!sound.enabled} onChange={(v) => setSound({ master: v })} />
-                <Slider label="Engines & wind" value={sound.engines} disabled={!sound.enabled} onChange={(v) => setSound({ engines: v })} />
-                <Slider label="Switches & levers" value={sound.cockpit} disabled={!sound.enabled} onChange={(v) => setSound({ cockpit: v })} />
-                <Slider label="Alerts" value={sound.alerts} disabled={!sound.enabled} onChange={(v) => setSound({ alerts: v })} />
-                <Slider label="Trainer feedback" value={sound.ui} disabled={!sound.enabled} onChange={(v) => setSound({ ui: v })} />
-                <div className="btns">
-                  <button onClick={() => setSound({ ...DEFAULT_SOUND })}>Defaults</button>
-                  <button onClick={() => audio.test()} disabled={!sound.enabled}>
-                    Test
-                  </button>
-                </div>
-              </div>
-              <p className="muted small">All sounds are synthesized in the browser (no recordings from the sim).</p>
-            </section>
-          )}
-          <footer className="menu-foot">
-            <span className="muted small">{sub === 'controls' ? 'Keys are kept in this browser.' : 'Changes apply at once.'}</span>
-            <div className="btns">
-              <button className="primary" onClick={() => setSub(null)}>
-                Done
-              </button>
-            </div>
-          </footer>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="menu-backdrop" role="dialog" aria-modal="true" aria-label="Flight setup">
-      <div className="menu">
         <header className="menu-head">
-          <h2>Flight setup</h2>
-          <button className="icon" onClick={() => cfg.setMenuOpen(false)} aria-label="Close the menu">×</button>
+          <div><div className="trainer-name">Cockpit trainer</div><h1>Plan your flight</h1></div>
+          {canResume && <button disabled={models[cfg.flight.aircraft].status === 'checking' || models[cfg.flight.aircraft].status === 'downloading'}
+            onClick={() => {
+              if (models[cfg.flight.aircraft].progress !== 100) return void download(cfg.flight.aircraft);
+              audio.resume();
+              useConfig.setState({ firstRun: false, menuOpen: false });
+            }}>Resume {PROFILES[cfg.flight.aircraft].short} · {cfg.flight.origin} → {cfg.flight.dest}</button>}
         </header>
+        <div className="plan-grid">
+          <div>
+            <input type="search" value={search} aria-label="Search aircraft" placeholder={`Search ${AIRCRAFT_IDS.length} aircraft by name or type`} onChange={e => setSearch(e.target.value)} />
+            {cards}
+            {!fleet.length && <p>No matching aircraft. <button className="link" onClick={() => setSearch('')}>Clear search</button></p>}
+            {!mobile && <LoadModels />}
+          </div>
+          <aside className="menu dispatch">
+            <h2>{profile.title}</h2>
+            <span className="muted small">{profile.subtitle} · {profile.rangeNm.toLocaleString()} NM range</span>
+            <LiveryPicker key={f.aircraft} aircraft={f.aircraft} />
         <section>
-          <h3>Aircraft</h3>
-          {cards}
-          <AircraftOptions aircraft={f.aircraft} />
-        </section>
-
-        <section>
-          <h3>Route</h3>
+          <div className="menu-head"><h3>Route</h3><button className="link small" onClick={() => set({ ...DEFAULT_FLIGHT, aircraft: f.aircraft })}>Reset route</button></div>
           <div className="route-grid">
             <label>
-              <span className="muted small">From</span>
+              <span className="muted small">Departure airport</span>
               <select value={f.origin} onChange={(e) => set({ origin: e.target.value, depRwy: '', route: '' })}>
                 <AirportOptions />
               </select>
@@ -332,7 +270,7 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
               </select>
             </label>
             <label>
-              <span className="muted small">To</span>
+              <span className="muted small">Arrival airport</span>
               <select value={f.dest} onChange={(e) => set({ dest: e.target.value, arrRwy: '', route: '' })}>
                 <AirportOptions />
               </select>
@@ -405,11 +343,92 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
               )}
             </div>
           </div>
-          <p className="muted small">
-            Airports, runways, SIDs, airways, STARs and approaches come from the MSFS 2020 navigation data (simplified
-            for training: not for real-world navigation). Leave the route empty and the trainer picks one; where an
-            airport has no ILS approach in the data, a generated example ILS is used.
-          </p>
+        </section>
+            <footer className="menu-foot">
+              <span className={problem ? 'warn small' : 'muted small'}>{problem ?? `${flightIdOf(f)} · ${f.origin} → ${f.dest} · ${fl(crzAlt)}`}</span>
+              <button className="primary" onClick={start} disabled={!!problem || busy}>
+                {ready ? 'Start flight →' : busy ? selected.status === 'checking' ? 'Checking…' : `Downloading ${selected.progress}%` :
+                  `${selected.status === 'error' ? 'Retry' : 'Download'} · ${sizeMB(f.aircraft)} MB`}
+              </button>
+            </footer>
+          </aside>
+        </div>
+      </div>
+    </main>
+  );
+
+  if (sub) {
+    const [, title] = SUB_PAGES.find(([id]) => id === sub)!;
+    return (
+      <div className="menu-backdrop" role="dialog" aria-modal="true" aria-label={title}>
+        <div className="menu menu-sub">
+          <header className="menu-head">
+            <div className="menu-crumbs">
+              <button className="link" onClick={() => setSub(null)}>
+                ‹ Settings
+              </button>
+              <h2>{title}</h2>
+            </div>
+            <button className="icon" onClick={() => cfg.setMenuOpen(false)} aria-label="Close the menu">×</button>
+          </header>
+          {sub === 'controls' && <ControlsSection />}
+          {sub === 'graphics' && <GraphicsSection title={false} />}
+          {sub === 'sound' && (
+            <section>
+              <div className="sound-grid">
+                <label className="toggle">
+                  <input type="checkbox" checked={sound.enabled} onChange={(e) => setSound({ enabled: e.target.checked })} /> Sound on
+                </label>
+                <label className="toggle">
+                  <input type="checkbox" checked={sound.callouts} disabled={!sound.enabled} onChange={(e) => setSound({ callouts: e.target.checked })} />{' '}
+                  Voice callouts
+                </label>
+                <Slider label="Master" value={sound.master} disabled={!sound.enabled} onChange={(v) => setSound({ master: v })} />
+                <Slider label="Engines & wind" value={sound.engines} disabled={!sound.enabled} onChange={(v) => setSound({ engines: v })} />
+                <Slider label="Switches & levers" value={sound.cockpit} disabled={!sound.enabled} onChange={(v) => setSound({ cockpit: v })} />
+                <Slider label="Alerts" value={sound.alerts} disabled={!sound.enabled} onChange={(v) => setSound({ alerts: v })} />
+                <Slider label="Trainer feedback" value={sound.ui} disabled={!sound.enabled} onChange={(v) => setSound({ ui: v })} />
+                <div className="btns">
+                  <button onClick={() => setSound({ ...DEFAULT_SOUND })}>Defaults</button>
+                  <button onClick={() => audio.test()} disabled={!sound.enabled}>
+                    Test
+                  </button>
+                </div>
+              </div>
+              <p className="muted small">All sounds are synthesized in the browser (no recordings from the sim).</p>
+            </section>
+          )}
+          <footer className="menu-foot">
+            <span className="muted small">{sub === 'controls' ? 'Keys are kept in this browser.' : 'Changes apply at once.'}</span>
+            <div className="btns">
+              <button className="primary" onClick={() => setSub(null)}>
+                Done
+              </button>
+            </div>
+          </footer>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="menu-backdrop" role="dialog" aria-modal="true" aria-label="Flight settings">
+      <div className="menu">
+        <header className="menu-head">
+          <h2>Flight settings</h2>
+          <button className="icon" onClick={() => cfg.setMenuOpen(false)} aria-label="Close the menu">×</button>
+        </header>
+        <AircraftOptions aircraft={cfg.flight.aircraft} />
+        <section>
+          <h3>Settings</h3>
+          <div className="settings-links">
+            {SUB_PAGES.map(([id, title, hint]) => (
+              <button key={id} onClick={() => setSub(id)}>
+                <b>{title} ›</b>
+                <span className="muted small">{hint}</span>
+              </button>
+            ))}
+          </div>
         </section>
 
         <section>
@@ -456,28 +475,9 @@ export function SetupMenu({ picker = false }: { picker?: boolean }) {
           </div>
         </section>
 
-        <section>
-          <h3>Settings</h3>
-          <div className="settings-links">
-            {SUB_PAGES.map(([id, title, hint]) => (
-              <button key={id} onClick={() => setSub(id)}>
-                <b>{title} ›</b>
-                <span className="muted small">{hint}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-
         <footer className="menu-foot">
-          <span className={problem ? 'warn small' : 'muted small'}>
-            {problem ?? `${profile.short} · ${flightIdOf(f)} · ${f.origin} → ${f.dest} · ${fl(crzAlt)}`}
-          </span>
-          <div className="btns">
-            {!firstRun && <button onClick={() => cfg.setMenuOpen(false)}>Cancel</button>}
-            <button className="primary" onClick={start} disabled={!!problem}>
-              {firstRun ? 'Start' : 'Start new flight'}
-            </button>
-          </div>
+          <button onClick={() => useConfig.setState({ firstRun: true, menuOpen: true })}>Back to main menu</button>
+          <button className="primary" onClick={() => cfg.setMenuOpen(false)}>Resume flight</button>
         </footer>
       </div>
     </div>

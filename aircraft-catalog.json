@@ -18241,6 +18241,2920 @@
         "size": 1131459,
         "hash": "fb9b4c7dfb4b3e4f76e10f2f9fb6f4b038a119face292ae08f31d325adef82fa"
       }
+    ],
+    "b747": [
+      {
+        "path": "anim-names.txt",
+        "size": 21590,
+        "hash": "5f9e4069f02730fb3af837984641f264eaa957c15d5131a5ae1f0aef1a6ac880"
+      },
+      {
+        "path": "cockpit.bin",
+        "size": 8802785,
+        "hash": "79475aab7c043125d5d671d1bb7ce271eb460a1ba4ea72f3d5e6a3ef024c05ba"
+      },
+      {
+        "path": "cockpit.gltf",
+        "size": 4205419,
+        "hash": "647133a7965ddd5a526e7f45fa9bc7d25b815056bf85f3fd460e283487ccb343"
+      },
+      {
+        "path": "exterior-anim-names.txt",
+        "size": 586,
+        "hash": "2f388f2192a9b773dc6ef8897e5b92b076af92316c757e4eb49130e4934fa079"
+      },
+      {
+        "path": "exterior.bin",
+        "size": 9394323,
+        "hash": "30ddd03253c6fcc75a701bcbece9c7ecc22e4000530ca8f6a3a31a8c3a5dace2"
+      },
+      {
+        "path": "exterior.gltf",
+        "size": 1185170,
+        "hash": "2d72312c18a77334124654e0f613c02f079a45564e698d312e3accbdac5375d4"
+      },
+      {
+        "path": "liveries.json",
+        "size": 966,
+        "hash": "34e4edac85e696b967bfad1c9ede5fde12b483b8cc643c60fdcf68dea536d7cd"
+      },
+      {
+        "path": "meta.json",
+        "size": 67633,
+        "hash": "7f18a8dfd48bbf487b98ee3fd0011a53ac9887ce2902b42a0ffe834639fb6a83"
+      },
+      {
+        "path": "node-names.txt",
+        "size": 44303,
+        "hash": "2ccf970cc683acd61e71d1907635cced5ffbaa4dea9e4f8fdf355c84889c5479"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_bellydecal2_albd.ktx2",
+        "size": 6815,
+        "hash": "191384466d6dc62de44787fc518c4bfca9736a900ca363141226e760575e661b"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_bellydecal2_comp.ktx2",
+        "size": 5785,
+        "hash": "03895fd44453897852ecd5bd15eb69aa279826ece7a7b26270366c8160a6f9ba"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_bellydecal2_norm.ktx2",
+        "size": 5567,
+        "hash": "67b94cf62abd7a468fb1d159102e0c3d904af8743afb5597ba95c86317d72646"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_bellydecal_albd.ktx2",
+        "size": 118872,
+        "hash": "821e75d9910a2c286618e7e7439f5aac7654aefa15dac70774205f8c9ef2aaf3"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_bellydecal_comp.ktx2",
+        "size": 7587,
+        "hash": "84ffb54b9cfdbc691bbcc9fc3fbed73c6d4dbf14b2659dec7a0b932d287481ff"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_bellydecal_norm.ktx2",
+        "size": 43554,
+        "hash": "e49227f77972b2dc26bd49894c012d22eac16f947479d2a86abaaccba075158b"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_bigdoor_albd.ktx2",
+        "size": 27034,
+        "hash": "1180049ba9517ba168bef54821ddb6d29f02f66cab7ef7dce8d698fd417ed3d1"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_bigdoor_comp.ktx2",
+        "size": 14516,
+        "hash": "cb9a6c3877b63afbea6aa3fce0df7c583434cfe9d2eb5ea0658da29d165b686b"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_bigdoor_norm.ktx2",
+        "size": 5912,
+        "hash": "3508618748a6fd386be610602d6991222db1984114f12e8fe098f8822a6fcbcb"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_cargo_cabin_albd.ktx2",
+        "size": 150466,
+        "hash": "4691e2ba469b85f3fac373fd8e994f48f2e3edeb5f1d0adf9f625e09a5c3f23f"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_cargo_cabin_norm.ktx2",
+        "size": 94090,
+        "hash": "818f73d743c98d9d7a2c04d30673286060a3533904c6f2c71326ebd457ab0d22"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_cockpitdoor_albd.ktx2",
+        "size": 10773,
+        "hash": "2511d04db0da615f007bae72d01ffe0194a841f9d0041a412fb4daacfa08c5f5"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_cockpitdoor_comp.ktx2",
+        "size": 6504,
+        "hash": "f478dd5fe29bff97ea6dc735f9dbb8206e7be93da8f0905748f9679be83f0a3a"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_cockpitdoor_norm.ktx2",
+        "size": 4829,
+        "hash": "2f81c0dfe3cde3c538ef7bcc06fe8db286ef03a63bfaa80da228892592d11174"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_engine_grid_albd.ktx2",
+        "size": 159764,
+        "hash": "026338193736dc1dd8d886ccb2011d69c904a79565de32f99cd423c6d7616d8d"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_engine_grid_comp.ktx2",
+        "size": 195589,
+        "hash": "abb46b06f035e2f7d381ca73d37b997445a286787f08363df43c480973777231"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_enginebody_albd.ktx2",
+        "size": 72412,
+        "hash": "43919325eadb1d0958b0e6f5716d97e4b5c22a2e46feafd8a1e93678e368f83a"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_enginebody_comp.ktx2",
+        "size": 63518,
+        "hash": "176507fb7e547af360e4e2bdbbecdb50a6ecb5798ed9d7301482aa01c40c135c"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_enginebody_norm.ktx2",
+        "size": 22912,
+        "hash": "c19e7cf60d84db2a7fb62f5e08d28845a13b85ed4ad4e0ba259cf89bfc5fce88"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_enginehelice_albd.ktx2",
+        "size": 13139,
+        "hash": "d3a4e9c828be485f8c3be1cd1321dc255b175d3287fd627cfd27f850b1a69c13"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_enginehelice_comp.ktx2",
+        "size": 75199,
+        "hash": "24a5e37786b9d7915461101579faef88e020f517de37bd784cf0106f9f17b526"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_enginehelice_norm.ktx2",
+        "size": 28046,
+        "hash": "fbced1c88de5324f975f182f1bf157d1858673b2100f20b1a1e1f11849fddeab"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_enginepart_albd.ktx2",
+        "size": 107706,
+        "hash": "7a57a8c3c85b9c31451cebed4b0d282dd582a88fc134c0d3c846fdcba130359b"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_enginepart_comp.ktx2",
+        "size": 112042,
+        "hash": "e9f6527e454d8bf6b3a92c59403f69348567d0de895718a867783e979720a996"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_enginepart_norm.ktx2",
+        "size": 29104,
+        "hash": "234bc590401b43bbe621420e4e74e5e8ba56f44625ee7379b63a98784eed2555"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_flapsdetail_albd.ktx2",
+        "size": 170733,
+        "hash": "8dd53ecc02c8589d6c705b4ac2723c988e74623220c25b8411f36d68010729b6"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_flapsdetail_comp.ktx2",
+        "size": 238214,
+        "hash": "56d5267754a85b8cd716ae6a5d4fc8a04ae84303d5a6e0beda002f68409aa974"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_flapsdetail_norm.ktx2",
+        "size": 109109,
+        "hash": "bbd6598237d0bc464827c81ef50d4a44639479f5c06c5a533b494db8df56eb43"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_fuselage_albd.ktx2",
+        "size": 115161,
+        "hash": "36367da311cb65f1c0441b8c3a24d2cda82444bb1206f8ae02f0418e6f847fd3"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_fuselage_comp.ktx2",
+        "size": 200033,
+        "hash": "b5db22cac3e101a42c0be10f18d10817d5bcbfecd63e263e5ab4a0d91aac4cfe"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_fuselage_norm.ktx2",
+        "size": 48029,
+        "hash": "73146b6ba192e32073ed7348156a9681cd3f4d770c1a7c031ef6fc27be4dba6a"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_glass_albd.ktx2",
+        "size": 18950,
+        "hash": "a1543e394484eab34a1604b35cac284e4536b93d5f6af846912df3a7f10f53be"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_glass_comp.ktx2",
+        "size": 37295,
+        "hash": "03391cabdef5d0003a50aec7c8b73be2e665cb8f61231ae5f0ddd0efbe593199"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_hublot01_albd.ktx2",
+        "size": 14107,
+        "hash": "212bdb62cf9e2757ab05a565ee77e04dbbb80036d532e2c183480d545bc5fbab"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_hublot01_comp.ktx2",
+        "size": 18607,
+        "hash": "dfec689ce5c05a6d828a4adb2bb2392dd697ccbe9a40b880aad2815f6ea309fe"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_hublot04_albd.ktx2",
+        "size": 5807,
+        "hash": "fdfa2213bf4c6c45b4fdaa1311cd809d95fd71ae961243b0d8af8de5d2e56c16"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_hublot04_comp.ktx2",
+        "size": 6445,
+        "hash": "de8e8ffd8fd9cac10c8164d9a9b39489b9536384f3b1dd560dbf007cbc2bce44"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_hublot04_norm.ktx2",
+        "size": 4257,
+        "hash": "833d73f05f0b3f8346d88c16c329d03d9aec01f697f52e13ebba74b0b7dfff02"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_hublot_emis.ktx2",
+        "size": 110683,
+        "hash": "a1db7a234bce46582ae0a09a5fcf4eef11afbd8f5d35be6b1b2a03c547ef6841"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_hublot_norm.ktx2",
+        "size": 2948,
+        "hash": "9764cdeabf2728fc49b11a03ebdcf64fab5cbcd60c5578e8d8916a603038602b"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_landing_albd.ktx2",
+        "size": 203429,
+        "hash": "fd484dd673ca610f1cabd491dcdf6494404d748f7841c8a35503b89d996f8b0c"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_landing_comp.ktx2",
+        "size": 273450,
+        "hash": "8ca8cf8f5a900556aee5429c33cd48a5e1d60fe5474457df61763af9a1b76716"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_landing_norm.ktx2",
+        "size": 129197,
+        "hash": "84bce05e06112c7b1740d6e320275a83e90d0ec038d0b57f4368cc51cb71dabb"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_livery2_albd.ktx2",
+        "size": 23384,
+        "hash": "0c6747cb481dce8320e1b528c436f4906aa6808b7d19a9098ee54b6706963860"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_livery_albd.ktx2",
+        "size": 127228,
+        "hash": "d31ddbc6d90c6031554cf1b282b5cc43f9001f2fd380471372425318329152a3"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_prop_blur_albd.ktx2",
+        "size": 95054,
+        "hash": "963e552015653d5f6a1dbdaeaec26dbe10392cc654e9641df02a49c3f13b98d3"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_reactordecal_albd.ktx2",
+        "size": 104902,
+        "hash": "4e6729816522f7b52c2b6eeb7900475cb60c28ec2c705f8411615e2a24157486"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_reactordecal_comp.ktx2",
+        "size": 2325,
+        "hash": "da2ccfdc42ec1f3b19d8e5dc0d28b99d792ba79107ccca7198e07b71e3610cc8"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_reactordecal_norm.ktx2",
+        "size": 40401,
+        "hash": "684bcbeb97b84282b10bd6afab21b81e3fb868831b0af7e8d50d614acc3696d8"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_ribbons_albd.ktx2",
+        "size": 31851,
+        "hash": "9d902a073e8149606f535e7b0aeec91909b7623a3def41024b0f488a3a3a0674"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_ribbons_comp.ktx2",
+        "size": 721,
+        "hash": "9c354e23602fb4d40a5b27ef2eb3501f11073977f43ad92c211951c961c377b3"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_ribbons_norm.ktx2",
+        "size": 66133,
+        "hash": "3877f1d350cb692d50aef61f5f7f037ddf3e5a80495938cfd419ecb5fadaa8bf"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_ribbons_plus_albd.ktx2",
+        "size": 6447,
+        "hash": "ab4fea76b40644d8662beb3f7458e9a0bfb020039af183d6767ae772ddaa278a"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_ribbons_plus_norm.ktx2",
+        "size": 9612,
+        "hash": "1cc25fa038088d6c3063da2db33c374eb2d67292b9c46ca259318db4191ab4be"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_smalldoor_albd.ktx2",
+        "size": 28305,
+        "hash": "d6449a79cc6d3b2ce6b54deff2f5b1d0210d7d2cc6bb952babeaf9c31187391c"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_smalldoor_comp.ktx2",
+        "size": 19151,
+        "hash": "ca7bd20065e96b97dee72c0883e95105f967e31e3f89b43e2dd3c77c21725b63"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_smalldoor_norm.ktx2",
+        "size": 10690,
+        "hash": "b8b714228bac28ef62c979d12ad4c3c8a71446dabddb706bc0903fda95b4007d"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_soute2_albd.ktx2",
+        "size": 28758,
+        "hash": "900a70f399d52e422ea00dacc74e27b71e0a11a1e0802e319c43a367de2f9280"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_soute2_comp.ktx2",
+        "size": 27469,
+        "hash": "caf8118cc1b1e424b4aeec96fa2244c0226220c3995a559b7628e021d5e2d7c1"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_soute2_norm.ktx2",
+        "size": 24506,
+        "hash": "c6044da46f386b0bcc1bcfd8822168878991df24ac336616f098cb462165b178"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_soute_albd.ktx2",
+        "size": 35507,
+        "hash": "43fec33e375248c06b4a43cd57b915b1d93bc04d54dac23dd417c5a8c09a4f1d"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_soute_comp.ktx2",
+        "size": 20389,
+        "hash": "222780576faa474d0a75673d738a3dc700923af6d44b4ddbcb20b508f8dabc7c"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_soute_norm.ktx2",
+        "size": 10588,
+        "hash": "7bcad79d421b54dcf71ec652e3a146555915c28b46b63566ece212ba65e2d0fe"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_wing_albd.ktx2",
+        "size": 84500,
+        "hash": "b0ccfedee8615b6a1d25604712b55c2c2555c659cbfe8a99157775a40a4003a7"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_wing_comp.ktx2",
+        "size": 67673,
+        "hash": "57beec0b2b2943f183b8398e4cc3450096d4ae5a011f4308dab1b2a83d78c6e1"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_wing_norm.ktx2",
+        "size": 12583,
+        "hash": "5e848bf198788e0d4ae0d9ac96644c07af74ba7257489ba553882f9c75013365"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_wingflaps_albd.ktx2",
+        "size": 110638,
+        "hash": "e171a364161485879789aae04c5d63d063c375281fd9f40c587c7f0d79eba768"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_wingflaps_comp.ktx2",
+        "size": 129625,
+        "hash": "952dc182dfe210da0de28d9f1ee000eebe0f243bcad483f291767a4f4c8a52d1"
+      },
+      {
+        "path": "tex-1k/747_8i_airframe_wingflaps_norm.ktx2",
+        "size": 10869,
+        "hash": "8ee726331b9602c63529e751e0e4b6cc5bc63f0936d1644cc0e44350a464778f"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_01_albd.ktx2",
+        "size": 127876,
+        "hash": "99ed4b7a7c90d9cf2b789a3d0080dfe9f59c68846352b75ca59e1de7ab4129a6"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_01_comp.ktx2",
+        "size": 187273,
+        "hash": "99e94a654a00bb5e9d31453b0989a3701ba06c7b3391c42eb3e469cddad2d614"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_01_norm.ktx2",
+        "size": 135625,
+        "hash": "79f2714aaddd7f32c5e9496efe324052d18983c8fdb8a11e9ba7270a5688dfae"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_02_albd.ktx2",
+        "size": 117679,
+        "hash": "d9c5664989a393c96681dcdbb01ad6124c133a07d663c9a50a6d9d404f2dd3a7"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_02_comp.ktx2",
+        "size": 123475,
+        "hash": "e36fdcc2d904483e6cbf546bc8ca6010af717e2f3be38ec48fda0f60209ebea8"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_02_norm.ktx2",
+        "size": 115529,
+        "hash": "adafd54988f0ce5d3cf401a699aaa9ba718e34e9ead97cfe277965d833ec22ef"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_03_albd.ktx2",
+        "size": 112847,
+        "hash": "409880101ee35f013b79b77befa1b44d905f2f2b61b19db9757e3a4ae9f0a454"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_03_comp.ktx2",
+        "size": 141190,
+        "hash": "421a67c42566d10ce0bd65af8f1b31343af01b7e20f21e42c2eb7aac6d25dad4"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_03_norm.ktx2",
+        "size": 73063,
+        "hash": "8c011136df5ef18233a61fa19047f6d53c5e87f50d6b5d8171719fa826b81a50"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_brake_gauge_albd.ktx2",
+        "size": 127134,
+        "hash": "84187c057dbcacf1b09acd3a89f42621e7bf72cd5cd99fed8c58eb445850adef"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_buttons_knobs_albd.ktx2",
+        "size": 178800,
+        "hash": "2e50a0e46b76449c02631271ceb7dc88d2ddfc0f744b1e942fef2c382faa3017"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_buttons_knobs_comp.ktx2",
+        "size": 145546,
+        "hash": "a74092e40475635c46f19e55d656be9a57f38476d3a1406188a92b063539d21b"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_buttons_knobs_norm.ktx2",
+        "size": 175775,
+        "hash": "eeeb15b9742809e0862df8231a93f415ad47ce0541eccbd20f80cfd9ff5e21fd"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_buttons_push_switches_albd.ktx2",
+        "size": 105231,
+        "hash": "d21579da20b12731d6e7e5943b18d6f6ae2f4402d5751972b16847556a00e8a7"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_buttons_push_switches_comp.ktx2",
+        "size": 123325,
+        "hash": "eea5d14205daf742a873d662c8b8cc8c1005a3dfd935a2cb9dcbba3f4cb047a1"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_buttons_push_switches_norm.ktx2",
+        "size": 149681,
+        "hash": "f63a60992db069546aaf37e08430f99ab23f25a313c9e5f00050a9d969056977"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_decal_stitch_albd.ktx2",
+        "size": 2065,
+        "hash": "19172d766aeb0f5e9297d39a6d0fba2f8c02bcdb32e24aa08b38b3241dfbc6c4"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_decal_stitch_norm.ktx2",
+        "size": 6155,
+        "hash": "5a97782542b85b86a77ef272f43e2159aeaef1fde3a596256d89cd583f0e949f"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_decals_albd.ktx2",
+        "size": 43995,
+        "hash": "ff7506fb22969d36876a072f54d4621a472c6de21bc6e6c1030b86415b893537"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_decals_comp.ktx2",
+        "size": 27657,
+        "hash": "63c03b4a8fb6572272c9c93fb89c5cbfe0819bce9c95211b9759f1d773aff2b3"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_decals_emis.ktx2",
+        "size": 3047,
+        "hash": "f174665c6e1df9d070cdb40ec8cfb57505127c68c3255b38aa15ff2b7628c86f"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_decals_norm.ktx2",
+        "size": 41542,
+        "hash": "a1275c884450e4e3db0c0da3f27a8fd7691d40ce5a0dbb6b8d251e63b6f1f4a7"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_floor_albd.ktx2",
+        "size": 168664,
+        "hash": "7264a1b1bb9af4c7ab5896be45d0a3957cd265e316c3b9d24a9db0eb1e638c97"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_floor_comp.ktx2",
+        "size": 89914,
+        "hash": "ca04aa7164b932419b10d7f9df92ee0badf7f92b6ab33e0640a038a2b9aa1560"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_floor_norm.ktx2",
+        "size": 177191,
+        "hash": "e1a02b638a517709012e95ebaab859c8c62d0eeb983a6786c7a4e4bb0f1740de"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_glareshield_albd.ktx2",
+        "size": 78968,
+        "hash": "fb3bc6f6d8e2f609a830447f0340d52533470ea7e334721ba8de35aa452797b7"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_glareshield_comp.ktx2",
+        "size": 117959,
+        "hash": "5316a163386b6437db6499b9b01505948f4f577c70dd3c6483e7872e91af7cc2"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_glareshield_norm.ktx2",
+        "size": 171617,
+        "hash": "7ecd9aca1083f145bd854418f98c15d0d588c5431f2e447c371891b91ae7018b"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_light_knobs_albd.ktx2",
+        "size": 2296,
+        "hash": "ecb3b2caa518ea25bfae25f51cd73054f7fd40898a15441343b01da34aa6c30f"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_light_knobs_comp.ktx2",
+        "size": 998,
+        "hash": "e31976e9402cfc0b5e1d34c7aed7030d38519ce68731c0541d0deed68575ef70"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_light_knobs_emissive.ktx2",
+        "size": 1826,
+        "hash": "df74855c6dbcd213f9a0a9e5a20da89a05094125699e705f9b4fac05f17c7ab2"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_light_knobs_norm.ktx2",
+        "size": 3996,
+        "hash": "40c9ce3485ab2e8db8fc0f954250ff7823b005b4b4118bb3bf17f7a203ec3690"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_light_rudder_albd.ktx2",
+        "size": 2820,
+        "hash": "dc9afac6e2ea51281907289a96be62fbb2c0bf31625d45a8994dcdc3bca50551"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_light_rudder_emis.ktx2",
+        "size": 2550,
+        "hash": "21abe2288dea50e7ad9817f8481f3e60d344dea2bba7a96dc037a34efae60b70"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_lightbulb_albd.ktx2",
+        "size": 38021,
+        "hash": "9a32dd1b90a4f61ac4a7d74488c925178259255e45163c0ae363ba9a0f2c5604"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_lightbulb_emis.ktx2",
+        "size": 114059,
+        "hash": "f2ce926e8a24a0824932e53dc85a01c2c1e7d2bd321dc292c19272b2d7da1996"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_main_panel_albd.ktx2",
+        "size": 85410,
+        "hash": "a6bfe4db7d5e725dc71e8be91b57d4e48862d266a264899db6effd46716036c5"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_main_panel_comp.ktx2",
+        "size": 94862,
+        "hash": "bd7d23e6cb6bbba29fdbd9ef208dbc0fc63ea6f646b8202183216845b059f78b"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_main_panel_norm.ktx2",
+        "size": 62836,
+        "hash": "75aa4cbe4d66f49f17489d6346397e7ff3a73864550b6520daf42f45a2ccd856"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_overhead_albd.ktx2",
+        "size": 89558,
+        "hash": "a4aaa72898da74ccb8aaf868b775d95ccc9db703c719aa22efd60880013d6608"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_overhead_comp.ktx2",
+        "size": 121509,
+        "hash": "17aa51bfaf796e779f2f1ba3b217edefb778ec4c43868565f083a7c841947f0c"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_overhead_norm.ktx2",
+        "size": 101866,
+        "hash": "2e287e77a8fac7e944fb1e9e815cbaf61b96bd177844456a644ba3fc91c4f567"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_pedestal_albd.ktx2",
+        "size": 86115,
+        "hash": "8b30361b095c5bedd854fab8a1dca9c351df652be54fa4c1027bc5bd4ffe185e"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_pedestal_comp.ktx2",
+        "size": 111724,
+        "hash": "e76ea58e93b3df04166085f5dec382f71422e8658450ec14e162a3c98719e13a"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_pedestal_norm.ktx2",
+        "size": 97416,
+        "hash": "fbbb1fd69d424515b7a5f9524f6918afa7f3e96bd971dea3076c51d72e95f015"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_props_albd.ktx2",
+        "size": 139563,
+        "hash": "254ea5e1a8b8be808cfeaa1dc372ab63ad31d440b378dc083a6bb8577e858c63"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_props_comp.ktx2",
+        "size": 170851,
+        "hash": "be5c98de33299bcf75890d8927e421160b7f86af7e0d0dcfd38ddf1e11da6eb0"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_props_norm.ktx2",
+        "size": 203351,
+        "hash": "8c65225c460db99deea6658cfe677ab98c40bad82b87a422de9b6d979c2d8417"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_seats_albd.ktx2",
+        "size": 166931,
+        "hash": "b1423a232f32f25f729aa6fde91161b3e187ba4e3ac6cbe876a9118b69a5a677"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_seats_comp.ktx2",
+        "size": 185494,
+        "hash": "f2cb68dc4867a3dfb1a1c048e97bce2d15e2e7be52cf325c591da8189785de0d"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_seats_norm.ktx2",
+        "size": 100159,
+        "hash": "957fd104acc8af66b5512e55df2437e9adf136b3ec92d57e3db61f064c967462"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_texts_albd.ktx2",
+        "size": 283294,
+        "hash": "c75f6650aae989319f610a320752aed09ff200ecd20b2d795dcea599f3c4a07b"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_texts_comp.ktx2",
+        "size": 9126,
+        "hash": "5c7079c2362ba73c52fc1a4b8e0672b1d3f6cde5ba61621b5c4b0f3e60d16445"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_texts_emissive.ktx2",
+        "size": 8552,
+        "hash": "aa654a0ee35b559e141bf7b6c14973459c8b6cb1161711a1fa347d3209efb5e0"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_texts_norm.ktx2",
+        "size": 14027,
+        "hash": "2d46cf8b1f0a23b8ffd416f0bc88d1242a366462e516d65234aa08d1080cb86e"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_throttle_albd.ktx2",
+        "size": 156058,
+        "hash": "42980230fda56b23c2b1774b9aae3e83818594ec236eafcc749bb42dff34b5c7"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_throttle_comp.ktx2",
+        "size": 130186,
+        "hash": "2e7efe80b0cc0afce18cbe1ca2a1a712edadf648c0189eefca3beb679eebadbb"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_throttle_norm.ktx2",
+        "size": 163639,
+        "hash": "7f9971405dcc9d540a69cb900664efc360b728a406c4bf8bb64a9df3fb6c485d"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_yoke_pedals_albd.ktx2",
+        "size": 108439,
+        "hash": "3c87d0688088bcb747f906f14b31703402abbf344736b4f1588733124eb6b426"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_yoke_pedals_comp.ktx2",
+        "size": 115044,
+        "hash": "9d3c10ca5410d98422d8db105b06573b20ede9415e7597ecd37dec78ede97c9e"
+      },
+      {
+        "path": "tex-1k/b747_cockpit_yoke_pedals_norm.ktx2",
+        "size": 89027,
+        "hash": "af3f4127a2b8406aa9a77c1e831af5e66d02a58488076d9fc26a46b13f85b8de"
+      },
+      {
+        "path": "tex-1k/frost_albd.ktx2",
+        "size": 219010,
+        "hash": "4a989782ed327e9a266117274ca4ecb191db2c91accc54d7333fc6793ee9a6e7"
+      },
+      {
+        "path": "tex-1k/frost_comp.ktx2",
+        "size": 242067,
+        "hash": "0231a51e16ca6a17432f92ca5c38b905faafefe49da0d50348a1a02fa9f67732"
+      },
+      {
+        "path": "tex-1k/frost_norm.ktx2",
+        "size": 152856,
+        "hash": "74ec8f8e76032930be28a750b51e5c485cd580523a0dc4891ce3ec43989e62cc"
+      },
+      {
+        "path": "tex-1k/glass_defaultdirt_comp.ktx2",
+        "size": 26304,
+        "hash": "38f12832caf9102cfcb81588faa7cb5733a2ac6cd7babc2aa93fd9e9a124165b"
+      },
+      {
+        "path": "tex-1k/glass_detailmap02_mask.ktx2",
+        "size": 97170,
+        "hash": "8661c8a99fe707849a92a669144fdaf344ae5017e44ae6846d2ddaacdfb9af5a"
+      },
+      {
+        "path": "tex-1k/magneticcompass_albd.ktx2",
+        "size": 14973,
+        "hash": "62b74ca567f298bfe4553e4a0f37083aaab3b496cc28fea1e071179ec342c045"
+      },
+      {
+        "path": "tex-1k/rivets_albd.ktx2",
+        "size": 57831,
+        "hash": "dac1182889de9e2000f6c38aeecb24596376be11822147f76b08fb69bea79465"
+      },
+      {
+        "path": "tex-1k/rivets_comp.ktx2",
+        "size": 37684,
+        "hash": "ddffdfb29ed0f13a384cbf19a80f98dbae58e5e451e81cbdc1f9ae084fefe8d5"
+      },
+      {
+        "path": "tex-1k/rivets_norm.ktx2",
+        "size": 49536,
+        "hash": "67abdf796af1fc5ab7faffce8ada5b9696473b96547c15784082c01b387d97ba"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_bellydecal2_albd.ktx2",
+        "size": 6815,
+        "hash": "191384466d6dc62de44787fc518c4bfca9736a900ca363141226e760575e661b"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_bellydecal2_comp.ktx2",
+        "size": 5785,
+        "hash": "03895fd44453897852ecd5bd15eb69aa279826ece7a7b26270366c8160a6f9ba"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_bellydecal2_norm.ktx2",
+        "size": 5567,
+        "hash": "67b94cf62abd7a468fb1d159102e0c3d904af8743afb5597ba95c86317d72646"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_bellydecal_albd.ktx2",
+        "size": 118872,
+        "hash": "821e75d9910a2c286618e7e7439f5aac7654aefa15dac70774205f8c9ef2aaf3"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_bellydecal_comp.ktx2",
+        "size": 7587,
+        "hash": "84ffb54b9cfdbc691bbcc9fc3fbed73c6d4dbf14b2659dec7a0b932d287481ff"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_bellydecal_norm.ktx2",
+        "size": 115558,
+        "hash": "59e9d4f1fe9f31b48b748c1922850861b91a50033242a5631250e961d5852133"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_bigdoor_albd.ktx2",
+        "size": 27034,
+        "hash": "1180049ba9517ba168bef54821ddb6d29f02f66cab7ef7dce8d698fd417ed3d1"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_bigdoor_comp.ktx2",
+        "size": 14516,
+        "hash": "cb9a6c3877b63afbea6aa3fce0df7c583434cfe9d2eb5ea0658da29d165b686b"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_bigdoor_norm.ktx2",
+        "size": 5912,
+        "hash": "3508618748a6fd386be610602d6991222db1984114f12e8fe098f8822a6fcbcb"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_cargo_cabin_albd.ktx2",
+        "size": 530590,
+        "hash": "50504aa4906567552e5133576b57db625a4c534c2d6d756bfcf1e07ed14ec787"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_cargo_cabin_norm.ktx2",
+        "size": 351485,
+        "hash": "e4f9465f4225215f07404c2dae09f59c9391aeaa48df2a5b6e1bf0caa2ac23d6"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_cockpitdoor_albd.ktx2",
+        "size": 10773,
+        "hash": "2511d04db0da615f007bae72d01ffe0194a841f9d0041a412fb4daacfa08c5f5"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_cockpitdoor_comp.ktx2",
+        "size": 6504,
+        "hash": "f478dd5fe29bff97ea6dc735f9dbb8206e7be93da8f0905748f9679be83f0a3a"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_cockpitdoor_norm.ktx2",
+        "size": 4829,
+        "hash": "2f81c0dfe3cde3c538ef7bcc06fe8db286ef03a63bfaa80da228892592d11174"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_engine_grid_albd.ktx2",
+        "size": 159764,
+        "hash": "026338193736dc1dd8d886ccb2011d69c904a79565de32f99cd423c6d7616d8d"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_engine_grid_comp.ktx2",
+        "size": 195589,
+        "hash": "abb46b06f035e2f7d381ca73d37b997445a286787f08363df43c480973777231"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_enginebody_albd.ktx2",
+        "size": 198951,
+        "hash": "12b243f19ac1f9c2321c0cc1eb9a8386227f7e9e627a0d79df23d0da90cad372"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_enginebody_comp.ktx2",
+        "size": 146318,
+        "hash": "c009eb92d667ec20cb6fa08ab826d64fe08428b8b67f011267d549a2b52ccb49"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_enginebody_norm.ktx2",
+        "size": 76848,
+        "hash": "ec5f7bd3cef0c80fb3c5901cef2a5cd478962ac3dabc7f585add1be2c89fefbb"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_enginehelice_albd.ktx2",
+        "size": 13139,
+        "hash": "d3a4e9c828be485f8c3be1cd1321dc255b175d3287fd627cfd27f850b1a69c13"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_enginehelice_comp.ktx2",
+        "size": 75199,
+        "hash": "24a5e37786b9d7915461101579faef88e020f517de37bd784cf0106f9f17b526"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_enginehelice_norm.ktx2",
+        "size": 28046,
+        "hash": "fbced1c88de5324f975f182f1bf157d1858673b2100f20b1a1e1f11849fddeab"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_enginepart_albd.ktx2",
+        "size": 325463,
+        "hash": "7a5d9b1bd0c21430e86b8a77175ab50013ed3aa0694a7519b3246ab3d2920330"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_enginepart_comp.ktx2",
+        "size": 334332,
+        "hash": "950f58dc531516c6ee907d807d722cd679ac620394f8de44502171ae0173ba54"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_enginepart_norm.ktx2",
+        "size": 103806,
+        "hash": "14bb0521e08a69bb3ed9a07349489f344d9607efe3d9610fbc3adbd2655e8c20"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_flapsdetail_albd.ktx2",
+        "size": 170733,
+        "hash": "8dd53ecc02c8589d6c705b4ac2723c988e74623220c25b8411f36d68010729b6"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_flapsdetail_comp.ktx2",
+        "size": 238214,
+        "hash": "56d5267754a85b8cd716ae6a5d4fc8a04ae84303d5a6e0beda002f68409aa974"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_flapsdetail_norm.ktx2",
+        "size": 109109,
+        "hash": "bbd6598237d0bc464827c81ef50d4a44639479f5c06c5a533b494db8df56eb43"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_fuselage_albd.ktx2",
+        "size": 365960,
+        "hash": "c097bb7f7c32df5d55a3962af42de546da09d4f893ecb138884c8b60180f71eb"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_fuselage_comp.ktx2",
+        "size": 572148,
+        "hash": "455dc26359bf6b2dde9030169145b78abb1a99d6c8a69d1a3c8ee267b42a4735"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_fuselage_norm.ktx2",
+        "size": 156172,
+        "hash": "671ad25a61d73b0216604e872d153c44f1672925db3ea82bc55c2d35cf6cf584"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_glass_albd.ktx2",
+        "size": 18950,
+        "hash": "a1543e394484eab34a1604b35cac284e4536b93d5f6af846912df3a7f10f53be"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_glass_comp.ktx2",
+        "size": 37295,
+        "hash": "03391cabdef5d0003a50aec7c8b73be2e665cb8f61231ae5f0ddd0efbe593199"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_hublot01_albd.ktx2",
+        "size": 14107,
+        "hash": "212bdb62cf9e2757ab05a565ee77e04dbbb80036d532e2c183480d545bc5fbab"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_hublot01_comp.ktx2",
+        "size": 18607,
+        "hash": "dfec689ce5c05a6d828a4adb2bb2392dd697ccbe9a40b880aad2815f6ea309fe"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_hublot04_albd.ktx2",
+        "size": 5807,
+        "hash": "fdfa2213bf4c6c45b4fdaa1311cd809d95fd71ae961243b0d8af8de5d2e56c16"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_hublot04_comp.ktx2",
+        "size": 6445,
+        "hash": "de8e8ffd8fd9cac10c8164d9a9b39489b9536384f3b1dd560dbf007cbc2bce44"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_hublot04_norm.ktx2",
+        "size": 4257,
+        "hash": "833d73f05f0b3f8346d88c16c329d03d9aec01f697f52e13ebba74b0b7dfff02"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_hublot_emis.ktx2",
+        "size": 110683,
+        "hash": "a1db7a234bce46582ae0a09a5fcf4eef11afbd8f5d35be6b1b2a03c547ef6841"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_hublot_norm.ktx2",
+        "size": 2948,
+        "hash": "9764cdeabf2728fc49b11a03ebdcf64fab5cbcd60c5578e8d8916a603038602b"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_landing_albd.ktx2",
+        "size": 684494,
+        "hash": "bb83714c1993058126b6d864195ea6a6c1a8d761f996bd087e9312d40e99270f"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_landing_comp.ktx2",
+        "size": 851634,
+        "hash": "b32ef565b6484c4f1e9f30d737462d2cde5710a9fafce6d749eaa36a09640031"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_landing_norm.ktx2",
+        "size": 403011,
+        "hash": "cca319477960dbebedb6aedfada28d14b495889041f4f3661d28100070c5a696"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_livery2_albd.ktx2",
+        "size": 23384,
+        "hash": "0c6747cb481dce8320e1b528c436f4906aa6808b7d19a9098ee54b6706963860"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_livery_albd.ktx2",
+        "size": 253077,
+        "hash": "b0d9f64b413ffb246e86d42a98602814d21daf4ab8954918ef13e15976d21fb9"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_prop_blur_albd.ktx2",
+        "size": 95054,
+        "hash": "963e552015653d5f6a1dbdaeaec26dbe10392cc654e9641df02a49c3f13b98d3"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_reactordecal_albd.ktx2",
+        "size": 253010,
+        "hash": "0704b39b8c195e0b01e4caeb980344d2cd43f447196fcf9d2d44f5e9247f2d2b"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_reactordecal_comp.ktx2",
+        "size": 2325,
+        "hash": "da2ccfdc42ec1f3b19d8e5dc0d28b99d792ba79107ccca7198e07b71e3610cc8"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_reactordecal_norm.ktx2",
+        "size": 107036,
+        "hash": "469474d0f7cc7d553f93eae7237ef862246915e0e3c8b60b97ed5e9aa5b2278d"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_ribbons_albd.ktx2",
+        "size": 31851,
+        "hash": "9d902a073e8149606f535e7b0aeec91909b7623a3def41024b0f488a3a3a0674"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_ribbons_comp.ktx2",
+        "size": 721,
+        "hash": "9c354e23602fb4d40a5b27ef2eb3501f11073977f43ad92c211951c961c377b3"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_ribbons_norm.ktx2",
+        "size": 66133,
+        "hash": "3877f1d350cb692d50aef61f5f7f037ddf3e5a80495938cfd419ecb5fadaa8bf"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_ribbons_plus_albd.ktx2",
+        "size": 6447,
+        "hash": "ab4fea76b40644d8662beb3f7458e9a0bfb020039af183d6767ae772ddaa278a"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_ribbons_plus_norm.ktx2",
+        "size": 28497,
+        "hash": "0d82b5bc6551a512481d446fa27dfdb728effc2d5d0b4a0f97afccb79b415034"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_smalldoor_albd.ktx2",
+        "size": 66804,
+        "hash": "38be72b01ac744c83a7d4b3469a074e4fa57958740ca39e48b926d9ce6e659f5"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_smalldoor_comp.ktx2",
+        "size": 46219,
+        "hash": "3902bccfb92cd336dacf5be7749a9ecc4044c302d1db69095b8cf987a147b1e6"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_smalldoor_norm.ktx2",
+        "size": 24487,
+        "hash": "1242fc777545e1ddf96556b5c86ec92a3a6d9207c511338e0ddc939dd0ea3b0b"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_soute2_albd.ktx2",
+        "size": 112365,
+        "hash": "b39d65e7102e94907dd09b6d89a7f6aa515829aacb0be4258a540f9bbf1d7663"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_soute2_comp.ktx2",
+        "size": 63147,
+        "hash": "b20a95caa664ba1ffe30755897a317f250e0954975c712937bd78fefeb7cf2ba"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_soute2_norm.ktx2",
+        "size": 57960,
+        "hash": "41cfb2452b360844b6aaef26583fa82392690ae217bc37674fee2508f30c3037"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_soute_albd.ktx2",
+        "size": 129906,
+        "hash": "731a47a3376317e6b83c980460fd904780eebffac7a2f584b658c6bf71dc95dc"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_soute_comp.ktx2",
+        "size": 50853,
+        "hash": "06f1813c2d5c8ba3a1633554be8b2ce70034baaeebaca08c40c8591c5c7ccd21"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_soute_norm.ktx2",
+        "size": 28067,
+        "hash": "624981c73b469677ee33aa58767647b501bf71b6d151a1370e23319e8768494f"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_wing_albd.ktx2",
+        "size": 221977,
+        "hash": "0fc9e013676cbadef13fd75194991268e4316964f9b6b6c2b35d76ffed9654fc"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_wing_comp.ktx2",
+        "size": 161743,
+        "hash": "5eb1762a57d14e9a2071853518f7c26d80668e4d7bc8bc89ffab3a76325bda2f"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_wing_norm.ktx2",
+        "size": 40837,
+        "hash": "9fdb56a3ba784d439d3454b97354c16f16fab196a781dad111bd0809eca000e9"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_wingflaps_albd.ktx2",
+        "size": 329325,
+        "hash": "1d5c5b86116619708cb9d9e857f78f44504d1544632f6b30fe77b16b3df08f9a"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_wingflaps_comp.ktx2",
+        "size": 351361,
+        "hash": "454754b57b9cc1543578dc3e1c9fe762485b62b1af13d6ed8c15281622d0cc6d"
+      },
+      {
+        "path": "tex-2k/747_8i_airframe_wingflaps_norm.ktx2",
+        "size": 30439,
+        "hash": "ea3dfdcf527d89dad47103c85a63ecc41ef5114003d1493004a6864d5c6f155e"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_01_albd.ktx2",
+        "size": 396839,
+        "hash": "1be4e05085759ee186444d7d1ccbb5c07004a5db678b89511884b86f221caa91"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_01_comp.ktx2",
+        "size": 520983,
+        "hash": "5e437c370525ebe732ba703914e7a4ef14cf50b0ecde07bb192498bce9dc1b71"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_01_norm.ktx2",
+        "size": 437576,
+        "hash": "fec8b684ff1f824d2c364700e4a5f4bcf142c2a28bc954cd88729ad4edb49237"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_02_albd.ktx2",
+        "size": 365476,
+        "hash": "6753b2038eb5a25c4008a51d77a4fa41a1bc81f13bf811fb0674829b09b2caad"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_02_comp.ktx2",
+        "size": 351063,
+        "hash": "8484acdaf6e749bd612c82d87ba96f5611551ffcae42b4423ddda7513cf061af"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_02_norm.ktx2",
+        "size": 383000,
+        "hash": "ced5afe1b95a53d1fa14a3bd1eb7374fa7ac335d894797f9d86ea63a9e995ae8"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_03_albd.ktx2",
+        "size": 362238,
+        "hash": "e3d4ae15d1751ea3cde7dd3b4c6018c0c69785eea960e751972329aa886dab6b"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_03_comp.ktx2",
+        "size": 393092,
+        "hash": "c583b55321602c35686e4cdba9d454192ef92e0c52399f32be308f27e4721c69"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_03_norm.ktx2",
+        "size": 267922,
+        "hash": "7d8dccf7ba2bf05754a7fcbd920407020e7b98da0e2f311c019298ad426b2435"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_brake_gauge_albd.ktx2",
+        "size": 127134,
+        "hash": "84187c057dbcacf1b09acd3a89f42621e7bf72cd5cd99fed8c58eb445850adef"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_buttons_knobs_albd.ktx2",
+        "size": 579689,
+        "hash": "f21943553b8bf17a6671ec6ce8160ade54c73dfa4f8d25fd52c090a43ef2efed"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_buttons_knobs_comp.ktx2",
+        "size": 397595,
+        "hash": "ca874e7bd1a851e2d1d988490a6f7631f013602fc09b191b22a5eec876e0d1ec"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_buttons_knobs_norm.ktx2",
+        "size": 686540,
+        "hash": "122ebe22a1d79dd5a2eb1b19a52724ea82716d156f8a06ff039eff256553bb3c"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_buttons_push_switches_albd.ktx2",
+        "size": 273758,
+        "hash": "033d60e5dc8d91ff169684da13d7f38a52277ee82f12ff4658cf23873adacdeb"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_buttons_push_switches_comp.ktx2",
+        "size": 322284,
+        "hash": "15b9454d8b64d2503afe50cac9b979186261111dab42e41c1001f2553d108dbe"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_buttons_push_switches_norm.ktx2",
+        "size": 469116,
+        "hash": "304592109c35bff44cef1dd0197bba77becd6a613f5a1ad55320d1c2fb407c26"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_decal_stitch_albd.ktx2",
+        "size": 2065,
+        "hash": "19172d766aeb0f5e9297d39a6d0fba2f8c02bcdb32e24aa08b38b3241dfbc6c4"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_decal_stitch_norm.ktx2",
+        "size": 6155,
+        "hash": "5a97782542b85b86a77ef272f43e2159aeaef1fde3a596256d89cd583f0e949f"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_decals_albd.ktx2",
+        "size": 43995,
+        "hash": "ff7506fb22969d36876a072f54d4621a472c6de21bc6e6c1030b86415b893537"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_decals_comp.ktx2",
+        "size": 27657,
+        "hash": "63c03b4a8fb6572272c9c93fb89c5cbfe0819bce9c95211b9759f1d773aff2b3"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_decals_emis.ktx2",
+        "size": 3047,
+        "hash": "f174665c6e1df9d070cdb40ec8cfb57505127c68c3255b38aa15ff2b7628c86f"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_decals_norm.ktx2",
+        "size": 41542,
+        "hash": "a1275c884450e4e3db0c0da3f27a8fd7691d40ce5a0dbb6b8d251e63b6f1f4a7"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_floor_albd.ktx2",
+        "size": 168664,
+        "hash": "7264a1b1bb9af4c7ab5896be45d0a3957cd265e316c3b9d24a9db0eb1e638c97"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_floor_comp.ktx2",
+        "size": 89914,
+        "hash": "ca04aa7164b932419b10d7f9df92ee0badf7f92b6ab33e0640a038a2b9aa1560"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_floor_norm.ktx2",
+        "size": 177191,
+        "hash": "e1a02b638a517709012e95ebaab859c8c62d0eeb983a6786c7a4e4bb0f1740de"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_glareshield_albd.ktx2",
+        "size": 251920,
+        "hash": "7a291d8db49d64e42ebcec02cded08e091d967dc74ef0404fdacd7f0f2b94c44"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_glareshield_comp.ktx2",
+        "size": 463218,
+        "hash": "4f6c1ff074fd0435217f3a9fa1726c8f008b2e95b981bca8106efe944a898f5e"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_glareshield_norm.ktx2",
+        "size": 714744,
+        "hash": "28283f0f10f6e1388ac063c70ea7565ccd7613384401cdd152c7b43d6f51fe53"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_light_knobs_albd.ktx2",
+        "size": 2296,
+        "hash": "ecb3b2caa518ea25bfae25f51cd73054f7fd40898a15441343b01da34aa6c30f"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_light_knobs_comp.ktx2",
+        "size": 998,
+        "hash": "e31976e9402cfc0b5e1d34c7aed7030d38519ce68731c0541d0deed68575ef70"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_light_knobs_emissive.ktx2",
+        "size": 1826,
+        "hash": "df74855c6dbcd213f9a0a9e5a20da89a05094125699e705f9b4fac05f17c7ab2"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_light_knobs_norm.ktx2",
+        "size": 3996,
+        "hash": "40c9ce3485ab2e8db8fc0f954250ff7823b005b4b4118bb3bf17f7a203ec3690"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_light_rudder_albd.ktx2",
+        "size": 2820,
+        "hash": "dc9afac6e2ea51281907289a96be62fbb2c0bf31625d45a8994dcdc3bca50551"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_light_rudder_emis.ktx2",
+        "size": 2550,
+        "hash": "21abe2288dea50e7ad9817f8481f3e60d344dea2bba7a96dc037a34efae60b70"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_lightbulb_albd.ktx2",
+        "size": 38021,
+        "hash": "9a32dd1b90a4f61ac4a7d74488c925178259255e45163c0ae363ba9a0f2c5604"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_lightbulb_emis.ktx2",
+        "size": 114059,
+        "hash": "f2ce926e8a24a0824932e53dc85a01c2c1e7d2bd321dc292c19272b2d7da1996"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_main_panel_albd.ktx2",
+        "size": 278902,
+        "hash": "765db920d8710a8e3da3443a1d9b76ef09966c61b4b4b502ec1757d829446775"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_main_panel_comp.ktx2",
+        "size": 273286,
+        "hash": "13d1b109618adb8e459d9d7ca938f3620404f8b9ff06118c0ceea64d119b0398"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_main_panel_norm.ktx2",
+        "size": 306282,
+        "hash": "1221a63bc6377b44706e548ba771adf9af8f0bcaa09f33986bc4a5bee44293fa"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_overhead_albd.ktx2",
+        "size": 300861,
+        "hash": "afb5868235a56b15d77e9de8ba7e31c02a5fcab1f20c26e4ee88596e31a623d8"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_overhead_comp.ktx2",
+        "size": 362619,
+        "hash": "549c07963d6579d137f0c33ebca19627ca1d92be0e9016ad4ef7c3cd93c18dc2"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_overhead_norm.ktx2",
+        "size": 405803,
+        "hash": "6ccc7e5422abe86cc1edb0bc2a390b8a097b193cd5a8d56607edc5d8f57d4de3"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_pedestal_albd.ktx2",
+        "size": 270849,
+        "hash": "4838c10929b15edb95da63f26efe0273b763a5bb5f577014dc0cedb9efa58a31"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_pedestal_comp.ktx2",
+        "size": 311443,
+        "hash": "2bc929bbff06e227953d6876daadfe3de67f61257392284aabbd80c8f3e42341"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_pedestal_norm.ktx2",
+        "size": 350440,
+        "hash": "f064b0b63938448eac86990718aea3f67c34d5e4cf94a1e03a9230f2071f7267"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_props_albd.ktx2",
+        "size": 426092,
+        "hash": "7e7b0dc7fde05ec2bae2edd57b05c25d12f44feac53e8c443f384ff774e3dfdf"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_props_comp.ktx2",
+        "size": 462000,
+        "hash": "864cafc03f7c27a790f90a090442eab95e3a4bbe245e6c453a1afdd6d48c10ce"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_props_norm.ktx2",
+        "size": 587103,
+        "hash": "46691685cb789bd4c1f5e92117c227734950437830df8a78f6be00383818026f"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_seats_albd.ktx2",
+        "size": 554043,
+        "hash": "7918bc4e2cd7da964458aa4cd5454db3719ae4a75df6b5208226896b1dd53157"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_seats_comp.ktx2",
+        "size": 571732,
+        "hash": "3cc24496e8385cf6d41ffd752c0b7c5d38814ba54dafd64b456aff56f4f1ec6f"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_seats_norm.ktx2",
+        "size": 330788,
+        "hash": "2f6a6b4f19e0e0302cb9510c444801b76f51fb5a881160a36c4e163f43b365c3"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_texts_albd.ktx2",
+        "size": 422319,
+        "hash": "38a1e055a79e0cb279d1611d7652fd7336e01da5e1b278dc90df5dced757f67f"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_texts_comp.ktx2",
+        "size": 9126,
+        "hash": "5c7079c2362ba73c52fc1a4b8e0672b1d3f6cde5ba61621b5c4b0f3e60d16445"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_texts_emissive.ktx2",
+        "size": 13960,
+        "hash": "fba64a6a7c06d60c0385c6ad7fd284b98816101957d5ee165331e3ecd9f6964f"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_texts_norm.ktx2",
+        "size": 47427,
+        "hash": "18ded69d132bb5d8a951ee0fe6c624a365a12983a8e13382050aed77dbfd670b"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_throttle_albd.ktx2",
+        "size": 484977,
+        "hash": "bcb5dfa2c495b8ded234bab24531e2fda9fb2b6c873bc8a9cb50ddefb9ce0c81"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_throttle_comp.ktx2",
+        "size": 338100,
+        "hash": "c36aa8506516ca4bd0cf9c2e9624dbf7ac01c59e681bf6b0aceae09581fa11ab"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_throttle_norm.ktx2",
+        "size": 465299,
+        "hash": "d5c562f5c632e0636d51cbce9f0cf654b55cd587e80202f42ed3d79c08f2ae0d"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_yoke_pedals_albd.ktx2",
+        "size": 346116,
+        "hash": "e73a11b8d8895fe55a87d3635ee2a4369fb6e29dce16f3a64c182950f0aac08a"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_yoke_pedals_comp.ktx2",
+        "size": 300195,
+        "hash": "e5fdea56ec9ab854f4f446143e68069009ded9e9aafcacbc7d148937cddfac97"
+      },
+      {
+        "path": "tex-2k/b747_cockpit_yoke_pedals_norm.ktx2",
+        "size": 307926,
+        "hash": "412eae5532307c014ca3353ee49a2190848b35f3ad17b6acd28dda0890b33c44"
+      },
+      {
+        "path": "tex-2k/frost_albd.ktx2",
+        "size": 793603,
+        "hash": "ccf7f40d2d81d200f2ee7db05d6b159d69f21f3798f23eade45208ee0c1cab4a"
+      },
+      {
+        "path": "tex-2k/frost_comp.ktx2",
+        "size": 849031,
+        "hash": "a08a7777f6dc8b16fa250904601556d89162ac08a08371f9a6ea961993107277"
+      },
+      {
+        "path": "tex-2k/frost_norm.ktx2",
+        "size": 507599,
+        "hash": "73927bf7289759f7b6c42027e17d9fe5e88e4969bcb8ea04fc9a5b2f811f24ac"
+      },
+      {
+        "path": "tex-2k/glass_defaultdirt_comp.ktx2",
+        "size": 110093,
+        "hash": "f7e23add56193f018b5268591087e38d8c1c095d236bb7b32c3cb45f92c32769"
+      },
+      {
+        "path": "tex-2k/glass_detailmap02_mask.ktx2",
+        "size": 82337,
+        "hash": "0efd419a771c10b27657549a475f45cd7ac4f1ac2f091db672fb2112a1bd4496"
+      },
+      {
+        "path": "tex-2k/magneticcompass_albd.ktx2",
+        "size": 14973,
+        "hash": "62b74ca567f298bfe4553e4a0f37083aaab3b496cc28fea1e071179ec342c045"
+      },
+      {
+        "path": "tex-2k/rivets_albd.ktx2",
+        "size": 57831,
+        "hash": "dac1182889de9e2000f6c38aeecb24596376be11822147f76b08fb69bea79465"
+      },
+      {
+        "path": "tex-2k/rivets_comp.ktx2",
+        "size": 37684,
+        "hash": "ddffdfb29ed0f13a384cbf19a80f98dbae58e5e451e81cbdc1f9ae084fefe8d5"
+      },
+      {
+        "path": "tex-2k/rivets_norm.ktx2",
+        "size": 49536,
+        "hash": "67abdf796af1fc5ab7faffce8ada5b9696473b96547c15784082c01b387d97ba"
+      },
+      {
+        "path": "liveries/tex-1k/747_8i_airframe_enginebody_albd-e8479aae.ktx2",
+        "size": 75748,
+        "hash": "5267993f28a26bfdf0424173750e353e33936fd55971c320403f8304e1e538f6"
+      },
+      {
+        "path": "liveries/tex-1k/747_8i_airframe_wing_albd-0d036dfb.ktx2",
+        "size": 88391,
+        "hash": "226b10956b31f615f3b6aeb4e1cfa81c432d9b85c174bc5ea8f92da861fb971d"
+      },
+      {
+        "path": "liveries/tex-1k/747_8i_airframe_wingflaps_albd-e800e4b0.ktx2",
+        "size": 110342,
+        "hash": "4a829a628e27d34b2d522ed457ce50582ef12ef88ec7d7c1440e975b9e14cb01"
+      },
+      {
+        "path": "liveries/tex-2k/747_8i_airframe_enginebody_albd-e8479aae.ktx2",
+        "size": 254621,
+        "hash": "1394eb4a0548f640737889928f60261abe7aeb4fe54107fc9556705648f25c0c"
+      },
+      {
+        "path": "liveries/tex-2k/747_8i_airframe_wing_albd-0d036dfb.ktx2",
+        "size": 239288,
+        "hash": "c5c165966decceae58ddda0e0fd340e338e761ccdabfdb0ad92bf6169c8cb8da"
+      },
+      {
+        "path": "liveries/tex-2k/747_8i_airframe_wingflaps_albd-e800e4b0.ktx2",
+        "size": 328641,
+        "hash": "74e41a7be076e220e94151a3f2907703ebc3dd399d736c3c6b7b0468de6215e4"
+      }
+    ],
+    "c172": [
+      {
+        "path": "anim-names.txt",
+        "size": 5535,
+        "hash": "8d7fa8c9aa01b34db5516e6a419de57d95b73c5e871f0af352d2987b91dd5294"
+      },
+      {
+        "path": "cockpit.bin",
+        "size": 5551519,
+        "hash": "e6df3dfd2dea5761fd1379fe4ff8bd578dca47d451cfbf4be479c814c9425089"
+      },
+      {
+        "path": "cockpit.gltf",
+        "size": 995672,
+        "hash": "1baba6bc6b5ba2fbf55746b69160876a73fd6527dea8b0115647a135d8b88c9c"
+      },
+      {
+        "path": "exterior-anim-names.txt",
+        "size": 218,
+        "hash": "543c84e47d4ab72b5e24ca60128f85efeced955af7a958573f8004aca5047b2e"
+      },
+      {
+        "path": "exterior.bin",
+        "size": 5747835,
+        "hash": "420a03250fbcfc66070cbb9d178c893c09e251d4191a75234508c46003ddccd8"
+      },
+      {
+        "path": "exterior.gltf",
+        "size": 206861,
+        "hash": "23abebdc8053d7f5c5c55ae3109d90053f06863c1e0da18234b9b910f6a6ceea"
+      },
+      {
+        "path": "liveries.json",
+        "size": 13967,
+        "hash": "cd315e20613fd57a8ff82c523e588320fdabbb7a472b02d05772758dae241370"
+      },
+      {
+        "path": "meta.json",
+        "size": 48046,
+        "hash": "1047f8c4ae5a8fe7c0c154a85ddf6de8f255ae5a622716b8fbb01e82231210e5"
+      },
+      {
+        "path": "node-names.txt",
+        "size": 8713,
+        "hash": "adaf7c9b9121f22e8d3a6d23357b2dd2c2a89a5eaa52ed1240f496404dcf9720"
+      },
+      {
+        "path": "tex-1k/airspeedindicator_c172_albd.ktx2",
+        "size": 127943,
+        "hash": "4358cd1ea148f995351d63c2c336c2f18441894c49f30cfdd84e6bde11c4b17c"
+      },
+      {
+        "path": "tex-1k/airspeedindicator_c172_comp.ktx2",
+        "size": 138826,
+        "hash": "d8464008d144410d53448bc7add08bc72b4458668937fa9df47d05724bd8559f"
+      },
+      {
+        "path": "tex-1k/airspeedindicator_c172_norm.ktx2",
+        "size": 7139,
+        "hash": "6631cfb6a316b57bd44c760d90cb3b21a437df3e6231e65be8b96a08a53c194d"
+      },
+      {
+        "path": "tex-1k/altimeter_mb_inhg_albd.ktx2",
+        "size": 102391,
+        "hash": "3389f71347f22f1e34a1f7587fa7c566f49bd9be93a9d7fe16e1a86003682d86"
+      },
+      {
+        "path": "tex-1k/altimeter_mb_inhg_comp.ktx2",
+        "size": 124743,
+        "hash": "480479550a5ac6ffd95b7aea5932cf85cd2e08a23386e60738efc8eacaf4f27d"
+      },
+      {
+        "path": "tex-1k/altimeter_mb_inhg_norm.ktx2",
+        "size": 63157,
+        "hash": "eda42482537302369ef43edf5278e285a9d5a276e665505406790cd466b90880"
+      },
+      {
+        "path": "tex-1k/as1000_albd.ktx2",
+        "size": 84414,
+        "hash": "37836da4214e96aca92c5fa788cb7d4917c2cd2df620976c76f035399be6bba8"
+      },
+      {
+        "path": "tex-1k/as1000_comp.ktx2",
+        "size": 128505,
+        "hash": "762d60b7d25658c1c98d57a2052aebd877b3c8038ce8ea7418aba644963ccd77"
+      },
+      {
+        "path": "tex-1k/as1000_decal_emis.ktx2",
+        "size": 1374,
+        "hash": "f1dcfa1813bbbca8ce474fbac3ac2cd46390dd3640fb053acc966daf2380e92f"
+      },
+      {
+        "path": "tex-1k/as1000_decals_albd.ktx2",
+        "size": 32812,
+        "hash": "27bee152aeb66716eed6c10827105b81e35626b01a3c8323bb816f4c6ca36a3b"
+      },
+      {
+        "path": "tex-1k/as1000_emis.ktx2",
+        "size": 3312,
+        "hash": "361ccc4cf2c8ba5d0c5b5e9eb37c66797c728334a042fcdacf3d3a19357f157a"
+      },
+      {
+        "path": "tex-1k/as1000_norm.ktx2",
+        "size": 32355,
+        "hash": "f0ad3e02a125e088d86cc4017129b454a2f802b9974d6c58c8229ae6dbd1cb90"
+      },
+      {
+        "path": "tex-1k/attitudeindicator_c172_albd.ktx2",
+        "size": 73943,
+        "hash": "2bac13812d6313d10a36dc0b6957c059af16d4ae13825722140cff8fbfff6341"
+      },
+      {
+        "path": "tex-1k/attitudeindicator_c172_comp.ktx2",
+        "size": 124664,
+        "hash": "482bfc8cfa3468762443ee7867a913728af27d1e25f2eea180acf89410e2f64a"
+      },
+      {
+        "path": "tex-1k/attitudeindicator_c172_norm.ktx2",
+        "size": 25370,
+        "hash": "3caea5a775543f82dcfb98d479d6d23979453b0a96a984834c788a0169bcf8f2"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_fuselage_albd.ktx2",
+        "size": 107431,
+        "hash": "010e990aaa267ff06a89b200e0b974cc9ed6d28ecc738f85c1a4f37287af8e9a"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_fuselage_comp.ktx2",
+        "size": 149770,
+        "hash": "3b8483c2378659dedb0fff4ac85dd1b7de744c66ba95068f7e867afb11c23c72"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_fuselage_norm.ktx2",
+        "size": 64734,
+        "hash": "65fca68f86554a41131f10573267d3e40e108cd79741df7bc93b59827973fb68"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_lights_albd.ktx2",
+        "size": 23945,
+        "hash": "1774d1f80a58000d5f9654b441ae51cb220f9273481176dc7243a8c74a64eba2"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_lights_comp.ktx2",
+        "size": 54364,
+        "hash": "7ddd198ba0f4fc8ac0931a2af5955db5fa31092d5e222bfa591a3ec0042891e2"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_lights_emis.ktx2",
+        "size": 34668,
+        "hash": "37c4c44dee78bfc1b9b6b390717954bf18158ee753ed4b8fba44155e34a240c1"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_lights_norm.ktx2",
+        "size": 40602,
+        "hash": "15f5c9fd950330786e987d91e3696b6fed781fc0d63091572a3cae39c221f653"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_livery_albd.ktx2",
+        "size": 87446,
+        "hash": "26dae771231bc91e7501a76c7a72c6395e49f33321be6dc27c31c4bd75b252c5"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_liverycolor_albd.ktx2",
+        "size": 777,
+        "hash": "b3f8eb643ad4d0caf9f68490f0f828ff43e971827ffb71bc6b78dbdd12c054aa"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_prop_blur_albd.ktx2",
+        "size": 67208,
+        "hash": "8eb4d429fa792bf0dd2a0fb1e3d9be24955a0ebd6d98ef8fa372ff1b6b307641"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_prop_slow_albd.ktx2",
+        "size": 13967,
+        "hash": "b3983ee6e4d75cbe74ecd02b38eb329e77ac4165166c57eab27825edadca60f9"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_rivets_albd.ktx2",
+        "size": 25038,
+        "hash": "62799dd7e5a26cb241b563ad38c535f31c4013eff1b5feb3fbd001ea99f6f445"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_rivets_comp.ktx2",
+        "size": 15333,
+        "hash": "c97db7d0ee217d61c6669427583856f1eabe3af2d2d6ca5f83becdc19d01d7e0"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_rivets_norm.ktx2",
+        "size": 29241,
+        "hash": "5960cf9d5c62841577e3c9629ed46a5d0acb0853b44725719bfff503460845e7"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_struts_albd.ktx2",
+        "size": 203058,
+        "hash": "a6b1907663f31e233eb57283ddf65f0516d9ec5c572c26e27231fb4c1307e262"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_struts_comp.ktx2",
+        "size": 288500,
+        "hash": "286181327ee717f661d9d62b52005a9295239f4f361c1a93c7a54615fc487b8e"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_struts_norm.ktx2",
+        "size": 172153,
+        "hash": "faf09252ce24c98cddf1b4ff764c891045f7ec9368d28e084b7898d369e829e8"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_taillanding_albd.ktx2",
+        "size": 112455,
+        "hash": "603597d888acfc2a562dd2af28524cfb46acdf737abd3c074351a0236e3238ae"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_taillanding_comp.ktx2",
+        "size": 185711,
+        "hash": "370a97d943ff7fe4c4aceddc23e57dae842abfd7a79b3a46121e79d0af6e5ed3"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_taillanding_norm.ktx2",
+        "size": 69019,
+        "hash": "b803b152258116eed5256d4dd8a6368894b1865a3219dd75518a3cc6c5017219"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_wheel_blurred_albd.ktx2",
+        "size": 171197,
+        "hash": "4d5085ebff4dbd0e516944ea4d37ffda3d14df13e520c7da41f7f24e9923d0d9"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_wheel_blurred_comp.ktx2",
+        "size": 171295,
+        "hash": "99f3ac1f209d12b8bff3e280031035d0e6a6a32ac216fbd68589b9aa124c7601"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_wheel_blurred_norm.ktx2",
+        "size": 192304,
+        "hash": "80fac99e3803ac6b2f3914111a97b9d45f52119cceddd6b8ea7ec9fa15099dd0"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_wheel_static_albd.ktx2",
+        "size": 201848,
+        "hash": "94eaa29e6a4dea974c1c99d85b8dcb93acb1a6c2fda6731700bda3837f3e03f8"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_wheel_static_comp.ktx2",
+        "size": 243128,
+        "hash": "06bc661ecf7fe6846f3538ee70144c7622630272e4c6219121684ac7973b5e86"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_wheel_static_norm.ktx2",
+        "size": 210084,
+        "hash": "35769f60407e5c4a37d269f1c8cb24ca5e4a6df3144ca8ac7a435a9a342f791c"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_wings_albd.ktx2",
+        "size": 94108,
+        "hash": "7420d2748e601e2e0ef433bc712d63ff3f536f98d58b417c7746fcaffc8c87de"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_wings_comp.ktx2",
+        "size": 122003,
+        "hash": "e326ae35ce25ad413992f92a238ae3cec8b330171df14f550517e6c717aeae62"
+      },
+      {
+        "path": "tex-1k/c172sp_airframe_wings_norm.ktx2",
+        "size": 61349,
+        "hash": "63cca4c591a520864b2261a9ec43e49209277e4855eb6a21ba9e39e93bd0e604"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_as1000_compass_label_albd.ktx2",
+        "size": 19703,
+        "hash": "10de9c6d2a360228d2dfd3680be76644da2d80634ed8860e0ee18fabffb84751"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_as1000_decal_albd.ktx2",
+        "size": 243505,
+        "hash": "c424ba1d69782a6368cd2b27aa1188ffee7ae8f21e6695612710a94af19eed92"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_as1000_decal_comp.ktx2",
+        "size": 6126,
+        "hash": "26af82914161f6b6303bc9b23c30be8c7147fc498ca197b14bfbc784d889e009"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_as1000_decal_emis.ktx2",
+        "size": 797,
+        "hash": "873fc4b61d0568ba97504d2fd9c0d5c61b91e9de41a0f6c5db217502d1196008"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_as1000_decal_norm.ktx2",
+        "size": 8509,
+        "hash": "8dad6ced14e0305d5d1a72f13ec412c26696ec10a62c454a57b66b1806e286d3"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_as1000_gauges_comp.ktx2",
+        "size": 611,
+        "hash": "cb456aeeab2293f25535f0c17a3dcec277a2da9b01f183b84c4968b7f49e0853"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_as1000_inputs_albd.ktx2",
+        "size": 118023,
+        "hash": "9a07f424b0172caaad7f1b28412ecf7d2447f9ed44966135cfcc503a84425577"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_as1000_inputs_comp.ktx2",
+        "size": 221355,
+        "hash": "1186938db03a954f3791ac491216171043629c7b82df0a3c39cb47fd43a57c94"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_as1000_inputs_emis.ktx2",
+        "size": 2693,
+        "hash": "ef4add8a580d78d8ca1215e62f48aad53be845b081bf84a0eb327598d340c965"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_as1000_inputs_norm.ktx2",
+        "size": 37334,
+        "hash": "c232ea2b34ffcacaca07f4185d756e5bc62bb9cf187f9fb68c921b97aece2bdf"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_as1000_panel_albd.ktx2",
+        "size": 61150,
+        "hash": "dffd31b85f42eb3d505f338ca8763263d32f760381c336b15d34eb26de49ebe6"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_as1000_panel_comp.ktx2",
+        "size": 181761,
+        "hash": "de7f0561ea99818afbea57dfd75f7ceb4f6ce216b16180c04073ca439be8b287"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_as1000_panel_norm.ktx2",
+        "size": 74729,
+        "hash": "5e9611d906e337f5da9317c0ca54a1316a3574f0434ce7e80a041d80cd87dbd4"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_as1000_shell_p1_albd.ktx2",
+        "size": 80860,
+        "hash": "353755ecbed16bf7aeba1d445d8c3e921be6ae7edb95c36ee8792996e07a912d"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_as1000_shell_p1_comp.ktx2",
+        "size": 150829,
+        "hash": "73b9b158fabe670570b12805eb0de47a902e13f195a82d806f5cc57d703267ba"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_as1000_shell_p1_norm.ktx2",
+        "size": 13485,
+        "hash": "817269bd7fc588a8361023dece21b4ee755bbd164ded72e6b0b8f9df83c044bb"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_glass_norm.ktx2",
+        "size": 70186,
+        "hash": "ce21ac99a9816f41052d1422bb6b1ab44a085cd41795402cb56d6dae15b61aad"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_grille_albd.ktx2",
+        "size": 26265,
+        "hash": "9b87cb27fe75a69e285e9e6204df35877d544a38071af382f67012fdae8f1ebd"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_grille_norm.ktx2",
+        "size": 40372,
+        "hash": "d4331cc830caadb60a63c296d913395ccf1ac50426f1e0dafa69881290417b5f"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_inputs_albd.ktx2",
+        "size": 127437,
+        "hash": "e3329680ee717b951160a24875b46c9b976a79aafe460bf89cb1dfe3811933f2"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_inputs_comp.ktx2",
+        "size": 227054,
+        "hash": "29cf79e721f54b4e024d76849f15d2a56bfb1f96dfa349cc67ddfca5d0142359"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_inputs_emis.ktx2",
+        "size": 1718,
+        "hash": "1b631a4aa0b6e3e7e3bb59b6a6ea0fee7478d4c14c96e5038a28c57ab504267d"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_inputs_norm.ktx2",
+        "size": 75582,
+        "hash": "cb1fe646b8b6793a61d9e4a8909359033e4558105b5084ace7a1e221eb013951"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_lightbulbs_albd.ktx2",
+        "size": 6570,
+        "hash": "8f2f3a5004b6c16426a24b226d29230d36f99dda38fdb944349a2407154981dc"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_lightbulbs_emis.ktx2",
+        "size": 7016,
+        "hash": "b1a0d1bf4f85ff18c094f1617313b928df8f0fbb570807da94c2d00dd586cd10"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_panel1_albd.ktx2",
+        "size": 123391,
+        "hash": "66c4788bed5bc7ccb36d236ec055419c32b353d8df5b9a610f968074aef9e31c"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_panel1_comp.ktx2",
+        "size": 219725,
+        "hash": "b17123b235e1186b904402d33bb3d5bf24035e4257441942033cbd9f8ad5be38"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_panel1_norm.ktx2",
+        "size": 156901,
+        "hash": "776aafa0dbb48f4fc02b0173b5a89ee661322b9a61381c7d89e69499ec57211a"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_panel2_albd.ktx2",
+        "size": 84107,
+        "hash": "6c54f3f287b97f48231423c0ca8b3968bcb6c355a768e7416e3c3ef86521301b"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_panel2_comp.ktx2",
+        "size": 229415,
+        "hash": "dc3159a49700418f4f7257f6366f9ab2db33dc1a9adbb9aba6f3a02846500225"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_panel2_norm.ktx2",
+        "size": 109849,
+        "hash": "e94f8fc97a5aee433994bb891065064596d580cc4e74144903537b94775c9c98"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_pedal_comp.ktx2",
+        "size": 66659,
+        "hash": "36412f3d286be048db09a60c918679d8ead08b43d4e4cbf0a056d9954b7085ac"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_placards_decal_albd.ktx2",
+        "size": 37638,
+        "hash": "1a7e9a95f4c17b1e6381a5f7e5e3f5c6d409e52d9c8d3651ce170b9ca4ca84c2"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_seats_albd.ktx2",
+        "size": 96300,
+        "hash": "ecdc368bfadaf9713d815d7856d4e96acb8fed06455bafbc573ef90c49f62b1e"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_seats_comp.ktx2",
+        "size": 190481,
+        "hash": "92ef9821da6dde528df48e823f7dd98f3717825caba0dadcd6ce5a9c5dd72372"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_seats_norm.ktx2",
+        "size": 102722,
+        "hash": "0cd0c1e9d818883230c52f8012518a830f4fdfb213d19fd9125fe335c78dfa53"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_shell_p2_albd.ktx2",
+        "size": 105543,
+        "hash": "06bee9185ea3fa406b6c45399576b3dc4fd36a550e6fcc3826091c3157c95ba5"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_shell_p2_comp.ktx2",
+        "size": 171065,
+        "hash": "2f8224df322f7a0da9f67690eff5857c68d740a4c7d5c0f544907a00ebb2d75a"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_shell_p2_norm.ktx2",
+        "size": 84812,
+        "hash": "e53bd77d7b82c0c3ecda5e8d336dd77a894c18840604eef2eac036dbf8e3779a"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_telex_albd.ktx2",
+        "size": 67859,
+        "hash": "31d4b3cad90399454c2352a6741cbb3db74e8f2672d1ec9eaf384194b29eb3f6"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_telex_comp.ktx2",
+        "size": 192196,
+        "hash": "f56d9c8089177a4489f000b49a9fb6dc22b0d31a4abe79980d76d70d035f52c4"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_telex_norm.ktx2",
+        "size": 85478,
+        "hash": "f012fa1ab9ac7dca5c7e170ab7c9f4ea9342384f7c7ceefc5e6bf3646c24efb5"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_yoke_albd.ktx2",
+        "size": 87180,
+        "hash": "90122a504b092185ea3c006aff213edcb40f6656744c612e43e3972f07dd6d97"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_yoke_comp.ktx2",
+        "size": 166597,
+        "hash": "ec0448709fc42ba0b9ed1a2f0633a41c6e4839679abcb0a53bb425b06a44311c"
+      },
+      {
+        "path": "tex-1k/c172sp_cockpit_yoke_norm.ktx2",
+        "size": 82636,
+        "hash": "94f5042b07327700fa8ea59007e39015318713c8c8a0edcbd95decbab46a67e6"
+      },
+      {
+        "path": "tex-1k/c172sp_gauge_boussole_albd.ktx2",
+        "size": 156076,
+        "hash": "4618f6a0ecd3c999927ce093cd9c197368cb03f33275b69d5f918009330bed18"
+      },
+      {
+        "path": "tex-1k/frost_albd.ktx2",
+        "size": 219010,
+        "hash": "4a989782ed327e9a266117274ca4ecb191db2c91accc54d7333fc6793ee9a6e7"
+      },
+      {
+        "path": "tex-1k/frost_comp.ktx2",
+        "size": 242067,
+        "hash": "0231a51e16ca6a17432f92ca5c38b905faafefe49da0d50348a1a02fa9f67732"
+      },
+      {
+        "path": "tex-1k/frost_norm.ktx2",
+        "size": 152856,
+        "hash": "74ec8f8e76032930be28a750b51e5c485cd580523a0dc4891ce3ec43989e62cc"
+      },
+      {
+        "path": "tex-1k/generic_propeler_side_blured.ktx2",
+        "size": 11260,
+        "hash": "6fd80f15ebb53d6abaa760818f086098112f79b684f38a242ecd7d595b4f8c6f"
+      },
+      {
+        "path": "tex-1k/glass_classic_light_norm.ktx2",
+        "size": 47656,
+        "hash": "afc874402b87d7e2dbc4162e1be8b23ae3e6130d69197a7e854b50f2e955b376"
+      },
+      {
+        "path": "tex-1k/glass_defaultdirt_comp.ktx2",
+        "size": 26304,
+        "hash": "38f12832caf9102cfcb81588faa7cb5733a2ac6cd7babc2aa93fd9e9a124165b"
+      },
+      {
+        "path": "tex-1k/glass_detailmap02_mask.ktx2",
+        "size": 97170,
+        "hash": "8661c8a99fe707849a92a669144fdaf344ae5017e44ae6846d2ddaacdfb9af5a"
+      },
+      {
+        "path": "tex-2k/airspeedindicator_c172_albd.ktx2",
+        "size": 127943,
+        "hash": "4358cd1ea148f995351d63c2c336c2f18441894c49f30cfdd84e6bde11c4b17c"
+      },
+      {
+        "path": "tex-2k/airspeedindicator_c172_comp.ktx2",
+        "size": 138826,
+        "hash": "d8464008d144410d53448bc7add08bc72b4458668937fa9df47d05724bd8559f"
+      },
+      {
+        "path": "tex-2k/airspeedindicator_c172_norm.ktx2",
+        "size": 7139,
+        "hash": "6631cfb6a316b57bd44c760d90cb3b21a437df3e6231e65be8b96a08a53c194d"
+      },
+      {
+        "path": "tex-2k/altimeter_mb_inhg_albd.ktx2",
+        "size": 102391,
+        "hash": "3389f71347f22f1e34a1f7587fa7c566f49bd9be93a9d7fe16e1a86003682d86"
+      },
+      {
+        "path": "tex-2k/altimeter_mb_inhg_comp.ktx2",
+        "size": 124743,
+        "hash": "480479550a5ac6ffd95b7aea5932cf85cd2e08a23386e60738efc8eacaf4f27d"
+      },
+      {
+        "path": "tex-2k/altimeter_mb_inhg_norm.ktx2",
+        "size": 63157,
+        "hash": "eda42482537302369ef43edf5278e285a9d5a276e665505406790cd466b90880"
+      },
+      {
+        "path": "tex-2k/as1000_albd.ktx2",
+        "size": 196684,
+        "hash": "ee8a74de58449906228098170cac0f0c35f7dc7e4404d82b46d49d9290170b8d"
+      },
+      {
+        "path": "tex-2k/as1000_comp.ktx2",
+        "size": 128505,
+        "hash": "762d60b7d25658c1c98d57a2052aebd877b3c8038ce8ea7418aba644963ccd77"
+      },
+      {
+        "path": "tex-2k/as1000_decal_emis.ktx2",
+        "size": 1374,
+        "hash": "f1dcfa1813bbbca8ce474fbac3ac2cd46390dd3640fb053acc966daf2380e92f"
+      },
+      {
+        "path": "tex-2k/as1000_decals_albd.ktx2",
+        "size": 32812,
+        "hash": "27bee152aeb66716eed6c10827105b81e35626b01a3c8323bb816f4c6ca36a3b"
+      },
+      {
+        "path": "tex-2k/as1000_emis.ktx2",
+        "size": 3312,
+        "hash": "361ccc4cf2c8ba5d0c5b5e9eb37c66797c728334a042fcdacf3d3a19357f157a"
+      },
+      {
+        "path": "tex-2k/as1000_norm.ktx2",
+        "size": 32355,
+        "hash": "f0ad3e02a125e088d86cc4017129b454a2f802b9974d6c58c8229ae6dbd1cb90"
+      },
+      {
+        "path": "tex-2k/attitudeindicator_c172_albd.ktx2",
+        "size": 73943,
+        "hash": "2bac13812d6313d10a36dc0b6957c059af16d4ae13825722140cff8fbfff6341"
+      },
+      {
+        "path": "tex-2k/attitudeindicator_c172_comp.ktx2",
+        "size": 124664,
+        "hash": "482bfc8cfa3468762443ee7867a913728af27d1e25f2eea180acf89410e2f64a"
+      },
+      {
+        "path": "tex-2k/attitudeindicator_c172_norm.ktx2",
+        "size": 25370,
+        "hash": "3caea5a775543f82dcfb98d479d6d23979453b0a96a984834c788a0169bcf8f2"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_fuselage_albd.ktx2",
+        "size": 351399,
+        "hash": "009ba3be6a6b9f9ec15dcaf5482391de71d9100d15ecbbe94f7442f6609b40ab"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_fuselage_comp.ktx2",
+        "size": 390050,
+        "hash": "a0c552b031c23c53efbb07e883a44be9dd70fddd047abc3321104496ff853605"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_fuselage_norm.ktx2",
+        "size": 188396,
+        "hash": "115d0d852bd37da8d32690e8e1edd45ade1855e1a3eb306e85f9f4bd118551bb"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_lights_albd.ktx2",
+        "size": 23945,
+        "hash": "1774d1f80a58000d5f9654b441ae51cb220f9273481176dc7243a8c74a64eba2"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_lights_comp.ktx2",
+        "size": 54364,
+        "hash": "7ddd198ba0f4fc8ac0931a2af5955db5fa31092d5e222bfa591a3ec0042891e2"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_lights_emis.ktx2",
+        "size": 34668,
+        "hash": "37c4c44dee78bfc1b9b6b390717954bf18158ee753ed4b8fba44155e34a240c1"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_lights_norm.ktx2",
+        "size": 40602,
+        "hash": "15f5c9fd950330786e987d91e3696b6fed781fc0d63091572a3cae39c221f653"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_livery_albd.ktx2",
+        "size": 163348,
+        "hash": "a7a455be9dc7b9ce33134a412ea3c9d39918b56f6d688833362d44a93779cd5b"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_liverycolor_albd.ktx2",
+        "size": 777,
+        "hash": "b3f8eb643ad4d0caf9f68490f0f828ff43e971827ffb71bc6b78dbdd12c054aa"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_prop_blur_albd.ktx2",
+        "size": 67208,
+        "hash": "8eb4d429fa792bf0dd2a0fb1e3d9be24955a0ebd6d98ef8fa372ff1b6b307641"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_prop_slow_albd.ktx2",
+        "size": 13967,
+        "hash": "b3983ee6e4d75cbe74ecd02b38eb329e77ac4165166c57eab27825edadca60f9"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_rivets_albd.ktx2",
+        "size": 25038,
+        "hash": "62799dd7e5a26cb241b563ad38c535f31c4013eff1b5feb3fbd001ea99f6f445"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_rivets_comp.ktx2",
+        "size": 15333,
+        "hash": "c97db7d0ee217d61c6669427583856f1eabe3af2d2d6ca5f83becdc19d01d7e0"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_rivets_norm.ktx2",
+        "size": 29241,
+        "hash": "5960cf9d5c62841577e3c9629ed46a5d0acb0853b44725719bfff503460845e7"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_struts_albd.ktx2",
+        "size": 705195,
+        "hash": "8fdfe6cce6578b42b2a10c1c1decab7bf4cc92d4318320f3984dda45129420b3"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_struts_comp.ktx2",
+        "size": 961650,
+        "hash": "be715575d52836f5a46b7ea37fb9a453c4841d23043138084f9c614957893e0b"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_struts_norm.ktx2",
+        "size": 498924,
+        "hash": "ee7e6961d0759ce56d02ee994810c30f6eef545970bc5b93a4c7b282c67c9199"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_taillanding_albd.ktx2",
+        "size": 348583,
+        "hash": "d7087e016dfdec54dcc8e1b58c3d53af3b566d7628618003222a31c793b553c6"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_taillanding_comp.ktx2",
+        "size": 479155,
+        "hash": "a0f44feba69df6d1001721f5d895df7a7dcddbea472c4e04d93149438844663e"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_taillanding_norm.ktx2",
+        "size": 191977,
+        "hash": "10856b2a1079c99d97c65859af644f5269d571d99c16cd954d8814ec613278f5"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_wheel_blurred_albd.ktx2",
+        "size": 609817,
+        "hash": "2579b6945cd4c03af456e893edb44efe7480b033cdbdf30fa788ac5211b17dc0"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_wheel_blurred_comp.ktx2",
+        "size": 512002,
+        "hash": "efc078ffe4e1a213dbf76c276b16e191ce751be613fdb5c5a37c16ba19107757"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_wheel_blurred_norm.ktx2",
+        "size": 655736,
+        "hash": "ca5d5168678bdb2b5bffd7556f7e12bccd3751ddd4be111134fdf147b42fd130"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_wheel_static_albd.ktx2",
+        "size": 728922,
+        "hash": "c566d9800c8d4838cb144a5927e5b851b4c47612ddcd4af46212d5d7f9878384"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_wheel_static_comp.ktx2",
+        "size": 760925,
+        "hash": "177f590817e0f5e7be480c4790615df363ee46c4e662043219ac86e8671fa96f"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_wheel_static_norm.ktx2",
+        "size": 719377,
+        "hash": "884a91f88e2f19e2d02d50fb884a0fd3980880f60f3c3b875defd8e34566a034"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_wings_albd.ktx2",
+        "size": 293182,
+        "hash": "d45d79697b0ae72125b8520c3ffe155dcb20aeaa2010eb977edb3579867e9bbb"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_wings_comp.ktx2",
+        "size": 327185,
+        "hash": "f94ed8fd3f2cf532f1f0990fd0a875b41eeda6cea053c4d86213079ce8bcfed3"
+      },
+      {
+        "path": "tex-2k/c172sp_airframe_wings_norm.ktx2",
+        "size": 179020,
+        "hash": "8242a7a37734981ac1b6c13345c5085b9792b44f8f48602f1bdc8eeec9ed1645"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_as1000_compass_label_albd.ktx2",
+        "size": 19703,
+        "hash": "10de9c6d2a360228d2dfd3680be76644da2d80634ed8860e0ee18fabffb84751"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_as1000_decal_albd.ktx2",
+        "size": 521512,
+        "hash": "b4c14a3e6304470ecc874243e2262414839eb4be410c7172350de8d2dcb790f0"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_as1000_decal_comp.ktx2",
+        "size": 14132,
+        "hash": "a29e3d5563f0384f95b286db7e98aa96174852ca91497020fd6c6e0b9f0606ac"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_as1000_decal_emis.ktx2",
+        "size": 797,
+        "hash": "873fc4b61d0568ba97504d2fd9c0d5c61b91e9de41a0f6c5db217502d1196008"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_as1000_decal_norm.ktx2",
+        "size": 20988,
+        "hash": "31152aa336fb18c85574ce5a5fd5137ddc75d65bdcc063dabbf86dfe8fe6da8f"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_as1000_gauges_comp.ktx2",
+        "size": 611,
+        "hash": "cb456aeeab2293f25535f0c17a3dcec277a2da9b01f183b84c4968b7f49e0853"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_as1000_inputs_albd.ktx2",
+        "size": 342719,
+        "hash": "93cfd06a2c04cbaf8cada276e5be2e0f0dc2b8d908707939fc15ab84c22295ae"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_as1000_inputs_comp.ktx2",
+        "size": 691347,
+        "hash": "8d0a3203ccabba1c2d8a94d8d332cf90781466b5dfb5c3a956cf041474737cdc"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_as1000_inputs_emis.ktx2",
+        "size": 2693,
+        "hash": "ef4add8a580d78d8ca1215e62f48aad53be845b081bf84a0eb327598d340c965"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_as1000_inputs_norm.ktx2",
+        "size": 133077,
+        "hash": "a521034d6bd4ca7233bb7ab75cb6a690c56fbbaaa74314fac3819a32c9cfd2a1"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_as1000_panel_albd.ktx2",
+        "size": 172343,
+        "hash": "4935cbe8ff0197dfc1063711e78b2e847194a178921cb554d3460b839c447966"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_as1000_panel_comp.ktx2",
+        "size": 576630,
+        "hash": "fe1a04dc4f13f5679e3860b72fa3964bd63bba0cb639c0a66f7ce1e378999e7e"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_as1000_panel_norm.ktx2",
+        "size": 349975,
+        "hash": "3875f94c840dd3d5499a85eba52c5f4d845b6f0e21f212c5120aabdf8bd76732"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_as1000_shell_p1_albd.ktx2",
+        "size": 205730,
+        "hash": "c095b56dfbf6de6bd31ade14fb9b97e8a00d857aa0e44c73a07b0ae90e5c5cca"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_as1000_shell_p1_comp.ktx2",
+        "size": 456424,
+        "hash": "70f08fa90d98fb3557f4d68145e437b7d6a21028dcfdd33aff4f1d28455519be"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_as1000_shell_p1_norm.ktx2",
+        "size": 89197,
+        "hash": "b46e1376d0b12937e18379a81c01d3848641c95f18ac7bf35b51d144663155fe"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_glass_norm.ktx2",
+        "size": 70186,
+        "hash": "ce21ac99a9816f41052d1422bb6b1ab44a085cd41795402cb56d6dae15b61aad"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_grille_albd.ktx2",
+        "size": 26265,
+        "hash": "9b87cb27fe75a69e285e9e6204df35877d544a38071af382f67012fdae8f1ebd"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_grille_norm.ktx2",
+        "size": 40372,
+        "hash": "d4331cc830caadb60a63c296d913395ccf1ac50426f1e0dafa69881290417b5f"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_inputs_albd.ktx2",
+        "size": 383498,
+        "hash": "dc8013b2dd8f5de0973a519f139afdcee20530d6ec3f335019e7046fb97c5e1e"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_inputs_comp.ktx2",
+        "size": 653085,
+        "hash": "f4e27d92d8ff3f58021b6b4889fb9cad24460c4413b8b2e7a675410b20bead74"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_inputs_emis.ktx2",
+        "size": 1718,
+        "hash": "1b631a4aa0b6e3e7e3bb59b6a6ea0fee7478d4c14c96e5038a28c57ab504267d"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_inputs_norm.ktx2",
+        "size": 274787,
+        "hash": "a87b0c785ba38daba20e62ad32110b5c25d1fe9318436647ad7508af16a1c585"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_lightbulbs_albd.ktx2",
+        "size": 6570,
+        "hash": "8f2f3a5004b6c16426a24b226d29230d36f99dda38fdb944349a2407154981dc"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_lightbulbs_emis.ktx2",
+        "size": 7016,
+        "hash": "b1a0d1bf4f85ff18c094f1617313b928df8f0fbb570807da94c2d00dd586cd10"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_panel1_albd.ktx2",
+        "size": 458792,
+        "hash": "9954cc2d532220200bdbf33963feb01a099887d0332714bdafb975aae00aac8e"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_panel1_comp.ktx2",
+        "size": 787666,
+        "hash": "1a383f4154afb037632f06b6667e7e3aad56b564f55d02106531d054e8edabe1"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_panel1_norm.ktx2",
+        "size": 605564,
+        "hash": "7942dbb13127583c7490a193aef37098ff20a5bff58bf457bf13674fac8e7163"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_panel2_albd.ktx2",
+        "size": 239806,
+        "hash": "a4d52e2add99bb9b27a3d5739415cc8cd7051fbc1033afd0f5b7b9605d8df682"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_panel2_comp.ktx2",
+        "size": 784479,
+        "hash": "f632cb07749c97b93602147e537b8460b91da7e5a5545838a9d863fc029513d8"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_panel2_norm.ktx2",
+        "size": 535844,
+        "hash": "e58ab9dccf42d0fd1fff48f17e160d7e304b34371ccc191186c81db21bb2da41"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_pedal_comp.ktx2",
+        "size": 66659,
+        "hash": "36412f3d286be048db09a60c918679d8ead08b43d4e4cbf0a056d9954b7085ac"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_placards_decal_albd.ktx2",
+        "size": 37638,
+        "hash": "1a7e9a95f4c17b1e6381a5f7e5e3f5c6d409e52d9c8d3651ce170b9ca4ca84c2"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_seats_albd.ktx2",
+        "size": 261663,
+        "hash": "8afadd441e15b5d6df3118992958a62228b328fd119d99f9d8b50d47435b0028"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_seats_comp.ktx2",
+        "size": 541359,
+        "hash": "376a66c91b4cd756b0002fd9e057895b413d3388ba8808722c6df097445d0183"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_seats_norm.ktx2",
+        "size": 350338,
+        "hash": "27e835654710c57937b458db744dbef5c2c59869097f381ce45a2df5abbea908"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_shell_p2_albd.ktx2",
+        "size": 312461,
+        "hash": "4c641513bf47bf5628e61496456c840fdd62d6d816b8332193bc949d2c7fe135"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_shell_p2_comp.ktx2",
+        "size": 514848,
+        "hash": "30a0b4b8e599580d811b404af56a7272817d7dc7c6dbee4d866cda0fafb7b491"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_shell_p2_norm.ktx2",
+        "size": 245690,
+        "hash": "242144399922983a4b14cc4e9a98a21b039d76ce982206d5c8cec5deb975d2d8"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_telex_albd.ktx2",
+        "size": 67859,
+        "hash": "31d4b3cad90399454c2352a6741cbb3db74e8f2672d1ec9eaf384194b29eb3f6"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_telex_comp.ktx2",
+        "size": 192196,
+        "hash": "f56d9c8089177a4489f000b49a9fb6dc22b0d31a4abe79980d76d70d035f52c4"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_telex_norm.ktx2",
+        "size": 85478,
+        "hash": "f012fa1ab9ac7dca5c7e170ab7c9f4ea9342384f7c7ceefc5e6bf3646c24efb5"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_yoke_albd.ktx2",
+        "size": 285665,
+        "hash": "e1eb957f14a23fd13b7e541e3ff0d404e644c32827c445982b3a512bc69a79eb"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_yoke_comp.ktx2",
+        "size": 504015,
+        "hash": "cbce89a0bf0234ae433db823bc3337a3b9560429bb3b18d274aa26e34cce59b3"
+      },
+      {
+        "path": "tex-2k/c172sp_cockpit_yoke_norm.ktx2",
+        "size": 242478,
+        "hash": "b3ca92a2a7c5508a2dac53a8f359e74041aaa1a3541f5afeb8a1bd186ddcb687"
+      },
+      {
+        "path": "tex-2k/c172sp_gauge_boussole_albd.ktx2",
+        "size": 156076,
+        "hash": "4618f6a0ecd3c999927ce093cd9c197368cb03f33275b69d5f918009330bed18"
+      },
+      {
+        "path": "tex-2k/frost_albd.ktx2",
+        "size": 793603,
+        "hash": "ccf7f40d2d81d200f2ee7db05d6b159d69f21f3798f23eade45208ee0c1cab4a"
+      },
+      {
+        "path": "tex-2k/frost_comp.ktx2",
+        "size": 849031,
+        "hash": "a08a7777f6dc8b16fa250904601556d89162ac08a08371f9a6ea961993107277"
+      },
+      {
+        "path": "tex-2k/frost_norm.ktx2",
+        "size": 507599,
+        "hash": "73927bf7289759f7b6c42027e17d9fe5e88e4969bcb8ea04fc9a5b2f811f24ac"
+      },
+      {
+        "path": "tex-2k/generic_propeler_side_blured.ktx2",
+        "size": 11260,
+        "hash": "6fd80f15ebb53d6abaa760818f086098112f79b684f38a242ecd7d595b4f8c6f"
+      },
+      {
+        "path": "tex-2k/glass_classic_light_norm.ktx2",
+        "size": 47656,
+        "hash": "afc874402b87d7e2dbc4162e1be8b23ae3e6130d69197a7e854b50f2e955b376"
+      },
+      {
+        "path": "tex-2k/glass_defaultdirt_comp.ktx2",
+        "size": 110093,
+        "hash": "f7e23add56193f018b5268591087e38d8c1c095d236bb7b32c3cb45f92c32769"
+      },
+      {
+        "path": "tex-2k/glass_detailmap02_mask.ktx2",
+        "size": 82337,
+        "hash": "0efd419a771c10b27657549a475f45cd7ac4f1ac2f091db672fb2112a1bd4496"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_fuselage_albd-004d529d.ktx2",
+        "size": 109033,
+        "hash": "8b44ae655b22c46e6372a72274786bb03f132854a7c0d5aa6de0f75835f7c5dd"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_fuselage_albd-4221dfe5.ktx2",
+        "size": 107431,
+        "hash": "010e990aaa267ff06a89b200e0b974cc9ed6d28ecc738f85c1a4f37287af8e9a"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_fuselage_albd-4faa0d79.ktx2",
+        "size": 118440,
+        "hash": "edec2ef0688db3db182bd97edd805ab6e330c60fe9f62e413da4ce7192fae775"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_fuselage_albd-850e0e60.ktx2",
+        "size": 117087,
+        "hash": "76c828efe7809daca0bb1c4b3921179ab1d5031b14fef1c9669d5a2be7d85761"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_fuselage_albd-8d15ef49.ktx2",
+        "size": 106436,
+        "hash": "149bc95349fcfe066236e7e338c7e26ca9c392634a1d0045f2565be0cb26d1a7"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_fuselage_albd-a97743dd.ktx2",
+        "size": 123400,
+        "hash": "15ddf38b8d7e914fe6c7959556cf8142f954b04f7ad704bc7b6fb51163e69fa8"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_fuselage_albd-f00316d2.ktx2",
+        "size": 117013,
+        "hash": "9d6e89b2c4c658b14e662f5ad37f31e6710111f57c815b81f42776d18a88270e"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_fuselage_comp-88121f29.ktx2",
+        "size": 149770,
+        "hash": "3b8483c2378659dedb0fff4ac85dd1b7de744c66ba95068f7e867afb11c23c72"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_fuselage_norm-ad171118.ktx2",
+        "size": 64734,
+        "hash": "65fca68f86554a41131f10573267d3e40e108cd79741df7bc93b59827973fb68"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_lights_albd-c04e91d2.ktx2",
+        "size": 23945,
+        "hash": "1774d1f80a58000d5f9654b441ae51cb220f9273481176dc7243a8c74a64eba2"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_lights_comp-37fd6c37.ktx2",
+        "size": 54364,
+        "hash": "7ddd198ba0f4fc8ac0931a2af5955db5fa31092d5e222bfa591a3ec0042891e2"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_lights_emis-812b8f55.ktx2",
+        "size": 34668,
+        "hash": "37c4c44dee78bfc1b9b6b390717954bf18158ee753ed4b8fba44155e34a240c1"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_lights_norm-749113d4.ktx2",
+        "size": 40602,
+        "hash": "15f5c9fd950330786e987d91e3696b6fed781fc0d63091572a3cae39c221f653"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_livery_albd-bd253bef.ktx2",
+        "size": 87446,
+        "hash": "26dae771231bc91e7501a76c7a72c6395e49f33321be6dc27c31c4bd75b252c5"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_liverycolor_albd-27610953.ktx2",
+        "size": 777,
+        "hash": "b3f8eb643ad4d0caf9f68490f0f828ff43e971827ffb71bc6b78dbdd12c054aa"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_prop_blur_albd-a4cdc821.ktx2",
+        "size": 67208,
+        "hash": "8eb4d429fa792bf0dd2a0fb1e3d9be24955a0ebd6d98ef8fa372ff1b6b307641"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_prop_slow_albd-25ba8ddb.ktx2",
+        "size": 13967,
+        "hash": "b3983ee6e4d75cbe74ecd02b38eb329e77ac4165166c57eab27825edadca60f9"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_rivets_albd-9ca29501.ktx2",
+        "size": 25038,
+        "hash": "62799dd7e5a26cb241b563ad38c535f31c4013eff1b5feb3fbd001ea99f6f445"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_rivets_comp-c0a66259.ktx2",
+        "size": 15333,
+        "hash": "c97db7d0ee217d61c6669427583856f1eabe3af2d2d6ca5f83becdc19d01d7e0"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_rivets_norm-d3fb6226.ktx2",
+        "size": 29241,
+        "hash": "5960cf9d5c62841577e3c9629ed46a5d0acb0853b44725719bfff503460845e7"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_struts_albd-1ad429e1.ktx2",
+        "size": 203058,
+        "hash": "a6b1907663f31e233eb57283ddf65f0516d9ec5c572c26e27231fb4c1307e262"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_struts_albd-de0c6eec.ktx2",
+        "size": 122729,
+        "hash": "a88ec4e74788730389be856b315ef83c5cbc0cd450b38a7efabf0f899ce5b7dc"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_struts_comp-05645331.ktx2",
+        "size": 288500,
+        "hash": "286181327ee717f661d9d62b52005a9295239f4f361c1a93c7a54615fc487b8e"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_struts_norm-155fca3b.ktx2",
+        "size": 172153,
+        "hash": "faf09252ce24c98cddf1b4ff764c891045f7ec9368d28e084b7898d369e829e8"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_taillanding_albd-2851e0a6.ktx2",
+        "size": 120614,
+        "hash": "00f4a97d15e4f47bb7e59f5695332f1381c9bcea78ebbeaf9117d978d414e5db"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_taillanding_albd-b8e415ec.ktx2",
+        "size": 114573,
+        "hash": "0625ddd3f68a6d3ff2894dbc1fa0c18d52dd5024784a00cf0fc1aa556b306003"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_taillanding_albd-d2a0e6bc.ktx2",
+        "size": 112288,
+        "hash": "532d65448d29780947876e9744a2322fe81f3e0cd4a1fbc3648e67216da5c496"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_taillanding_albd-dea9e30e.ktx2",
+        "size": 120780,
+        "hash": "c70ff8fc3f854748076393f6b5a83e11d1da855aa124f20e6dd35ff4fededdb0"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_taillanding_albd-f6b4e2be.ktx2",
+        "size": 119747,
+        "hash": "0f0d9bbc84ce4789d822205be526648f2b29e029ccbf49e81edd114afdb03d6f"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_taillanding_albd-fd52acdb.ktx2",
+        "size": 112455,
+        "hash": "603597d888acfc2a562dd2af28524cfb46acdf737abd3c074351a0236e3238ae"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_taillanding_comp-14876ad6.ktx2",
+        "size": 185711,
+        "hash": "370a97d943ff7fe4c4aceddc23e57dae842abfd7a79b3a46121e79d0af6e5ed3"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_taillanding_norm-ce779f7a.ktx2",
+        "size": 69019,
+        "hash": "b803b152258116eed5256d4dd8a6368894b1865a3219dd75518a3cc6c5017219"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_wheel_blurred_albd-f0ec0937.ktx2",
+        "size": 171197,
+        "hash": "4d5085ebff4dbd0e516944ea4d37ffda3d14df13e520c7da41f7f24e9923d0d9"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_wheel_blurred_comp-8bec38bb.ktx2",
+        "size": 171295,
+        "hash": "99f3ac1f209d12b8bff3e280031035d0e6a6a32ac216fbd68589b9aa124c7601"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_wheel_blurred_norm-2c7c9e9c.ktx2",
+        "size": 192304,
+        "hash": "80fac99e3803ac6b2f3914111a97b9d45f52119cceddd6b8ea7ec9fa15099dd0"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_wheel_static_albd-a9f3d974.ktx2",
+        "size": 201848,
+        "hash": "94eaa29e6a4dea974c1c99d85b8dcb93acb1a6c2fda6731700bda3837f3e03f8"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_wheel_static_comp-45464986.ktx2",
+        "size": 243128,
+        "hash": "06bc661ecf7fe6846f3538ee70144c7622630272e4c6219121684ac7973b5e86"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_wheel_static_norm-9fe1773e.ktx2",
+        "size": 210084,
+        "hash": "35769f60407e5c4a37d269f1c8cb24ca5e4a6df3144ca8ac7a435a9a342f791c"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_wings_albd-132aa85c.ktx2",
+        "size": 58164,
+        "hash": "c4d154a84aba17c9b0c708eb6466f6405319ec40263d790513682b341ac584dd"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_wings_albd-e356f0fc.ktx2",
+        "size": 94108,
+        "hash": "7420d2748e601e2e0ef433bc712d63ff3f536f98d58b417c7746fcaffc8c87de"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_wings_albd-fe067973.ktx2",
+        "size": 96169,
+        "hash": "c391147f5bb0e967183f68e5c027f472c28322eccce0831c22c767bb03e1797f"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_wings_comp-f8494672.ktx2",
+        "size": 122003,
+        "hash": "e326ae35ce25ad413992f92a238ae3cec8b330171df14f550517e6c717aeae62"
+      },
+      {
+        "path": "liveries/tex-1k/c172sp_airframe_wings_norm-51c1afb9.ktx2",
+        "size": 61349,
+        "hash": "63cca4c591a520864b2261a9ec43e49209277e4855eb6a21ba9e39e93bd0e604"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_fuselage_albd-004d529d.ktx2",
+        "size": 356281,
+        "hash": "f9c47d4f69770e49169f60f6da94ab5fa4b42b9da52db0111cb41516b4ff4211"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_fuselage_albd-4221dfe5.ktx2",
+        "size": 351399,
+        "hash": "009ba3be6a6b9f9ec15dcaf5482391de71d9100d15ecbbe94f7442f6609b40ab"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_fuselage_albd-4faa0d79.ktx2",
+        "size": 364424,
+        "hash": "7e1e79147b846e711dfdc204f1e556b80fc613fe17862a400d9e5f545213f337"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_fuselage_albd-850e0e60.ktx2",
+        "size": 342299,
+        "hash": "eb1f781f145707e2a9dd1aa90ec7813c6a303ad3a4d02368c46c9721816bf405"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_fuselage_albd-8d15ef49.ktx2",
+        "size": 349043,
+        "hash": "db536a27ca56361c1121f9a757a0556990be565b3fcf38920216012e46d6c283"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_fuselage_albd-a97743dd.ktx2",
+        "size": 371190,
+        "hash": "ae4cf46ccecc2bbecb7102034b0bcbeee64ffc2fa0e645186360cc3f817e4719"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_fuselage_albd-f00316d2.ktx2",
+        "size": 390232,
+        "hash": "fa6b43c82f3b696cf3f8d2ef77dcefbd7829784b94a7960fd4c5eede7c6af2c2"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_fuselage_comp-88121f29.ktx2",
+        "size": 390050,
+        "hash": "a0c552b031c23c53efbb07e883a44be9dd70fddd047abc3321104496ff853605"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_fuselage_norm-ad171118.ktx2",
+        "size": 188396,
+        "hash": "115d0d852bd37da8d32690e8e1edd45ade1855e1a3eb306e85f9f4bd118551bb"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_lights_albd-c04e91d2.ktx2",
+        "size": 23945,
+        "hash": "1774d1f80a58000d5f9654b441ae51cb220f9273481176dc7243a8c74a64eba2"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_lights_comp-37fd6c37.ktx2",
+        "size": 54364,
+        "hash": "7ddd198ba0f4fc8ac0931a2af5955db5fa31092d5e222bfa591a3ec0042891e2"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_lights_emis-812b8f55.ktx2",
+        "size": 34668,
+        "hash": "37c4c44dee78bfc1b9b6b390717954bf18158ee753ed4b8fba44155e34a240c1"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_lights_norm-749113d4.ktx2",
+        "size": 40602,
+        "hash": "15f5c9fd950330786e987d91e3696b6fed781fc0d63091572a3cae39c221f653"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_livery_albd-bd253bef.ktx2",
+        "size": 163348,
+        "hash": "a7a455be9dc7b9ce33134a412ea3c9d39918b56f6d688833362d44a93779cd5b"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_liverycolor_albd-27610953.ktx2",
+        "size": 777,
+        "hash": "b3f8eb643ad4d0caf9f68490f0f828ff43e971827ffb71bc6b78dbdd12c054aa"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_prop_blur_albd-a4cdc821.ktx2",
+        "size": 67208,
+        "hash": "8eb4d429fa792bf0dd2a0fb1e3d9be24955a0ebd6d98ef8fa372ff1b6b307641"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_prop_slow_albd-25ba8ddb.ktx2",
+        "size": 13967,
+        "hash": "b3983ee6e4d75cbe74ecd02b38eb329e77ac4165166c57eab27825edadca60f9"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_rivets_albd-9ca29501.ktx2",
+        "size": 25038,
+        "hash": "62799dd7e5a26cb241b563ad38c535f31c4013eff1b5feb3fbd001ea99f6f445"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_rivets_comp-c0a66259.ktx2",
+        "size": 15333,
+        "hash": "c97db7d0ee217d61c6669427583856f1eabe3af2d2d6ca5f83becdc19d01d7e0"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_rivets_norm-d3fb6226.ktx2",
+        "size": 29241,
+        "hash": "5960cf9d5c62841577e3c9629ed46a5d0acb0853b44725719bfff503460845e7"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_struts_albd-1ad429e1.ktx2",
+        "size": 705195,
+        "hash": "8fdfe6cce6578b42b2a10c1c1decab7bf4cc92d4318320f3984dda45129420b3"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_struts_albd-de0c6eec.ktx2",
+        "size": 318126,
+        "hash": "c23aefa69a79de748f6571d63426ef9444852cd00992c05e434220e14e7b1141"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_struts_comp-05645331.ktx2",
+        "size": 961650,
+        "hash": "be715575d52836f5a46b7ea37fb9a453c4841d23043138084f9c614957893e0b"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_struts_norm-155fca3b.ktx2",
+        "size": 498924,
+        "hash": "ee7e6961d0759ce56d02ee994810c30f6eef545970bc5b93a4c7b282c67c9199"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_taillanding_albd-2851e0a6.ktx2",
+        "size": 388126,
+        "hash": "b768db6aa22b80f03bfb6b8e5637b2d59a37464519811c701260660ddf8ab604"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_taillanding_albd-b8e415ec.ktx2",
+        "size": 354286,
+        "hash": "71a470d21dee8666e9857e688cb783907e9ae34208b60ff844fcc6a62c469c77"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_taillanding_albd-d2a0e6bc.ktx2",
+        "size": 347935,
+        "hash": "bc164b0918472843f0fcd8433d717fe19bfeab1204e1cb0ce08b19d3fe9e6ac1"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_taillanding_albd-dea9e30e.ktx2",
+        "size": 360399,
+        "hash": "c70e7871d820c05b8620f4ef6d4357c3e8b8a5625c4b9604fe1731ee611b843b"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_taillanding_albd-f6b4e2be.ktx2",
+        "size": 356945,
+        "hash": "3e4c1666c691ecc157c4da36bc179ab1fce664d5d899bba5a72552315c6ded1f"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_taillanding_albd-fd52acdb.ktx2",
+        "size": 348583,
+        "hash": "d7087e016dfdec54dcc8e1b58c3d53af3b566d7628618003222a31c793b553c6"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_taillanding_comp-14876ad6.ktx2",
+        "size": 479155,
+        "hash": "a0f44feba69df6d1001721f5d895df7a7dcddbea472c4e04d93149438844663e"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_taillanding_norm-ce779f7a.ktx2",
+        "size": 191977,
+        "hash": "10856b2a1079c99d97c65859af644f5269d571d99c16cd954d8814ec613278f5"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_wheel_blurred_albd-f0ec0937.ktx2",
+        "size": 609817,
+        "hash": "2579b6945cd4c03af456e893edb44efe7480b033cdbdf30fa788ac5211b17dc0"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_wheel_blurred_comp-8bec38bb.ktx2",
+        "size": 512002,
+        "hash": "efc078ffe4e1a213dbf76c276b16e191ce751be613fdb5c5a37c16ba19107757"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_wheel_blurred_norm-2c7c9e9c.ktx2",
+        "size": 655736,
+        "hash": "ca5d5168678bdb2b5bffd7556f7e12bccd3751ddd4be111134fdf147b42fd130"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_wheel_static_albd-a9f3d974.ktx2",
+        "size": 728922,
+        "hash": "c566d9800c8d4838cb144a5927e5b851b4c47612ddcd4af46212d5d7f9878384"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_wheel_static_comp-45464986.ktx2",
+        "size": 760925,
+        "hash": "177f590817e0f5e7be480c4790615df363ee46c4e662043219ac86e8671fa96f"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_wheel_static_norm-9fe1773e.ktx2",
+        "size": 719377,
+        "hash": "884a91f88e2f19e2d02d50fb884a0fd3980880f60f3c3b875defd8e34566a034"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_wings_albd-132aa85c.ktx2",
+        "size": 214750,
+        "hash": "227e659b598c9103d8d7ecdc75dcbbb608de1cae20c6b16e98e7e0248b65f141"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_wings_albd-e356f0fc.ktx2",
+        "size": 293182,
+        "hash": "d45d79697b0ae72125b8520c3ffe155dcb20aeaa2010eb977edb3579867e9bbb"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_wings_albd-fe067973.ktx2",
+        "size": 301837,
+        "hash": "7f2fafb3a39480ec342a7f25334f7242a72507dd34b2e92582cb5d52fa3dd2e4"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_wings_comp-f8494672.ktx2",
+        "size": 327185,
+        "hash": "f94ed8fd3f2cf532f1f0990fd0a875b41eeda6cea053c4d86213079ce8bcfed3"
+      },
+      {
+        "path": "liveries/tex-2k/c172sp_airframe_wings_norm-51c1afb9.ktx2",
+        "size": 179020,
+        "hash": "8242a7a37734981ac1b6c13345c5085b9792b44f8f48602f1bdc8eeec9ed1645"
+      }
     ]
   },
   "textureSets": {
@@ -18265,6 +21179,14 @@
       "2k"
     ],
     "tbm930": [
+      "1k",
+      "2k"
+    ],
+    "b747": [
+      "1k",
+      "2k"
+    ],
+    "c172": [
       "1k",
       "2k"
     ]

@@ -136,13 +136,13 @@ Other scripts:
 
 ## Choosing the aircraft and the flight
 
-The **☰** button (or the route link under the panel title) opens the setup menu. It also opens by itself
-on the first visit.
+Each launch opens **Plan your flight**. Search the fleet, choose a livery and use the prefilled
+KJFK → KBOS route or your last saved route. **Resume** continues a saved flight.
+In flight, **☰** opens settings. Choose **Back to main menu** to plan another flight.
 
 - **Aircraft**: CJ4, A320neo, A380, A310, King Air 350i, TBM 930, Cessna 172 G1000 or 747-8i. Choose an aircraft and livery before downloading.
 - **Livery**: the paint schemes `setup-assets` found for the selected aircraft (its own and installed community
-  liveries); **Default** is the model's own. It applies at once, to the exterior and (where the livery repaints
-  them) the cabin and cockpit, and is remembered per aircraft.
+  liveries); **Default** is the model's own. The trainer remembers the choice per aircraft and loads replacement textures directly when starting the flight.
 - **Passenger cabin** (A320neo and A380; **off by default**): shows the cabin behind the cockpit door. Open the
   door (`door.cockpit`: click the door behind you; it swings open) and walk back with the arrow keys. It is a large extra download
   (about 60–80 MB) and several million more triangles, so slower computers may stutter.
@@ -444,7 +444,7 @@ while a form field, such as the procedure picker, has focus.)
 ### Outside view
 
 When `setup-assets` has converted the exterior model, **✈ Outside** flies the camera out to a three-quarter
-view of the whole aircraft: the default livery, gear, flaps and speedbrakes, and the engine fans follow the
+view of the whole aircraft: the selected livery, gear, flaps and speedbrakes, and the engine fans follow the
 simulator, and the nav (red / green / white), beacon, strobe, landing and taxi lights glow when they are on.
 Right-drag orbits and the wheel dollies. Step callouts and target outlines are hidden from outside; **⌂ Seat** or Ctrl+Space gets you back in.
 The exterior is also visible from the cockpit (wings, engines, nose), in the simulator.

@@ -8,7 +8,6 @@ import { yokeNode, type CockpitConfig } from './cockpitConfig';
 import { definitionOf } from '../aircraft/definitions';
 import { gltfName, indexModel, registry } from './registry';
 import { useModel } from './models';
-import { useLivery } from './liveries';
 import { animatedNodes, batchStatic, PICK_LAYER, normalizeClip, setClipFraction, touch } from './staticBatch';
 import { buildPickTrees } from './fastPick';
 import { warmUp } from './warmUp';
@@ -196,7 +195,6 @@ export function Cockpit({ aircraft }: { aircraft: AircraftId }) {
     return gltf.scene;
   }, [gltf.scene, cfg]);
   const lamps = useMemo(() => prepareLamps(scene, cfg.lamps), [scene, cfg]);
-  useLivery(aircraft, scene);
   // After the lamps: their materials are their own copies, left out.
   const backlit = useMemo(() => (lamps.length >= 0 ? backlitMaterials(scene) : new Map()), [scene, lamps]);
   const lightsIn = useMemo(() => interiorLights(registry.eye), [scene]);

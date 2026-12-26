@@ -9,7 +9,6 @@ import { signs } from '../systems/cabin';
 import { registry } from './registry';
 import { useModel } from './models';
 import { animatedNodes, batchStatic } from './staticBatch';
-import { useLivery } from './liveries';
 import { warmUp } from './warmUp';
 
 type Group = 'lights' | 'seatbelt' | 'noSmoking' | 'exit' | 'glow';
@@ -31,7 +30,6 @@ export function Cabin({ aircraft, experimental }: { aircraft: AircraftId; experi
   const cfg = PROFILES[aircraft].cabin!;
   const gltf = useModel(aircraft, 'cabin');
   const scene = gltf.scene;
-  useLivery(aircraft, scene);
 
   const lit = useMemo(() => {
     const pattern = (src?: string) => (src ? new RegExp(src) : null);

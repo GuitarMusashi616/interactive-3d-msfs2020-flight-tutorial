@@ -11,7 +11,7 @@ import type { AircraftId } from '../config';
 import { definitionOf } from '../aircraft/definitions';
 import type { ExteriorConfig, LightKind } from './exteriorConfig';
 import { registry } from './registry';
-import { LiveryParts, useLivery } from './liveries';
+import { LiveryParts } from './liveries';
 
 /**
  * The aircraft exterior (fuselage, wings, engines, gear, control surfaces) from the flight model,
@@ -167,7 +167,6 @@ export function Exterior({ aircraft }: { aircraft: AircraftId }) {
     prepareExterior(gltf.scene, cfg);
     return gltf.scene;
   }, [gltf.scene, cfg]);
-  useLivery(aircraft, scene);
 
   const mixer = useMemo(() => new THREE.AnimationMixer(scene), [scene]);
   const actions = useMemo(() => {

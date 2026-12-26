@@ -80,7 +80,7 @@ export function SidePanel() {
           </p>
         </div>
         <div className="head-btns">
-          <button className="icon" onClick={openMenu} title="Aircraft, route and sound settings" aria-label="Open the setup menu">
+          <button className="icon" onClick={openMenu} title="Flight settings and main menu" aria-label="Open the setup menu">
             ☰
           </button>
           <button className="icon" onClick={s.togglePanel} title="Collapse the panel" aria-label="Collapse the panel">

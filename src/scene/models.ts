@@ -6,7 +6,7 @@ import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { PROFILES } from '../aircraft';
 import type { AircraftId } from '../config';
-import { textureSetFor } from '../localModels';
+import { activeLivery, textureSetFor } from '../localModels';
 import { registry } from './registry';
 
 /**
@@ -56,7 +56,7 @@ export type ModelName = 'cockpit' | 'exterior' | 'cabin' | `liveries/models/${st
 /** The URL of an aircraft's model: the texture set is part of it, so another set is another cache entry. */
 export function modelUrl(aircraft: AircraftId, name: ModelName): string {
   const set = textureSetFor(aircraft);
-  return `${import.meta.env.BASE_URL}assets-local/${PROFILES[aircraft].assets}/${name}.gltf?v=${encodeURIComponent(registry.version)}&tex=${set}`;
+  return `${import.meta.env.BASE_URL}assets-local/${PROFILES[aircraft].assets}/${name}.gltf?v=${encodeURIComponent(registry.version)}&paint=${encodeURIComponent(activeLivery(aircraft)?.id ?? '')}&tex=${set}`;
 }
 
 /** The renderer each cached model was drawn with (its texture data was dropped after the upload to that one). */
@@ -86,7 +86,6 @@ export function useModel(aircraft: AircraftId, name: ModelName) {
     loader.setMeshoptDecoder(MeshoptDecoder);
   });
   drawnWith.set(url, gl);
-  gltfs.set(gltf.scene, gltf);
   if (!gltf.scene.userData.freeing) {
     gltf.scene.userData.freeing = true;
     freeAfterUpload(gltf.scene);
@@ -94,13 +93,6 @@ export function useModel(aircraft: AircraftId, name: ModelName) {
   }
   return gltf;
 }
-
-const gltfs = new WeakMap<THREE.Object3D, ReturnType<typeof useGLTF>>();
-/** The glTF a model's scene came from (its parser maps textures to image names). */
-export const gltfOf = (scene: THREE.Object3D) => gltfs.get(scene) as unknown as { parser: { json: unknown; associations: Map<unknown, { textures?: number }> } } | undefined;
-
-/** The shared KTX2 loader (made by the first model load). */
-export const ktx2Loader = () => ktx2;
 
 /** Forget the loaded models except those of `keep` (another texture set was chosen: free their memory). */
 export function forgetModels(keep: (url: string) => boolean) {

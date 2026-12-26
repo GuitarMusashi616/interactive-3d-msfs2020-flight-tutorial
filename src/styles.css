@@ -2143,3 +2143,38 @@ button.link {
 .cabin-detail canvas { border-radius: 8px; }
 .cabin-buttons button, .cabin-actions button { min-height: 38px; padding: 6px 12px; }
 .cabin-buttons button:first-child { background: #126b67; color: white; }
+
+/* Flight planner */
+.planner > div { width: min(1440px, 100%); text-align: left; }
+.planner header { align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+.plan-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(420px, 36%); gap: 28px; align-items: start; }
+.planner input[type=search] {
+  width: 100%; padding: 12px 16px; margin-bottom: 16px; border-radius: 10px;
+  font: inherit; background: #0c1724; border: 1px solid #354658; color: var(--text);
+}
+.planner .aircraft-cards { grid-template-columns: repeat(auto-fit, minmax(min(225px,100%), 1fr)); gap: 14px; }
+.planner .aircraft-card { display: flex; flex-direction: column; min-width: 0; }
+.planner .aircraft-card.on { background: #103044; box-shadow: inset 0 0 0 1px var(--accent); }
+.planner .plane-art, .planner .plane-info { width: 100%; }
+.planner .plane-art img { height: 115px; object-fit: contain; }
+.planner .plane-info { padding: 12px 14px 16px; margin-top: auto; }
+.planner .plane-info strong { font-size: 16px; }
+.planner .plane-state { font-size: 12px; }
+.planner .dispatch { position: sticky; top: 0; width: 100%; min-width: 0; max-height: calc(100dvh - 64px); }
+.dispatch h2 { font-size: 22px; margin: 0 0 5px; }
+.dispatch .route-grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.dispatch :is(label, select, input, .flight-id) { min-width: 0; max-width: 100%; }
+.dispatch .aircraft-options { grid-template-columns: minmax(0, 1fr); }
+.dispatch .route-info { grid-column: 1 / -1; }
+.dispatch .menu-foot { flex-wrap: wrap; }
+.dispatch .primary { flex: 1 0 auto; min-height: 44px; }
+@media (max-width: 840px) {
+  .planner > div { max-width: 680px; }
+  .plan-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .planner .aircraft-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 39dvh; overflow-y: auto; padding: 4px; gap: 8px; }
+  .planner .plane-art img { height: 70px; }
+  .planner .plane-info { padding: 8px; }
+  .planner .plane-info strong { font-size: 14px; }
+  .planner .dispatch { position: static; height: auto; max-height: none; border-radius: 14px; padding: 16px; }
+  .planner .load-models { margin-top: 10px; }
+}

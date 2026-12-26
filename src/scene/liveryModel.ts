@@ -28,3 +28,11 @@ export function exteriorDecals({ json }: { json: Model }) {
     },
   };
 }
+
+/** Only substitute base images. Decal models already reference their own texture pool. */
+export function paintedPath(path: string, livery?: { textures: Record<string, string> }): string {
+  const match = /^(tex-\w+)\/(.+)\.ktx2$/i.exec(path);
+  if (!match || !livery) return path;
+  const pooled = livery.textures[match[2].toLowerCase()];
+  return pooled ? `liveries/${match[1]}/${pooled}.ktx2` : path;
+}

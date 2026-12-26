@@ -1,7 +1,8 @@
+import { paintedPath } from './scene/liveryModel';
 import * as THREE from 'three';
 import { create } from 'zustand';
 import { AIRCRAFT_IDS } from './aircraft';
-import type { AircraftId } from './config';
+import { useConfig, type AircraftId } from './config';
 import { TEXTURE_SETS, useGraphics, type TextureSet } from './graphics';
 
 type Entry = { path: string; size: number; hash: string };
@@ -31,6 +32,49 @@ const initial: Model = { status: 'checking', progress: 0 };
 export const useModels = create<Record<AircraftId, Model>>(() => ({ cj4: initial, a320: initial, a380: initial, a310: initial, kingair: initial, tbm930: initial, b747: initial, c172: initial }));
 function update(id: AircraftId, status: Status, progress = 0) {
   useModels.setState({ [id]: { status, progress } });
+}
+
+/**
+ * Liveries made by setup-assets from the simulator's livery packages (the aircraft's own texture folders
+ * and community packages): `assets-local/<id>/liveries.json` lists them, each with the textures it
+ * replaces (by the model's image name) and, for some, extra parts (a decal model). The textures are in a
+ * shared pool, liveries/tex-<set>/, in the same texture sets as the models.
+ */
+export interface Livery {
+  id: string;
+  name: string;
+  by?: string;
+  atcId?: string;
+  package: string;
+  /** Image name in the models (no extension) → pool texture name. */
+  textures: Record<string, string>;
+  /** Extra models, relative to liveries/ ("models/x.gltf"). */
+  models?: string[];
+}
+
+const lists = new Map<AircraftId, Promise<Livery[]>>();
+/** The liveries there are for an aircraft (none if it was built without them). */
+export function liveriesOf(id: AircraftId): Promise<Livery[]> {
+  let p = lists.get(id);
+  if (!p) {
+    p = fetchModelMeta<Livery[]>(id, 'liveries.json').then((l) => (Array.isArray(l) ? l : []), () => []);
+    lists.set(id, p);
+  }
+  return p;
+}
+
+const paint = new Map<AircraftId, Livery>();
+export const activeLivery = (id: AircraftId) => paint.get(id);
+
+async function selectedLivery(id: AircraftId) {
+  const chosen = useConfig.getState().liveries[id];
+  return chosen ? (await liveriesOf(id)).find(l => l.id === chosen) : undefined;
+}
+
+export async function preparePaint(id: AircraftId) {
+  const selected = await selectedLivery(id);
+  if (selected) paint.set(id, selected);
+  else paint.delete(id);
 }
 
 const setOf = (path: string) => /(?:^|\/)tex-(\w+)\//.exec(path)?.[1] as TextureSet | undefined;
@@ -63,13 +107,21 @@ const entriesFor = (id: AircraftId) => {
 };
 export const sizeMB = (id: AircraftId) => Math.ceil(entriesFor(id).reduce((n, e) => n + e.size, 0) / 1e6);
 
+// Resolve replacements before both the hosted download and GLTFLoader's first transcode.
+async function downloadEntries(id: AircraftId) {
+  const selected = await selectedLivery(id);
+  const paths = new Set(entriesFor(id).map(e => paintedPath(e.path, selected)));
+  return __AIRCRAFT_FILES__[id].filter(e => paths.has(e.path));
+}
+
 THREE.DefaultLoadingManager.setURLModifier((url) => {
   if (!url.startsWith(base)) return url;
   const [path, query] = url.slice(base.length).split('?');
   const asked = decodeURIComponent(path);
   // The glTF files name the 1k textures: load the chosen set instead.
   const id = asked.split('/')[0] as AircraftId;
-  const rel = asked.replace(/^([^/]+\/(?:[^/]+\/)*?)tex-\w+\//, `$1tex-${textureSetFor(id)}/`);
+  const texture = paintedPath(asked.slice(id.length + 1), activeLivery(id));
+  const rel = (id + '/' + texture).replace(/^([^/]+\/(?:[^/]+\/)*?)tex-\w+\//, `$1tex-${textureSetFor(id)}/`);
   const file = files.get(rel);
   if (!file && remote.has(rel)) return remote.get(rel)!;
   if (!file) return rel === asked ? url : base + rel.split('/').map(encodeURIComponent).join('/') + (query === undefined ? '' : '?' + query);
@@ -109,6 +161,7 @@ export async function addLocalModels(picked: File[]) {
         for (const { uri } of gltf.buffers)
           if (uri && !uri.startsWith('data:') && !folder.has(decodeURIComponent(uri))) throw Error(uri);
       }
+      lists.delete(id);
       install(id, folder, 'local');
       found.push(id);
     } catch { /* Skip incomplete aircraft in an otherwise usable folder. */ }
@@ -137,7 +190,7 @@ async function inspect(id: AircraftId) {
     const cache = await storage();
     if (!cache) return;
     const folder = new Map<string, Blob>();
-    for (const entry of entriesFor(id)) {
+    for (const entry of await downloadEntries(id)) {
       const url = key(id, entry);
       const current = await cache.match(url);
       const old = url.split('?')[0];
@@ -174,7 +227,7 @@ export async function download(id: AircraftId) {
     void navigator.permissions.query({ name: 'persistent-storage' as PermissionName })
       .then(p => p.state === 'granted' ? navigator.storage.persist() : false).catch(() => {});
   }
-  const entries = entriesFor(id);
+  const entries = await downloadEntries(id);
   const total = entries.reduce((sum, entry) => sum + entry.size, 0);
   const folder = new Map<string, Blob>();
   const cache = await storage();

@@ -12,7 +12,7 @@ import { FeedbackToast, InspectorPanel, InstructionBar } from './ui/Overlays';
 import { SetupMenu } from './ui/SetupMenu';
 import { AudioDriver } from './audio/AudioDriver';
 import { useConfig, type AircraftId } from './config';
-import { download, fetchModelMeta, textureSetFor, useModels } from './localModels';
+import { fetchModelMeta, preparePaint, textureSetFor } from './localModels';
 import { lightenGraphics, useGraphics } from './graphics';
 import { forgetModels } from './scene/models';
 import { MobileHud } from './ui/MobileHud';
@@ -49,7 +49,6 @@ export function App() {
   // The texture set in use (the setting, as far as this aircraft has it): another one reloads the 3D
   // view, and the models with the old textures are dropped from memory.
   const wantedSet = useGraphics((s) => s.settings.textureSet);
-  const { status: modelStatus, progress } = useModels((m) => m[aircraft]);
   const textureSet = textureSetFor(aircraft, wantedSet);
   useEffect(() => forgetModels((url) => url.endsWith(`&tex=${textureSet}`)), [textureSet]);
 
@@ -80,25 +79,16 @@ export function App() {
   }, [rev, aircraft]);
 
   useEffect(() => {
-    if (!resuming || rev !== 0 || !firstRun) return;
-    if (modelStatus === 'idle') void download(aircraft);
-    if (useModels.getState()[aircraft].progress === 100) {
-      setResuming(false);
-      useConfig.setState({ firstRun: false, menuOpen: false });
-    }
-  }, [resuming, rev, firstRun, aircraft, modelStatus]);
-
-  useEffect(() => {
     if (!firstRun && dataRev === rev) return watchFlight(rev);
   }, [firstRun, dataRev, rev]);
 
   useEffect(() => {
-    if (firstRun) return;
+    if (firstRun) { setLoaded(null); return; }
     let cancelled = false;
     setAssets('checking');
     useTrainer.getState().setModelStatus('loading');
-    fetchModelMeta<Meta>(aircraft)
-      .then((meta) => {
+    Promise.all([fetchModelMeta<Meta>(aircraft), preparePaint(aircraft)])
+      .then(([meta]) => {
         if (cancelled) return;
         registry.eye.fromArray(meta.pilotCamera.eye);
         registry.pitchDeg = meta.pilotCamera.pitchDeg;
@@ -116,18 +106,7 @@ export function App() {
     };
   }, [aircraft, firstRun, rev]);
 
-  if (firstRun && resuming && rev === 0) return (
-    <main className="hangar"><div>
-      <h1>Resuming {PROFILES[aircraft].short}</h1>
-      {modelStatus === 'error' ? <>
-        <p>Some aircraft files are unavailable. Your flight is saved.</p>
-        <button onClick={() => void download(aircraft)}>Retry</button>
-      </> : <p>Restoring aircraft files… {progress}%</p>}
-      <button onClick={() => setResuming(false)}>Choose another aircraft</button>
-    </div></main>
-  );
-
-  if (firstRun || assets === 'missing') return <SetupMenu picker />;
+  if (firstRun || assets === 'missing') return <SetupMenu picker canResume={assets !== "missing" && (resuming || rev > 0)} />;
 
   if (DATA.errors.length)
     return (

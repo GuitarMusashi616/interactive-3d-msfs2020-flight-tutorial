@@ -27,7 +27,7 @@ const DOOR_CLIP = /^COCKPIT_?DOOR/;
  * glowing parts follow the cabin light selector, and the seat belt / no smoking / exit signs light with
  * their switches (and electrical power). It is drawn only while the door is open or the camera is in it.
  */
-export function Cabin({ aircraft }: { aircraft: AircraftId }) {
+export function Cabin({ aircraft, experimental }: { aircraft: AircraftId; experimental: boolean }) {
   const cfg = PROFILES[aircraft].cabin!;
   const gltf = useModel(aircraft, 'cabin');
   const scene = gltf.scene;
@@ -150,5 +150,5 @@ export function Cabin({ aircraft }: { aircraft: AircraftId }) {
     }
   });
 
-  return <><primitive object={scene} /><Occupants wide={cfg.seating === 'twin-aisle'} /></>;
+  return <><primitive object={scene} />{experimental && <Occupants wide={cfg.seating === 'twin-aisle'} />}</>;
 }

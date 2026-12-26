@@ -5,6 +5,7 @@
  * simulation, and each step's `expect` must become true. Loads the TypeScript sources through Vite.
  *   node scripts/test-procedures.mjs [--aircraft cj4|a320|a380|a310|kingair|tbm930] [--route KJFK-KBOS] [--verbose] [--sweep]
  */
+import assert from 'node:assert/strict';
 import { steerTaxi } from './taxi-driver.mjs';
 import { createServer } from 'vite';
 
@@ -24,7 +25,17 @@ const sim = await load('/src/sim/sim.ts');
 const flow = await load('/src/sim/flow.ts');
 const schema = await load('/src/data/schema.ts');
 const { loadAircraft } = await load('/src/aircraft/load.ts');
+// Reproduce browser startup: the store builds a route before the database arrives.
+const startupRequest = { origin: 'PANC', dest: 'PAFA', cruiseAlt: 24000 };
+const { setRoute } = await load('/src/sim/route.ts');
+const provisional = setRoute(startupRequest);
+assert.ok(provisional.example);
+assert.ok(provisional.route.every(leg => leg.via === 'DIRECT'));
 for (const id of (await load('/src/aircraft/ids.ts')).AIRCRAFT_IDS) await loadAircraft(id);
+const ready = setRoute(startupRequest);
+assert.equal(ready.example, false, 'The same flight must switch to real navigation data');
+assert.equal(setRoute(startupRequest), ready);
+assert.doesNotMatch(ready.text, /\bEX[1-9]\b/);
 const fms = await load('/src/fms/plan.ts');
 const navdb = await load('/src/sim/navdb.ts');
 const routeMod = await load('/src/sim/route.ts');

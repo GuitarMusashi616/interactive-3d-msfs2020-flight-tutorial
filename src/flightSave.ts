@@ -1,3 +1,5 @@
+import { SIDS } from './sim/navdb';
+import { currentRoute } from './sim/route';
 import { getFlight, useConfig } from './config';
 import { DATA } from './data/schema';
 import { getSimState, useSim } from './sim/sim';
@@ -12,7 +14,7 @@ function snapshot() {
   const lesson = { procedureId, stepIndex, mode, completed, clickedTargets, wrongClicks, cduAt,
     hintRevealed, calloutClosed, entrySatisfied, autoMs, alreadySet, flightPad, panelCollapsed };
   const { timeScale, paused } = useSim.getState();
-  return { flight: getFlight(), sim: getSimState(), lesson, timeScale, paused };
+  return { exampleRoute: currentRoute().example, flight: getFlight(), sim: getSimState(), lesson, timeScale, paused };
 }
 
 export function readFlight() {
@@ -28,6 +30,15 @@ export function readFlight() {
       || sim.aircraft !== getFlight().aircraft || !Number.isFinite(sim.flight.alt)
       || !sim.sys || !sim.fms || !sim.fgc || !Array.isArray(sim.eng) || !Array.isArray(sim.levers)
       || !Number.isFinite(saved.timeScale) || typeof saved.paused !== 'boolean') return;
+    // A lesson cursor and an in-progress FMS entry belong to the same navigation data.
+    if (saved.exampleRoute !== undefined && saved.exampleRoute !== currentRoute().example) return;
+    const obsolete = (value?: string | null) => /^EX[1-9]$/.test(value ?? '');
+    if (obsolete(sim.fms.mcdu?.awyVia) || obsolete(sim.fms.scratch)) return;
+    for (const plan of [sim.fms.act, sim.fms.mod]) {
+      if (plan?.route.some(leg => obsolete(leg.via))) return;
+      if (saved.exampleRoute === undefined && !currentRoute().example && plan?.sid && plan.origin &&
+        !SIDS[plan.origin]?.some(sid => sid.name === plan.sid)) return;
+    }
     return saved;
   } catch { return; }
 }

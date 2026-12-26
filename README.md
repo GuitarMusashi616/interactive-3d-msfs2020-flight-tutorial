@@ -182,7 +182,7 @@ packages; `-- --source <folder>` points it at another install):
   that ends in radar vectors is followed by a discontinuity; holds and arcs are left out.
 
 Without the files (or for an airport without an ILS approach) the trainer falls back to a **generated**
-example (fictional SID, airway `EX1`, approach fixes and ILS). The data is frozen at the sim's AIRAC
+example (fictional SID, direct legs, approach fixes and ILS). The data is frozen at the sim's AIRAC
 cycle: never use it for real navigation.
 
 ## Using the trainer
@@ -193,7 +193,7 @@ procedures grouped by phase (picker at the top of the panel). For the CJ4 they a
 | # | Procedure | Starts |
 |---|---|---|
 | 1 | Cold & dark → power up | at the gate, everything off |
-| 2 | FMS setup (POS INIT, origin/dest, RW04L + TRNG1 departure, EX1 airway, PERF INIT, TAKEOFF V-speeds) | at the gate |
+| 2 | FMS setup (POS INIT, origin/dest, departure runway, SID and en-route legs, PERF INIT, TAKEOFF V-speeds) | at the gate |
 | 3 | Engine start (RUN + START buttons, watch N2 / ITT) | at the gate |
 | 4 | Before taxi & taxi | at the gate |
 | 5 | Before takeoff | lined up on RW04L |

@@ -107,20 +107,28 @@ export function useLivery(aircraft: AircraftId, scene: THREE.Object3D) {
     if (!gltf || !loader) return;
     const uses = textureUses(scene, gltf);
     const base = `${import.meta.env.BASE_URL}assets-local/${PROFILES[aircraft].assets}/liveries/tex-1k/`;
-    const loaded: THREE.Texture[] = [];
+    const loaded = new Set<THREE.Texture>();
     const applied: Use[] = [];
     let live = true;
-    for (const [image, pooled] of Object.entries(livery.textures)) {
+    // Bound concurrent transcodes and uploads when the exterior first appears.
+    const pending = Object.entries(livery.textures).filter(([image]) => uses.has(image.toLowerCase()));
+    const next = () => {
+      const entry = live && pending.pop();
+      if (!entry) return;
+      const [image, pooled] = entry;
       const targets = uses.get(image.toLowerCase());
-      if (!targets?.length) continue;
+      if (!targets?.length) return;
       loader.load(
         base + encodeURIComponent(pooled) + '.ktx2',
         (tex) => {
           if (!live) return void tex.dispose();
-          loaded.push(tex);
+          loaded.add(tex);
           for (const u of targets) {
             // One copy per sampler setting (they share the GPU data).
             const t = u.original.channel === tex.channel && u.original.wrapS === tex.wrapS ? tex : tex.clone();
+            loaded.add(t);
+            // Like the base model, this paint is loaded afresh for a new renderer.
+            t.onUpdate = () => { t.mipmaps = []; };
             t.colorSpace = u.original.colorSpace;
             t.wrapS = u.original.wrapS;
             t.wrapT = u.original.wrapT;
@@ -132,11 +140,17 @@ export function useLivery(aircraft: AircraftId, scene: THREE.Object3D) {
             u.mat.needsUpdate = true;
             applied.push(u);
           }
+          next();
         },
         undefined,
-        () => console.warn(`livery ${livery.id}: no texture ${pooled}`),
+        () => {
+          console.warn(`livery ${livery.id}: no texture ${pooled}`);
+          next();
+        },
       );
-    }
+    };
+    next();
+    next();
     return () => {
       live = false;
       for (const u of applied) {

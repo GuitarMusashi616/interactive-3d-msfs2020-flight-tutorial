@@ -15,7 +15,7 @@
     "check-controls": "node scripts/check-controls.mjs",
     "test-procedures": "node scripts/test-procedures.mjs",
     "test-flying": "node scripts/test-flying.mjs",
-    "test": "npm run typecheck && node scripts/check-controls.mjs --quiet && node scripts/test-a380-mfd.mjs && node scripts/test-a310-preparation.mjs && node scripts/test-procedures.mjs && node scripts/test-flying.mjs && node scripts/sim-snapshot.mjs",
+    "test": "npm run typecheck && node scripts/check-controls.mjs --quiet && node scripts/test-livery-model.mjs && node scripts/test-a380-mfd.mjs && node scripts/test-a310-preparation.mjs && node scripts/test-procedures.mjs && node scripts/test-flying.mjs && node scripts/sim-snapshot.mjs",
     "sim-snapshot": "node scripts/sim-snapshot.mjs",
     "perf": "node scripts/perf.mjs",
     "build:pages": "VITE_HOSTED=1 vite build",

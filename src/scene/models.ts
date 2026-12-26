@@ -1,3 +1,4 @@
+import { exteriorDecals } from './liveryModel';
 import * as THREE from 'three';
 import { useGLTF } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
@@ -80,6 +81,7 @@ export function useModel(aircraft: AircraftId, name: ModelName) {
       ktx2 = new KTX2Loader().setWorkerLimit(cores).detectSupport(gl);
       MeshoptDecoder.useWorkers?.(Math.min(4, cores));
     }
+    if (name.startsWith('liveries/models/')) loader.register(exteriorDecals);
     loader.setKTX2Loader(ktx2 as never);
     loader.setMeshoptDecoder(MeshoptDecoder);
   });

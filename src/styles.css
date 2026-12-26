@@ -2111,3 +2111,35 @@ button.link {
     grid-column: 1 / -1;
   }
 }
+
+.cabin-actions, .cabin-detail {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 24;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px;
+  background: var(--panel);
+  box-shadow: 0 10px 40px #0005;
+}
+.cabin-actions, .cabin-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cabin-actions { top: 16%; width: max-content; max-width: 95%; }
+.cabin-detail {
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(420px, 94%);
+  height: min(560px, 78%);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 12px;
+  text-align: center;
+}
+.cabin-detail canvas { border-radius: 8px; }
+.cabin-buttons button, .cabin-actions button { min-height: 38px; padding: 6px 12px; }
+.cabin-buttons button:first-child { background: #126b67; color: white; }

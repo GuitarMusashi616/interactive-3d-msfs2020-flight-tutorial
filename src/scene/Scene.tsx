@@ -1,3 +1,4 @@
+import { CabinMenu } from './CabinLife';
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer, useProgress } from '@react-three/drei';
@@ -242,6 +243,7 @@ export function Scene({ aircraft, rev, onContextLost }: { aircraft: AircraftId; 
         </Suspense>
         {status === 'ready' && <AdaptiveResolution dpr={dpr} top={top} floor={floor} setDpr={setDpr} />}
       </Canvas>
+      {cabin && <CabinMenu key={aircraft} />}
       {!mobile && <StepCallout />}
       {status === 'loading' && <Loader aircraft={aircraft} />}
     </div>

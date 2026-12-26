@@ -20,6 +20,7 @@ export const A320_PROFILE: AircraftProfile = {
     // The aisle, standing, from the cockpit door (z ≈ 10.9) to the aft galley.
     walk: { min: [-0.6, 0.55, -13.6], max: [0.6, 1.7, 10.9] },
     doorZ: 10.8,
+    seating: 'single-aisle',
     lights: '^CABIN_LIGHT_CABIN_(ROOF|SIDE)$',
     seatbelt: '^CABIN_LIGHT_SEATBELT$',
     noSmoking: '^CABIN_LIGHT_NO_SMOKING$',

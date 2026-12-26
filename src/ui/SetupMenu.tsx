@@ -51,7 +51,7 @@ function AircraftOptions({ aircraft }: { aircraft: FlightSettings['aircraft'] })
             Passenger cabin
             <span className="muted small">
               {' '}
-              · click the cockpit door to open it and walk back (arrow keys{profile.cabin.walk.max[1] - profile.cabin.walk.min[1] > 2 ? `, ${keyLabel('camUp')} / ${keyLabel('camDown')} between the decks` : ''}). A large extra
+              · click the cockpit door to open it and walk back (arrow keys{profile.cabin.walk.max[1] - profile.cabin.walk.min[1] > 2 ? `, ${keyLabel('camUp')} / ${keyLabel('camDown')} between the decks` : ''}). In the cabin, choose Lavatory or Call attendant. A large extra
               download and millions more triangles: slower computers may stutter.
             </span>
           </span>

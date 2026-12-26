@@ -23,6 +23,7 @@ export const A380_PROFILE: AircraftProfile = {
     // upper deck's ≈ 5.3 m (its aisles are at x ≈ ±1 m; the centre is suites); from the cockpit door (z ≈ 30.3) to the aft stairs.
     walk: { min: [-2.6, 2.4, -19.0], max: [2.6, 5.35, 30.7] },
     doorZ: 30.5,
+    seating: 'twin-aisle',
     lights: '^(FC_LIGHT2?_\\d+|PEC_SIDE_LIGHTS(\\.\\d+)?)$',
   },
   span: 79.8,

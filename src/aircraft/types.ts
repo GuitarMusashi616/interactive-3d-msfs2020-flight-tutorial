@@ -79,6 +79,7 @@ export interface AircraftProfile {
     walk: { min: [number, number, number]; max: [number, number, number] };
     /** Aft of this (z) the camera is in the cabin. */
     doorZ: number;
+    seating: "single-aisle" | "twin-aisle";
     /** Mesh name patterns (regular expressions) of the cabin lights and the passenger signs. */
     lights?: string;
     seatbelt?: string;

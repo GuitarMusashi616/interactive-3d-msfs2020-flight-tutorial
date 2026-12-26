@@ -1,3 +1,4 @@
+import { Occupants } from './CabinLife';
 import { useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -22,7 +23,7 @@ const DOOR_CLIP = /^COCKPIT_?DOOR/;
 
 /**
  * The passenger cabin behind the cockpit door (menu option, aircraft with a `cabin` profile trait). It is a
- * separate model in the cockpit's coordinate frame. Nothing in it is clickable. Its light strips and other
+ * separate model in the cockpit's coordinate frame. Its light strips and other
  * glowing parts follow the cabin light selector, and the seat belt / no smoking / exit signs light with
  * their switches (and electrical power). It is drawn only while the door is open or the camera is in it.
  */
@@ -149,5 +150,5 @@ export function Cabin({ aircraft }: { aircraft: AircraftId }) {
     }
   });
 
-  return <primitive object={scene} />;
+  return <><primitive object={scene} /><Occupants wide={cfg.seating === 'twin-aisle'} /></>;
 }
